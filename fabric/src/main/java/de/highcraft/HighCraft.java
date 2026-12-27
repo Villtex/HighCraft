@@ -38,6 +38,7 @@ public class HighCraft implements ModInitializer {
         ModLootFunctions.FUNCTIONS.init();
         ModLootConditions.CONDITIONS.init();
         ModVillagers.PROFESSIONS.init();
+        ModEntities.ENTITIES.init();
         ModCreativeTabs.TABS.init();
         CommonEvents.register();
         QualityOffers.register();

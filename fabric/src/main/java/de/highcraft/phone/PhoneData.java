@@ -7,7 +7,6 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.Util;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import org.jspecify.annotations.Nullable;
@@ -24,8 +23,6 @@ import java.util.UUID;
  * phone, so a lost phone loses nothing and messages reach players who are offline.
  */
 public class PhoneData extends SavedData {
-    /** Partner of the talk in which the dealers write. */
-    public static final UUID DEALER = Util.NIL_UUID;
     /** The oldest messages of a talk make room for new ones. */
     public static final int MAX_MESSAGES = 40;
 
@@ -62,6 +59,12 @@ public class PhoneData extends SavedData {
         return talk;
     }
 
+    /** The chat with a stranger, a new one if there is none yet. */
+    public Talk talk(Stranger stranger, UUID player) {
+        Talk talk = find(player, stranger.id);
+        return talk != null ? talk : add(new Talk(stranger.id, player, Talk.State.FRIENDS));
+    }
+
     public void remove(Talk talk) {
         talks.remove(talk);
         setDirty();
@@ -81,7 +84,7 @@ public class PhoneData extends SavedData {
         ).apply(i, Message::new));
     }
 
-    /** Two players (or a player and the dealers): first a request of {@code first}, after "yes" a talk. */
+    /** Two players (or a player and a stranger): first a request of {@code first}, after "yes" a talk. */
     public static final class Talk {
         public enum State { REQUEST, DECLINED, FRIENDS }
 
@@ -92,7 +95,8 @@ public class PhoneData extends SavedData {
                 Codec.BOOL.optionalFieldOf("withdrawn", false).forGetter(t -> t.withdrawn),
                 Message.CODEC.listOf().fieldOf("messages").forGetter(t -> t.messages),
                 Codec.INT.optionalFieldOf("unread_first", 0).forGetter(t -> t.unreadFirst),
-                Codec.INT.optionalFieldOf("unread_second", 0).forGetter(t -> t.unreadSecond)
+                Codec.INT.optionalFieldOf("unread_second", 0).forGetter(t -> t.unreadSecond),
+                Deal.CODEC.optionalFieldOf("deal").forGetter(t -> Optional.ofNullable(t.deal))
         ).apply(i, Talk::new));
 
         /** Who asked. */
@@ -103,10 +107,12 @@ public class PhoneData extends SavedData {
         public boolean withdrawn;
         public final List<Message> messages;
         private int unreadFirst, unreadSecond;
+        /** Only with strangers: what is on the table. */
+        public @Nullable Deal deal;
 
-        public Talk(UUID first, UUID second, State state) { this(first, second, state, false, List.of(), 0, 0); }
+        public Talk(UUID first, UUID second, State state) { this(first, second, state, false, List.of(), 0, 0, Optional.empty()); }
 
-        private Talk(UUID first, UUID second, State state, boolean withdrawn, List<Message> messages, int unreadFirst, int unreadSecond) {
+        private Talk(UUID first, UUID second, State state, boolean withdrawn, List<Message> messages, int unreadFirst, int unreadSecond, Optional<Deal> deal) {
             this.first = first;
             this.second = second;
             this.state = state;
@@ -114,6 +120,7 @@ public class PhoneData extends SavedData {
             this.messages = new ArrayList<>(messages);
             this.unreadFirst = unreadFirst;
             this.unreadSecond = unreadSecond;
+            this.deal = deal.orElse(null);
         }
 
         public boolean has(UUID player) { return first.equals(player) || second.equals(player); }
@@ -138,7 +145,7 @@ public class PhoneData extends SavedData {
         public Optional<Contact.Status> status(UUID player) {
             boolean asked = first.equals(player);
             return switch (state) {
-                case FRIENDS -> Optional.of(other(player).equals(DEALER) ? Contact.Status.DEALER : Contact.Status.FRIEND);
+                case FRIENDS -> Optional.of(Stranger.byId(other(player)) != null ? Contact.Status.STRANGER : Contact.Status.FRIEND);
                 case REQUEST -> Optional.of(asked ? Contact.Status.OUTGOING : Contact.Status.INCOMING);
                 case DECLINED -> asked && !withdrawn ? Optional.of(Contact.Status.OUTGOING) : Optional.empty(); // whoever asked is not told
             };

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Things that only the Fabric version has: fanny pack, dealer phone, eye drops. Icons, item models, recipes and texts.
+"""Things that only the Fabric version has: fanny pack, dealer phone, eye drops, the strangers who write. Icons, item models, recipes and texts.
 
 convert_data.py adds files() to the converted 1.21.1 resources and merges LANG into en_us.json.
 Look at the pictures: python3 tools/fabric_items.py preview <file.png>
@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hd import Icon, Mat, capsule, circle, ellipse, hx, rbox, smooth, stripes, sub
 from px import Canvas, hexc
-from tex_blocks import effect_icon, gui_panel, slot
+from tex_blocks import box_uv, effect_icon, gui_panel, noisy, slot
 
 NS = 'highcraft'
 
@@ -41,7 +41,43 @@ LANG = {
     'phone.highcraft.no_reply': 'Just drop by',
     'phone.highcraft.chat_off': 'Chat is off',
     'phone.highcraft.unread': '%s unread',
-    'phone.highcraft.dealer': 'Unknown Number',
+    # phone.Stranger, by ordinal
+    'phone.highcraft.name.0': 'Unknown Number',
+    'phone.highcraft.name.1': 'Junkie Steve',
+    'phone.highcraft.name.2': 'Junkie Rita',
+    'phone.highcraft.name.3': 'Junkie Tooth',
+    'phone.highcraft.name.4': 'Jobless Joe',
+    'phone.highcraft.name.5': 'Jobless Berta',
+    'phone.highcraft.name.6': 'Jobless Kevin',
+    # phone.Deals: the dealer sells ..
+    'phone.highcraft.dealer.sell.0': 'fresh delivery: %1$sx %2$s, %3$s emeralds for u. interested?',
+    'phone.highcraft.dealer.sell.1': 'psst. %1$sx %2$s, only %3$s emeralds. fell off a minecart',
+    'phone.highcraft.dealer.sell.2': 'friend price today: %1$sx %2$s for %3$s emeralds. my friends pay more',
+    # .. the others buy
+    'phone.highcraft.junkie.0': 'pls bro i need %1$sx %2$s. got %3$s emeralds, dont ask where from',
+    'phone.highcraft.junkie.1': 'u the one with the stuff?? %1$sx %2$s, %3$s emeralds, NOW',
+    'phone.highcraft.junkie.2': 'last time i swear. %1$sx %2$s for %3$s emeralds',
+    'phone.highcraft.jobless.0': 'hi, lost my job at the composter. can i get %1$sx %2$s? i have %3$s emeralds',
+    'phone.highcraft.jobless.1': 'got nothing to do until the next raid. %1$sx %2$s for %3$s emeralds?',
+    'phone.highcraft.jobless.2': 'job interview tomorrow, need %1$sx %2$s to calm down. %3$s emeralds ok?',
+    'phone.highcraft.yes': 'deal. where?',
+    'phone.highcraft.no': 'nah',
+    'phone.highcraft.call_off': 'cant make it, sorry',
+    'phone.highcraft.meet.0': 'ok. %1$s %2$s %3$s. i wait 10 min',
+    'phone.highcraft.meet.1': 'meet me at %1$s %2$s %3$s. 10 min. act normal',
+    'phone.highcraft.meet.2': '%1$s %2$s %3$s. come alone, i leave in 10 min',
+    'phone.highcraft.no_spot': 'no good place near u. ask me again somewhere else',
+    'phone.highcraft.missed': 'where were u?? forget it',
+    'phone.highcraft.done.0': 'pleasure doing business',
+    'phone.highcraft.done.1': 'ur the best. never met u',
+    'phone.highcraft.done.2': 'nice. delete this chat',
+    'phone.highcraft.button.yes': 'Deal',
+    'phone.highcraft.button.no': 'Nah',
+    'phone.highcraft.way': '%1$s waits %2$s',
+    'message.highcraft.wrong_guy': "I don't know you. Get lost.",
+    'command.highcraft.no_text': 'Nobody can write: a dealer phone in the inventory, the overworld and less than two open deals are needed',
+    'entity.minecraft.villager.highcraft.junkie': 'Junkie',
+    'entity.highcraft.meeting_villager': 'Stranger',
     'phone.highcraft.dealer.0': 'bro u got anything? %1$sx %2$s, i pay %3$s emeralds',
     'phone.highcraft.dealer.1': 'yo. need %1$sx %2$s. %3$s emeralds. come alone',
     'phone.highcraft.dealer.2': 'my cousin asks for %1$sx %2$s. its for a school project. %3$s emeralds',
@@ -50,6 +86,7 @@ LANG = {
     'highcraft.configuration.phone': 'Dealer Phone',
     'highcraft.configuration.phoneMessages': 'Messages between players',
     'highcraft.configuration.dealerMessages': 'Messages from dealers',
+    'highcraft.configuration.customerMessages': 'Messages from customers',
 }
 
 
@@ -117,6 +154,33 @@ def pack_gui():
     return cv
 
 
+def junkie():
+    """Clothes over the vanilla villager: tangled hair, dark rings under the eyes, torn hoodie with stains."""
+    cv = Canvas(64, 64)
+    hair, hoodie = '#5a4a32', '#5d6650'
+    box_uv(cv, 32, 0, 8, 10, 8, {'top': noisy(hair, 1, 0.3), 'back': noisy(hair, 4, 0.3)})
+    for i, x0 in enumerate((32, 48)):                       # sides of the hair, uneven at the bottom
+        for x in range(8):
+            for y in range(4 + (x * 5 + i * 3) % 4): cv.set(x0 + x, 8 + y, hexc(hair if (x + y) % 3 else '#463922'))
+    for x in range(8):                                      # fringe
+        for y in range(1 + (x * 3) % 3): cv.set(40 + x, 8 + y, hexc(hair if x % 2 else '#6b5a40'))
+    for x in (9, 10, 13, 14):                               # rings and red eyes on the face
+        cv.set(x, 13, hexc('#6a4a58')); cv.set(x, 14, hexc('#8a6470'))
+    cv.set(9, 12, hexc('#d8a0a0')); cv.set(14, 12, hexc('#d8a0a0')); cv.set(10, 12, hexc('#5a2020')); cv.set(13, 12, hexc('#5a2020'))
+    sides = ['top', 'bottom', 'right', 'front', 'left', 'back']
+    box_uv(cv, 16, 20, 8, 12, 6, {k: noisy(hoodie, 10 + i, 0.2) for i, k in enumerate(sides)})
+    box_uv(cv, 0, 38, 8, 20, 6, {k: noisy(hoodie, 20 + i, 0.2) for i, k in enumerate(sides) if k != 'bottom'})
+    for x in range(28):                                     # torn hem
+        for y in range(54 + (x * 7) % 5, 64): cv.a[y, x] = 0
+    for x, y in ((8, 47), (9, 47), (9, 48), (11, 51), (12, 51), (3, 49), (24, 50), (22, 27), (23, 28)): cv.set(x, y, hexc('#3c4234'))
+    for y in range(44, 50): cv.set(8 if y < 47 else 7, y, hexc('#c9c4b0'))       # cord
+    for y in range(44, 48): cv.set(11, y, hexc('#c9c4b0'))
+    cv.rect(10, 49, 12, 50, hexc('#8a4a3a'))                # patch
+    box_uv(cv, 44, 22, 4, 8, 4, {k: noisy(hoodie, 30 + i, 0.2) for i, k in enumerate(sides)})
+    box_uv(cv, 40, 38, 8, 4, 4, {k: noisy(hoodie, 40 + i, 0.2) for i, k in enumerate(sides)})
+    return cv
+
+
 def png(picture):
     out = io.BytesIO()
     picture.image().save(out, 'PNG')
@@ -128,7 +192,9 @@ ICONS = {'fanny_pack': fanny_pack, 'dealer_phone': dealer_phone, 'eye_drops': ey
 
 def files():
     """{path below resources: JSON object or bytes}"""
-    out = {f'assets/{NS}/textures/mob_effect/clear_eyes.png': png(clear_eyes()), f'assets/{NS}/textures/gui/fanny_pack.png': png(pack_gui())}
+    skin = f'assets/{NS}/textures/entity/villager/profession/junkie.png'
+    out = {skin: png(junkie()), skin + '.mcmeta': b'{"villager": {"hat": "partial"}}\n',
+           f'assets/{NS}/textures/mob_effect/clear_eyes.png': png(clear_eyes()), f'assets/{NS}/textures/gui/fanny_pack.png': png(pack_gui())}
     for name, icon in ICONS.items():
         out[f'assets/{NS}/textures/item/{name}.png'] = png(icon())
         out[f'assets/{NS}/items/{name}.json'] = {'model': {'type': 'minecraft:model', 'model': f'{NS}:item/{name}'}}

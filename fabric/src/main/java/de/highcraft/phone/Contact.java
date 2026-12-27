@@ -8,12 +8,13 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Entry of the contact list with its messages, as one player sees it. */
-public record Contact(UUID id, String name, Status status, int unread, List<Line> lines) {
+public record Contact(UUID id, String name, Status status, int unread, List<Line> lines, Optional<Deal> deal) {
     /** GONE: take it off the list. */
-    public enum Status { DEALER, FRIEND, INCOMING, OUTGOING, GONE }
+    public enum Status { STRANGER, FRIEND, INCOMING, OUTGOING, GONE }
 
     public record Line(boolean mine, Component text, long time) {
         static final StreamCodec<RegistryFriendlyByteBuf, Line> STREAM_CODEC = StreamCodec.composite(
@@ -26,5 +27,6 @@ public record Contact(UUID id, String name, Status status, int unread, List<Line
             ByteBufCodecs.VAR_INT.map(i -> Status.values()[i], Status::ordinal), Contact::status,
             ByteBufCodecs.VAR_INT, Contact::unread,
             Line.STREAM_CODEC.apply(ByteBufCodecs.list()), Contact::lines,
+            ByteBufCodecs.optional(Deal.STREAM_CODEC), Contact::deal,
             Contact::new);
 }

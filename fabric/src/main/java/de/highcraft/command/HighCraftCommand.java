@@ -5,6 +5,8 @@ import net.minecraft.commands.arguments.FloatArgument;
 import net.minecraft.commands.arguments.StringArgument;
 import de.highcraft.drug.DrugType;
 import de.highcraft.item.DrugTestItem;
+import de.highcraft.phone.Deals;
+import de.highcraft.phone.Stranger;
 import de.highcraft.registry.ModAttachments;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.CommandPermissionLevels;
@@ -17,6 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Locale;
 
 /**
  * /highcraft status [player]           - show addiction/tolerance/intoxication
@@ -46,6 +49,13 @@ public final class HighCraftCommand {
                         .executes(ctx -> reset(ctx.getSource(), java.util.List.of(ctx.getSource().getPlayerOrException())))
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .executes(ctx -> reset(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets")))))
+                .then(Commands.literal("text")
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .then(Commands.argument("who", StringArgument.word())
+                                .suggests(SuggestionProviders.serverOnly((s, c, b) -> SuggestionContext.suggest(Arrays.stream(Stranger.Kind.values()).map(k -> k.name().toLowerCase(Locale.ROOT)), b)))
+                                .executes(ctx -> text(ctx.getSource(), StringArgument.getString(ctx, "who"), ctx.getSource().getPlayerOrException()))
+                                .then(Commands.argument("target", EntityArgument.player())
+                                        .executes(ctx -> text(ctx.getSource(), StringArgument.getString(ctx, "who"), EntityArgument.getPlayer(ctx, "target"))))))
                 .then(Commands.literal("addiction")
                         .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("target", EntityArgument.player())
@@ -64,6 +74,15 @@ public final class HighCraftCommand {
                                                             target.getDisplayName(), t.displayName()), true);
                                                     return 1;
                                                 }))))));
+    }
+
+    /** Somebody writes to the player at once, instead of waiting for it. */
+    private static int text(CommandSourceStack source, String who, ServerPlayer target) {
+        for (Stranger.Kind kind : Stranger.Kind.values()) {
+            if (kind.name().equalsIgnoreCase(who) && Deals.propose(target, kind)) return 1;
+        }
+        source.sendFailure(Component.translatable("command.highcraft.no_text"));
+        return 0;
     }
 
     private static int reset(CommandSourceStack source, Collection<ServerPlayer> targets) {

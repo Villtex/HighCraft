@@ -4,9 +4,11 @@ import de.highcraft.client.ClientPhone;
 import de.highcraft.drug.Quality;
 import de.highcraft.phone.Buyer;
 import de.highcraft.phone.Contact;
+import de.highcraft.phone.Deal;
 import de.highcraft.phone.Phone;
-import de.highcraft.phone.PhoneData;
 import de.highcraft.phone.PhonePayloads.Action;
+import de.highcraft.phone.Stranger;
+import de.highcraft.registry.ModItems;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
@@ -15,6 +17,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
@@ -36,11 +39,10 @@ import java.util.UUID;
  */
 public class PhoneScreen extends Screen {
     private static final int W = 150, H = 222, EDGE = 6, INNER = W - 2 * EDGE;
-    private static final int STATUS = 11, HEADER = 16, NAV = 20, INPUT = 18, LINE = 9;
+    private static final int STATUS = 11, HEADER = 16, NAV = 20, INPUT = 18, DEAL = 38, LINE = 9;
     private static final int CASE = 0xFF17131F, RIM = 0xFFFF3EA5, GLASS = 0xFF0E0B16, BAR = 0xFF1E1830, CARD = 0xFF241D38, HOVER = 0xFF33294F,
             TEXT = 0xFFF2EEFF, DIM = 0xFF9B90B8, NEON = 0xFF46F0C0, PINK = 0xFFFF5DB4, RED = 0xFFFF6B6B, MINE = 0xFF7A2E8E, THEIRS = 0xFF2E2648;
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault());
-    private static final String[] WINDS = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
 
     public enum Tab { MARKET, CHATS, ADD }
 
@@ -70,7 +72,7 @@ public class PhoneScreen extends Screen {
         this.scroll = 0;
         input.setValue("");
         layout();
-        if (tab == Tab.MARKET) ClientPhone.send(Action.Kind.MARKET, PhoneData.DEALER, "");
+        if (tab == Tab.MARKET) ClientPhone.send(Action.Kind.MARKET, Stranger.DEALER.id, "");
     }
 
     public void openChat(Contact contact) {
@@ -116,7 +118,7 @@ public class PhoneScreen extends Screen {
     @Override
     public void tick() {
         ticks++;
-        if (tab == Tab.MARKET && ticks % 40 == 0) ClientPhone.send(Action.Kind.MARKET, PhoneData.DEALER, "");
+        if (tab == Tab.MARKET && ticks % 40 == 0) ClientPhone.send(Action.Kind.MARKET, Stranger.DEALER.id, "");
         if (chat != null && ClientPhone.contact(chat) == null) show(Tab.CHATS); // the other one took us off the list
         if (input.isVisible() != canWrite()) layout();
     }
@@ -179,8 +181,9 @@ public class PhoneScreen extends Screen {
         else chatHeader(g, c, x, y);
         y += HEADER;
         nav(g, x, bottom - NAV);
-        int end = bottom - NAV - (c != null ? INPUT : 0);
-        if (c != null) inputBar(g, c, x, end);
+        int end = bottom - NAV - (c == null ? 0 : c.deal().isPresent() ? DEAL : INPUT);
+        if (c != null && c.deal().isPresent()) deal(g, c, c.deal().get(), x, end);
+        else if (c != null) inputBar(g, c, x, end);
         g.enableScissor(x, y, x + INNER, end);
         int before = buttons.size();
         int used = c != null ? messages(g, c, x, y, end) : switch (tab) {
@@ -265,8 +268,7 @@ public class PhoneScreen extends Screen {
         if (ClientPhone.buyers().isEmpty()) return empty(g, "phone.highcraft.no_buyers", x, y);
         int start = y;
         for (Buyer buyer : ClientPhone.buyers()) {
-            double dx = buyer.pos().getX() + 0.5 - minecraft.player.getX(), dz = buyer.pos().getZ() + 0.5 - minecraft.player.getZ();
-            String way = Math.round(Math.sqrt(dx * dx + dz * dz)) + "m " + WINDS[Math.floorMod(Math.round(Math.toDegrees(Math.atan2(dx, -dz)) / 45), 8)];
+            String way = ClientPhone.way(minecraft, buyer.pos());
             g.text(font, font.plainSubstrByWidth(buyer.name().getString(), INNER - 16 - font.width(way)), x + 5, y + 4, NEON, false);
             g.text(font, way, x + INNER - 6 - font.width(way), y + 4, DIM, false);
             y += 15;
@@ -301,10 +303,10 @@ public class PhoneScreen extends Screen {
         if (contacts.isEmpty()) return empty(g, "phone.highcraft.no_chats", x, y);
         int start = y;
         for (Contact c : contacts) {
-            boolean friend = c.status() == Contact.Status.FRIEND || c.status() == Contact.Status.DEALER;
+            boolean friend = c.status() == Contact.Status.FRIEND || c.status() == Contact.Status.STRANGER;
             g.fill(x + 3, y + 1, x + INNER - 5, y + 25, friend && over(g, x + 3, y + 1, INNER - 8, 24) ? HOVER : CARD);
             face(g, c, x + 6, y + 5, 16);
-            g.text(font, font.plainSubstrByWidth(ClientPhone.name(c).getString(), 72), x + 26, y + 5, c.status() == Contact.Status.DEALER ? NEON : TEXT, false);
+            g.text(font, font.plainSubstrByWidth(ClientPhone.name(c).getString(), 72), x + 26, y + 5, c.status() == Contact.Status.STRANGER ? NEON : TEXT, false);
             Component below = switch (c.status()) {
                 case INCOMING -> Component.translatable("phone.highcraft.wants_contact");
                 case OUTGOING -> Component.translatable("phone.highcraft.waiting");
@@ -334,9 +336,14 @@ public class PhoneScreen extends Screen {
     }
 
     private void face(GuiGraphicsExtractor g, Contact c, int x, int y, int size) {
-        if (c.status() == Contact.Status.DEALER) {
+        Stranger stranger = Stranger.byId(c.id());
+        if (stranger != null) {
             g.fill(x, y, x + size, y + size, 0xFF0B3B30);
-            g.fakeItem(new ItemStack(Items.EMERALD), x + (size - 16) / 2, y + (size - 16) / 2);
+            g.fakeItem(new ItemStack(switch (stranger.kind) {
+                case DEALER -> Items.EMERALD;
+                case JUNKIE -> ModItems.EMPTY_SYRINGE.get();
+                case JOBLESS -> Items.BREAD;
+            }), x + (size - 16) / 2, y + (size - 16) / 2);
             return;
         }
         PlayerInfo info = minecraft.getConnection().getPlayerInfo(c.id());
@@ -390,8 +397,42 @@ public class PhoneScreen extends Screen {
             g.text(font, "➤", x + INNER - 14, y + 5, over ? TEXT : PINK, false);
             buttons.add(new Button(x + INNER - 20, y, 20, INPUT, this::send));
         } else {
-            g.centeredText(font, Component.translatable(c.status() == Contact.Status.DEALER ? "phone.highcraft.no_reply" : "phone.highcraft.chat_off"), x + INNER / 2, y + 5, DIM);
+            g.centeredText(font, Component.translatable(c.status() == Contact.Status.STRANGER ? "phone.highcraft.no_reply" : "phone.highcraft.chat_off"), x + INNER / 2, y + 5, DIM);
         }
+    }
+
+    /** What a stranger offers: first yes or no, then where and how long he waits. */
+    private void deal(GuiGraphicsExtractor g, Contact c, Deal deal, int x, int y) {
+        g.fill(x, y, x + INNER, y + DEAL, CARD);
+        ItemStack emeralds = new ItemStack(Items.EMERALD, deal.emeralds());
+        ItemStack give = deal.selling() ? emeralds : deal.goods(), get = deal.selling() ? deal.goods() : emeralds;
+        for (int i = 0; i < 2; i++) {
+            ItemStack stack = i == 0 ? give : get;
+            int sx = x + 5 + i * 30;
+            g.fakeItem(stack, sx, y + 2);
+            g.itemDecorations(font, stack, sx, y + 2);
+            if (over(g, sx, y + 2, 16, 16)) g.setTooltipForNextFrame(font, stack, g.mouseX(), g.mouseY());
+        }
+        g.text(font, "→", x + 24, y + 6, DIM, false);
+        long seconds = Math.max(0, (deal.until() - minecraft.level.getGameTime()) / 20);
+        String left = "%d:%02d".formatted(seconds / 60, seconds % 60);
+        g.text(font, left, x + INNER - 6 - font.width(left), y + 6, seconds < 60 ? RED : DIM, false);
+        if (deal.meet().isPresent()) {
+            BlockPos pos = deal.meet().get();
+            g.text(font, pos.getX() + " " + pos.getY() + " " + pos.getZ(), x + 5, y + 19, NEON, false);
+            g.text(font, ClientPhone.way(minecraft, pos), x + 5, y + 28, TEXT, false);
+            small(g, "✘", RED, x + INNER - 20, y + 21, () -> ClientPhone.send(Action.Kind.NO, c.id(), ""));
+        } else {
+            wide(g, "phone.highcraft.button.yes", NEON, x + 5, y + 21, () -> ClientPhone.send(Action.Kind.YES, c.id(), ""));
+            wide(g, "phone.highcraft.button.no", RED, x + 5 + INNER / 2, y + 21, () -> ClientPhone.send(Action.Kind.NO, c.id(), ""));
+        }
+    }
+
+    private void wide(GuiGraphicsExtractor g, String key, int color, int x, int y, Runnable action) {
+        int w = INNER / 2 - 10;
+        g.fill(x, y, x + w, y + 14, over(g, x, y, w, 14) ? HOVER : BAR);
+        g.centeredText(font, Component.translatable(key), x + w / 2, y + 3, color);
+        buttons.add(new Button(x, y, w, 14, action));
     }
 
     // Add

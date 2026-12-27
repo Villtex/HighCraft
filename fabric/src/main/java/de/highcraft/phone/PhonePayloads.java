@@ -24,8 +24,8 @@ public final class PhonePayloads {
 
     /** Client -> server: something was tapped. */
     public record Action(Kind kind, UUID target, String text) implements CustomPacketPayload {
-        /** ADD also accepts a request, REMOVE also declines one or takes it back. */
-        public enum Kind { MARKET, ADD, REMOVE, READ, SEND }
+        /** ADD also accepts a request, REMOVE also declines one or takes it back. YES and NO answer the deal of a stranger. */
+        public enum Kind { MARKET, ADD, REMOVE, READ, SEND, YES, NO }
 
         public static final Type<Action> TYPE = new Type<>(HighCraft.id("phone_action"));
         static final StreamCodec<RegistryFriendlyByteBuf, Action> STREAM_CODEC = StreamCodec.composite(

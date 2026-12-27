@@ -7,6 +7,8 @@ import de.highcraft.client.DrugVisuals;
 import de.highcraft.client.screen.FannyPackScreen;
 import de.highcraft.client.screen.PhoneScreen;
 import de.highcraft.phone.Contact;
+import de.highcraft.phone.Deal;
+import de.highcraft.phone.MeetingVillager;
 import de.highcraft.phone.Phone;
 import de.highcraft.phone.PhonePayloads.Action;
 import de.highcraft.registry.ModItems;
@@ -14,6 +16,8 @@ import de.highcraft.registry.ModVillagers;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.gui.screens.inventory.MerchantScreen;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.MinecraftServer;
@@ -47,6 +51,7 @@ final class HelperScenes {
         ClientTests.scene(context, game, "helper_pack");
         context.setScreen(() -> null);
         phone(context, game);
+        meeting(context, game);
         drops(context, game);
         game.getServer().runCommand("clear @a");
     }
@@ -137,6 +142,52 @@ final class HelperScenes {
         context.setScreen(() -> null);
         game.getServer().runOnServer(server -> server.getPlayerList().remove(friend(server)));
         game.getServer().runCommand("kill @e[type=villager]");
+    }
+
+    /** Somebody wants to buy, the player says yes, walks there and trades. */
+    private static void meeting(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (!ClientTests.wanted("helper_meet")) return;
+        game.getServer().runCommand("gamemode survival @a");
+        game.getServer().runCommand("give @a highcraft:cocaine[highcraft:quality=5] 8");
+        game.getServer().runCommand("give @a highcraft:crystal_meth 8");
+        game.getServer().runCommand("give @a highcraft:opium 8");
+        game.getServer().runCommand("give @a highcraft:morphine_syringe 8");
+        game.getServer().runCommand("give @a highcraft:ecstasy_pill_blue 8");
+        game.getServer().runCommand("execute as @a run highcraft text junkie");
+        context.waitFor(mc -> ClientPhone.visible(mc).stream().anyMatch(c -> c.deal().isPresent()), 100);
+        use(context, 1);
+        context.waitForScreen(PhoneScreen.class);
+        tap(context, 60, 44);
+        ClientTests.scene(context, game, "helper_meet_offer");
+        tap(context, 35, 206 - 10 - 38 + 28);   // "Deal"
+        context.waitFor(mc -> ClientPhone.visible(mc).stream().anyMatch(c -> c.deal().flatMap(Deal::meet).isPresent()), 100);
+        ClientTests.scene(context, game, "helper_meet_place");
+        BlockPos pos = context.computeOnClient(mc -> ClientPhone.visible(mc).stream().flatMap(c -> c.deal().flatMap(Deal::meet).stream()).findFirst().orElseThrow());
+        context.setScreen(() -> null);
+        context.waitTicks(15);
+        ClientTests.scene(context, game, "helper_meet_way");
+        game.getServer().runCommand("tp @a " + (pos.getX() + 0.5) + " " + pos.getY() + " " + (pos.getZ() - 1.7) + " 0 5");
+        context.waitFor(mc -> mc.level.getEntitiesOfClass(MeetingVillager.class, mc.player.getBoundingBox().inflate(8)).size() == 1, 200);
+        context.waitTicks(20);
+        ClientTests.scene(context, game, "helper_meet_junkie");
+        context.getInput().pressKey(options -> options.keyUse);
+        context.waitForScreen(MerchantScreen.class);
+        ClientTests.scene(context, game, "helper_meet_trade");
+        context.setScreen(() -> null);
+        game.getServer().runCommand("gamemode creative @a");
+        // the others next to each other
+        game.getServer().runCommand("execute as @a run highcraft text jobless");
+        context.waitFor(mc -> ClientPhone.visible(mc).stream().filter(c -> c.deal().isPresent()).count() == 2, 100);
+        use(context, 1);
+        context.waitForScreen(PhoneScreen.class);
+        tap(context, 60, 44);
+        tap(context, 35, 206 - 10 - 38 + 28);
+        context.waitFor(mc -> ClientPhone.visible(mc).stream().filter(c -> c.deal().flatMap(Deal::meet).isPresent()).count() == 2, 100);
+        BlockPos second = context.computeOnClient(mc -> ClientPhone.visible(mc).getFirst().deal().orElseThrow().meet().orElseThrow());
+        context.setScreen(() -> null);
+        game.getServer().runCommand("tp @a " + (second.getX() + 0.5) + " " + second.getY() + " " + (second.getZ() - 2.2) + " 0 5");
+        context.waitTicks(40);
+        ClientTests.scene(context, game, "helper_meet_jobless");
     }
 
     private static MerchantOffer buys(Item item, int count, int emeralds) {

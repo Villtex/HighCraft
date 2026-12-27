@@ -2,6 +2,7 @@ package de.highcraft.villager;
 
 import de.highcraft.HighCraft;
 import de.highcraft.drug.Quality;
+import de.highcraft.phone.MeetingVillager;
 import de.highcraft.registry.ModDataComponents;
 import de.highcraft.registry.ModVillagers;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -46,7 +47,7 @@ public final class QualityOffers {
 
     public static boolean isTrader(Villager villager) {
         Holder<VillagerProfession> p = villager.getVillagerData().profession();
-        return !villager.isBaby() && (p.is(ModVillagers.DEALER.getId()) || p.is(ModVillagers.CHEMIST.getId()) || p.is(ModVillagers.GROWER.getId()));
+        return !villager.isBaby() && !(villager instanceof MeetingVillager) && (p.is(ModVillagers.DEALER.getId()) || p.is(ModVillagers.CHEMIST.getId()) || p.is(ModVillagers.GROWER.getId()));
     }
 
     /** The villager pays emeralds for something. */

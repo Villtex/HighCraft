@@ -7,7 +7,11 @@ import de.highcraft.phone.Buyer;
 import de.highcraft.phone.Contact;
 import de.highcraft.phone.Phone;
 import de.highcraft.phone.PhoneData;
+import de.highcraft.phone.Deal;
+import de.highcraft.phone.Deals;
+import de.highcraft.phone.MeetingVillager;
 import de.highcraft.phone.PhonePayloads.Action;
+import de.highcraft.phone.Stranger;
 import de.highcraft.registry.ModEffects;
 import de.highcraft.registry.ModItems;
 import de.highcraft.registry.ModVillagers;
@@ -25,6 +29,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -228,10 +233,98 @@ public class HelperItemTests {
             helper.assertFalse(Phone.dealerWrites(player), "a message without a phone");
             player.getInventory().add(new ItemStack(ModItems.DEALER_PHONE.get()));
             helper.assertTrue(Phone.dealerWrites(player), "no message");
-            Contact unknown = contact(player, PhoneData.DEALER).orElseThrow();
-            helper.assertTrue(unknown.status() == Contact.Status.DEALER && unknown.unread() == 1, "message of the dealer " + unknown);
-            tap(player, Action.Kind.SEND, PhoneData.DEALER, "who is this");
-            helper.assertValueEqual(contact(player, PhoneData.DEALER).orElseThrow().lines().size(), 1, "no answer possible");
+            Contact unknown = contact(player, Stranger.DEALER.id).orElseThrow();
+            helper.assertTrue(unknown.status() == Contact.Status.STRANGER && unknown.unread() == 1, "message of the dealer " + unknown);
+            tap(player, Action.Kind.SEND, Stranger.DEALER.id, "who is this");
+            helper.assertValueEqual(contact(player, Stranger.DEALER.id).orElseThrow().lines().size(), 1, "no answer possible");
+        });
+    }
+
+    // ---------------- Meetings ----------------
+
+    private static PhoneData.Talk talk(ServerPlayer player, Stranger stranger) {
+        return PhoneData.get(player.level().getServer()).talk(stranger, player.getUUID());
+    }
+
+    /** An agreed meeting two blocks from the player. */
+    private static BlockPos meet(GameTestHelper helper, ServerPlayer player, Stranger stranger, ItemStack goods, int emeralds, boolean selling, int ticks) {
+        BlockPos floor = new BlockPos(5, 1, 3);
+        helper.setBlock(floor, net.minecraft.world.level.block.Blocks.STONE);
+        BlockPos pos = helper.absolutePos(floor.above());
+        talk(player, stranger).deal = new Deal(goods, emeralds, selling, Optional.of(pos), helper.getLevel().getGameTime() + ticks);
+        return pos;
+    }
+
+    private static Optional<MeetingVillager> stranger(GameTestHelper helper, BlockPos pos) {
+        return helper.getLevel().getEntitiesOfClass(MeetingVillager.class, new net.minecraft.world.phys.AABB(pos).inflate(3)).stream().findFirst();
+    }
+
+    @GameTest
+    public void strangersWrite(GameTestHelper helper) {
+        DrugTests.withPlayer(helper, "hc_text", player -> {
+            helper.assertFalse(Deals.propose(player, Stranger.Kind.JUNKIE), "a message without a phone");
+            player.getInventory().add(new ItemStack(ModItems.DEALER_PHONE.get()));
+            for (Stranger.Kind kind : List.of(Stranger.Kind.JUNKIE, Stranger.Kind.DEALER)) {
+                helper.assertTrue(Deals.propose(player, kind), "nobody writes: " + kind);
+                Contact c = Phone.contacts(player.level().getServer(), player.getUUID()).stream().filter(x -> Stranger.byId(x.id()).kind == kind).findFirst().orElseThrow();
+                Deal deal = c.deal().orElseThrow();
+                helper.assertTrue(c.unread() == 1 && deal.meet().isEmpty() && deal.selling() == (kind == Stranger.Kind.DEALER), "deal " + deal);
+                helper.assertTrue(deal.emeralds() > 0 && deal.emeralds() <= 64 && deal.goods().getCount() <= deal.goods().getMaxStackSize(), "price " + deal);
+            }
+            helper.assertFalse(Deals.propose(player, Stranger.Kind.JOBLESS), "a third open deal");
+            tap(player, Action.Kind.NO, Stranger.DEALER.id, "");
+            helper.assertTrue(contact(player, Stranger.DEALER.id).orElseThrow().deal().isEmpty(), "declined");
+            helper.assertTrue(Deals.propose(player, Stranger.Kind.JOBLESS), "room for another one");
+        });
+    }
+
+    /** He appears, sells to nobody else, pays more for quality, trades once and leaves. */
+    @GameTest(maxTicks = 160)
+    public void strangerBuysAtTheMeeting(GameTestHelper helper) {
+        ServerPlayer player = caller(helper, "hc_meet"), other = DrugTests.join(helper, "hc_meet_other");
+        BlockPos pos = meet(helper, player, Stranger.STEVE, new ItemStack(ModItems.COCAINE.get()), 9, false, 2000);
+        player.getInventory().add(Quality.set(new ItemStack(ModItems.COCAINE.get(), 3), 5));
+        helper.runAfterDelay(45, () -> {
+            MeetingVillager steve = stranger(helper, pos).orElseThrow(() -> new AssertionError("nobody came"));
+            helper.assertFalse(Phone.buyers(player).stream().anyMatch(b -> b.pos().equals(steve.blockPosition())), "he is no dealer of the price list");
+            steve.mobInteract(other, InteractionHand.MAIN_HAND);
+            helper.assertFalse(steve.isTrading(), "trades with somebody else");
+            steve.mobInteract(player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(player.containerMenu instanceof MerchantMenu, "no trade");
+            MerchantMenu menu = (MerchantMenu) player.containerMenu;
+            menu.setSelectionHint(0);
+            menu.tryMoveItems(0);
+            menu.clicked(2, 0, ContainerInput.QUICK_MOVE, player);
+            helper.assertValueEqual(player.getInventory().countItem(Items.EMERALD), 18, "emeralds for one with five stars");
+            helper.assertTrue(talk(player, Stranger.STEVE).deal == null, "the deal is still open");
+            menu.clicked(2, 0, ContainerInput.QUICK_MOVE, player);
+            helper.assertValueEqual(player.getInventory().countItem(Items.EMERALD), 18, "emeralds after a second try");
+            player.closeContainer();
+            helper.assertValueEqual(player.getInventory().countItem(ModItems.COCAINE.get()), 2, "left over");
+        });
+        helper.runAfterDelay(110, () -> {
+            helper.assertTrue(stranger(helper, pos).isEmpty(), "he is still there");
+            DrugTests.leave(helper, "hc_meet");
+            DrugTests.leave(helper, "hc_meet_other");
+            helper.succeed();
+        });
+    }
+
+    /** Too late: he goes and says so. */
+    @GameTest(maxTicks = 160)
+    public void strangerDoesNotWaitForever(GameTestHelper helper) {
+        ServerPlayer player = caller(helper, "hc_late");
+        BlockPos pos = meet(helper, player, Stranger.DEALER, new ItemStack(ModItems.JOINT.get(), 6), 8, true, 60);
+        helper.runAfterDelay(45, () -> {
+            MeetingVillager dealer = stranger(helper, pos).orElseThrow(() -> new AssertionError("nobody came"));
+            helper.assertTrue(dealer.getOffers().size() == 1 && dealer.getOffers().getFirst().getCostA().is(Items.EMERALD)
+                    && dealer.getOffers().getFirst().getResult().getCount() == 6, "what he sells");
+        });
+        helper.runAfterDelay(120, () -> {
+            helper.assertTrue(stranger(helper, pos).isEmpty() && talk(player, Stranger.DEALER).deal == null, "he still waits");
+            helper.assertValueEqual(contact(player, Stranger.DEALER.id).orElseThrow().lines().size(), 1, "messages");
+            DrugTests.leave(helper, "hc_late");
+            helper.succeed();
         });
     }
 
@@ -243,6 +336,8 @@ public class HelperItemTests {
         PhoneData data = new PhoneData();
         data.rename(a, "Anna");
         PhoneData.Talk talk = data.add(new PhoneData.Talk(a, b, PhoneData.Talk.State.FRIENDS));
+        ItemStack good = Quality.set(new ItemStack(ModItems.COCAINE.get(), 2), 4);
+        data.talk(Stranger.RITA, a).deal = new Deal(good, 18, false, Optional.of(new BlockPos(1, 64, -3)), 99);
         for (int i = 0; i < PhoneData.MAX_MESSAGES + 5; i++) talk.write(a, net.minecraft.network.chat.Component.translatable("phone.highcraft.unread", i));
         Path folder = Files.createTempDirectory("hc_phone");
         try (SavedDataStorage disk = new SavedDataStorage(folder, server.getFixerUpper(), server.registryAccess())) {
@@ -256,6 +351,8 @@ public class HelperItemTests {
         helper.assertTrue(loaded != null && loaded != data, "nothing was read");
         PhoneData.Talk same = loaded.find(b, a);
         helper.assertValueEqual(loaded.name(a), "Anna", "name");
+        Deal deal = loaded.talk(Stranger.RITA, a).deal;
+        helper.assertTrue(deal != null && ItemStack.matches(deal.goods(), good) && deal.emeralds() == 18 && deal.meet().isPresent() && deal.until() == 99, "deal " + deal);
         helper.assertValueEqual(same.messages.size(), PhoneData.MAX_MESSAGES, "messages");
         helper.assertValueEqual(same.unread(b), PhoneData.MAX_MESSAGES + 5, "unread");
         helper.assertValueEqual(same.messages.getLast(), talk.messages.getLast(), "last message");

@@ -24,9 +24,10 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
-/** The server side of the dealer phone: prices nearby, contacts, messages between players and now and then one from a dealer. */
+/** The server side of the dealer phone: prices nearby, contacts, messages between players and now and then one from a stranger ({@link Deals}). */
 public final class Phone {
     public static final int MAX_TEXT = 120;
     /** How far the phone finds villagers, in blocks. */
@@ -36,7 +37,9 @@ public final class Phone {
     /** Least time between two messages or requests of a player. */
     private static final int COOLDOWN = 5;
     /** Once a minute a dealer thinks about writing: on average every 15 minutes. */
-    private static final int DEALER_INTERVAL = 1200, DEALER_CHANCE = 15, DEALER_TEXTS = 5;
+    private static final int TEXT_INTERVAL = 1200, DEALER_CHANCE = 15, DEALER_TEXTS = 5;
+    /** The same for somebody who wants to meet: every 8 minutes. */
+    private static final int DEAL_CHANCE = 8;
 
     private static final Map<UUID, Integer> lastWrite = new HashMap<>();
 
@@ -53,7 +56,10 @@ public final class Phone {
         ServerPlayConnectionEvents.DISCONNECT.register((listener, server) -> lastWrite.remove(listener.player.getUUID()));
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
             for (ServerPlayer player : level.players()) {
-                if (player.tickCount % DEALER_INTERVAL == 0 && level.getRandom().nextInt(DEALER_CHANCE) == 0) dealerWrites(player);
+                if (player.tickCount % 20 == 0) Deals.tick(player);
+                if (player.tickCount % TEXT_INTERVAL != 0) continue;
+                if (level.getRandom().nextInt(DEALER_CHANCE) == 0) dealerWrites(player);
+                if (level.getRandom().nextInt(DEAL_CHANCE) == 0) Deals.propose(player, Stranger.Kind.values()[level.getRandom().nextInt(Stranger.Kind.values().length)]);
             }
         });
     }
@@ -91,8 +97,12 @@ public final class Phone {
                 talk.read(me);
                 data.setDirty();
             }
+            case YES, NO -> {
+                Stranger stranger = Stranger.byId(action.target());
+                if (talk != null && stranger != null) Deals.answer(player, data, talk, stranger, action.kind() == PhonePayloads.Action.Kind.YES);
+            }
             case SEND -> {
-                if (!HighCraftConfig.PHONE_MESSAGES.get() || talk == null || talk.state != Talk.State.FRIENDS || action.target().equals(PhoneData.DEALER)) return;
+                if (!HighCraftConfig.PHONE_MESSAGES.get() || talk == null || talk.state != Talk.State.FRIENDS || Stranger.byId(action.target()) != null) return;
                 String text = StringUtil.filterText(action.text()).strip();
                 if (text.isEmpty() || !mayWrite(player)) return;
                 write(player.level().getServer(), data, talk, me, Component.literal(text));
@@ -139,7 +149,7 @@ public final class Phone {
         gone(server, data, me, other);
     }
 
-    private static void write(MinecraftServer server, PhoneData data, Talk talk, UUID from, Component text) {
+    static void write(MinecraftServer server, PhoneData data, Talk talk, UUID from, Component text) {
         talk.write(from, text);
         data.setDirty();
         update(server, data, talk, talk.other(from), true);
@@ -181,9 +191,7 @@ public final class Phone {
         MerchantOffer offer = wanted.get(random.nextInt(wanted.size()));
         ItemStack goods = offer.getCostA();
         PhoneData data = PhoneData.get(player.level().getServer());
-        Talk talk = data.find(player.getUUID(), PhoneData.DEALER);
-        if (talk == null) talk = data.add(new Talk(PhoneData.DEALER, player.getUUID(), Talk.State.FRIENDS));
-        write(player.level().getServer(), data, talk, PhoneData.DEALER, Component.translatable("phone.highcraft.dealer." + random.nextInt(DEALER_TEXTS),
+        write(player.level().getServer(), data, data.talk(Stranger.DEALER, player.getUUID()), Stranger.DEALER.id, Component.translatable("phone.highcraft.dealer." + random.nextInt(DEALER_TEXTS),
                 goods.getCount(), goods.getItemName(), offer.getResult().getCount()));
         return true;
     }
@@ -192,8 +200,8 @@ public final class Phone {
 
     private static Contact view(PhoneData data, Talk talk, UUID player, Contact.Status status) {
         UUID other = talk.other(player);
-        return new Contact(other, other.equals(PhoneData.DEALER) ? "" : data.name(other), status, talk.unread(player),
-                talk.messages.stream().map(m -> new Contact.Line(m.from().equals(player), m.text(), m.time())).toList());
+        return new Contact(other, Stranger.byId(other) != null ? "" : data.name(other), status, talk.unread(player),
+                talk.messages.stream().map(m -> new Contact.Line(m.from().equals(player), m.text(), m.time())).toList(), Optional.ofNullable(talk.deal));
     }
 
     public static List<Contact> contacts(MinecraftServer server, UUID player) {
@@ -205,6 +213,12 @@ public final class Phone {
         send(player, new PhonePayloads.Contacts(contacts(player.level().getServer(), player.getUUID()), open));
     }
 
+    /** Changed without a new message. */
+    static void changed(MinecraftServer server, PhoneData data, Talk talk, UUID player) {
+        data.setDirty();
+        update(server, data, talk, player, false);
+    }
+
     private static void update(MinecraftServer server, PhoneData data, Talk talk, UUID to, boolean ring) {
         ServerPlayer player = server.getPlayerList().getPlayer(to);
         if (player != null) talk.status(to).ifPresent(s -> send(player, new PhonePayloads.Update(view(data, talk, to, s), ring && hasPhone(player))));
@@ -212,7 +226,7 @@ public final class Phone {
 
     private static void gone(MinecraftServer server, PhoneData data, UUID to, UUID who) {
         ServerPlayer player = server.getPlayerList().getPlayer(to);
-        if (player != null) send(player, new PhonePayloads.Update(new Contact(who, "", Contact.Status.GONE, 0, List.of()), false));
+        if (player != null) send(player, new PhonePayloads.Update(new Contact(who, "", Contact.Status.GONE, 0, List.of(), Optional.empty()), false));
     }
 
     private static void send(ServerPlayer player, CustomPacketPayload payload) {

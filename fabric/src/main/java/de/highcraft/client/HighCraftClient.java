@@ -12,6 +12,7 @@ import de.highcraft.client.screen.MachineScreen;
 import de.highcraft.config.HighCraftConfig;
 import de.highcraft.item.DrugItem;
 import de.highcraft.registry.ModBlockEntities;
+import de.highcraft.registry.ModEntities;
 import de.highcraft.registry.ModMenus;
 import de.highcraft.registry.ModParticles;
 import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
@@ -26,6 +27,9 @@ import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.core.WritableRegistry;
 
 import java.util.List;
@@ -64,6 +68,7 @@ public class HighCraftClient implements ClientModInitializer {
 
     @SuppressWarnings("unchecked")
     private static void registerRenderers() {
+        EntityRenderers.register((WritableRegistry<EntityRendererProvider<?>>) BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.MEETING_VILLAGER.get(), VillagerRenderer::new);
         var renderers = (WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER;
         BlockEntityRenderers.register(renderers, ModBlockEntities.DRYING_RACK.get(), DryingRackRenderer::new);
         BlockEntityRenderers.register(renderers, ModBlockEntities.GROW_TENT.get(), GrowTentRenderer::new);
