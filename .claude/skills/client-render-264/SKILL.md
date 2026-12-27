@@ -1,6 +1,6 @@
 ---
 name: client-render-264
-description: "Client code for 26.4.1: machine screens and HUD, block entity renderers (submit pipeline), particles, the drug post effect, camera and FOV mixins."
+description: "Client code for 26.4.1: machine screens and HUD, block entity renderers (submit pipeline), particles, the drug post effect, camera and FOV mixins, JEI plugin."
 ---
 
 # Rendering in 26.4.1
@@ -57,30 +57,36 @@ crumbling)` (call `super`/`BlockEntityRenderState.extractBase`, sets the light),
 `TextureSheetParticle` -> `SingleQuadParticle(level, x, y, z, sprite)` with `getLayer()` (`Layer.TRANSLUCENT`); provider
 `createParticle(type, level, x, y, z, xd, yd, zd, random)`; `setSpriteFromAge(sprites)`; constructor argument `sprites.first()`; `getLightColor` -> `public getLightCoords`.
 
-## Drug shader (researched, not tried yet - the riskiest piece)
+## Drug shader (tried: `DrugPostEffect`, `GameRendererMixin`)
 
-`PostChain.setUniform` is gone. What 26.4.1 offers:
+A vanilla post effect: `fabric/src/main/resources/assets/highcraft/post_effect/drugs.json` + `shaders/post/drugs.fsh` (written by hand, not generated).
 
-- `assets/highcraft/post_effect/drugs.json` with `targets`, `passes` (`vertex_shader` `minecraft:core/screentriangle`, `fragment_shader`
-  `highcraft:post/drugs`, `inputs` with `sampler_name` "In", `output`, `uniforms`), shader in `assets/highcraft/shaders/post/drugs.fsh`.
-  Template: vanilla `post_effect/invert.json` + `shaders/post/invert.fsh`. GLSL 330 with `layout(location = 0)`, sampler `InSampler`,
-  block `SamplerInfo { vec2 OutSize; vec2 InSize; }` instead of `oneTexel`, own values in one `layout(std140) uniform DrugsConfig {..}`.
-- Requesting it: `GameRenderer.update(DeltaTracker)` clears `requestedPostEffects` and fills it again each frame. A mixin at the end of
-  `update` adds `highcraft:drugs` to `getRequestedPostEffects()` while `DrugVisuals.anyActive()`.
-- Values per frame: `PostPass.customUniforms` is a private `Map<String, GpuBuffer>`, filled once from the JSON with buffers that are
-  created with `USAGE_UNIFORM` only, so they cannot be written. Accessor mixin and replace the map entry `DrugsConfig` with an own
-  buffer (`USAGE_UNIFORM | USAGE_MAP_WRITE`, vanilla does the same for its `infoUbo` with `MappableRingBuffer`), written each frame before
-  `applyPostEffects`. `PostPass.close()` closes what is in the map. Plan B: a few fixed strengths as separate post effects.
-- Every uniform in the block needs an entry of the same order and type in the JSON (std140 alignment: use `float`s in groups of 4).
-- Order: HUD drawn afterwards must stay sharp; compare with the pictures of the 1.21.1 version (skill `neoforge-1211`, mode `effects`).
-- Iris: `IrisCompat` and the config option stay; test with Iris 1.12.5 (`maven.modrinth:iris:nBF8yX1c`) + Sodium `Q5eO2uNw`.
+- Frame: `GameRenderer.update` (camera, list `requestedPostEffects`) -> `extract` -> `render`: level, hand, `applyPostEffects`, then the HUD. The mixin adds our id at the end of
+  `update` and writes the values at the head of `applyPostEffects`. Works with F1 and with an open screen, as in 1.21.1.
+- `PostPass` fills its uniform buffers once from the JSON and creates them read-only. We replace ours in `customUniforms` (class tweaker) with a buffer with
+  `USAGE_UNIFORM | USAGE_COPY_DST` once and call `createCommandEncoder().writeToBuffer(buffer.slice(), std140)` each frame. `PostPass.close()` closes whatever is in the map, so a
+  resource reload needs no code.
+- A new value: field in `DrugsConfig` of the shader, entry in the JSON (same order and type) and in `DrugPostEffect.values` + `size()`.
+- GLSL 330 with `layout(location = 0)`, sampler `InSampler`, block `SamplerInfo { vec2 OutSize; vec2 InSize; }` instead of `oneTexel`. Inputs are not filtered unless
+  `"bilinear": true`, as in 1.21.1.
+- If it does not load, vanilla logs `Failed to load post effect` once and leaves it out until the next reload.
 
-## Camera sway and FOV
+## Camera sway and FOV (tried: `CameraMixin`, `AbstractClientPlayerMixin`)
 
-No events. `Camera` has `update(DeltaTracker)`, `getFov()`, `protected setRotation(yRot, xRot)`, `extractRenderState(CameraRenderState, DeltaTracker)`.
-Mixin at the end of `update` for the sway, `@ModifyReturnValue` on the FOV calculation for pulsing. Roll has no argument any more:
-check with `genSources` where the view rotation is built. Respect `HighCraftConfig.ENABLE_CAMERA_EFFECTS`.
+- No events. NeoForge's `ComputeCameraAngles` sat on the first `setRotation` of the camera, before it moves back in third person: wrap the `setRotation` calls in
+  `Camera.alignWithEntity` (0 minecart, 1 normal, 2 view from the front, 3 in bed). At the end of `update` it would be too late: the frustum is already made and third person would turn
+  around the wrong point.
+- Roll: `rotation.rotateZ(-degrees)` after `setRotation`, then set `up` and `left` again.
+- `ComputeFovModifierEvent`: `@ModifyReturnValue` at `TAIL` of `AbstractClientPlayer.getFieldOfViewModifier` (the spyglass returns earlier).
 
-## Sodium and Iris
+## Sodium and Iris (tried: Sodium 0.9.4, Iris 1.12.5)
 
-Stay with vanilla render types and the submit pipeline, no mixins into the chunk renderer, then both work unchanged.
+Vanilla render types and the submit pipeline, no mixins into the chunk renderer, then both work unchanged. Post effects run after the shader pack has written its picture. How to
+test with a shader pack: skill `server-tests`, "With other mods".
+
+## JEI (tried: `compat/jei`, JEI 32.5)
+
+- Entry point `jei_mod_plugin` in `fabric.mod.json`, no annotation. `RecipeType` of JEI is now `IRecipeType` (`mezz.jei.api.recipe.types`), for recipes
+  `IRecipeType.create(ModRecipes.X.get())`; `addRecipeCatalyst` -> `addCraftingStation(type, item)`.
+- Recipes from `level.recipeAccess().getSynchronizedRecipes()`: they are there when JEI calls `registerRecipes`.
+- Slots take `ItemStackTemplate` and `Ingredient` with `add(..)`; amounts of an ingredient need `ItemStack`s with a count.

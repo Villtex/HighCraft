@@ -4,8 +4,8 @@ Drug-themed Minecraft mod. Mod id `highcraft`, package `de.highcraft`. Features 
 
 | | Folder | State |
 |---|---|---|
-| **Fabric, Minecraft 26.4.1** (Java 25, Loom) | `fabric/`, an own Gradle build | port in progress: `docs/PLAN.md` |
-| NeoForge 1.21.1 (Java 21) + Create add-on | root folder, `src/` | finished (1.4.0), reference for the port, only fixes |
+| **Fabric, Minecraft 26.4.1** (Java 25, Loom) | `fabric/`, an own Gradle build | finished (1.4.0), further work happens here |
+| NeoForge 1.21.1 (Java 21) + Create add-on | root folder, `src/` | finished (1.4.0), reference, only fixes |
 
 `docs/PLAN.md` parts and status, `docs/TODO.md` open tasks and questions, `docs/NOTES.md` limits, decisions and measurements,
 `docs/WORKFLOW.md` subagents, Sonnet tasks, writing skills.
@@ -29,7 +29,7 @@ Drug-themed Minecraft mod. Mod id `highcraft`, package `de.highcraft`. Features 
 | Registration, events, storages, attachments, config | `fabric-api-264` (with tried sample code) |
 | Signatures, vanilla code, version bump | `api-lookup` |
 | Recipes, loot, trades, worldgen, item models | `data-264` |
-| Screens, HUD, renderers, particles, drug shader | `client-render-264` |
+| Screens, HUD, renderers, particles, drug shader, JEI | `client-render-264` |
 | Machine models | `geckolib-264` |
 | Testing | `server-tests`, by hand `headless-client` |
 | Textures, models, sounds, generators | `asset-generators` |

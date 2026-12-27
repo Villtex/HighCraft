@@ -88,6 +88,8 @@ Tried in part 3 (`ModCapabilities`, `block/entity`, tests in `MachineTests`):
 - Server: `serverLevel.recipeAccess()`; `/reload` creates a new `RecipeManager`, comparing the instance is enough to drop caches (tried).
 - Menu with a block position: read data through `ContainerData` where possible and use the plain `MenuType` as in the sample;
   otherwise `ExtendedMenuType` + `ExtendedMenuProvider`. `ContainerData` has 16 bits per value: split energy into two.
+- Client events (tried): `ClientTickEvents.END_CLIENT_TICK`, `ItemTooltipCallback` (not called for hidden tooltips, so `lines.add(1, ..)` is safe),
+  `ClientPlayConnectionEvents.DISCONNECT`.
 - Packets: `PayloadTypeRegistry.clientboundPlay()/serverboundPlay().register(type, codec)`, `ServerPlayNetworking.send(player, payload)`,
   `ServerPlayNetworking.registerGlobalReceiver(type, (payload, ctx) -> ..)`. HighCraft needs none so far.
 
@@ -102,7 +104,7 @@ file names stay the same. Decided by the user: bundled with `include(implementat
   them (`-local.toml`). So pass `"highcraft-common.toml"` explicitly.
 - `CLIENT` is registered in `HighCraftClient`: otherwise a dedicated server writes `highcraft-client.toml`. So common code may read client
   options only where it runs on the client.
-- Config screen (part 7): `ConfigScreenFactoryRegistry.INSTANCE.register(modid)` in `fabric.api.v6.client`.
+- Config screen: `ConfigScreenFactoryRegistry.INSTANCE.register(modid)` (`fabric.api.v6.client`) in `HighCraftClient` is all Mod Menu needs (tried, scene `mods_modmenu`).
 
 ## Access
 

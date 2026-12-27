@@ -1,6 +1,6 @@
 ---
 name: server-tests
-description: "Test the Fabric version: game tests, client game tests with screenshots, RCON on the dev server, release jar. Use after every finished change."
+description: "Test the Fabric version: game tests, client game tests with screenshots, RCON on the dev server, other mods, release jar. Use after every finished change."
 ---
 
 # Testing the Fabric version
@@ -50,12 +50,13 @@ grow tent halves. The behaviour checks of the old `DevTest` mode `fixes` are the
 - Villages by hand: `forceload add`, `place structure minecraft:village_<type> x -60 z` in the flat world, then look for
   `@e[type=villager,nbt={VillagerData:{profession:"highcraft:chemist"}}]`. A lab comes about every third village, in deserts far less often.
 
-## Client tests (`ClientTests.java`, machines in `MachineScenes.java`)
+## Client tests (`ClientTests.java`, `MachineScenes`, `EffectScenes`, `JeiScenes`)
 
-`scene(context, game, "name", commands...)` runs commands in a flat creative world, waits for the client and takes a picture. Limit a run while working: `-Pscene=crops`, or a group by its first letters (`geo`, `screen`). One scene per
+`scene(context, game, "name", commands...)` runs commands in a flat creative world, waits for the client and takes a picture. Limit a run while working: `-Pscene=crops`, or a group by its first letters (`geo`, `screen`, `effect`). One scene per
 machine (off/on), crop stages, screens, each drug effect, items in hand. Ground level of the test world: y -60.
 `creativeTab` opens the inventory on our tab (`setSelectedTab` of Fabric API) and scrolls through it; `-Pscene=tab`. Afterwards grep the log
 for `Rejecting|Missing|Unable`: broken models are only warnings there.
+A drug effect needs about 3 seconds to build up: `context.waitFor(mc -> DrugVisuals.get(..) > 0.75f, 400)`; `DrugVisuals.reset()` instead of waiting for it to fade.
 Compare with pictures of the 1.21.1 version (skill `neoforge-1211`).
 
 ## By hand on the dev server (RCON)
@@ -84,7 +85,21 @@ level-type=minecraft\:flat
 - Never compile while server or client run: classes are loaded late, the game crashes with `ClassNotFoundException`.
 - After removing ids from the mod start with a new world (`rm -rf run/server/world`, server stopped), or the log is full of old ones.
 
-## Before a release
+## With other mods (tried: Sodium, Iris, JEI, Mod Menu)
 
-`CI=true ./gradlew build`, then start the jar from `build/libs` in a fresh Fabric server and client with only Fabric API and GeckoLib:
-`runServer`/`runClient` use class folders and do not notice what is missing in the jar.
+`-Pmods=<folder>` adds the jars in the folder to the client tests and keeps `build/run/clientGameTest` between runs, so settings can be prepared there:
+
+- Shader pack: zip into `shaderpacks/`, `config/iris.properties` with `enableShaders=true` and `shaderPack=<file>.zip`. Then `-Pscene=effect` or `-Pscene=geo`; three minutes, the software
+  renderer is slow. Log line `Using shaderpack:`. Delete the folder afterwards.
+- JEI and Mod Menu: `-Pscene=mods` (needs JEI `91ezNmj9`, mezz_config `KqcEYBc0`, Mod Menu `YGfRZrvk`, Placeholder API `JQNA7QrS` from Modrinth). Without the mods the scenes are skipped.
+
+## Before a release (tried with 1.4.0)
+
+`runServer`/`runClient` use class folders and do not notice what is missing in the jar. After `CI=true ./gradlew build`:
+
+1. Server: `https://meta.fabricmc.net/v2/versions/loader/<mc>/<loader>/<installer>/server/jar` into an empty folder, `mods/` with Fabric API (the jar from the Gradle cache is the
+   complete one), GeckoLib and ours, `server.properties` as above. Behind the proxy of the cloud it needs `-Dhttps.proxyHost/-Dhttps.proxyPort` and the trust store of the system for the first download.
+2. Two clients: the same `mods/` in two game folders, one `Xvfb` each, `DISPLAY=:95 python3 tools/fresh_client.py <folder> Tester1 localhost:25565`. Both join in 30 seconds.
+3. Teleport them over land and wait before `fill`: chunks that are not loaded refuse it and the players fall.
+4. Tick time: `tick sprint 1000` with a field of machines made by `clone` (it copies the contents), compare with 1.21.1 (`docs/NOTES.md`). A 1.21.1 server: `./gradlew runServer` in the
+   root folder, game folder `run-server`, not in `.gitignore`: delete it afterwards.

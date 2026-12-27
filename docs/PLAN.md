@@ -2,7 +2,7 @@
 
 Goal: the same mod as the NeoForge 1.21.1 version (1.4.0) on the newest Minecraft with Fabric. Same ids, content, values and behaviour.
 
-**Status: parts 0 to 5 finished, part 6 is next.** In a new session: "Start part 6".
+**Status: all parts (0 to 7) finished, 1.4.0 for Fabric is ready.** Open points: `docs/TODO.md`.
 
 ## Starting point (2026-12-27)
 
@@ -118,16 +118,29 @@ Result:
   No placeholder is left.
 - Client scenes `geo_*`, `screen_*`, `tents`, `tent_close`, `rack`, `particles` (`MachineScenes`), `geo_*` with the cameras of the DevTest mode `geo`. Machines, tent,
   rack and crops looked at next to 1.21.1 pictures; of the screens only chemistry lab and grow tent had one, of the particles none.
-- Not tried yet: Sodium and Iris (part 6).
 
-## Part 6 - Client: drug effects
+## Part 6 - Client: drug effects (finished, 2026-12-27)
 
 Packages: `client` (`DrugPostEffect`, `DrugVisuals`, `DrugHudLayer`, `ClientGameEvents`, `IrisCompat`), sounds of machines.
 - Post effect with own uniform buffer (riskiest piece of the port, start with the shader), HUD vignette, camera sway, FOV, hallucination particles.
 - **Done:** a scene per effect next to the 1.21.1 picture, all client options switch their effect off, works with Sodium + Iris and a shader pack.
 
-## Part 7 - Integration and release
+Result:
+- The shader is a vanilla post effect (`post_effect/drugs.json`) with the maths of 1.21.1, its values are written into the uniform buffer each frame. Three small client
+  mixins (`GameRenderer`, `Camera`, `AbstractClientPlayer`), everything else through Fabric events. The sounds of the machines were already there since part 3.
+- Client scenes `effect_*` (`EffectScenes`): twelve drug states, garden and camera of the DevTest mode `effects`; the seven that 1.21.1 has pictures of looked at side by side, and
+  every client option alone and all off.
+- With Sodium 0.9.4, Iris 1.12.5 and the shader pack MakeUp Ultra Fast 9.6b: effects, `shadersWithShaderpack` off, all machines by day and night.
+
+## Part 7 - Integration and release (finished, 2026-12-27)
 
 - JEI plugin, Mod Menu entry, `README.md` for players, changelog, icon.
 - Fresh installation of server and client with the release jar, two players, tick time with many machines (1.21.1 as the measure).
 - **Done:** jar tested, `mod_version` set to 1.4.0.
+
+Result:
+- JEI: nine categories with the right number of recipes, click on the progress arrow, "+" button (scene `mods_jei`). Config screen through Mod Menu (`mods_modmenu`). Icon from
+  `convert_data.py`.
+- Release jar on a fresh Fabric server with two fresh clients (only Fabric API and GeckoLib): both use the same grinder, a trip is seen only by the one who took it,
+  addiction is saved.
+- 1024 running machines cost the same as on 1.21.1 (`docs/NOTES.md`).

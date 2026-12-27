@@ -17,6 +17,7 @@ Tasks belong into `docs/TODO.md`.
 - **Water of the grow tent** counts in droplets inside, fractions of a mB are lost when the world is saved.
 - **Hangover and milk**: 1.21.1 excluded the effects from the milk cure, here they are put back right after drinking (same result, the
   icon is sent again).
+- **Purring during a trip**: 26.4 has several cat voices, ours is the classic one.
 - Machine recipes in data packs use `{"ingredient": "ns:id", "count": n}` instead of NeoForge's `{"item": .., "count": n}`.
 
 ## Measurements
@@ -28,6 +29,7 @@ Tasks belong into `docs/TODO.md`.
 | `runGameTest` / `runClientGameTest` | 20 s / 30 s |
 | Dev server until `Done` | 15 s |
 | `genSources` | 90 s |
+| 1024 running machines (128 of each kind), `tick sprint` | 1.21.1: 0.21 to 0.37 ms per tick, Fabric: 0.20 to 0.33 ms (empty world 0.02 ms on both) |
 
 ## Observations
 

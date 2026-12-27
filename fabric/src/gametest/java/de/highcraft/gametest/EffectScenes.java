@@ -5,11 +5,13 @@ import de.highcraft.client.IrisCompat;
 import de.highcraft.config.HighCraftConfig;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.CameraType;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -45,9 +47,23 @@ final class EffectScenes {
             context.waitFor(mc -> DrugVisuals.get(e.getValue(), 1f) > 0.75f, 400);
             ClientTests.scene(context, game, name);
         }
+        views(context, game);
         shaderPack(context, game);
         options(context, game);
         sober(context, game);
+    }
+
+    /** Third person from behind and from the front: the camera sways around the player, who stays in the middle. */
+    private static void views(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (!ClientTests.wanted("effect_view")) return;
+        sober(context, game);
+        game.getServer().runCommand("effect give @a highcraft:overdose 120 1 true");
+        context.waitFor(mc -> DrugVisuals.get(DrugVisuals.OVERDOSE, 1f) > 0.75f, 400);
+        for (CameraType view : List.of(CameraType.THIRD_PERSON_BACK, CameraType.THIRD_PERSON_FRONT)) {
+            context.runOnClient(mc -> mc.options.setCameraType(view));
+            ClientTests.scene(context, game, "effect_view_" + view.name().toLowerCase(Locale.ROOT));
+        }
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
     }
 
     /** With Iris and a shader pack (-Pmods): our shader can be left out, the rest of the trip stays. */
