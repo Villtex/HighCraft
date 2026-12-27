@@ -42,6 +42,7 @@ public class HighCraftClient implements ClientModInitializer {
         HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, HighCraft.id("drug_overlay"), DrugHudLayer::render);
         ClientGameEvents.register();
         GunClient.register();
+        Inspect.register();
         registerScreens();
         registerRenderers();
     }

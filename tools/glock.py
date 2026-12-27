@@ -353,7 +353,7 @@ LANG = {
     'tooltip.highcraft.glock_switch': 'Makes a Glock fully automatic. Right-click a Glock with it in the inventory, or craft them together.',
     'tooltip.highcraft.pistol_ammo': 'Ammunition for the Glock',
     'key.highcraft.reload': 'Reload Glock',
-    'key.highcraft.inspect': 'Inspect Glock (with Ctrl)',
+    'key.highcraft.inspect': 'Inspect Glock or sword (with Ctrl)',
     'message.highcraft.no_ammo': 'No 9mm rounds left',
     'death.attack.highcraft.gunshot': '%1$s was shot',
     'death.attack.highcraft.gunshot.player': '%1$s was shot by %2$s',

@@ -61,7 +61,9 @@ crumbling)` (call `super`/`BlockEntityRenderState.extractBase`, sets the light),
   `entityTranslucentEmissive` and a texture with alpha.
 - Animation clock: client ticks + `getDeltaTracker().getGameTimeDeltaPartialTick(true)`, not milliseconds: client tests run faster than real time and the pause would go on.
 - Component changes let the hand go down: `allowComponentsUpdateAnimation` false. Every successful `use` does too, even `CONSUME` (`FirstPersonHandsAndItemsMixin`).
-- One key can have several mappings, all of them get the click: take it from vanilla in `START_CLIENT_TICK` with `consumeClick()` (`GunClient.inspectKey`).
+- One key can have several mappings, all of them get the click: take it from vanilla in `START_CLIENT_TICK` with `consumeClick()` (`Inspect.tick`).
+- Moving a vanilla item in the first person: `FirstPersonHandsAndItemsRendererMixin`, keyframes with `Inspect.at`. Turn around the handle and keep it at the edge of the screen,
+  or the item seems to float (feedback of the user). A flat side towards the camera is dark: lean it back.
 - Holding an item with "use" slows the player: component `USE_EFFECTS`. Pose of the arms: `AvatarRendererMixin`; a `mannequin` with `equipment` shows it from the side in a scene.
 
 ## Particles (tried: `client/particle`)

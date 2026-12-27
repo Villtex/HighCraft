@@ -1,7 +1,7 @@
 package de.highcraft.gametest;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import de.highcraft.client.GunClient;
+import de.highcraft.client.Inspect;
 import de.highcraft.item.GunItem;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -62,18 +62,20 @@ final class GunScenes {
         context.getInput().releaseKey(InputConstants.KEY_LCONTROL);
         for (int i = 1; i <= 6; i++) {
             float from = i * 550;
-            context.waitFor(mc -> GunClient.inspectAge() >= from);
+            context.waitFor(mc -> Inspect.age() >= from);
             context.takeScreenshot("hc_glock_inspect_" + i);
         }
         rounds(context, 17, "inspecting");
         context.runOnClient(mc -> {
-            if (GunClient.inspectAge() > 4000) throw new AssertionError("does not inspect");
+            if (Inspect.age() > 4000) throw new AssertionError("does not inspect");
         });
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
         context.waitTicks(3);
         context.runOnClient(mc -> {
-            if (GunClient.inspectAge() < 50_000) throw new AssertionError("still inspecting after a shot");
+            if (Inspect.age() < 50_000) throw new AssertionError("still inspecting after a shot");
         });
+        sword(context, game);
+
         // F alone swaps the hands as always
         for (int i = 0; i < 2; i++) {
             boolean away = i == 0;
@@ -103,6 +105,33 @@ final class GunScenes {
         game.getServer().runCommand("clear @a");
         game.getServer().runCommand("kill @e[type=!player]");
         context.getInput().resizeWindow(854, 480);
+    }
+
+    /** Ctrl+F with a sword; a blow ends it. */
+    private static void sword(ClientGameTestContext context, TestSingleplayerContext game) {
+        scene(context, game, "glock_sword", "item replace entity @a hotbar.4 with minecraft:diamond_sword");
+        context.getInput().pressKey(InputConstants.KEY_5);
+        context.waitTicks(15);
+        context.takeScreenshot("hc_sword_0");
+        context.getInput().holdKey(InputConstants.KEY_LCONTROL);
+        context.getInput().pressKey(InputConstants.KEY_F);
+        context.waitTicks(1);
+        context.getInput().releaseKey(InputConstants.KEY_LCONTROL);
+        for (int i = 1; i <= 8; i++) {
+            float from = new float[] {250, 600, 1400, 1700, 2100, 2800, 3050, 3300}[i - 1];
+            context.waitFor(mc -> Inspect.age() >= from);
+            context.takeScreenshot("hc_sword_" + i);
+        }
+        context.runOnClient(mc -> {
+            if (Inspect.age() > 4000 || !mc.player.getOffhandItem().isEmpty()) throw new AssertionError("Ctrl+F with a sword");
+        });
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(3);
+        context.runOnClient(mc -> {
+            if (Inspect.age() < 50_000) throw new AssertionError("still inspecting after a blow");
+        });
+        context.getInput().pressKey(InputConstants.KEY_1);
+        context.waitTicks(15);
     }
 
     private static void rounds(ClientGameTestContext context, int expected, String after) {

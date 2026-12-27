@@ -8,6 +8,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.highcraft.HighCraft;
 import de.highcraft.client.GunClient;
+import de.highcraft.client.Inspect;
 import de.highcraft.item.GunItem;
 import de.highcraft.registry.ModDataComponents;
 import net.minecraft.client.Minecraft;
@@ -91,7 +92,7 @@ public final class GunRenderer implements SpecialModelRenderer<GunRenderer.State
         return new State(GunItem.isAutomatic(stack), GunItem.ammo(stack) == 0,
                 animated ? GunClient.age(stack.get(ModDataComponents.LAST_SHOT.get()), false) : NEVER,
                 animated ? GunClient.age(stack.get(ModDataComponents.RELOAD_START.get()), true) : NEVER,
-                firstPerson ? GunClient.inspectAge() : NEVER);
+                firstPerson ? Inspect.age() : NEVER);
     }
 
     @Override
@@ -178,28 +179,14 @@ public final class GunRenderer implements SpecialModelRenderer<GunRenderer.State
 
     /** Moves the whole pistol; returns how far the slide is pulled back for a look into the chamber. */
     private static float inspect(float age, PoseStack pose) {
-        int k = 1;
-        while (k < INSPECT.length && age >= INSPECT[k][0]) k++;
-        if (k == INSPECT.length) return 0;
-        float[] a = INSPECT[k - 1], b = INSPECT[k], v = new float[7];
-        float length = b[0] - a[0], t = (age - a[0]) / length;
-        for (int i = 1; i < 7; i++) {                                                       // a curve through all points, without a stop at each of them
-            v[i] = Mth.lerp(Mth.smoothstep(t), a[i], b[i]) + length * t * (1 - t) * ((1 - t) * speed(k - 1, i) - t * speed(k, i));
-        }
+        float[] v = Inspect.at(INSPECT, age);
+        if (v == null) return 0;
         pose.translate(GRIP_END_X + v[1], GRIP_END_Y + v[2], v[3]);
         pose.rotateDegrees(Axis.YP, v[4]);
         pose.rotateDegrees(Axis.ZP, v[5]);
         pose.rotateDegrees(Axis.XP, v[6]);
         pose.translate(-GRIP_END_X, -GRIP_END_Y, 0);
         return 0.5f * (ramp(age, 2350, 2650) - ramp(age, 2950, 3050));
-    }
-
-    /** Zero at the turning points of the movement, so that it never overshoots. */
-    private static float speed(int k, int i) {
-        if (k == 0 || k == INSPECT.length - 1) return 0;
-        float[] p = INSPECT[k - 1], q = INSPECT[k], r = INSPECT[k + 1];
-        float in = (q[i] - p[i]) / (q[0] - p[0]), out = (r[i] - q[i]) / (r[0] - q[0]);
-        return in * out <= 0 ? 0 : 2 * in * out / (in + out);
     }
 
     private static float ramp(float x, float from, float to) { return Mth.smoothstep(Math.clamp((x - from) / (to - from), 0f, 1f)); }

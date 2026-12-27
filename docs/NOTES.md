@@ -22,7 +22,8 @@ Tasks belong into `docs/TODO.md`.
 
 ## Content only the Fabric version has
 
-- **Glock, switch, 9mm rounds** (user, 2026-12-27): `tools/glock.py` (mesh, texture, sounds, data), `GunItem`, `GunRenderer`, `GunClient`. The user asked for a very realistic model,
+- **Glock, switch, 9mm rounds** (user, 2026-12-27): `tools/glock.py` (mesh, texture, sounds, data), `GunItem`, `GunRenderer`, `GunClient`.
+  Ctrl+F for the Glock and all swords (`#minecraft:swords`): `Inspect`. The user asked for a very realistic model,
   so it is a mesh with its own renderer and not a GeckoLib model made of boxes. Shots hit at once on the server without lag compensation.
 - The ids are listed in `ServerTests.NEW_IDS`, everything else still has to equal 1.21.1.
 

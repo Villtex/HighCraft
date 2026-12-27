@@ -10,6 +10,7 @@
     "client.AvatarRendererMixin",
     "client.CameraMixin",
     "client.FirstPersonHandsAndItemsMixin",
+    "client.FirstPersonHandsAndItemsRendererMixin",
     "client.GameRendererMixin"
   ],
   "injectors": {

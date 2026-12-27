@@ -173,6 +173,9 @@ the magazine is empty, cases fly, the magazine is changed by hand, trigger and m
 * Switch on: craft it together with the Glock, or right-click the Glock with it in the inventory. Off: right-click the Glock with an empty cursor.
 * Every bullet counts (no pause after a hit), armour and Projectile Protection help. Shots do not break blocks. Sneaking halves the spread.
 
+### Looking at swords (Fabric only)
+**Ctrl+F** also works with every sword, those of other mods included: the blade comes up, shows one side, turns over and goes back. A blow or changing the item ends it.
+
 ### Villagers
 All of them pay 50 % more for goods with 4 stars and double for 5 stars.
 * **Dealer** (workstation: precision scale) buys finished goods and sells accessories, chemicals and rare seeds.
@@ -214,6 +217,7 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 
 ### Unreleased (Fabric)
 * New: **Glock 17** with a detailed animated model, 9mm rounds and a **switch** that makes it fully automatic; Ctrl+F inspects it.
+* New: Ctrl+F also inspects **swords**.
 
 ### 1.4.0 for Fabric (Minecraft 26.4.1)
 * First version for Fabric: the complete content of 1.4.0 on Minecraft 26.4.1, without the Create add-on.
