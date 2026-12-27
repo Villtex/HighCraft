@@ -4,7 +4,8 @@
 Usage: python3 tools/port/convert_data.py           writes fabric/src/generated/resources (wiped first, never edit it)
        python3 tools/port/convert_data.py --check   writes nothing, only lists vanilla ids and tags that 26.4.1 does not know
 
-tools/gen_*.py stay the only source of assets and data for both versions; run them first when something changes.
+tools/gen_*.py stay the only source of assets and data for both versions; run them first when something changes. The one exception are the
+crops: their models and textures come from tools/plants3d.py, because 1.21.1 cannot turn model elements freely.
 Hand-written files of the Fabric version (fabric.mod.json, class tweaker, post effect and its shader) live in
 fabric/src/main/resources and are not touched. Villager trades are read from ModTrades.java (trades.py). Formats were read off the vanilla 26.4.1 files (skill data-264). 26.x ignores
 unknown JSON keys silently: after a change check the behaviour, not only that the server starts.
@@ -13,6 +14,7 @@ What this does not convert: loot_modifiers -> world/LootInjection.java, shaders/
 """
 import io
 import json
+import re
 import shutil
 import sys
 import zipfile
@@ -21,6 +23,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 import trades
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import plants3d
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'src/main/resources'
@@ -37,6 +42,11 @@ MOVE = [
     (f'assets/{NS}/geo/block/', f'assets/{NS}/geckolib/models/block/'),
     (f'assets/{NS}/animations/block/', f'assets/{NS}/geckolib/animations/block/'),
 ]
+
+
+# textures only the 1.21.1 plant models use
+OLD_PLANTS = re.compile(f'assets/{NS}/textures/block/(' + '|'.join((
+    r'(cannabis|cannabis_top|tobacco|poppy|coca)_stage\d', 'tobacco_bloom', 'coca_foliage')) + r')\.png')
 
 
 def walk(o, fn):
@@ -247,6 +257,8 @@ def convert():
         if '/worldgen/placed_feature/' in rel and j['feature'] in patches:
             j['placement'] = j['placement'] + patches[j['feature']]
     out.update(trades.files())
+    out = {rel: j for rel, j in out.items() if not OLD_PLANTS.fullmatch(rel)}
+    out.update(plants3d.files())
     return {rel: walk(j, lambda o: RENAMED.get(o, o) if isinstance(o, str) else o) if isinstance(j, dict) else j for rel, j in out.items()}
 
 

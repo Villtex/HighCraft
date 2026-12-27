@@ -16,6 +16,7 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 | File | Makes |
 |---|---|
 | `gen_assets.py` | textures, models, blockstates; uses `tex_plants.py`, `tex_blocks.py`, `tex_lab.py`, `models3d.py`, `tex_items_hd.py` + `hd.py` (32x32 icons), `geo_machines.py` + `geo.py` |
+| `plants3d.py` | crop models, their textures and blockstates **of the Fabric version** (called by `convert_data.py`, lies over the converted ones) |
 | `gen_lang.py` | `en_us` |
 | `gen_data.py` | recipes, loot, tags, worldgen, advancements; calls `gen_structures.py` (village labs as NBT via `nbt.py`) |
 | `gen_addon.py` | Create add-on |
@@ -27,6 +28,20 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
   (the converter turns that into the 26.4 form).
 - Every uniform used in `drugs.fsh` must be listed in `gen_shaders()` (1.21.1 only).
 - New goods that carry quality belong into the item tag `quality_goods` (premium prices).
+
+## Plant models (`plants3d.py`, Fabric only)
+
+1.21.1 keeps the plants of `gen_assets.py`/`models3d.py`: its model format cannot do this (one axis, steps of 22.5 degrees).
+
+- Look at it without the game (2 s): `python3 tools/plants3d.py preview <folder> [cannabis|tobacco|poppy|coca|mushroom ..]` writes the
+  textures, all stages, a close-up of the last one, and prints the number of faces. In the game: `-Pscene=plants`.
+- Building blocks of `Plant`: `leaf` (bent in parts **or** folded along the midrib, both together gape at the corners), `limb`/`path` (stems),
+  `block`, `round` (eight-sided, four boxes with two sides each), `card` (crossed pictures), `sheet` (one flat piece, tip = top of the texture).
+- Leaves stand at the golden angle (`GOLDEN`), `Plant(seed)` makes every run the same.
+- Stems start at y -1: farmland is one pixel lower than a block. The tall cannabis needs its stem at 8/8 where the halves meet, because each half
+  is turned on its own by the blockstate.
+- At most about 400 faces per block, a plantation draws hundreds of them. Few faces: sheets instead of boxes, no hidden sides.
+- The wild plants and the grow tent (scaled to 0.66) draw the same models. The item of the wild poppy uses the texture `block/poppy_petal`.
 
 ## GeckoLib machine models (`geo_machines.py`)
 

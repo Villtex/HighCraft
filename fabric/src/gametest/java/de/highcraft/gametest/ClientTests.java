@@ -50,6 +50,7 @@ public class ClientTests implements FabricClientGameTest {
                     + "head:{id:\"highcraft:gas_mask\"},chest:{id:\"highcraft:hazmat_suit\"},legs:{id:\"highcraft:hazmat_pants\"},feet:{id:\"highcraft:hazmat_boots\"}}}",
                     "item replace entity @a weapon.mainhand with highcraft:joint");
             scene(context, game, "crops", crops());
+            plants(context, game);
             MachineScenes.run(context, game);
             EffectScenes.run(context, game);
             if (wanted("mods_jei") && FabricLoader.getInstance().isModLoaded("jei")) JeiScenes.run(context, game);
@@ -95,6 +96,30 @@ public class ClientTests implements FabricClientGameTest {
         c.add("execute as @a run highcraft addiction @s cannabis 40");
         c.add("execute as @a run highcraft status");
         return c.toArray(String[]::new);
+    }
+
+    /** Close-ups of the plant models: all stages of a crop from the front, and a small field of ripe ones. */
+    private static void plants(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (!wanted("plants")) return;
+        String[] crops = {"cannabis_crop", "tobacco_crop", "poppy_crop", "coca_bush", "magic_mushroom"};
+        int[] ages = {8, 8, 8, 5, 3};
+        for (int i = 0; i < crops.length; i++) {
+            int z = 40 + i * 20, max = ages[i] - 1;
+            List<String> row = new ArrayList<>(List.of("time set 6000", "fill 0 -61 " + z + " 16 -61 " + (z + 6) + (i == 4 ? " mycelium" : " farmland[moisture=7]")));
+            for (int age = 0; age <= max; age++) plant(row, crops[i], 4 + max - age, z, age);
+            row.add("tp @a " + (4.5 + max / 2.0) + " -60.4 " + (z - ages[i] * 0.42) + " 0 " + (i == 0 ? 8 : 20));
+            scene(context, game, "plants_" + crops[i], row.toArray(String[]::new));
+            List<String> field = new ArrayList<>();
+            for (int x = 0; x <= 16; x++) for (int dz = 0; dz <= 6; dz++) plant(field, crops[i], x, z + dz, max);
+            field.add("tp @a 8.5 -59.2 " + (z - 1.8) + " 0 28");
+            scene(context, game, "plants_" + crops[i] + "_field", field.toArray(String[]::new));
+        }
+    }
+
+    private static void plant(List<String> commands, String crop, int x, int z, int age) {
+        boolean tall = crop.equals("cannabis_crop") && age >= 4;
+        if (tall) commands.add("setblock " + x + " -59 " + z + " highcraft:" + crop + "[age=" + age + ",half=upper] strict");
+        commands.add("setblock " + x + " -60 " + z + " highcraft:" + crop + "[age=" + age + "]" + (tall ? " strict" : ""));
     }
 
     /** A group name ("geo") is wanted for a single scene of it ("geo_press_a"), and the other way round. */
