@@ -1,6 +1,7 @@
 package de.highcraft.block;
 
 import com.mojang.serialization.MapCodec;
+import de.highcraft.geo.GeoMachine;
 import de.highcraft.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -19,8 +20,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.joml.Vector3f;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
  * Grow lamp (full-spectrum LED). Emits light level 15 and speeds up crops in a
@@ -28,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class GrowLampBlock extends BaseEntityBlock {
     public static final MapCodec<GrowLampBlock> CODEC = simpleCodec(GrowLampBlock::new);
-    private static final VoxelShape SHAPE = Shapes.or(Block.box(1, 12, 1, 15, 14, 15), Block.box(7, 14, 7, 9, 16, 9));
+    private static final VoxelShape SHAPE = Shapes.or(Block.box(1, 11.5, 1, 15, 14, 15), Block.box(5, 14, 6, 11, 16, 10));
 
     public GrowLampBlock(Properties properties) {
         super(properties);
@@ -41,7 +45,7 @@ public class GrowLampBlock extends BaseEntityBlock {
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) { return SHAPE; }
 
     @Override
-    protected RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
+    protected RenderShape getRenderShape(BlockState state) { return RenderShape.ENTITYBLOCK_ANIMATED; }
 
     @Nullable
     @Override
@@ -63,10 +67,22 @@ public class GrowLampBlock extends BaseEntityBlock {
         }
     }
 
-    public static class GrowLampBlockEntity extends BlockEntity {
+    public static class GrowLampBlockEntity extends BlockEntity implements GeoMachine {
+        private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+
         public GrowLampBlockEntity(BlockPos pos, BlockState state) {
             super(ModBlockEntities.GROW_LAMP.get(), pos, state);
         }
+
+        @Override
+        public boolean isRunning() { return true; }
+
+        /** Nothing moves. */
+        @Override
+        public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {}
+
+        @Override
+        public AnimatableInstanceCache getAnimatableInstanceCache() { return geoCache; }
 
         public void serverTick(ServerLevel level) {
             if (level.getGameTime() % 20 != (worldPosition.asLong() & 15)) return;

@@ -5,6 +5,7 @@ import de.highcraft.block.GrowLampBlock;
 import de.highcraft.block.MachineType;
 import de.highcraft.block.entity.DryingRackBlockEntity;
 import de.highcraft.block.entity.GrowTentBlockEntity;
+import de.highcraft.block.entity.LabDeviceBlockEntity;
 import de.highcraft.block.entity.ProcessingMachineBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -52,6 +53,11 @@ public final class ModBlockEntities {
                 }).build(null));
         return self[0];
     }
+
+    /** Exhaust fan and fume hood (animated model only). */
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LabDeviceBlockEntity>> LAB_DEVICE = BLOCK_ENTITIES.register("lab_device",
+            () -> BlockEntityType.Builder.of(LabDeviceBlockEntity::new, ModBlocks.EXHAUST_FAN.get(), ModBlocks.FUME_HOOD.get()).build(null));
 
     private ModBlockEntities() {}
 }

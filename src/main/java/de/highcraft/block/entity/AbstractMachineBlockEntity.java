@@ -2,6 +2,7 @@ package de.highcraft.block.entity;
 
 import de.highcraft.block.MachineBlock;
 import de.highcraft.block.MachineType;
+import de.highcraft.geo.GeoMachine;
 import de.highcraft.menu.MachineMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -23,11 +24,15 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
  * Shared base of all GUI machines: inventory, energy (FE), progress, ContainerData, saving.
  */
-public abstract class AbstractMachineBlockEntity extends BlockEntity implements MenuProvider {
+public abstract class AbstractMachineBlockEntity extends BlockEntity implements MenuProvider, GeoMachine {
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+    private final Smoother smoother = new Smoother();
     protected final MachineType machine;
     protected final ItemStackHandler inventory;
     protected final MachineEnergyStorage energy;
@@ -75,6 +80,15 @@ public abstract class AbstractMachineBlockEntity extends BlockEntity implements 
     }
 
     public MachineType machine() { return machine; }
+
+    @Override
+    public boolean isRunning() {
+        return smoother.update(this, getBlockState().hasProperty(MachineBlock.LIT) && getBlockState().getValue(MachineBlock.LIT));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() { return geoCache; }
+
     public ItemStackHandler inventory() { return inventory; }
     public IItemHandler automationHandler() { return automation; }
     public IEnergyStorage energyStorage() { return energy; }

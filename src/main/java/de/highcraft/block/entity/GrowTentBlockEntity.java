@@ -1,6 +1,8 @@
 package de.highcraft.block.entity;
 
 import de.highcraft.block.CropQuality;
+import de.highcraft.block.GrowTentBlock;
+import de.highcraft.block.MachineBlock;
 import de.highcraft.block.MachineType;
 import de.highcraft.drug.Quality;
 import de.highcraft.recipe.GrowingRecipe;
@@ -102,10 +104,10 @@ public class GrowTentBlockEntity extends AbstractMachineBlockEntity {
         if (level == null) return LIGHT_NONE;
         if (energy.getEnergyStored() >= ENERGY_PER_TICK) return LIGHT_POWER;
         if (level instanceof ServerLevel sl && level.getGameTime() % 40 == 0) {
-            cachedLamp = CropQuality.hasGrowLampNearby(sl, worldPosition.below(2));
+            cachedLamp = CropQuality.hasGrowLampNearby(sl, worldPosition.below(GrowTentBlock.hasUpper(level, worldPosition) ? 1 : 2));
         }
         if (cachedLamp) return LIGHT_LAMP;
-        if (level.isDay() && level.canSeeSky(worldPosition.above())) return LIGHT_SUN;
+        if (level.isDay() && level.canSeeSky(worldPosition.above(GrowTentBlock.hasUpper(level, worldPosition) ? 2 : 1))) return LIGHT_SUN;
         return LIGHT_NONE;
     }
 
@@ -114,6 +116,11 @@ public class GrowTentBlockEntity extends AbstractMachineBlockEntity {
     @Override
     public void serverTick() {
         if (level == null) return;
+        // Tents from before 1.3.0 are one block tall: add the upper half once there is room
+        if (level.getGameTime() % 20 == 0 && !GrowTentBlock.hasUpper(level, worldPosition) && level.isEmptyBlock(worldPosition.above())
+                && worldPosition.getY() + 1 < level.getMaxBuildHeight()) {
+            GrowTentBlock.placeUpper(level, worldPosition, getBlockState());
+        }
         // Water bucket -> tank
         ItemStack bucket = inventory.getStackInSlot(SLOT_WATER);
         if (bucket.is(Items.WATER_BUCKET) && water + 1000 <= MachineType.WATER_CAPACITY) {
@@ -162,6 +169,15 @@ public class GrowTentBlockEntity extends AbstractMachineBlockEntity {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
         setLit(canRun && lightState == LIGHT_POWER);
+    }
+
+    /** The upper half shines as well - the lamp hangs up there. */
+    @Override
+    protected void setLit(boolean lit) {
+        super.setLit(lit);
+        if (level == null || !GrowTentBlock.hasUpper(level, worldPosition)) return;
+        BlockState upper = level.getBlockState(worldPosition.above());
+        if (upper.getValue(MachineBlock.LIT) != lit) level.setBlock(worldPosition.above(), upper.setValue(MachineBlock.LIT, lit), 3);
     }
 
     private boolean hasOutputSpace(GrowingRecipe recipe) {

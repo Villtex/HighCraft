@@ -2,6 +2,7 @@ package de.highcraft.registry;
 
 import de.highcraft.HighCraft;
 import de.highcraft.drug.DrugDoses;
+import de.highcraft.geo.GeoBlockItem;
 import de.highcraft.item.*;
 import de.highcraft.item.DrugItem.Style;
 import net.minecraft.world.food.FoodProperties;
@@ -10,6 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemNameBlockItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -140,24 +142,29 @@ public final class ModItems {
             net.minecraft.world.item.ArmorItem.Type.BOOTS, p().durability(net.minecraft.world.item.ArmorItem.Type.BOOTS.getDurability(12)), "hazmat_boots"));
 
     // ---------------- Block items ----------------
+    /** Machines: the item shows the GeckoLib model. */
+    private static DeferredItem<GeoBlockItem> geo(DeferredBlock<?> block) {
+        return ITEMS.registerItem(block.getId().getPath(), p -> new GeoBlockItem(block.get(), p));
+    }
+
     public static final DeferredItem<BlockItem> DRYING_RACK = ITEMS.registerSimpleBlockItem(ModBlocks.DRYING_RACK);
-    public static final DeferredItem<BlockItem> GRINDER = ITEMS.registerSimpleBlockItem(ModBlocks.GRINDER);
-    public static final DeferredItem<BlockItem> EXTRACTOR = ITEMS.registerSimpleBlockItem(ModBlocks.EXTRACTOR);
-    public static final DeferredItem<BlockItem> LAB_STATION = ITEMS.registerSimpleBlockItem(ModBlocks.LAB_STATION);
-    public static final DeferredItem<BlockItem> PRESS = ITEMS.registerSimpleBlockItem(ModBlocks.PRESS);
-    public static final DeferredItem<BlockItem> GROW_TENT = ITEMS.registerSimpleBlockItem(ModBlocks.GROW_TENT);
-    public static final DeferredItem<BlockItem> GROW_LAMP = ITEMS.registerSimpleBlockItem(ModBlocks.GROW_LAMP);
+    public static final DeferredItem<GeoBlockItem> GRINDER = geo(ModBlocks.GRINDER);
+    public static final DeferredItem<GeoBlockItem> EXTRACTOR = geo(ModBlocks.EXTRACTOR);
+    public static final DeferredItem<GeoBlockItem> LAB_STATION = geo(ModBlocks.LAB_STATION);
+    public static final DeferredItem<GeoBlockItem> PRESS = geo(ModBlocks.PRESS);
+    public static final DeferredItem<GeoBlockItem> GROW_TENT = geo(ModBlocks.GROW_TENT);
+    public static final DeferredItem<GeoBlockItem> GROW_LAMP = geo(ModBlocks.GROW_LAMP);
     public static final DeferredItem<BlockItem> BONG = ITEMS.registerSimpleBlockItem(ModBlocks.BONG);
     public static final DeferredItem<BlockItem> PRECISION_SCALE = ITEMS.registerSimpleBlockItem(ModBlocks.PRECISION_SCALE);
     public static final DeferredItem<BlockItem> WILD_CANNABIS = ITEMS.registerSimpleBlockItem(ModBlocks.WILD_CANNABIS);
     public static final DeferredItem<BlockItem> WILD_TOBACCO = ITEMS.registerSimpleBlockItem(ModBlocks.WILD_TOBACCO);
     public static final DeferredItem<BlockItem> WILD_COCA = ITEMS.registerSimpleBlockItem(ModBlocks.WILD_COCA);
     public static final DeferredItem<BlockItem> WILD_POPPY = ITEMS.registerSimpleBlockItem(ModBlocks.WILD_POPPY);
-    public static final DeferredItem<BlockItem> CHEMICAL_REACTOR = ITEMS.registerSimpleBlockItem(ModBlocks.CHEMICAL_REACTOR);
-    public static final DeferredItem<BlockItem> CRYSTALLIZER = ITEMS.registerSimpleBlockItem(ModBlocks.CRYSTALLIZER);
-    public static final DeferredItem<BlockItem> PILL_PRESS = ITEMS.registerSimpleBlockItem(ModBlocks.PILL_PRESS);
-    public static final DeferredItem<BlockItem> FUME_HOOD = ITEMS.registerSimpleBlockItem(ModBlocks.FUME_HOOD);
-    public static final DeferredItem<BlockItem> EXHAUST_FAN = ITEMS.registerSimpleBlockItem(ModBlocks.EXHAUST_FAN);
+    public static final DeferredItem<GeoBlockItem> CHEMICAL_REACTOR = geo(ModBlocks.CHEMICAL_REACTOR);
+    public static final DeferredItem<GeoBlockItem> CRYSTALLIZER = geo(ModBlocks.CRYSTALLIZER);
+    public static final DeferredItem<GeoBlockItem> PILL_PRESS = geo(ModBlocks.PILL_PRESS);
+    public static final DeferredItem<GeoBlockItem> FUME_HOOD = geo(ModBlocks.FUME_HOOD);
+    public static final DeferredItem<GeoBlockItem> EXHAUST_FAN = geo(ModBlocks.EXHAUST_FAN);
     public static final DeferredItem<BlockItem> LAB_TILES = ITEMS.registerSimpleBlockItem(ModBlocks.LAB_TILES);
     public static final DeferredItem<BlockItem> LAB_TILE_SLAB = ITEMS.registerSimpleBlockItem(ModBlocks.LAB_TILE_SLAB);
     public static final DeferredItem<BlockItem> LAB_TILE_STAIRS = ITEMS.registerSimpleBlockItem(ModBlocks.LAB_TILE_STAIRS);

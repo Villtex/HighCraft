@@ -190,6 +190,7 @@ public class DevTest {
         if ("iris".equals(System.getProperty("highcraft.devtest.only"))) { irisTest(); return; }
         if ("create".equals(System.getProperty("highcraft.devtest.only"))) { createTest(); return; }
         if ("lab".equals(System.getProperty("highcraft.devtest.only"))) { labTest(); return; }
+        if ("geo".equals(System.getProperty("highcraft.devtest.only"))) { geoTest(); return; }
         step(140, mc -> tp(mc, 7.5, Y + 6.5, -7.0, 0f, 32f));
         waitUntil(mc -> mc.player.getY() > Y + 2);
         step(60, mc -> {});
@@ -208,6 +209,8 @@ public class DevTest {
         step(20, mc -> shot(mc, "07_machines"));
         step(40, mc -> tp(mc, 5.5, Y + 2.2, 13.8, 0f, 22f));
         step(20, mc -> shot(mc, "08_machines_close"));
+        step(1, mc -> HighCraft.LOGGER.info("[DevTest] sky light at the grinders (15 = bright): {} {}",
+                mc.level.getBrightness(net.minecraft.world.level.LightLayer.SKY, new BlockPos(2, Y + 1, 16)), mc.level.getBrightness(net.minecraft.world.level.LightLayer.SKY, new BlockPos(2, Y + 1, 19))));
         step(40, mc -> tp(mc, 11.5, Y + 2.2, 13.8, 0f, 22f));
         step(20, mc -> shot(mc, "09_tent_bong_scale"));
         step(40, mc -> tp(mc, 20.0, Y + 2.0, 13.0, 0f, 10f));
@@ -362,6 +365,169 @@ public class DevTest {
         });
     }
 
+
+    // ------------------------------------------------------------------ GeckoLib machine models
+    private static final String[] GEO = {"grinder", "extractor", "lab_station", "press", "grow_tent", "chemical_reactor", "crystallizer", "pill_press",
+            "fume_hood", "exhaust_fan"};
+
+    private static BlockPos geoPos(int i) { return new BlockPos(2 + i * 3, Y + 1, 34); }
+
+    /** Fills a machine so that it really runs (the lit state can't be faked, the server resets it). */
+    private static void geoFill(MinecraftServer server) {
+        var coal = st(net.minecraft.world.item.Items.COAL, 64);
+        var sugar = net.minecraft.world.item.Items.SUGAR;
+        fill(server, geoPos(0), st(ModItems.DRIED_CANNABIS_BUD.get(), 64), coal.copy());
+        fill(server, geoPos(1), st(ModItems.DRIED_CANNABIS_BUD.get(), 64), st(ModItems.SOLVENT.get(), 16), coal.copy());
+        fill(server, geoPos(2), st(ModItems.COCA_PASTE.get(), 64), st(ModItems.REAGENT.get(), 16), st(ModItems.SOLVENT.get(), 16), coal.copy());
+        fill(server, geoPos(3), st(ModItems.CANNABIS_RESIN.get(), 64), coal.copy());
+        fill(server, geoPos(4), st(ModItems.CANNABIS_SEEDS.get(), 16), ItemStack.EMPTY, st(net.minecraft.world.item.Items.WATER_BUCKET, 1));
+        for (int i = 0; i < 50; i++) machineAt(server, geoPos(4)).energyStorage().receiveEnergy(400, false);
+        fill(server, geoPos(5), st(ModItems.PRECURSOR.get(), 64), st(ModItems.CATALYST.get(), 64), st(ModItems.SOLVENT.get(), 16), coal.copy());
+        fill(server, geoPos(6), st(ModItems.METH_BATCH.get(), 16), st(net.minecraft.world.item.Items.BLUE_ICE, 16));
+        fill(server, geoPos(7), st(ModItems.MDMA_POWDER.get(), 64), st(sugar, 64), st(net.minecraft.world.item.Items.PINK_DYE, 64), coal.copy());
+    }
+
+    /** All GeckoLib models: running from two sides, idle, at night, as items. */
+    private void geoTest() {
+        step(5, mc -> cmd(mc, "effect clear Dev"));
+        waitUntil(mc -> !de.highcraft.client.DrugVisuals.anyActive());
+        step(20, mc -> {
+            cmd(mc, "kill @e[type=item]");
+            cmd(mc, "fill -2 " + Y + " 30 34 " + Y + " 46 highcraft:lab_tiles");
+            for (int i = 0; i < GEO.length; i++) {
+                BlockPos p = geoPos(i);
+                cmd(mc, setb(p.getX(), p.getY(), p.getZ(), "highcraft:" + GEO[i] + "[facing=north]"));
+                cmd(mc, setb(p.getX(), p.getY(), p.getZ() + 5, "highcraft:" + GEO[i] + "[facing=" + (i % 2 == 0 ? "west" : "south") + "]"));
+            }
+            cmd(mc, "fill 28 " + (Y + 1) + " 35 30 " + (Y + 3) + " 35 minecraft:smooth_quartz");
+            cmd(mc, setb(14, Y + 4, 34, "highcraft:grow_lamp"));
+            mc.getSingleplayerServer().execute(() -> geoFill(mc.getSingleplayerServer()));
+            mc.options.hideGui = true;
+        });
+        step(100, mc -> cmd(mc, "tick rate 20"));
+        step(60, mc -> tp(mc, 9, Y + 3.2, 29.0, 0f, 28f));
+        step(10, mc -> shot(mc, "70_geo_row_left"));
+        step(60, mc -> tp(mc, 23, Y + 3.2, 29.0, 0f, 28f));
+        step(10, mc -> shot(mc, "71_geo_row_right"));
+        for (int i = 0; i < GEO.length; i++) {
+            final int k = i;
+            step(30, mc -> tp(mc, geoPos(k).getX() + 1.7, Y + 1 + (k == 4 ? 0.3 : 0), 32.3, 30f, k == 4 ? 14f : 27f));
+            step(10, mc -> shot(mc, "72_geo_" + GEO[k] + "_a"));
+            step(30, mc -> tp(mc, geoPos(k).getX() - 0.7, Y + 1 + (k == 4 ? 0.3 : 0), 32.3, -30f, k == 4 ? 14f : 27f));
+            step(6, mc -> shot(mc, "72_geo_" + GEO[k] + "_b"));
+        }
+        // animation in steps
+        step(30, mc -> tp(mc, geoPos(3).getX() + 0.5, Y + 0.4, 32.2, 0f, 22f));
+        for (int i = 0; i < 4; i++) { final int k = i; step(16, mc -> shot(mc, "73_press_" + k)); }
+        // idle machines from behind / the side, lamp from below
+        step(60, mc -> tp(mc, 9, Y + 3.0, 43.6, 180f, 26f));
+        step(10, mc -> shot(mc, "74_geo_idle"));
+        step(60, mc -> tp(mc, 13, Y + 0.6, 32.8, -40f, -45f));
+        step(10, mc -> shot(mc, "75_geo_lamp"));
+        // night
+        step(10, mc -> { cmd(mc, "time set 18000"); tp(mc, 13, Y + 3.0, 29.2, 0f, 28f); });
+        step(60, mc -> {});
+        step(10, mc -> shot(mc, "76_geo_night"));
+        step(10, mc -> cmd(mc, "time set 6000"));
+        // items: creative tab, first and third person
+        step(10, mc -> { mc.options.hideGui = false; cmd(mc, "item replace entity Dev weapon.mainhand with highcraft:chemical_reactor");
+            for (int i = 1; i < 9; i++) cmd(mc, "item replace entity Dev hotbar." + i + " with highcraft:" + GEO[i]); });
+        step(40, mc -> shot(mc, "77_geo_hand"));
+        step(10, mc -> mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true)));
+        step(10, mc -> {
+            if (mc.screen instanceof CreativeModeInventoryScreen cs) {
+                try {
+                    var m = CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", net.minecraft.world.item.CreativeModeTab.class);
+                    m.setAccessible(true);
+                    m.invoke(cs, ModCreativeTabs.MAIN.get());
+                    cs.mouseScrolled(640, 360, 0, -4);
+                } catch (Exception e) { HighCraft.LOGGER.error("selectTab", e); }
+            }
+        });
+        step(30, mc -> shot(mc, "78_geo_items"));
+        step(5, mc -> mc.setScreen(null));
+        tentTest();
+        // chunks saved by 1.2.0 have fans and hoods without a block entity
+        step(10, mc -> mc.getSingleplayerServer().execute(() -> {
+            ServerLevel lvl = mc.getSingleplayerServer().overworld();
+            var chunk = lvl.getChunkAt(geoPos(9));
+            chunk.removeBlockEntity(geoPos(9));
+            boolean before = chunk.getBlockEntities().containsKey(geoPos(9));
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.level.ChunkEvent.Load(chunk, false));
+            HighCraft.LOGGER.info("[DevTest] old chunk upgrade: fan block entity before={} after={}", before, chunk.getBlockEntities().containsKey(geoPos(9)));
+            for (int i = 0; i < 8; i++) HighCraft.LOGGER.info("[DevTest] {} lit={} out={}", GEO[i],
+                    lvl.getBlockState(geoPos(i)).getValue(de.highcraft.block.MachineBlock.LIT), outputs(mc.getSingleplayerServer(), geoPos(i)));
+        }));
+        step(20, mc -> {});
+        step(20, mc -> { HighCraft.LOGGER.info("[DevTest] done"); mc.stop(); });
+    }
+
+    private static final BlockPos TENT = new BlockPos(4, Y + 1, 37);
+
+    private static void tentLog(MinecraftServer server, String what, BlockPos pos) {
+        ServerLevel lvl = server.overworld();
+        long drops = lvl.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(3),
+                e -> e.getItem().is(ModItems.GROW_TENT.get())).stream().mapToInt(e -> e.getItem().getCount()).sum();
+        HighCraft.LOGGER.info("[DevTest] tent {}: lower={} upper={} entity={} drops={}", what, lvl.getBlockState(pos).is(ModBlocks.GROW_TENT.get()),
+                de.highcraft.block.GrowTentBlock.hasUpper(lvl, pos), lvl.getBlockEntity(pos) != null, drops);
+    }
+
+    private static net.minecraft.world.InteractionResult placeTent(MinecraftServer server) {
+        var player = server.getPlayerList().getPlayers().get(0);
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atBottomCenterOf(TENT), Direction.UP, TENT.below(), false);
+        return new ItemStack(ModItems.GROW_TENT.get()).useOn(new net.minecraft.world.item.context.UseOnContext(server.overworld(), player,
+                net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(ModItems.GROW_TENT.get()), hit));
+    }
+
+    /** Two-block grow tent: placing, connections of the upper half, breaking, tents without room above. */
+    private void tentTest() {
+        step(20, mc -> { cmd(mc, "fill 1 " + (Y + 1) + " 36 7 " + (Y + 5) + " 38 minecraft:air"); cmd(mc, "gamemode survival Dev"); tp(mc, 6.5, Y + 1, 37.5, 90f, 0f); });
+        step(10, mc -> mc.getSingleplayerServer().execute(() -> {
+            MinecraftServer server = mc.getSingleplayerServer();
+            HighCraft.LOGGER.info("[DevTest] tent place -> {}", placeTent(server));
+            tentLog(server, "placed", TENT);
+            ServerLevel lvl = server.overworld();
+            var items = net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK;
+            var fe = net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK;
+            HighCraft.LOGGER.info("[DevTest] tent upper half: items shared={} energy shared={}",
+                    lvl.getCapability(items, TENT.above(), Direction.UP) != null && lvl.getCapability(items, TENT.above(), Direction.UP) == lvl.getCapability(items, TENT, Direction.UP),
+                    lvl.getCapability(fe, TENT.above(), Direction.UP) != null && lvl.getCapability(fe, TENT.above(), Direction.UP) == lvl.getCapability(fe, TENT, Direction.UP));
+            server.getPlayerList().getPlayers().get(0).gameMode.destroyBlock(TENT.above());
+            tentLog(server, "top broken (survival, expect 1 drop)", TENT);
+            cmd(mc, "kill @e[type=item]");
+        }));
+        step(10, mc -> mc.getSingleplayerServer().execute(() -> {
+            MinecraftServer server = mc.getSingleplayerServer();
+            placeTent(server);
+            server.getPlayerList().getPlayers().get(0).gameMode.destroyBlock(TENT);
+            tentLog(server, "bottom broken (survival, expect 1 drop)", TENT);
+            HighCraft.LOGGER.info("[DevTest] tent leftover top={}", server.overworld().getBlockState(TENT.above()));
+            cmd(mc, "kill @e[type=item]");
+            cmd(mc, "gamemode creative Dev");
+        }));
+        step(10, mc -> mc.getSingleplayerServer().execute(() -> {
+            MinecraftServer server = mc.getSingleplayerServer();
+            placeTent(server);
+            server.getPlayerList().getPlayers().get(0).gameMode.destroyBlock(TENT.above());
+            tentLog(server, "top broken (creative, expect 0 drops)", TENT);
+            server.overworld().setBlockAndUpdate(TENT.above(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            HighCraft.LOGGER.info("[DevTest] tent place with stone above -> {}", placeTent(server));
+            server.overworld().setBlockAndUpdate(TENT, ModBlocks.GROW_TENT.get().defaultBlockState()); // like a tent from 1.2.0
+        }));
+        step(40, mc -> {});
+        step(10, mc -> { tp(mc, 4.5, Y + 1.2, 34.9, 0f, 20f); });
+        step(20, mc -> { shot(mc, "79_tent_no_room"); mc.getSingleplayerServer().execute(() -> {
+            tentLog(mc.getSingleplayerServer(), "old tent, stone above", TENT);
+            mc.getSingleplayerServer().overworld().removeBlock(TENT.above(), false);
+        }); });
+        step(40, mc -> {});
+        step(10, mc -> mc.getSingleplayerServer().execute(() -> {
+            tentLog(mc.getSingleplayerServer(), "old tent, stone removed", TENT);
+            mc.getSingleplayerServer().overworld().explode(null, TENT.getX() + 0.5, TENT.getY() + 2.2, TENT.getZ() + 0.5, 1.5f, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+            tentLog(mc.getSingleplayerServer(), "blown up", TENT);
+            HighCraft.LOGGER.info("[DevTest] tent leftover top={}", mc.getSingleplayerServer().overworld().getBlockState(TENT.above()));
+        }));
+    }
 
     // ------------------------------------------------------------------ drug lab test
     private static final BlockPos REACTOR_A = new BlockPos(22, Y + 1, 14), REACTOR_B = new BlockPos(22, Y + 1, 20),

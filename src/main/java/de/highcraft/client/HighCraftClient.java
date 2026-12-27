@@ -1,10 +1,12 @@
 package de.highcraft.client;
 
 import de.highcraft.HighCraft;
+import de.highcraft.client.geo.GeoMachineRenderer;
 import de.highcraft.client.particle.SmokePuffParticle;
 import de.highcraft.client.particle.TripSparkleParticle;
 import de.highcraft.client.render.DryingRackRenderer;
 import de.highcraft.client.render.GrowTentRenderer;
+import de.highcraft.client.render.LabDeviceRenderer;
 import de.highcraft.client.screen.MachineScreen;
 import de.highcraft.registry.ModBlockEntities;
 import de.highcraft.registry.ModMenus;
@@ -21,6 +23,8 @@ import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+
+import java.util.List;
 
 /** Client entry point (only loaded on the physical client). */
 @Mod(value = HighCraft.MODID, dist = Dist.CLIENT)
@@ -48,6 +52,13 @@ public class HighCraftClient {
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.DRYING_RACK.get(), DryingRackRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.GROW_TENT.get(), GrowTentRenderer::new);
+        // GeckoLib models (tools/geo_machines.py), named like the block
+        for (var type : List.of(ModBlockEntities.GRINDER, ModBlockEntities.EXTRACTOR, ModBlockEntities.LAB_STATION, ModBlockEntities.PRESS,
+                ModBlockEntities.CHEMICAL_REACTOR, ModBlockEntities.CRYSTALLIZER, ModBlockEntities.PILL_PRESS)) {
+            event.registerBlockEntityRenderer(type.get(), ctx -> new GeoMachineRenderer<>(type.getId().getPath()));
+        }
+        event.registerBlockEntityRenderer(ModBlockEntities.GROW_LAMP.get(), ctx -> new GeoMachineRenderer<>("grow_lamp"));
+        event.registerBlockEntityRenderer(ModBlockEntities.LAB_DEVICE.get(), LabDeviceRenderer::new);
     }
 
     private static void onRegisterParticles(RegisterParticleProvidersEvent event) {

@@ -1,6 +1,7 @@
 package de.highcraft.registry;
 
-import de.highcraft.block.entity.AbstractMachineBlockEntity;
+import de.highcraft.block.GrowTentBlock;
+import de.highcraft.block.entity.GrowTentBlockEntity;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
@@ -16,8 +17,15 @@ public final class ModCapabilities {
             event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, type, (be, side) -> be.automationHandler());
             event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, type, (be, side) -> be.energyStorage());
         }
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.GROW_TENT.get(), (be, side) -> be.automationHandler());
-        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.GROW_TENT.get(), AbstractMachineBlockEntity::energyStorageFor);
+        // Grow tent: both halves lead to the block entity of the lower one
+        event.registerBlock(Capabilities.ItemHandler.BLOCK, (level, pos, state, be, side) -> {
+            GrowTentBlockEntity tent = GrowTentBlock.tentAt(level, pos, state);
+            return tent == null ? null : tent.automationHandler();
+        }, ModBlocks.GROW_TENT.get());
+        event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, be, side) -> {
+            GrowTentBlockEntity tent = GrowTentBlock.tentAt(level, pos, state);
+            return tent == null ? null : tent.energyStorageFor(side);
+        }, ModBlocks.GROW_TENT.get());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.DRYING_RACK.get(), (be, side) -> be.automationHandler());
     }
 }

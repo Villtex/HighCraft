@@ -24,6 +24,11 @@ repositories {
         url = 'https://api.modrinth.com/maven'
         content { includeGroup 'maven.modrinth' }
     }
+    maven {
+        name = 'GeckoLib'
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content { includeGroup 'software.bernie.geckolib' }
+    }
 }
 
 sourceSets {
@@ -97,9 +102,14 @@ configurations {
     // The test run should load the same runtime mods (JEI, optionally Sodium) as the normal client
     devtestRuntimeOnly.extendsFrom(runtimeOnly)
     addonRuntimeOnly.extendsFrom(runtimeOnly)
+    // GeckoLib (required library)
+    devtestImplementation.extendsFrom(implementation)
+    addonImplementation.extendsFrom(implementation)
 }
 
 dependencies {
+    implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+
     devtestCompileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     // JEI: only the API at compile time, the full mod at (dev) runtime
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
@@ -133,7 +143,8 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
             mod_version            : mod_version,
             mod_authors            : mod_authors,
             mod_description        : mod_description,
-            jei_version            : jei_version
+            jei_version            : jei_version,
+            geckolib_version_range : geckolib_version_range
     ]
     inputs.properties replaceProperties
     expand replaceProperties

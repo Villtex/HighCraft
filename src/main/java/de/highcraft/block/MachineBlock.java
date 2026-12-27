@@ -7,6 +7,7 @@ import de.highcraft.block.entity.ProcessingMachineBlockEntity;
 import de.highcraft.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -31,6 +32,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -51,13 +53,14 @@ public class MachineBlock extends BaseEntityBlock {
         this.machine = machine;
         this.codec = simpleCodec(p -> new MachineBlock(p, machine));
         this.shape = switch (machine) {
-            case LAB -> Shapes.or(Block.box(0, 0, 0, 16, 12, 16), Block.box(1, 12, 1, 15, 16, 15));
-            case EXTRACTOR -> Shapes.or(Block.box(1, 0, 1, 15, 4, 15), Block.box(2, 4, 2, 14, 16, 14));
-            case PRESS -> Shapes.or(Block.box(0, 0, 0, 16, 5, 16), Block.box(1, 5, 1, 15, 16, 15));
-            case REACTOR -> Shapes.or(Block.box(0, 0, 0, 16, 6, 16), Block.box(2, 6, 2, 14, 15, 14));
-            case CRYSTALLIZER -> Shapes.or(Block.box(0, 0, 0, 16, 9, 16), Block.box(1, 9, 1, 15, 12, 15));
-            case PILL_PRESS -> Shapes.or(Block.box(1, 0, 1, 15, 6, 15), Block.box(3, 6, 3, 13, 16, 13));
-            default -> Shapes.block();
+            case GRINDER -> Shapes.or(Block.box(0.5, 0, 0.5, 15.5, 7, 15.5), Block.box(2, 7, 2.5, 14, 16, 14.5));
+            case EXTRACTOR -> Shapes.or(Block.box(1, 0, 1, 15, 5, 15), Block.box(2, 5, 2, 14, 15, 14));
+            case LAB -> Shapes.or(Block.box(0, 0, 0, 16, 10, 16), Block.box(1, 10, 1, 15, 16, 16));
+            case PRESS -> Shapes.or(Block.box(0.5, 0, 0.5, 15.5, 5, 15.5), Block.box(1, 5, 1, 15, 16, 15));
+            case REACTOR -> Shapes.or(Block.box(0.5, 0, 0.5, 15.5, 1.5, 15.5), Block.box(1.5, 1.5, 1.5, 14.5, 12, 14.5), Block.box(4, 12, 4, 12, 16, 12));
+            case CRYSTALLIZER -> Block.box(0.5, 0, 0.5, 15.5, 11, 15.5);
+            case PILL_PRESS -> Shapes.or(Block.box(1, 0, 1, 15, 14, 15), Block.box(5.5, 14, 5.5, 10.5, 16, 10.5));
+            case GROW_TENT -> Shapes.block();
         };
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
     }
@@ -94,7 +97,7 @@ public class MachineBlock extends BaseEntityBlock {
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
+        return RenderShape.ENTITYBLOCK_ANIMATED; // GeckoLib model, see client.geo
     }
 
     @Nullable
@@ -150,41 +153,54 @@ public class MachineBlock extends BaseEntityBlock {
         return 0;
     }
 
+    /** Position on the model (pixels, front = north) in the world. */
+    private static Vec3 onModel(BlockState state, BlockPos pos, double x, double y, double z) {
+        for (Direction d = Direction.NORTH; d != state.getValue(FACING); d = d.getClockWise()) {
+            double nx = 16 - z;
+            z = x;
+            x = nx;
+        }
+        return new Vec3(pos.getX() + x / 16, pos.getY() + y / 16, pos.getZ() + z / 16);
+    }
+
+    private static void particle(Level level, ParticleOptions type, Vec3 at, RandomSource random, double spread, double speedY) {
+        level.addParticle(type, at.x + random.nextGaussian() * spread, at.y, at.z + random.nextGaussian() * spread, 0, speedY, 0);
+    }
+
+    /** Smoke, steam and sounds - flames and bubbles are part of the animated models. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (!state.getValue(LIT)) return;
         double x = pos.getX() + 0.5, y = pos.getY(), z = pos.getZ() + 0.5;
         switch (machine) {
             case GRINDER -> {
-                if (random.nextInt(3) == 0) level.addParticle(ParticleTypes.WHITE_ASH, x + random.nextGaussian() * 0.2, y + 1.05, z + random.nextGaussian() * 0.2, 0, 0.02, 0);
+                if (random.nextInt(3) == 0) particle(level, ParticleTypes.WHITE_ASH, onModel(state, pos, 8, 4, 0), random, 0.12, 0.02);
                 if (random.nextInt(20) == 0) level.playLocalSound(x, y, z, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.25f, 0.8f + random.nextFloat() * 0.3f, false);
             }
             case EXTRACTOR -> {
-                level.addParticle(ParticleTypes.BUBBLE_POP, x + random.nextGaussian() * 0.12, y + 0.9, z + random.nextGaussian() * 0.12, 0, 0.03, 0);
+                if (random.nextInt(4) == 0) particle(level, ParticleTypes.WHITE_SMOKE, onModel(state, pos, 13, 9, 3), random, 0.01, 0.01);
                 if (random.nextInt(25) == 0) level.playLocalSound(x, y, z, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.3f, 1.2f, false);
             }
             case LAB -> {
-                level.addParticle(ParticleTypes.SMALL_FLAME, x + random.nextGaussian() * 0.05, y + 0.85, z + random.nextGaussian() * 0.05, 0, 0.005, 0);
-                if (random.nextInt(4) == 0) level.addParticle(ParticleTypes.WITCH, x + random.nextGaussian() * 0.2, y + 1.1, z + random.nextGaussian() * 0.2, 0, 0.05, 0);
+                if (random.nextInt(6) == 0) particle(level, ParticleTypes.WITCH, onModel(state, pos, 11.5, 17, 8.5), random, 0.04, 0.05);
                 if (random.nextInt(30) == 0) level.playLocalSound(x, y, z, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.4f, 0.7f, false);
             }
             case PRESS -> {
-                if (random.nextInt(4) == 0) level.addParticle(ParticleTypes.SMOKE, x + random.nextGaussian() * 0.15, y + 1.0, z + random.nextGaussian() * 0.15, 0, 0.02, 0);
+                if (random.nextInt(4) == 0) particle(level, ParticleTypes.SMOKE, onModel(state, pos, 8, 7, 8), random, 0.15, 0.02);
                 if (random.nextInt(30) == 0) level.playLocalSound(x, y, z, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.2f, 0.6f, false);
             }
             case REACTOR -> {
-                level.addParticle(ParticleTypes.BUBBLE_POP, x + random.nextGaussian() * 0.15, y + 0.95, z + random.nextGaussian() * 0.15, 0, 0.04, 0);
-                if (random.nextInt(3) == 0) level.addParticle(ParticleTypes.SMALL_FLAME, x + random.nextGaussian() * 0.2, y + 0.3, z + random.nextGaussian() * 0.2, 0, 0.005, 0);
-                if (random.nextInt(5) == 0) level.addParticle(ParticleTypes.WHITE_SMOKE, x, y + 1.1, z, 0, 0.04, 0);
+                if (random.nextInt(4) == 0) particle(level, ParticleTypes.WHITE_SMOKE, onModel(state, pos, 4, 15, 5), random, 0.01, 0.06);
+                if (random.nextInt(8) == 0) particle(level, ParticleTypes.SMALL_FLAME, onModel(state, pos, 8, 2.5, 2.8), random, 0.1, 0.003);
                 if (random.nextInt(25) == 0) level.playLocalSound(x, y, z, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.4f, 0.6f, false);
             }
             case CRYSTALLIZER -> {
-                if (random.nextInt(3) == 0) level.addParticle(ParticleTypes.SNOWFLAKE, x + random.nextGaussian() * 0.25, y + 0.8, z + random.nextGaussian() * 0.25, 0, 0.01, 0);
+                if (random.nextInt(3) == 0) particle(level, ParticleTypes.SNOWFLAKE, onModel(state, pos, 8, 11.5, 8), random, 0.25, 0.01);
                 if (random.nextInt(40) == 0) level.playLocalSound(x, y, z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.5f, 1.5f, false);
             }
             case PILL_PRESS -> {
                 if (random.nextInt(12) == 0) level.playLocalSound(x, y, z, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.15f, 1.6f, false);
-                if (random.nextInt(4) == 0) level.addParticle(ParticleTypes.WHITE_ASH, x + random.nextGaussian() * 0.2, y + 0.6, z + random.nextGaussian() * 0.2, 0, 0.02, 0);
+                if (random.nextInt(6) == 0) particle(level, ParticleTypes.WHITE_ASH, onModel(state, pos, 8, 17, 8), random, 0.1, 0.02);
             }
             case GROW_TENT -> {
                 if (random.nextInt(6) == 0) level.addParticle(ParticleTypes.HAPPY_VILLAGER, x + random.nextGaussian() * 0.25, y + 0.6, z + random.nextGaussian() * 0.25, 0, 0.02, 0);

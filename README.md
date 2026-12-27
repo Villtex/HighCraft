@@ -10,6 +10,7 @@ Supports JEI and is compatible with Sodium and Iris.
 | Minecraft | 1.21.1 |
 | NeoForge | 21.1.x (tested: 21.1.265) |
 | Java | 21 |
+| Required | **GeckoLib 4.7+** for NeoForge 1.21.1 (tested: 4.9.6) |
 | Optional | JEI 19.x, Sodium (tested: 0.6.13 and 0.8.x), Iris (tested: 1.8.12 + Complementary Reimagined r5.9.3) |
 | Add-on | **HighCraft: Create** (separate jar) - requires Create 6.0.x (tested: 6.0.10) |
 
@@ -20,8 +21,8 @@ Supports JEI and is compatible with Sodium and Iris.
 ```
 
 Output in `build/libs/`:
-* `highcraft-neoforge-1.21.1-1.2.0.jar` - the mod
-* `highcraft_create-neoforge-1.21.1-1.2.0.jar` - the Create add-on (only use it together with Create and HighCraft)
+* `highcraft-neoforge-1.21.1-1.3.0.jar` - the mod
+* `highcraft_create-neoforge-1.21.1-1.3.0.jar` - the Create add-on (only use it together with Create and HighCraft)
 
 Testing in the dev environment (`-Pdevtest` additionally runs an automated screenshot scenario):
 
@@ -40,7 +41,9 @@ Python scripts in `tools/`:
 python3 tools/gen_assets.py && python3 tools/gen_lang.py && python3 tools/gen_data.py && python3 tools/gen_addon.py
 ```
 
-Requires Python 3 with Pillow and NumPy. The 32x32 item icons come from `tools/tex_items_hd.py`, which is built on a small
+Requires Python 3 with Pillow and NumPy. The machine models are built by `tools/geo_machines.py` on top of `tools/geo.py`
+(GeckoLib model, animation and textures with baked shadows from one description);
+`python3 tools/geo_machines.py preview <folder>` renders them without starting the game. The 32x32 item icons come from `tools/tex_items_hd.py`, which is built on a small
 SDF pixel-art renderer (`tools/hd.py`: shapes as signed distance fields, a fixed top-left light, hue-shifted colour ramps
 and selective outlines).
 
@@ -107,6 +110,10 @@ solvent canister and tea cups also have 3D models for the hand, ground, item fra
 (`neoforge:separate_transforms`). The inventory keeps the crisp 2D icon.
 
 ### Machines & devices
+All machines, the grow lamp, the exhaust fan and the fume hood are animated **GeckoLib models** with 32x32 textures: turning
+millstones, a hydraulic press that really presses, a stirring reactor with a boiling sight glass, growing crystals, a rotating
+tablet press, flames, bubbles and pressure gauges. Screens, LEDs and burners glow in the dark while a machine runs.
+
 | Block | Function |
 |---|---|
 | **Drying rack** | hang up to 4 parts (visible, gently swinging); speed depends on climate, sun and rain; works with hoppers |
@@ -114,7 +121,7 @@ solvent canister and tea cups also have 3D models for the hand, ground, item fra
 | **Extractor** | with solvent: resin, coca paste, raw opium |
 | **Chemistry lab** | 3 inputs: cocaine, morphine, LSD |
 | **Hydraulic press** | resin -> hashish, hemp fiber -> paper |
-| **Grow tent** | weather-independent growing with water, fertilizer and light (power, lamp or sun); the plant visibly grows inside |
+| **Grow tent** | two blocks tall; weather-independent growing with water, fertilizer and light (power, lamp or sun); the plant visibly grows inside; hoppers and cables connect to both halves |
 | **Grow lamp** | light level 15, speeds up crops up to 5 blocks below |
 | **Bong** | fill with water, pack, smoke |
 | **Precision scale** | the dealer's workstation, shows weight and quality |
@@ -157,7 +164,7 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 (the plant regrows just like after a right-click harvest). Note: processing with Create does not keep the quality stars.
 
 ### Compatibility
-* **Sodium:** only standard JSON models (render types via `render_type`), block entity renderers and the vanilla PostChain.
+* **Sodium:** only standard JSON models (render types via `render_type`), block entity renderers (vanilla and GeckoLib) and the vanilla PostChain.
   There are no mixins into the chunk pipeline.
 * **Iris:** the drug shaders are applied as the lowest HUD layer, i.e. after the shader pack has written its final image.
   They therefore also work with an active shader pack and include the hand. Whether a shader pack is active is detected automatically
@@ -168,6 +175,13 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 * **Large modpacks:** tested in a 200+ mod Fantasy pack (ModernFix, More Culling, Sinytra Connector, Sable/Veil, FancyMenu, Sodium 0.8, Iris 1.8).
 
 ## Changelog
+
+### 1.3.0
+* New: all machines (grinder, extractor, chemistry lab, press, grow tent, chemical reactor, crystallizer, pill press), the exhaust fan,
+  the fume hood and the grow lamp are now detailed, animated GeckoLib models - in the world and as items. **GeckoLib is now required.**
+* The grow tent is two blocks tall and shows the plant much larger. It needs a free block above when placed. Tents from older worlds keep
+  working and get their upper half as soon as there is air above them.
+* Hitboxes and particles of the machines match the new models.
 
 ### 1.2.0
 * New: **meth** and **ecstasy** with their own production chain (fictional in-game chemistry), three new machines (chemical reactor,
