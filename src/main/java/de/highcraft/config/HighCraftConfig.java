@@ -37,7 +37,7 @@ public final class HighCraftConfig {
         EFFECT_DURATION_MULTIPLIER = b.comment("Multiplier for effect duration").defineInRange("effectDurationMultiplier", 1.0, 0.1, 10.0);
         CROP_GROWTH_MULTIPLIER = b.comment("Multiplier for crop growth").defineInRange("cropGrowthMultiplier", 1.0, 0.1, 10.0);
         MACHINE_ENERGY_PER_TICK = b.comment("FE used by machines per tick (instead of fuel)").defineInRange("machineEnergyPerTick", 20, 1, 10000);
-        GRASS_DROPS_SEEDS = b.comment("Controlled by the loot modifier file; informational only").define("grassDropsSeeds", true);
+        GRASS_DROPS_SEEDS = b.comment("Grass and tall grass sometimes drop cannabis, tobacco, poppy and coca seeds").define("grassDropsSeeds", true);
         b.pop();
         b.comment("Drug labs (chemical reactor, crystallizer, pill press)").push("labs");
         LAB_FUMES = b.comment("An unventilated chemical reactor poisons nearby players and mobs without a gas mask (toxic fumes)").define("labFumes", true);

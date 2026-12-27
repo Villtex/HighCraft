@@ -68,6 +68,7 @@ public final class CommonEvents {
             PlayerDrugData data = event.getEntity().getData(ModAttachments.DRUG_DATA);
             data.setIntoxication(0);
             data.setPendingCrash(0);
+            data.clearPendingComedown();
         }
     }
 

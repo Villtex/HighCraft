@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import de.highcraft.drug.DrugDose;
 import de.highcraft.drug.DrugDoses;
 import de.highcraft.drug.DrugHandler;
+import de.highcraft.drug.Quality;
 import de.highcraft.item.LighterHelper;
 import de.highcraft.registry.ModItems;
 import net.minecraft.ChatFormatting;
@@ -36,6 +37,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -51,6 +53,8 @@ public class BongBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<BongBlock> CODEC = simpleCodec(BongBlock::new);
     public static final BooleanProperty WATER = BooleanProperty.create("water");
     public static final EnumProperty<Load> LOAD = EnumProperty.create("load", Load.class);
+    /** Quality of the packed bowl (0 = none). */
+    public static final IntegerProperty QUALITY = IntegerProperty.create("quality", 0, Quality.MAX);
     private static final VoxelShape SHAPE = Shapes.or(Block.box(4, 0, 4, 12, 5, 12), Block.box(6, 5, 6, 10, 15, 10));
 
     public enum Load implements StringRepresentable {
@@ -71,7 +75,7 @@ public class BongBlock extends HorizontalDirectionalBlock {
 
     public BongBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATER, false).setValue(LOAD, Load.EMPTY));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATER, false).setValue(LOAD, Load.EMPTY).setValue(QUALITY, 0));
     }
 
     @Override
@@ -79,7 +83,7 @@ public class BongBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, WATER, LOAD);
+        builder.add(FACING, WATER, LOAD, QUALITY);
     }
 
     @Override
@@ -115,8 +119,9 @@ public class BongBlock extends HorizontalDirectionalBlock {
         Load load = loadFor(stack);
         if (load != Load.EMPTY && state.getValue(LOAD) == Load.EMPTY) {
             if (!level.isClientSide) {
+                int quality = Quality.get(stack);
                 stack.consume(1, player);
-                level.setBlock(pos, state.setValue(LOAD, load), 3);
+                level.setBlock(pos, state.setValue(LOAD, load).setValue(QUALITY, quality), 3);
                 level.playSound(null, pos, SoundEvents.COMPOSTER_FILL, SoundSource.BLOCKS, 0.6f, 1.4f);
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
@@ -137,7 +142,7 @@ public class BongBlock extends HorizontalDirectionalBlock {
         }
         if (level instanceof ServerLevel server) {
             boolean water = state.getValue(WATER);
-            DrugHandler.consume(player, load.dose.get(), 1.0f);
+            DrugHandler.consume(player, load.dose.get(), Quality.multiplier(state.getValue(QUALITY)));
             DrugHandler.exhaleSmoke(player, 10);
             if (water) {
                 server.sendParticles(ParticleTypes.BUBBLE_POP, pos.getX() + 0.5, pos.getY() + 0.25, pos.getZ() + 0.5, 12, 0.12, 0.05, 0.12, 0.02);
@@ -152,7 +157,7 @@ public class BongBlock extends HorizontalDirectionalBlock {
             level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.3f, 1.6f);
             // Water gets dirty over time: 25 % chance it needs to be changed
             boolean keepWater = water && level.random.nextFloat() > 0.25f;
-            level.setBlock(pos, state.setValue(LOAD, Load.EMPTY).setValue(WATER, keepWater), 3);
+            level.setBlock(pos, state.setValue(LOAD, Load.EMPTY).setValue(QUALITY, 0).setValue(WATER, keepWater), 3);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

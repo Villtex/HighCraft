@@ -49,7 +49,8 @@ public class DetoxTeaItem extends Item {
         if (entity instanceof Player p && !p.getAbilities().instabuild) {
             stack.shrink(1);
             if (stack.isEmpty()) return new ItemStack(Items.GLASS_BOTTLE);
-            p.getInventory().add(new ItemStack(Items.GLASS_BOTTLE));
+            ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
+            if (!p.getInventory().add(bottle)) p.drop(bottle, false);
         }
         return stack;
     }

@@ -34,7 +34,10 @@ public final class Quality {
 
     /** Effect multiplier: tier 1 = 1.0, tier 5 = 1.6. No quality = 1.0. */
     public static float multiplier(ItemStack stack) {
-        int q = get(stack);
+        return multiplier(get(stack));
+    }
+
+    public static float multiplier(int q) {
         return q <= 0 ? 1.0f : 1.0f + 0.15f * (q - 1);
     }
 

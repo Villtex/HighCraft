@@ -196,7 +196,7 @@ def loot():
     no_shears = {'condition': 'minecraft:inverted', 'term': {'condition': 'minecraft:match_tool', 'predicate': {'items': 'minecraft:shears'}}}
     for name, table_id in (('grass_seeds', 'minecraft:blocks/short_grass'), ('tall_grass_seeds', 'minecraft:blocks/tall_grass')):
         w(f'{NS}/loot_modifiers/{name}.json', {'type': 'neoforge:add_table', 'conditions': [
-            {'condition': 'neoforge:loot_table_id', 'loot_table_id': table_id}, no_shears,
+            {'condition': 'neoforge:loot_table_id', 'loot_table_id': table_id}, {'condition': f'{NS}:grass_drops_seeds'}, no_shears,
             {'condition': 'minecraft:random_chance', 'chance': 0.06}], 'table': f'{NS}:inject/grass_seeds'})
 
 # =====================================================================

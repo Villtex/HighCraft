@@ -40,7 +40,7 @@ public class PoppyCropBlock extends HighCropBlock {
                 level.playSound(null, pos, SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS, 0.7F, 1.4F);
                 server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.WHITE_CONCRETE_POWDER.defaultBlockState()),
                         pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, 6, 0.15, 0.1, 0.15, 0.02);
-                setAge(level, pos, state, getMaxAge() - 1);
+                setAge(level, pos, state.setValue(FERTILIZED, false), getMaxAge() - 1); // fertilizer lasts for one harvest
                 stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);

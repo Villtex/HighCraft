@@ -35,6 +35,7 @@ public class HighCraft {
         ModVillagers.PROFESSIONS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         ModLootFunctions.FUNCTIONS.register(modBus);
+        ModLootConditions.CONDITIONS.register(modBus);
 
         modBus.addListener(ModCapabilities::register);
 

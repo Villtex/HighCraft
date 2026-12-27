@@ -441,6 +441,7 @@ def gen_shaders():
             {'name': 'InSize', 'type': 'float', 'count': 2, 'values': [1, 1]},
             {'name': 'OutSize', 'type': 'float', 'count': 2, 'values': [1, 1]},
             uni('HcTime'), uni('Stoned'), uni('Trip'), uni('Rush'), uni('Sedated'), uni('Withdrawal'), uni('Overdose'), uni('Acid'),
+            uni('Meth'), uni('Ecstasy'),
         ]})
 
 # =====================================================================

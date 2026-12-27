@@ -122,6 +122,7 @@ public class GrowTentBlockEntity extends AbstractMachineBlockEntity {
             MachineRecipeInput input = new MachineRecipeInput(List.of(inventory.getStackInSlot(SLOT_SEED)));
             cachedRecipe = recipes.getRecipeFor(ModRecipes.GROWING.get(), input, level, cachedRecipe).orElse(null);
             recipeDirty = false;
+            if (cachedRecipe != null) startRecipe(cachedRecipe.id()); // other seeds start from zero
         }
         return cachedRecipe;
     }

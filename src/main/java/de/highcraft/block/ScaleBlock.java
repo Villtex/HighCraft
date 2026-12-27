@@ -57,7 +57,7 @@ public class ScaleBlock extends HorizontalDirectionalBlock {
             float perItem = 0.8f + (Math.abs(stack.getItem().getDescriptionId().hashCode()) % 30) / 10f;
             float grams = perItem * stack.getCount();
             Component msg = Component.translatable("message.highcraft.scale",
-                    Component.literal(String.format(Locale.GERMANY, "%.1f", grams)).withStyle(ChatFormatting.GREEN),
+                    Component.literal(String.format(Locale.ROOT, "%.1f", grams)).withStyle(ChatFormatting.GREEN),
                     stack.getHoverName());
             if (Quality.has(stack)) msg = msg.copy().append("  ").append(Quality.stars(Quality.get(stack)));
             player.displayClientMessage(msg, true);
