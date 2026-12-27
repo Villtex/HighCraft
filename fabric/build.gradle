@@ -81,7 +81,12 @@ fabricApi {
     configureTests {
         createSourceSet = true
         modId = "${mod_id}_gametest"
+        // with -Pmods the settings of the other mods (shader pack) have to survive
+        clearRunDirectory = !project.hasProperty('mods')
     }
+}
+dependencies {
+    gametestCompileOnly "maven.modrinth:jei:${jei_modrinth}"
 }
 loom.runs {
     named('gameTest') {
@@ -92,6 +97,8 @@ loom.runs {
     named('clientGameTest') {
         // -Pscene=<name> runs only one scene of ClientTests
         if (project.hasProperty('scene')) vmArg "-Dhighcraft.scene=${project.property('scene')}"
+        // -Pmods=<folder> adds the mods in it (Sodium, Iris, JEI ..), shader pack etc. go to build/run/clientGameTest
+        if (project.hasProperty('mods')) vmArg "-Dfabric.addMods=${project.property('mods')}"
     }
 }
 

@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "count": 8,
+    "id": "minecraft:emerald"
+  },
+  "gives": {
+    "count": 1,
+    "id": "highcraft:gas_mask"
+  },
+  "max_uses": 2,
+  "xp": 1,
+  "reputation_discount": 0.05
+}

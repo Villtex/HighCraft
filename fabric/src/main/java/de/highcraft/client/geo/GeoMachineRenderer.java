@@ -1,0 +1,25 @@
+package de.highcraft.client.geo;
+
+import com.geckolib.renderer.GeoBlockRenderer;
+import com.geckolib.renderer.base.BoneSnapshots;
+import com.geckolib.renderer.base.RenderPassInfo;
+import de.highcraft.geo.GeoMachine;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
+/** Draws a {@link GeoMachine}: model, glowing parts while it runs, then the glass. */
+public class GeoMachineRenderer<T extends BlockEntity & GeoMachine> extends GeoBlockRenderer<T, BlockEntityRenderState> {
+    public GeoMachineRenderer(BlockEntityRendererProvider.Context ctx, String name) {
+        super(ctx, new HighGeoModel<>(name, GeoMachine::isRunning));
+        GeoLayers.add(this, name);
+    }
+
+    @Override
+    public void adjustModelBonesForRender(RenderPassInfo<BlockEntityRenderState> info, BoneSnapshots bones) {
+        HighGeoModel.showBones(info, bones);
+    }
+
+    @Override
+    public int getViewDistance() { return 96; }
+}

@@ -2,7 +2,7 @@
 
 Goal: the same mod as the NeoForge 1.21.1 version (1.4.0) on the newest Minecraft with Fabric. Same ids, content, values and behaviour.
 
-**Status: parts 0 to 3 finished, part 4 is next.** In a new session: "Start part 4".
+**Status: all parts (0 to 7) finished, 1.4.0 for Fabric is ready.** Open points: `docs/TODO.md`.
 
 ## Starting point (2026-12-27)
 
@@ -93,28 +93,54 @@ Result:
   dropping. By hand on the dev server: `/reload` while a machine runs. The client test checks that the recipes arrive there.
 - Open for part 5: menus have no screen yet (the client logs a warning and nothing opens), machines are still invisible as blocks.
 
-## Part 4 - Data and world
+## Part 4 - Data and world (finished, 2026-12-27)
 
 Skill `data-264`. Packages: `villager`, `world`, loot in `registry`.
 - Trades as `villager_trade`/`trade_set` from a generator, `QualityOffers` through `UseEntityCallback`, POI and professions, village labs in the village pools, loot
   modifiers through `LootTableEvents`, biome modifiers, advancements. Complete `fabric/src/generated/resources`.
 - **Done:** each villager level offers what 1.21.1 offers, a lab stands in a village of each type, seeds from grass and ergot from wheat, wild plants in the right biomes.
 
-## Part 5 - Client: screens, renderers, machine models
+Result:
+- All 68 trades are data, read from `ModTrades.java` by `tools/port/trades.py` (part of `convert_data.py`). `QualityOffers`, `VillageLabs` and `LootInjection`
+  (the old loot modifiers) are Java.
+- 11 new server tests (`WorldTests`), 60 in all: every offer of every level, premium offers, loot rates, biomes of the wild plants, all five lab templates.
+- On the dev server labs with a chemist at the reactor stood in real villages of all five types (rare in deserts: one in more than 25 villages).
+
+## Part 5 - Client: screens, renderers, machine models (finished, 2026-12-27)
 
 Skills: `client-render-264`, `geckolib-264`. Packages: `client/screen`, `client/geo`, `client/render`, `client/particle`, `HighCraftClient`.
 - Remove what is left of `placeholder until part 5`.
 - Machine screens, GeckoLib machines with `lit_`/`idle_` bones, glow and glass, block items, drying rack, scale, plant in the grow tent, particles.
 - **Done:** a scene per machine (off and on), per screen and per crop stage, compared with the 1.21.1 pictures (skill `neoforge-1211`).
 
-## Part 6 - Client: drug effects
+Result:
+- All machines, fan, hood, lamp, grow tent with plant and drying rack are drawn, all eight screens open, smoke and sparkles have their own movement.
+  No placeholder is left.
+- Client scenes `geo_*`, `screen_*`, `tents`, `tent_close`, `rack`, `particles` (`MachineScenes`), `geo_*` with the cameras of the DevTest mode `geo`. Machines, tent,
+  rack and crops looked at next to 1.21.1 pictures; of the screens only chemistry lab and grow tent had one, of the particles none.
+
+## Part 6 - Client: drug effects (finished, 2026-12-27)
 
 Packages: `client` (`DrugPostEffect`, `DrugVisuals`, `DrugHudLayer`, `ClientGameEvents`, `IrisCompat`), sounds of machines.
 - Post effect with own uniform buffer (riskiest piece of the port, start with the shader), HUD vignette, camera sway, FOV, hallucination particles.
 - **Done:** a scene per effect next to the 1.21.1 picture, all client options switch their effect off, works with Sodium + Iris and a shader pack.
 
-## Part 7 - Integration and release
+Result:
+- The shader is a vanilla post effect (`post_effect/drugs.json`) with the maths of 1.21.1, its values are written into the uniform buffer each frame. Three small client
+  mixins (`GameRenderer`, `Camera`, `AbstractClientPlayer`), everything else through Fabric events. The sounds of the machines were already there since part 3.
+- Client scenes `effect_*` (`EffectScenes`): twelve drug states, garden and camera of the DevTest mode `effects`; the seven that 1.21.1 has pictures of looked at side by side, and
+  every client option alone and all off.
+- With Sodium 0.9.4, Iris 1.12.5 and the shader pack MakeUp Ultra Fast 9.6b: effects, `shadersWithShaderpack` off, all machines by day and night.
+
+## Part 7 - Integration and release (finished, 2026-12-27)
 
 - JEI plugin, Mod Menu entry, `README.md` for players, changelog, icon.
 - Fresh installation of server and client with the release jar, two players, tick time with many machines (1.21.1 as the measure).
 - **Done:** jar tested, `mod_version` set to 1.4.0.
+
+Result:
+- JEI: nine categories with the right number of recipes, click on the progress arrow, "+" button (scene `mods_jei`). Config screen through Mod Menu (`mods_modmenu`). Icon from
+  `convert_data.py`.
+- Release jar on a fresh Fabric server with two fresh clients (only Fabric API and GeckoLib): both use the same grinder, a trip is seen only by the one who took it,
+  addiction is saved.
+- 1024 running machines cost the same as on 1.21.1 (`docs/NOTES.md`).

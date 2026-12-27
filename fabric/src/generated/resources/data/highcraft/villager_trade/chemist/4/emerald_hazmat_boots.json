@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "count": 6,
+    "id": "minecraft:emerald"
+  },
+  "gives": {
+    "count": 1,
+    "id": "highcraft:hazmat_boots"
+  },
+  "max_uses": 4,
+  "xp": 15,
+  "reputation_discount": 0.05
+}

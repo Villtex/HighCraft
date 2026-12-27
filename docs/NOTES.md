@@ -5,6 +5,9 @@ Tasks belong into `docs/TODO.md`.
 ## Differences to 1.21.1 that the new version forces
 
 - **Trades are data** (26.x has no event for them). Offers can be changed by data packs.
+- **Wandering trader**: 26.x draws two rare offers instead of one, so ours come up a little more often.
+- **Wild cannabis** also grows in the new biomes dappled forest and pale garden, they are in the common tag `is_tree/deciduous`.
+- **Old worlds**: `OldChunkUpgrade` and the price correction for villagers from before 1.4.0 are left out, there are no such worlds.
 - **Create add-on**: no Create for 26.x, not ported.
 - **Worlds from the NeoForge version** are not a goal: loader data (player attachments, mod registry data) does not carry over. Ids and
   names of saved values stay the same anyway, where it costs nothing.
@@ -14,6 +17,7 @@ Tasks belong into `docs/TODO.md`.
 - **Water of the grow tent** counts in droplets inside, fractions of a mB are lost when the world is saved.
 - **Hangover and milk**: 1.21.1 excluded the effects from the milk cure, here they are put back right after drinking (same result, the
   icon is sent again).
+- **Purring during a trip**: 26.4 has several cat voices, ours is the classic one.
 - Machine recipes in data packs use `{"ingredient": "ns:id", "count": n}` instead of NeoForge's `{"item": .., "count": n}`.
 
 ## Measurements
@@ -25,6 +29,7 @@ Tasks belong into `docs/TODO.md`.
 | `runGameTest` / `runClientGameTest` | 20 s / 30 s |
 | Dev server until `Done` | 15 s |
 | `genSources` | 90 s |
+| 1024 running machines (128 of each kind), `tick sprint` | 1.21.1: 0.21 to 0.37 ms per tick, Fabric: 0.20 to 0.33 ms (empty world 0.02 ms on both) |
 
 ## Observations
 

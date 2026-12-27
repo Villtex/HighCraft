@@ -28,6 +28,8 @@ env -u CI DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 setsid nohup
 
 ## With other mods
 
+First choice is `-Pmods` in the client tests (skill `server-tests`). By hand:
+
 Jars from Modrinth (skill `api-lookup`, last section) into `run/client/mods`: JEI `91ezNmj9`, Sodium `Q5eO2uNw`, Iris `nBF8yX1c`. Shader pack
 into `run/client/shaderpacks` and `run/client/config/iris.properties` with `enableShaders=true`, `shaderPack=<file>.zip`; slow, wait 30 seconds
 for a picture. JEI's search field keeps the focus and swallows keys. Conflicts: `grep -E 'MixinApplyError|InvalidInjection' <log>`.

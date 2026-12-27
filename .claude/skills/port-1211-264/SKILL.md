@@ -95,6 +95,7 @@ registries, capabilities): skill `fabric-api-264`. JSON: `data-264`. Rendering: 
 | `new DamageSource(registryOrThrow(DAMAGE_TYPE).getHolderOrThrow(key))` | `level.damageSources().source(key)` | |
 | `flag.hasShiftDown()` (NeoForge) | nothing on `TooltipFlag`; client: `Minecraft.hasShiftDown()`, common code: `DrugItem.shiftDown` | |
 | `level.isDay()` | `level.isBrightOutside()` | script |
+| `SoundEvents.CAT_PURR` and other sounds of animals with variants | `SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().purrSound()` (Optional) | |
 | fluids: tags for behaviour | `Fluid.Properties`; no separate flowing/still classes | |
 
 ## Compiles, but wrong

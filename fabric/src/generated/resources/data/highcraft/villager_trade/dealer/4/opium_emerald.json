@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "count": 1,
+    "id": "highcraft:opium"
+  },
+  "gives": {
+    "count": 5,
+    "id": "minecraft:emerald"
+  },
+  "max_uses": 10,
+  "xp": 18,
+  "reputation_discount": 0.05
+}

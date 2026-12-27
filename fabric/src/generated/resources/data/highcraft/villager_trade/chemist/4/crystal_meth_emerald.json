@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "count": 1,
+    "id": "highcraft:crystal_meth"
+  },
+  "gives": {
+    "count": 8,
+    "id": "minecraft:emerald"
+  },
+  "max_uses": 10,
+  "xp": 20,
+  "reputation_discount": 0.05
+}

@@ -5,6 +5,11 @@
   "mixins": [
     "ClearAllStatusEffectsMixin"
   ],
+  "client": [
+    "client.AbstractClientPlayerMixin",
+    "client.CameraMixin",
+    "client.GameRendererMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

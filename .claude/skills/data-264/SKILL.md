@@ -42,15 +42,16 @@ Pack formats: resources 104, data 129.
 
 One recipe with an unknown type or a broken codec stops the server. `allRecipesAreLoaded` counts them per type: adapt it when a recipe is added.
 
-## Not converted, written by hand
+## Not converted from JSON
 
-- **Trades** (`ModTrades`, 26.x has no event): `data/highcraft/villager_trade/<profession>/<level>/<name>.json`
+- **Trades** (26.x has no event): `tools/port/trades.py` reads `ModTrades.java` of 1.21.1 and is called by `convert_data.py`, so change a trade there. It writes `data/highcraft/villager_trade/<profession>/<level>/<name>.json`
   (`wants`, `gives`, `max_uses`, `xp`, `reputation_discount` 0.05), tag `data/highcraft/tags/villager_trade/<profession>/level_<n>.json`,
   `data/highcraft/trade_set/<profession>/level_<n>.json` (`amount`, `trades: "#.."`). `amount` 2 equals the old "two random
-  offers per level". Wandering trader: vanilla tags below `data/minecraft/tags/villager_trade`. Add a generator to
-  `tools/` instead of writing about 60 files by hand.
-- **Loot modifiers** (seeds from grass, ergot from wheat): `LootTableEvents.MODIFY` in Java, which adds a pool that points to
-  the existing `highcraft:inject/*` tables.
+  offers per level". Wandering trader: vanilla tags below `data/minecraft/tags/villager_trade`.
+- **Loot modifiers** (seeds from grass, ergot from wheat): `world/LootInjection`, `LootTableEvents.MODIFY_DROPS` rolls the
+  `highcraft:inject/*` tables on top. Not `MODIFY`: a pool added to the wheat table would also get its `explosion_decay`.
+- **Village labs**: `world/VillageLabs` adds them to the pools in `SERVER_STARTING` (fields opened in the class tweaker). The templates still have
+  the data version of 1.21.1, the game converts them on loading (test `labTemplates`).
 - **Block sounds** other than vanilla: `data/<ns>/block_sound_set/<name>.json`.
 
 ## Unknown keys are ignored silently

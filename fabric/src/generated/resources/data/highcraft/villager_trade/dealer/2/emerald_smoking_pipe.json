@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "count": 4,
+    "id": "minecraft:emerald"
+  },
+  "gives": {
+    "count": 1,
+    "id": "highcraft:smoking_pipe"
+  },
+  "max_uses": 6,
+  "xp": 6,
+  "reputation_discount": 0.05
+}
