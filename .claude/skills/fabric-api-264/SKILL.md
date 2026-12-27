@@ -75,8 +75,8 @@ An event callback on both sides (`UseEntityCallback`) needs its own `level.isCli
 
 Forge Config API Port 26.4.4 (`maven.modrinth:forge-config-api-port:m3XFVcWH`, MPL-2.0) brings the original class
 `net.neoforged.neoforge.common.ModConfigSpec` and a config screen for Mod Menu; `HighCraftConfig` stays almost as it is and the
-file names stay the same. Register with `fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry`. Whether it is bundled or
-replaced by own code is an open decision (`docs/TODO.md`).
+file names stay the same. Register with `fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry`. Decided by the user:
+it is bundled with `include(implementation(..))`, so players install nothing extra. (Classes checked, not run yet.)
 
 ## Access
 

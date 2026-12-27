@@ -4,11 +4,7 @@ Only what really has to be done. Delete finished entries. Remarks and limits: `d
 
 ## Questions for the user
 
-Until answered, the default in brackets applies.
-
-1. **Config** (part 1): bundle Forge Config API Port (MPL-2.0) in the jar, so that `HighCraftConfig`, the file names and a config screen (with
-   Mod Menu) stay as they are, or write a small own config without a screen? [bundle it]
-2. **Version number** of the first Fabric release: 1.4.0 like the NeoForge version, or 2.0.0? [1.4.0]
+None open.
 
 ## Tasks
 

@@ -19,6 +19,8 @@ Goal: the same mod as the NeoForge 1.21.1 version (1.4.0) on the newest Minecraf
 | The 1.21.1 version stays in the root folder, untouched | reference for the port and still used in the modpack |
 | Generators stay the only source; `convert_data.py` translates | one place to change textures and recipes for both versions |
 | Fabric only, no loader abstraction | NeoForge for 26.4.1 is still beta; a second loader can come later as in SpaceRS |
+| Config: Forge Config API Port (MPL-2.0) bundled in the jar (user, 2026-12-27) | `HighCraftConfig`, file names and config screen (with Mod Menu) stay as they are, players install nothing extra |
+| First Fabric release is 1.4.0 (user, 2026-12-27) | same content as the NeoForge version of that number |
 | Directly to 26.4.1 instead of 26.3 first | all libraries exist; the 26.3 knowledge of the other repositories was checked against 26.4.1 |
 
 ## Rules for every part
@@ -48,7 +50,7 @@ Skills: `port-1211-264`, `fabric-api-264`. Packages: root, `registry`, `config`,
 `ShapedDecorBlock`).
 - Own `Registrar`/`Reg` with the method names of `DeferredRegister`, so that the 287 calls `ModX.Y.get()` stay. Order of the classes: components, sounds, effects,
   particles, blocks, items, block entities, menus, recipes, villagers, tab.
-- Config (question 1 in `docs/TODO.md`), attachment for `PlayerDrugData`, data component `Quality`, armour (gas mask, hazmat), creative tab.
+- Config with the bundled Forge Config API Port (skill `fabric-api-264`), attachment for `PlayerDrugData`, data component `Quality`, armour (gas mask, hazmat), creative tab.
 - Blocks with behaviour of later parts start as placeholders, so that **all ids exist from here on**.
 - Run `convert_data.py` and commit `fabric/src/generated/resources` **without** the machine recipes as long as their types do not load.
 - **Done:** all block, item, effect, sound, particle, menu, recipe type and component ids equal the 1.21.1 version (write a small comparison), server starts without
@@ -91,4 +93,4 @@ Packages: `client` (`DrugPostEffect`, `DrugVisuals`, `DrugHudLayer`, `ClientGame
 
 - JEI plugin, Mod Menu entry, `README.md` for players, changelog, icon.
 - Fresh installation of server and client with the release jar, two players, tick time with many machines (1.21.1 as the measure).
-- **Done:** jar tested, version number set (question 2 in `docs/TODO.md`).
+- **Done:** jar tested, `mod_version` set to 1.4.0.
