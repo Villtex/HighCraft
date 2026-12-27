@@ -1,0 +1,60 @@
+// Compiled and run on Minecraft 26.4.1 / Fabric API 0.170.1 / Energy 5.0.0 on 2026-12-27 (server by RCON, client by screenshot).
+// A sample of every API the port needs, not code of the mod. Not part of any build (.java.txt).
+// Version bump: copy both files to fabric/wip/java as de/highcraft/HighCraft.java and de/highcraft/client/HighCraftClient.java,
+// compile with -Pwip and see what the new version broke.
+package de.highcraft.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import de.highcraft.HighCraft;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
+import net.fabricmc.fabric.api.client.recipe.v1.sync.ClientRecipeSynchronizedEvent;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.*;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.gui.*;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.*;
+import net.minecraft.client.renderer.*;
+import net.minecraft.client.renderer.blockentity.*;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.core.WritableRegistry;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+
+public class HighCraftClient implements ClientModInitializer {
+    static class S extends AbstractContainerScreen<HighCraft.M> {
+        S(HighCraft.M m, Inventory i, Component t) { super(m, i, t, 176, 166); }
+        @Override public void extractBackground(GuiGraphicsExtractor g) {
+            super.extractBackground(g);
+            g.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF2B2B2B);
+            g.text(font, "mouse " + g.mouseX() + " " + g.partialTicks(), leftPos + 8, topPos + 70, 0xFFFFFFFF, false);
+        }
+    }
+    static class R implements BlockEntityRenderer<HighCraft.BE, BlockEntityRenderState> {
+        public BlockEntityRenderState createRenderState() { return new BlockEntityRenderState(); }
+        public void submit(BlockEntityRenderState s, PoseStack p, SubmitNodeCollector c, CameraRenderState cam) { }
+    }
+    static class P extends SingleQuadParticle {
+        P(ClientLevel l, double x, double y, double z, SpriteSet s) { super(l, x, y, z, s.first()); setSpriteFromAge(s); }
+        protected Layer getLayer() { return Layer.TRANSLUCENT; }
+    }
+    @SuppressWarnings("unchecked")
+    @Override public void onInitializeClient() {
+        HighCraft.LOGGER.info("HighCraft client (Fabric) loaded");
+        BlockEntityRenderers.register((WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, HighCraft.BE_TYPE, ctx -> new R());
+        MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, HighCraft.MENU, S::new);
+        ParticleProviderRegistry.getInstance().register(HighCraft.PARTICLE, sprites -> (t, l, x, y, z, a, b, c, r) -> new P(l, x, y, z, sprites));
+        HudElementRegistry.addFirst(HighCraft.id("vignette"), g -> g.fill(0, 0, 40, 10, 0x8000FF00));
+        HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, HighCraft.id("bar"), g -> g.fill(0, 12, 40, 22, 0x80FF0000));
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> { });
+        ItemTooltipCallback.EVENT.register((s, c, f, lines) -> { });
+        ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> { });
+        ClientRecipeSynchronizedEvent.EVENT.register((mc, recipes) -> { });
+    }
+}

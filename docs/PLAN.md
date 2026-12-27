@@ -1,0 +1,96 @@
+# Plan: HighCraft on Fabric, Minecraft 26.4.1
+
+Goal: the same mod as the NeoForge 1.21.1 version (1.4.0) on the newest Minecraft with Fabric. Same ids, content, values and behaviour.
+
+**Status: part 0 finished, part 1 is next.** In a new session: "Start part 1".
+
+## Starting point (2026-12-27)
+
+- Newest release is **26.4.1** (2026-12-17). Fabric API 0.170.1, GeckoLib 5.6, JEI 32.5, Sodium 0.9.4 and Iris 1.12.5 exist for it.
+- 102 Java files, about 8,000 lines, 39 of them with NeoForge imports. Assets and data come from the Python generators.
+- Trial run of the mechanical script: **935 errors in 84 files** after `neo_to_fabric.py import` (350 of them in `registry`).
+- Create has no version for 26.x: the add-on `highcraft_create` is not ported.
+
+### Decisions
+
+| Decision | Reason |
+|---|---|
+| `fabric/` is an own Gradle build with own wrapper | Loom 1.20 needs Gradle 9.9 and JDK 25, NeoForge 1.21.1 runs on Gradle 8.14 and Java 21. The two versions cannot share Java code anyway |
+| The 1.21.1 version stays in the root folder, untouched | reference for the port and still used in the modpack |
+| Generators stay the only source; `convert_data.py` translates | one place to change textures and recipes for both versions |
+| Fabric only, no loader abstraction | NeoForge for 26.4.1 is still beta; a second loader can come later as in SpaceRS |
+| Config: Forge Config API Port (MPL-2.0) bundled in the jar (user, 2026-12-27) | `HighCraftConfig`, file names and config screen (with Mod Menu) stay as they are, players install nothing extra |
+| First Fabric release is 1.4.0 (user, 2026-12-27) | same content as the NeoForge version of that number |
+| Directly to 26.4.1 instead of 26.3 first | all libraries exist; the 26.3 knowledge of the other repositories was checked against 26.4.1 |
+
+## Rules for every part
+
+1. Start: merge `origin/main`, `tools/setup_container.sh`, read the skills named in the part.
+2. `python3 tools/port/neo_to_fabric.py import <subfolder>` in `fabric/wip/java`, then workflow of the skill `port-1211-264`.
+3. Touch only the packages of the part. Placeholders for what is not ported yet: smallest class with the needed signature,
+   comment `// placeholder until part N`.
+4. Behaviour as in the original. Forced differences go to `docs/NOTES.md`.
+5. A part is finished when its code is in `fabric/src/main/java`, `CI=true ./gradlew build` is green and the checks under "Done" were
+   really run. Every part adds its game tests (server) or scenes (client).
+6. End: status here (result, numbers, what is open) and in `README.md`, new knowledge into a skill, commit, push, draft pull request.
+
+## Part 0 - Setup (finished, 2026-12-27)
+
+Gradle build with an empty mod, port tools, skills, tests.
+- Server starts with Fabric API and GeckoLib 5.6 (RCON answers), client reaches the title screen, both without a display.
+- Sample code for registration, block entity with energy/water/items, menu + screen, HUD, renderer registration, particles, attachment, commands, loot
+  condition, POI and profession compiled and ran (`.claude/skills/fabric-api-264/references`).
+- `convert_data.py`: a server with placeholder ids loads all vanilla-type recipes, loot tables, advancements, tags and worldgen; loot by crop age and
+  `place feature` are right; the client bakes all models and GeckoLib loads 11 models and 10 animations.
+- Server game tests (20 s) and client game tests with screenshots (30 s) run headless; a failing test fails the build.
+
+## Part 1 - Core and registration
+
+Skills: `port-1211-264`, `fabric-api-264`. Packages: root, `registry`, `config`, `effect`, `drug`, `recipe` (types only), `item`, simple blocks (`LabDecorBlock`,
+`ShapedDecorBlock`).
+- Own `Registrar`/`Reg` with the method names of `DeferredRegister`, so that the 287 calls `ModX.Y.get()` stay. Order of the classes: components, sounds, effects,
+  particles, blocks, items, block entities, menus, recipes, villagers, tab.
+- Config with the bundled Forge Config API Port (skill `fabric-api-264`), attachment for `PlayerDrugData`, data component `Quality`, armour (gas mask, hazmat), creative tab.
+- Blocks with behaviour of later parts start as placeholders, so that **all ids exist from here on**.
+- Run `convert_data.py` and commit `fabric/src/generated/resources` **without** the machine recipes as long as their types do not load.
+- **Done:** all block, item, effect, sound, particle, menu, recipe type and component ids equal the 1.21.1 version (write a small comparison), server starts without
+  registry errors, tab and icons visible in a client scene, unit or game tests for the dose/tolerance maths.
+
+## Part 2 - Crops, consumption, addiction
+
+Packages: `block` (crops, mushrooms, wild plants, bong, grow lamp), `item`, `drug/DrugHandler`, `event`, `command`, `lab`, `world/OldChunkUpgrade` (not needed, drop it).
+- Growth, quality, harvest and regrowth, scoring knife, fertilizer, smoking and eating, addiction, withdrawal, overdose, detox tea, fumes and gas mask.
+- **Done:** game test per crop (grow, harvest by age, quality), consumption and overdose, `/highcraft` commands, sleep and respawn rules.
+
+## Part 3 - Machines and recipes (server side)
+
+Packages: `block/entity`, `recipe`, `menu`, `geo` (server part), machine blocks, grow tent, drying rack, scale.
+- Storages: items through a vanilla `Container`, water in droplets, energy through Team Reborn Energy; sides as in `AutomationItemHandler`.
+- Recipe codecs read the converted form (`{"ingredient", "count"}`), synchronisation to the client, all machine recipes active.
+- **Done:** game test per machine type (fuel, energy, quality, ventilation, cooling), hopper per side, grow tent with water pipe on both halves, inventories survive
+  save/load and drop on breaking.
+
+## Part 4 - Data and world
+
+Skill `data-264`. Packages: `villager`, `world`, loot in `registry`.
+- Trades as `villager_trade`/`trade_set` from a generator, `QualityOffers` through `UseEntityCallback`, POI and professions, village labs in the village pools, loot
+  modifiers through `LootTableEvents`, biome modifiers, advancements. Complete `fabric/src/generated/resources`.
+- **Done:** each villager level offers what 1.21.1 offers, a lab stands in a village of each type, seeds from grass and ergot from wheat, wild plants in the right biomes.
+
+## Part 5 - Client: screens, renderers, machine models
+
+Skills: `client-render-264`, `geckolib-264`. Packages: `client/screen`, `client/geo`, `client/render`, `client/particle`, `HighCraftClient`.
+- Machine screens, GeckoLib machines with `lit_`/`idle_` bones, glow and glass, block items, drying rack, scale, plant in the grow tent, particles.
+- **Done:** a scene per machine (off and on), per screen and per crop stage, compared with the 1.21.1 pictures (skill `neoforge-1211`).
+
+## Part 6 - Client: drug effects
+
+Packages: `client` (`DrugPostEffect`, `DrugVisuals`, `DrugHudLayer`, `ClientGameEvents`, `IrisCompat`), sounds of machines.
+- Post effect with own uniform buffer (riskiest piece of the port, start with the shader), HUD vignette, camera sway, FOV, hallucination particles.
+- **Done:** a scene per effect next to the 1.21.1 picture, all client options switch their effect off, works with Sodium + Iris and a shader pack.
+
+## Part 7 - Integration and release
+
+- JEI plugin, Mod Menu entry, `README.md` for players, changelog, icon.
+- Fresh installation of server and client with the release jar, two players, tick time with many machines (1.21.1 as the measure).
+- **Done:** jar tested, `mod_version` set to 1.4.0.

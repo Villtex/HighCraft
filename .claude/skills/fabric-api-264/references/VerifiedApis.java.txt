@@ -1,0 +1,148 @@
+// Compiled and run on Minecraft 26.4.1 / Fabric API 0.170.1 / Energy 5.0.0 on 2026-12-27 (server by RCON, client by screenshot).
+// A sample of every API the port needs, not code of the mod. Not part of any build (.java.txt).
+// Version bump: copy both files to fabric/wip/java as de/highcraft/HighCraft.java and de/highcraft/client/HighCraftClient.java,
+// compile with -Pwip and see what the new version broke.
+package de.highcraft;
+
+import com.google.common.collect.ImmutableSet;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import java.util.List;
+import java.util.Set;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.attachment.v1.*;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.fabric.api.entity.event.v1.*;
+import net.fabricmc.fabric.api.entity.event.v1.effect.ServerMobEffectEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.*;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
+import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
+import net.fabricmc.fabric.api.transfer.v1.fluid.*;
+import net.fabricmc.fabric.api.transfer.v1.fluid.base.SingleFluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.*;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import net.minecraft.commands.*;
+import net.minecraft.commands.arguments.*;
+import net.minecraft.commands.suggestions.*;
+import net.minecraft.core.*;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.*;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.*;
+import net.minecraft.world.*;
+import net.minecraft.world.effect.*;
+import net.minecraft.world.entity.ai.village.poi.*;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.player.*;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.*;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.trading.TradeSet;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.*;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.state.*;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.*;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import org.slf4j.*;
+import team.reborn.energy.api.EnergyStorage;
+import team.reborn.energy.api.base.SimpleEnergyStorage;
+
+public class HighCraft implements ModInitializer {
+    public static final String MODID = "highcraft";
+    public static final Logger LOGGER = LoggerFactory.getLogger("HighCraft");
+    public static Identifier id(String p) { return Identifier.fromNamespaceAndPath(MODID, p); }
+
+    static class B extends BaseEntityBlock {
+        B(Properties p) { super(p); }
+        public BlockEntity newBlockEntity(BlockPos pos, BlockState s) { return new BE(pos, s); }
+        @Override protected RenderShape getRenderShape(BlockState s) { return RenderShape.MODEL; }
+        @Override protected InteractionResult useWithoutItem(BlockState s, Level l, BlockPos p, Player pl, net.minecraft.world.phys.BlockHitResult h) {
+            if (!l.isClientSide() && l.getBlockEntity(p) instanceof BE be) pl.openMenu(be);
+            return InteractionResult.SUCCESS;
+        }
+    }
+    public static class BE extends BlockEntity implements MenuProvider {
+        final SimpleContainer items = new SimpleContainer(3);
+        final SimpleEnergyStorage energy = new SimpleEnergyStorage(10000, 100, 0) { @Override protected void onFinalCommit() { setChanged(); } };
+        final SingleFluidStorage water = SingleFluidStorage.withFixedCapacity(4 * FluidConstants.BUCKET, this::setChanged);
+        BE(BlockPos p, BlockState s) { super(BE_TYPE, p, s); }
+        @Override protected void saveAdditional(ValueOutput o) { super.saveAdditional(o); o.putLong("energy", energy.amount); ContainerHelper.saveAllItems(o, items.getItems()); water.writeValue(o.child("water")); }
+        @Override protected void loadAdditional(ValueInput i) { super.loadAdditional(i); energy.amount = i.getLongOr("energy", 0); ContainerHelper.loadAllItems(i, items.getItems()); i.child("water").ifPresent(water::readValue); }
+        public Component getDisplayName() { return Component.literal("check"); }
+        public AbstractContainerMenu createMenu(int id, Inventory inv, Player p) { return new M(id, inv, items); }
+    }
+    public static class M extends AbstractContainerMenu {
+        M(int id, Inventory inv) { this(id, inv, new SimpleContainer(3)); }
+        M(int id, Inventory inv, Container c) {
+            super(MENU, id);
+            addSlot(new Slot(c, 0, 44, 30, Slot.Section.INPUT)); addSlot(new Slot(c, 1, 44, 52, Slot.Section.FUEL)); addSlot(new Slot(c, 2, 110, 40, Slot.Section.RESULT));
+            addStandardInventorySlots(inv, 8, 84);
+        }
+        public ItemStack quickMoveStack(Player p, int i) { return ItemStack.EMPTY; }
+        public boolean stillValid(Player p) { return true; }
+    }
+    static class E extends MobEffect { E() { super(MobEffectCategory.HARMFUL, 0x55AA55); }
+        @Override public boolean applyEffectTick(net.minecraft.server.level.ServerLevel l, net.minecraft.world.entity.LivingEntity e, int a) { return true; } }
+    record Cond() implements LootItemCondition {
+        static final MapCodec<Cond> CODEC = MapCodec.unit(new Cond());
+        public MapCodec<? extends LootItemCondition> codec() { return CODEC; }
+        public boolean test(LootContext c) { return true; }
+        public void validate(ValidationContext c) { }
+        public Boolean constantValue(LootItemCondition.ConstantConditionEvaluationContext c) { return null; }
+    }
+
+    static <T> ResourceKey<T> key(ResourceKey<? extends Registry<T>> r, String n) { return ResourceKey.create(r, id(n)); }
+    public static final Block BLOCK = Registry.register(BuiltInRegistries.BLOCK, id("check"), new B(BlockBehaviour.Properties.of().strength(2f).sound(BlockSoundSets.METAL).setId(key(Registries.BLOCK, "check"))));
+    public static final Item ITEM = Registry.register(BuiltInRegistries.ITEM, id("check"), new BlockItem(BLOCK, new Item.Properties().useBlockDescriptionPrefix().setId(key(Registries.ITEM, "check"))));
+    public static final BlockEntityType<BE> BE_TYPE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("check"), new BlockEntityType<>(BE::new, Set.of(BLOCK)));
+    public static final MenuType<M> MENU = Registry.register(BuiltInRegistries.MENU, id("check"), new MenuType<>(M::new, FeatureFlags.VANILLA_SET));
+    public static final Holder<MobEffect> EFFECT = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, id("check"), new E());
+    public static final SimpleParticleType PARTICLE = Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("check"), FabricParticleTypes.simple());
+    public static final DataComponentType<Integer> QUALITY = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("quality"), DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    public static final AttachmentType<Integer> DATA = AttachmentRegistry.create(id("data"), b -> b.persistent(Codec.INT).initializer(() -> 0).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
+    static final ResourceKey<PoiType> POI = key(Registries.POINT_OF_INTEREST_TYPE, "check");
+
+    @Override public void onInitialize() {
+        LOGGER.info("HighCraft (Fabric) loaded");
+        PoiTypes.register(POI, Set.copyOf(BLOCK.getStateDefinition().getPossibleStates()), 1, 1);
+        Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, id("check"), new VillagerProfession(Component.translatable("entity.minecraft.villager.check"),
+                h -> h.is(POI), h -> h.is(POI), ImmutableSet.of(), ImmutableSet.of(), null, Int2ObjectMap.ofEntries(Int2ObjectMap.entry(1, key(Registries.TRADE_SET, "check/level_1")))));
+        Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, id("check"), Cond.CODEC);
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("check"), FabricCreativeModeTab.builder().title(Component.literal("check")).icon(() -> new ItemStack(ITEM)).displayItems((p, o) -> o.accept(ITEM)).build());
+        EnergyStorage.SIDED.registerForBlockEntity((be, side) -> be.energy, BE_TYPE);
+        FluidStorage.SIDED.registerForBlockEntity((be, side) -> be.water, BE_TYPE);
+        ItemStorage.SIDED.registerForBlockEntity((be, side) -> ContainerStorage.of(be.items, side), BE_TYPE);
+        LootTableEvents.MODIFY_DROPS.register((table, ctx, drops) -> { });
+        LootTableEvents.MODIFY.register((k, b, src, reg) -> { });
+        UseEntityCallback.EVENT.register((p, l, hand, e, hit) -> InteractionResult.PASS);
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, src, amount) -> true);
+        ServerPlayerEvents.AFTER_RESPAWN.register((o, n, alive) -> n.setAttached(DATA, 0));
+        EntitySleepEvents.ALLOW_SLEEPING.register((p, pos) -> null);
+        ServerMobEffectEvents.AFTER_REMOVE.register((inst, e, ctx) -> { });
+        ServerLifecycleEvents.SERVER_STARTING.register(s -> s.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL).listElementIds().findFirst().ifPresent(k -> LOGGER.info("pool {}", k.identifier())));
+        ServerChunkEvents.CHUNK_LOAD.register((l, c, gen) -> { });
+        ServerTickEvents.END_LEVEL_TICK.register(l -> l.players().forEach(p -> p.getAttachedOrCreate(DATA)));
+        CommandRegistrationCallback.EVENT.register((d, ctx, env) -> d.register(Commands.literal("highcraft")
+                .then(Commands.literal("addiction").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .then(Commands.argument("target", EntityArgument.player())
+                                .then(Commands.argument("type", StringArgument.word()).suggests(SuggestionProviders.serverOnly((s, c, b) -> SuggestionContext.suggest(List.of("a", "b"), b)))
+                                        .then(Commands.argument("value", FloatArgument.floatArg(0, 100)).executes(c -> {
+                                            c.getSource().sendSuccess(() -> Component.literal(StringArgument.getString(c, "type") + FloatArgument.getFloat(c, "value")), true);
+                                            return 1; })))))
+                .then(Commands.literal("check").executes(c -> {
+                    var es = EnergyStorage.SIDED.find(c.getSource().getLevel(), BlockPos.ZERO.above(100), Direction.UP);
+                    try (var tx = Transaction.openOuter()) { long n = es == null ? -1 : es.insert(50, tx); tx.commit(); c.getSource().sendSuccess(() -> Component.literal("inserted " + n), false); }
+                    return 1; }))));
+    }
+}
