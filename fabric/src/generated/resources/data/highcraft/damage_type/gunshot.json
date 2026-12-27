@@ -1,0 +1,6 @@
+{
+  "message_id": "highcraft.gunshot",
+  "exhaustion": 0.1,
+  "scaling": "never",
+  "effects": "hurt"
+}

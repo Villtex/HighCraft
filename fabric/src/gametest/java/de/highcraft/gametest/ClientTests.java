@@ -50,6 +50,7 @@ public class ClientTests implements FabricClientGameTest {
                     + "head:{id:\"highcraft:gas_mask\"},chest:{id:\"highcraft:hazmat_suit\"},legs:{id:\"highcraft:hazmat_pants\"},feet:{id:\"highcraft:hazmat_boots\"}}}",
                     "item replace entity @a weapon.mainhand with highcraft:joint");
             scene(context, game, "crops", crops());
+            GunScenes.run(context, game);
             MachineScenes.run(context, game);
             EffectScenes.run(context, game);
             if (wanted("mods_jei") && FabricLoader.getInstance().isModLoaded("jei")) JeiScenes.run(context, game);

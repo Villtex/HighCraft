@@ -19,6 +19,7 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 | `gen_lang.py` | `en_us` |
 | `gen_data.py` | recipes, loot, tags, worldgen, advancements; calls `gen_structures.py` (village labs as NBT via `nbt.py`) |
 | `gen_addon.py` | Create add-on |
+| `glock.py` + `mesh.py` | the Glock, Fabric only: `model`, `sounds`, `preview <folder>`; its JSON files are merged by `convert_data.py` |
 | `gen_sounds.py` | .ogg files and `sounds.json`; needs ffmpeg, only to change a sound |
 
 - `gen_data.py` and `gen_assets.py` wipe their output folders first: regenerate, do not patch.
@@ -38,6 +39,16 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 - A model with glass must be listed in `GeoLayers.GLASS`. The blockstate model only carries the particle texture.
 - The grow tent model is drawn by the lower half; a lower half without an upper one is legal (old worlds) and drawn half as high.
 - Look at it without the game: `python3 tools/geo_machines.py preview <folder> [name ..]` (four views per model).
+
+## Detailed meshes (`mesh.py`, used by `glock.py`)
+
+- For models that boxes cannot show. Solids are lofts (rings along an axis), `plate` (side view with rounded edges) and `turned` (lathe parts) in millimetres; they may overlap, no
+  boolean operations: cut a hole by splitting the loft (ejection port). Output: `gun/<name>.obj` with one group per moving part, opens in Blender.
+- One `paint(material, position, normal, edge, shade)` colours all texels by their place in space (lettering, serrations, grip pattern); wear and shadows come from a voxel picture.
+  Minecraft draws dark: colours around 90 look black in the game, below 50 all detail is gone.
+- Parts that move apart must not throw shadows on each other (`SHADOWS`).
+- `glock.py preview` takes 15 s and is close to the game. The 512x512 copy of the texture is for icons and other players' hands: there are no mipmaps for such textures.
+- JSON of Fabric-only content: `files()` in the generator, merged in `convert_data.py` like `trades.files()`. Binary files go to `fabric/src/main/resources`.
 
 ## Village labs (`gen_structures.py`)
 

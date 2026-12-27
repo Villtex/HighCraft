@@ -14,7 +14,7 @@ Supports JEI and is compatible with Sodium and Iris.
 | Optional | JEI (tested: 32.5), Mod Menu for the config screen (22.0), Sodium (0.9.4), Iris (1.12.5 + MakeUp Ultra Fast 9.6b) | JEI 19.x, Sodium (tested: 0.6.13 and 0.8.x), Iris (tested: 1.8.12 + Complementary Reimagined r5.9.3) |
 | Add-on | none, Create has no version for 26.x | **HighCraft: Create** (separate jar) - requires Create 6.0.x (tested: 6.0.10) |
 
-Both versions are 1.4.0 and have the same content; what differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
+Both versions are 1.4.0 and have the same content, except for the Glock, which only the Fabric version has; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
 Server and client both need the mod. Settings: `config/highcraft-common.toml` and `config/highcraft-client.toml`.
 
 ## Building
@@ -158,6 +158,20 @@ All GUI machines run on **fuel** (like a furnace) or **power** (FE, on Fabric Te
   FOV pulsing, hallucination particles and sounds, smoke puffs. Everything can be turned off in the client config.
 * `/highcraft status`, `/highcraft reset`, `/highcraft addiction <player> <type> <value>`
 
+### Glock (Fabric only)
+A Glock 17 as a real 3D mesh (about 5,600 faces, 2048x2048 texture with baked shadows and wear) instead of blocks: the slide moves with every shot and stays open when
+the magazine is empty, cases fly, the magazine is changed by hand, trigger and muzzle flash move along. Others see you aim with both hands.
+
+| Item | Recipe | |
+|---|---|---|
+| **Glock 17** | 3 iron ingots, 2 black concrete, tripwire hook, piston | 17 rounds, 5 damage per hit, range 80 blocks; one shot per right-click |
+| **9mm rounds** | copper ingot + gunpowder + gold nugget -> 12 | |
+| **Glock switch** | 3 gold ingots, repeater, lever | makes it **fully automatic** (20 shots per second while right-click is held, wider spread), visible as a golden block at the back of the slide |
+
+* **R** reloads (key can be changed), pulling the trigger of an empty pistol too. Creative mode needs no rounds.
+* Switch on: craft it together with the Glock, or right-click the Glock with it in the inventory. Off: right-click the Glock with an empty cursor.
+* Every bullet counts (no pause after a hit), armour and Projectile Protection help. Shots do not break blocks. Sneaking halves the spread.
+
 ### Villagers
 All of them pay 50 % more for goods with 4 stars and double for 5 stars.
 * **Dealer** (workstation: precision scale) buys finished goods and sells accessories, chemicals and rare seeds.
@@ -196,6 +210,9 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 * **Large modpacks:** tested in a 200+ mod Fantasy pack (ModernFix, More Culling, Sinytra Connector, Sable/Veil, FancyMenu, Sodium 0.8, Iris 1.8).
 
 ## Changelog
+
+### Unreleased (Fabric)
+* New: **Glock 17** with a detailed animated model, 9mm rounds and a **switch** that makes it fully automatic.
 
 ### 1.4.0 for Fabric (Minecraft 26.4.1)
 * First version for Fabric: the complete content of 1.4.0 on Minecraft 26.4.1, without the Create add-on.

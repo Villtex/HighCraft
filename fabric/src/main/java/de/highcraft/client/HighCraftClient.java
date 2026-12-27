@@ -41,6 +41,7 @@ public class HighCraftClient implements ClientModInitializer {
         particles.register(ModParticles.TRIP_SPARKLE.get(), TripSparkleParticle.Provider::new);
         HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, HighCraft.id("drug_overlay"), DrugHudLayer::render);
         ClientGameEvents.register();
+        GunClient.register();
         registerScreens();
         registerRenderers();
     }

@@ -2,6 +2,7 @@ package de.highcraft;
 
 import de.highcraft.config.HighCraftConfig;
 import de.highcraft.event.CommonEvents;
+import de.highcraft.item.ReloadPayload;
 import de.highcraft.registry.*;
 import de.highcraft.villager.QualityOffers;
 import de.highcraft.world.LootInjection;
@@ -42,6 +43,7 @@ public class HighCraft implements ModInitializer {
         QualityOffers.register();
         LootInjection.register();
         VillageLabs.register();
+        ReloadPayload.register();
 
         // LOCAL is NeoForge's COMMON; the file name keeps the old one
         ConfigRegistry.INSTANCE.register(MODID, ModConfig.Type.LOCAL, HighCraftConfig.COMMON_SPEC, MODID + "-common.toml");

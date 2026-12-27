@@ -52,6 +52,17 @@ crumbling)` (call `super`/`BlockEntityRenderState.extractBase`, sets the light),
 - `LightTexture` -> `net.minecraft.util.LightCoordsUtil`; `RenderType.x()` -> `RenderTypes.x()`, `entityCutoutNoCull` -> `entityCutout`.
 - Bigger than one block (grow tent): `shouldRenderOffScreen()` true. There is no bounding box any more; without it the tent vanishes when the section of its lower half is out of sight.
 
+## Items with an own renderer (tried: `client/render/GunRenderer`)
+
+- `SpecialModelRenderer<T>` + `Unbaked` with a `MapCodec`, registered with `Registry.register(BuiltInClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, id, codec)`; item definition
+  `{"type": "minecraft:special", "base": <model with display>, "model": {"type": "highcraft:gun", ..}}`. A different variant per place: `minecraft:select` on `minecraft:display_context`.
+- `extractArgument(stack)` only gets the stack: animations need a component (here the game time of the last shot). Icons in the GUI are cached by the argument, so nothing animated there.
+- Free geometry: `submitCustomGeometry` with quads, a triangle repeats its last corner. `RenderTypes.eyes` is **not** additive, black shows as black: for a flash use
+  `entityTranslucentEmissive` and a texture with alpha.
+- Animation clock: client ticks + `getDeltaTracker().getGameTimeDeltaPartialTick(true)`, not milliseconds: client tests run faster than real time and the pause would go on.
+- Component changes let the hand go down: `allowComponentsUpdateAnimation` false. Every successful `use` does too, even `CONSUME` (`FirstPersonHandsAndItemsMixin`).
+- Holding an item with "use" slows the player: component `USE_EFFECTS`. Pose of the arms: `AvatarRendererMixin`; a `mannequin` with `equipment` shows it from the side in a scene.
+
 ## Particles (tried: `client/particle`)
 
 `TextureSheetParticle` -> `SingleQuadParticle(level, x, y, z, sprite)` with `getLayer()` (`Layer.TRANSLUCENT`); provider

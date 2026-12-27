@@ -1,0 +1,159 @@
+package de.highcraft.gametest;
+
+import de.highcraft.item.GunItem;
+import de.highcraft.registry.ModDataComponents;
+import de.highcraft.registry.ModItems;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Unit;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+
+/** The Glock: shots, magazine, switch. */
+public class GunTests {
+    private static ItemStack glock(int ammo, boolean automatic) {
+        ItemStack gun = new ItemStack(ModItems.GLOCK.get());
+        gun.set(ModDataComponents.AMMO.get(), ammo);
+        if (automatic) gun.set(ModDataComponents.GLOCK_SWITCH.get(), Unit.INSTANCE);
+        return gun;
+    }
+
+    /** Looks from 4/2/1 to the south. */
+    private static Player shooter(GameTestHelper helper, ItemStack gun) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.snapTo(helper.absoluteVec(new Vec3(4.5, 2, 1.5)), 0, 0);
+        player.setItemInHand(InteractionHand.MAIN_HAND, gun);
+        return player;
+    }
+
+    private static LivingEntity target(GameTestHelper helper) {
+        LivingEntity target = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(4, 2, 6));
+        target.setNoGravity(true);
+        return target;
+    }
+
+    private static void waited(GameTestHelper helper, ItemStack gun, int ticks) {
+        gun.set(ModDataComponents.LAST_SHOT.get(), helper.getLevel().getGameTime() - ticks);
+    }
+
+    @GameTest
+    public void glockSemiAutomatic(GameTestHelper helper) {
+        ItemStack gun = glock(17, false);
+        Player player = shooter(helper, gun);
+        LivingEntity target = target(helper);
+        float health = target.getHealth();
+        gun.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        helper.assertValueEqual(GunItem.ammo(gun), 16, "rounds after one shot");
+        helper.assertValueEqual(target.getHealth(), health - GunItem.DAMAGE, "health after one hit");
+        helper.assertTrue(player.isUsingItem(), "the trigger is not held");
+        waited(helper, gun, 10);
+        gun.onUseTick(helper.getLevel(), player, 100);
+        helper.assertValueEqual(GunItem.ammo(gun), 16, "rounds after holding the button");
+        // the next click, no pause for the target after a hit
+        player.stopUsingItem();
+        gun.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        helper.assertValueEqual(target.getHealth(), health - 2 * GunItem.DAMAGE, "health after two hits");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void glockAutomatic(GameTestHelper helper) {
+        ItemStack gun = glock(3, true);
+        Player player = shooter(helper, gun);
+        gun.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        gun.onUseTick(helper.getLevel(), player, 100);
+        helper.assertValueEqual(GunItem.ammo(gun), 2, "two shots in the same tick");
+        for (int i = 0; i < 4; i++) {
+            waited(helper, gun, 1);
+            gun.onUseTick(helper.getLevel(), player, 100);
+        }
+        helper.assertValueEqual(GunItem.ammo(gun), 0, "rounds after holding the button");
+        helper.assertTrue(!player.isUsingItem(), "an empty magazine ends the burst");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void glockStopsAtWalls(GameTestHelper helper) {
+        for (int x = 3; x < 6; x++) for (int y = 2; y < 6; y++) helper.setBlock(x, y, 4, net.minecraft.world.level.block.Blocks.STONE);
+        Player player = shooter(helper, glock(17, false));
+        LivingEntity target = target(helper);
+        float health = target.getHealth();
+        player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        helper.assertValueEqual(target.getHealth(), health, "health behind a wall");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void glockReload(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ItemStack gun = glock(0, false);
+        Player player = shooter(helper, gun);
+        gun.use(level, player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(!GunItem.isReloading(gun), "reloads without rounds");
+        player.getInventory().add(new ItemStack(ModItems.PISTOL_AMMO.get(), 10));
+        gun.set(ModDataComponents.AMMO.get(), 2);
+        GunItem.reload(player, gun);
+        helper.assertTrue(GunItem.isReloading(gun), "does not reload");
+        gun.inventoryTick(level, player, EquipmentSlot.MAINHAND);
+        helper.assertValueEqual(GunItem.ammo(gun), 2, "rounds while reloading");
+        // putting it away stops it
+        gun.inventoryTick(level, player, null);
+        helper.assertTrue(!GunItem.isReloading(gun) && GunItem.ammo(gun) == 2, "reloads in the pocket");
+        gun.set(ModDataComponents.RELOAD_START.get(), level.getGameTime() - GunItem.RELOAD_TICKS);
+        gun.inventoryTick(level, player, EquipmentSlot.MAINHAND);
+        helper.assertValueEqual(GunItem.ammo(gun), 12, "rounds after reloading");
+        helper.assertValueEqual(player.getInventory().countItem(ModItems.PISTOL_AMMO.get()), 0, "rounds left over");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void glockSwitchOnAndOff(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack gun = glock(7, false), carried = new ItemStack(ModItems.GLOCK_SWITCH.get(), 2);
+        SimpleContainer hand = new SimpleContainer(carried), box = new SimpleContainer(gun);
+        SlotAccess cursor = SlotAccess.of(() -> hand.getItem(0), stack -> hand.setItem(0, stack));
+        Slot slot = new Slot(box, 0, 0, 0, Slot.Section.EQUIPMENT);
+        helper.assertTrue(!gun.overrideOtherStackedOnMe(carried, slot, ClickAction.PRIMARY, player, cursor), "left-click must stay free");
+        helper.assertTrue(gun.overrideOtherStackedOnMe(carried, slot, ClickAction.SECONDARY, player, cursor), "switch not put on");
+        helper.assertTrue(GunItem.isAutomatic(gun) && carried.getCount() == 1, "switch not used up");
+        helper.assertTrue(!gun.overrideOtherStackedOnMe(carried, slot, ClickAction.SECONDARY, player, cursor), "second switch");
+        helper.assertTrue(gun.overrideOtherStackedOnMe(ItemStack.EMPTY, slot, ClickAction.SECONDARY, player, cursor), "switch not taken off");
+        helper.assertTrue(!GunItem.isAutomatic(gun) && hand.getItem(0).is(ModItems.GLOCK_SWITCH.get()), "switch lost");
+        helper.assertValueEqual(GunItem.ammo(gun), 7, "rounds");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void glockCrafting(GameTestHelper helper) {
+        ItemStack result = craft(helper, 2, List.of(glock(9, false), new ItemStack(ModItems.GLOCK_SWITCH.get())));
+        helper.assertTrue(GunItem.isAutomatic(result) && GunItem.ammo(result) == 9, "Glock and switch give " + result);
+        helper.assertTrue(craft(helper, 2, List.of(glock(9, true), new ItemStack(ModItems.GLOCK_SWITCH.get()))).isEmpty(), "a second switch is wasted");
+        ItemStack i = new ItemStack(Items.IRON_INGOT), b = new ItemStack(Items.CONCRETE.black()), o = ItemStack.EMPTY;
+        result = craft(helper, 3, List.of(i, i.copy(), i.copy(), b, new ItemStack(Items.TRIPWIRE_HOOK), new ItemStack(Items.PISTON), o, o, b.copy()));
+        helper.assertTrue(result.is(ModItems.GLOCK.get()), "recipe of the Glock gives " + result);
+        helper.succeed();
+    }
+
+    private static ItemStack craft(GameTestHelper helper, int width, List<ItemStack> items) {
+        CraftingInput input = CraftingInput.of(width, items.size() / width, items);
+        return helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel())
+                .map(r -> r.value().assemble(input)).orElse(ItemStack.EMPTY);
+    }
+}

@@ -50,7 +50,7 @@ grow tent halves. The behaviour checks of the old `DevTest` mode `fixes` are the
 - Villages by hand: `forceload add`, `place structure minecraft:village_<type> x -60 z` in the flat world, then look for
   `@e[type=villager,nbt={VillagerData:{profession:"highcraft:chemist"}}]`. A lab comes about every third village, in deserts far less often.
 
-## Client tests (`ClientTests.java`, `MachineScenes`, `EffectScenes`, `JeiScenes`)
+## Client tests (`ClientTests.java`, `MachineScenes`, `EffectScenes`, `GunScenes`, `JeiScenes`)
 
 `scene(context, game, "name", commands...)` runs commands in a flat creative world, waits for the client and takes a picture. Limit a run while working: `-Pscene=crops`, or a group by its first letters (`geo`, `screen`, `effect`). One scene per
 machine (off/on), crop stages, screens, each drug effect, items in hand. Ground level of the test world: y -60.
@@ -58,6 +58,9 @@ machine (off/on), crop stages, screens, each drug effect, items in hand. Ground 
 for `Rejecting|Missing|Unable`: broken models are only warnings there.
 A drug effect needs about 3 seconds to build up: `context.waitFor(mc -> DrugVisuals.get(..) > 0.75f, 400)`; `DrugVisuals.reset()` instead of waiting for it to fade.
 Compare with pictures of the 1.21.1 version (skill `neoforge-1211`).
+
+`context.getInput().holdMouse(..)`, `pressKey(..)`, `resizeWindow(w, h)` play like a person: `GunScenes` shoots and reloads that way and checks the result.
+Server and client tests can run at the same time (two `gradlew` calls, compile first).
 
 ## By hand on the dev server (RCON)
 

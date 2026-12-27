@@ -27,6 +27,12 @@ public final class ModSounds {
     public static final Reg<SoundEvent> PILL_PRESS = sound("machine.pill_press");
     public static final Reg<SoundEvent> FAN = sound("machine.fan");
 
+    // Glock (tools/glock.py)
+    public static final Reg<SoundEvent> GLOCK_SHOT = sound("glock.shot");
+    public static final Reg<SoundEvent> GLOCK_EMPTY = sound("glock.empty");
+    public static final Reg<SoundEvent> GLOCK_RELOAD = sound("glock.reload");
+    public static final Reg<SoundEvent> GLOCK_ATTACH = sound("glock.attach");
+
     private static Reg<SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(HighCraft.id(name)));
     }

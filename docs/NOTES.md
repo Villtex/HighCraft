@@ -20,6 +20,12 @@ Tasks belong into `docs/TODO.md`.
 - **Purring during a trip**: 26.4 has several cat voices, ours is the classic one.
 - Machine recipes in data packs use `{"ingredient": "ns:id", "count": n}` instead of NeoForge's `{"item": .., "count": n}`.
 
+## Content only the Fabric version has
+
+- **Glock, switch, 9mm rounds** (user, 2026-12-27): `tools/glock.py` (mesh, texture, sounds, data), `GunItem`, `GunRenderer`, `GunClient`. The user asked for a very realistic model,
+  so it is a mesh with its own renderer and not a GeckoLib model made of boxes. Shots hit at once on the server without lag compensation.
+- The ids are listed in `ServerTests.NEW_IDS`, everything else still has to equal 1.21.1.
+
 ## Measurements
 
 | What | Value (2026-12-27, cloud container, 4 cores) |

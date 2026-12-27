@@ -7,7 +7,9 @@
   ],
   "client": [
     "client.AbstractClientPlayerMixin",
+    "client.AvatarRendererMixin",
     "client.CameraMixin",
+    "client.FirstPersonHandsAndItemsMixin",
     "client.GameRendererMixin"
   ],
   "injectors": {
