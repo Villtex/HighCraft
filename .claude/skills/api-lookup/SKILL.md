@@ -27,7 +27,7 @@ $JP -c -p -cp $CP <class> | grep -E 'ldc|invoke'                       # field n
 
 ## Reading vanilla code
 
-`cd fabric && CI=true ./gradlew genSources` (about 90 seconds, once per container) writes
+`cd fabric && CI=true ./gradlew genSources` (about 90 seconds, once per container, never together with other tasks: it fails then) writes
 `fabric/.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged-*/26.4.1/*-sources.jar`; then
 `unzip -p <jar> net/minecraft/world/level/block/CropBlock.java`.
 

@@ -2,7 +2,7 @@
 
 Goal: the same mod as the NeoForge 1.21.1 version (1.4.0) on the newest Minecraft with Fabric. Same ids, content, values and behaviour.
 
-**Status: parts 0 to 3 finished, part 4 is next.** In a new session: "Start part 4".
+**Status: parts 0 to 5 finished, part 6 is next.** In a new session: "Start part 6".
 
 ## Starting point (2026-12-27)
 
@@ -93,19 +93,32 @@ Result:
   dropping. By hand on the dev server: `/reload` while a machine runs. The client test checks that the recipes arrive there.
 - Open for part 5: menus have no screen yet (the client logs a warning and nothing opens), machines are still invisible as blocks.
 
-## Part 4 - Data and world
+## Part 4 - Data and world (finished, 2026-12-27)
 
 Skill `data-264`. Packages: `villager`, `world`, loot in `registry`.
 - Trades as `villager_trade`/`trade_set` from a generator, `QualityOffers` through `UseEntityCallback`, POI and professions, village labs in the village pools, loot
   modifiers through `LootTableEvents`, biome modifiers, advancements. Complete `fabric/src/generated/resources`.
 - **Done:** each villager level offers what 1.21.1 offers, a lab stands in a village of each type, seeds from grass and ergot from wheat, wild plants in the right biomes.
 
-## Part 5 - Client: screens, renderers, machine models
+Result:
+- All 68 trades are data, read from `ModTrades.java` by `tools/port/trades.py` (part of `convert_data.py`). `QualityOffers`, `VillageLabs` and `LootInjection`
+  (the old loot modifiers) are Java.
+- 11 new server tests (`WorldTests`), 60 in all: every offer of every level, premium offers, loot rates, biomes of the wild plants, all five lab templates.
+- On the dev server labs with a chemist at the reactor stood in real villages of all five types (rare in deserts: one in more than 25 villages).
+
+## Part 5 - Client: screens, renderers, machine models (finished, 2026-12-27)
 
 Skills: `client-render-264`, `geckolib-264`. Packages: `client/screen`, `client/geo`, `client/render`, `client/particle`, `HighCraftClient`.
 - Remove what is left of `placeholder until part 5`.
 - Machine screens, GeckoLib machines with `lit_`/`idle_` bones, glow and glass, block items, drying rack, scale, plant in the grow tent, particles.
 - **Done:** a scene per machine (off and on), per screen and per crop stage, compared with the 1.21.1 pictures (skill `neoforge-1211`).
+
+Result:
+- All machines, fan, hood, lamp, grow tent with plant and drying rack are drawn, all eight screens open, smoke and sparkles have their own movement.
+  No placeholder is left.
+- Client scenes `geo_*`, `screen_*`, `tents`, `tent_close`, `rack`, `particles` (`MachineScenes`), `geo_*` with the cameras of the DevTest mode `geo`. Machines, tent,
+  rack and crops looked at next to 1.21.1 pictures; of the screens only chemistry lab and grow tent had one, of the particles none.
+- Not tried yet: Sodium and Iris (part 6).
 
 ## Part 6 - Client: drug effects
 

@@ -8,5 +8,5 @@ None open.
 
 ## Tasks
 
-- Port, parts 1 to 7: `docs/PLAN.md`.
+- Port, parts 6 and 7: `docs/PLAN.md`.
 - `download/` still holds the 1.2.1 jars that were meant to be temporary (commit 9391e42). Remove or replace them, ask the user.

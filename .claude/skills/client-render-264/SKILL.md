@@ -21,7 +21,7 @@ Then *submit*: hand geometry to a collector, using only the state. No `MultiBuff
 - `AbstractContainerScreen`: size in the constructor `super(menu, inv, title, w, h)`; `renderBg` -> `extractBackground` (call `super`
   first, it darkens the world), then draw with `leftPos`/`topPos`.
 - `drawString` -> `text(font, s, x, y, 0xFF404040, false)`, `drawCenteredString` -> `centeredText`, `renderItem` -> `item`,
-  `renderTooltip` -> `setTooltipForNextFrame(font, lines, Optional.empty(), x, y)` (screen coordinates, one per frame).
+  `renderTooltip` -> `setComponentTooltipForNextFrame(font, components, x, y)` or `setTooltipForNextFrame(font, lines, Optional.empty(), x, y)` (screen coordinates, one per frame).
   Colours without alpha are not drawn.
 - `blit(GuiPipeline.TEXTURED, texture, x, y, u, v, w, h, texW, texH)`; `GuiPipeline` (`net.minecraft.client.gui`) replaced the
   GUI pipelines of `RenderPipelines` in 26.4. Tint is the last argument. `GuiPipeline.VIGNETTE` exists for the coloured vignette.
@@ -33,9 +33,9 @@ Then *submit*: hand geometry to a collector, using only the state. No `MultiBuff
 ## Particles (tried)
 
 `ParticleProviderRegistry.getInstance().register(type, SomeParticle.Provider::new)` (gets the `SpriteSet`) in `HighCraftClient`, for every registered
-type. Until part 5 ours use vanilla providers.
+type.
 
-## Block entity renderers (registration tried)
+## Block entity renderers (tried: `client/render`)
 
 `BlockEntityRenderer<T, S extends BlockEntityRenderState>`: `createRenderState()`, `extractRenderState(be, state, partialTick, cameraPos,
 crumbling)` (call `super`/`BlockEntityRenderState.extractBase`, sets the light), `submit(state, pose, collector, cameraState)`.
@@ -43,17 +43,19 @@ crumbling)` (call `super`/`BlockEntityRenderState.extractBase`, sets the light),
 - Items (drying rack, scale): `ItemStackRenderState` in the state, filled with
   `context.itemModelResolver().updateForTopItem(itemState, stack, ItemDisplayContext.FIXED, level, null, seed)`, drawn with
   `itemState.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, 0)`.
-- Block models (plant in the grow tent): `collector.submitBlockModel(..)` or `submitMovingBlock(pose, MovingBlockRenderState, 0)`.
+- Block models (plant in the grow tent): a `BlockModelRenderState` in the state, filled with `context.blockModelResolver().update(model, blockState, BlockDisplayContext.create())`
+  (keep the context in a static field), drawn with `model.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, 0)`; an empty one draws nothing.
+- `BlockEntityRenderState.blockState` is private: copy what `submit` needs into fields of an own state class (it has to be public, the registration names it).
 - Own quads: `collector.submitCustomGeometry(pose, RenderTypes.entityTranslucent(tex), (p, vc) -> ..)`, set every vertex element
   (`setColor`, `setUv`, `setOverlay`, `setLight`, `setNormal`), no `endVertex`.
 - `pose.mulPose(Axis.YP.rotationDegrees(a))` -> `pose.rotateDegrees(Axis.YP, a)`.
 - `LightTexture` -> `net.minecraft.util.LightCoordsUtil`; `RenderType.x()` -> `RenderTypes.x()`, `entityCutoutNoCull` -> `entityCutout`.
-- Bigger than one block (grow tent): `shouldRenderOffScreen()` or a larger `getViewDistance()`.
+- Bigger than one block (grow tent): `shouldRenderOffScreen()` true. There is no bounding box any more; without it the tent vanishes when the section of its lower half is out of sight.
 
-## Particles (registration tried)
+## Particles (tried: `client/particle`)
 
 `TextureSheetParticle` -> `SingleQuadParticle(level, x, y, z, sprite)` with `getLayer()` (`Layer.TRANSLUCENT`); provider
-`createParticle(type, level, x, y, z, xd, yd, zd, random)`; `setSpriteFromAge(sprites)`.
+`createParticle(type, level, x, y, z, xd, yd, zd, random)`; `setSpriteFromAge(sprites)`; constructor argument `sprites.first()`; `getLightColor` -> `public getLightCoords`.
 
 ## Drug shader (researched, not tried yet - the riskiest piece)
 

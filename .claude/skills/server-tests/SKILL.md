@@ -18,7 +18,7 @@ All commands in `fabric/`, always with `CI=true` (quiet output, no needless deco
 `build/run/gameTest/report.xml`. Pictures: `build/run/clientGameTest/screenshots/*.png`, look at them with Read.
 `runClientGameTest` needs `tools/setup_container.sh --client` once per container and brings its own virtual screen.
 
-## Server tests (`src/gametest/java/de/highcraft/gametest`: `ServerTests` core, `CropTests`, `DrugTests`, `MachineTests`)
+## Server tests (`src/gametest/java/de/highcraft/gametest`: `ServerTests` core, `CropTests`, `DrugTests`, `MachineTests`, `WorldTests`)
 
 One method per behaviour with `@GameTest` (`maxTicks`, `setupTicks`, `structure` as options; default structure is empty, 8x8x8),
 end with `helper.succeed()` or `helper.succeedWhen(..)`. For HighCraft: growth and harvest per crop, each machine type (input -> time ->
@@ -46,10 +46,13 @@ grow tent halves. The behaviour checks of the old `DevTest` mode `fixes` are the
 - Finish using an item: `setItemInHand`, `startUsingItem`, `stack.finishUsingItem(level, player)`, `stopUsingItem` (`drink` in `ServerTests`).
 - Coordinates are relative to the structure. A mock player starts at 0/0/0 outside of it: `setPos(helper.absoluteVec(..))` first.
 - No `ItemStack` in static fields of test classes.
+- Bigger room than 8x8x8: `@GameTest(structure = "highcraft_gametest:empty_16")`, files in `data/<ns>/gametest/structure/*.snbt`.
+- Villages by hand: `forceload add`, `place structure minecraft:village_<type> x -60 z` in the flat world, then look for
+  `@e[type=villager,nbt={VillagerData:{profession:"highcraft:chemist"}}]`. A lab comes about every third village, in deserts far less often.
 
-## Client tests (`ClientTests.java`)
+## Client tests (`ClientTests.java`, machines in `MachineScenes.java`)
 
-`scene(context, game, "name", commands...)` runs commands in a flat creative world, waits for the client and takes a picture. Limit a run to one scene while working (`-Pscene=crops`). One scene per
+`scene(context, game, "name", commands...)` runs commands in a flat creative world, waits for the client and takes a picture. Limit a run while working: `-Pscene=crops`, or a group by its first letters (`geo`, `screen`). One scene per
 machine (off/on), crop stages, screens, each drug effect, items in hand. Ground level of the test world: y -60.
 `creativeTab` opens the inventory on our tab (`setSelectedTab` of Fabric API) and scrolls through it; `-Pscene=tab`. Afterwards grep the log
 for `Rejecting|Missing|Unable`: broken models are only warnings there.

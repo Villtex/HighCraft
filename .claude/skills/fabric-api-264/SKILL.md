@@ -24,6 +24,7 @@ Compiled and tried sample code for all of it: `references/VerifiedApis.java.txt`
 - A registered particle type without a client provider stops the client at start ("missing corresponding provider registration").
 - Private in vanilla, opened by Fabric API: `PoiTypes.register`, `BlockEntityRenderers.register`, `MenuScreens.register`.
 - `SimpleParticleType`: `FabricParticleTypes.simple()`. Creative tab: `FabricCreativeModeTab.builder()`.
+- Client registries (`MENU_SCREEN`, ..) refuse the same object twice ("Adding duplicate value"). `MachineScreen::new` in a loop is one object: one line per menu.
 - Data registries of our own: `F.event.registry.DynamicRegistries.registerSynced(key, codec)`.
 
 ## Events HighCraft uses

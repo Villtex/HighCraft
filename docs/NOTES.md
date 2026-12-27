@@ -5,6 +5,9 @@ Tasks belong into `docs/TODO.md`.
 ## Differences to 1.21.1 that the new version forces
 
 - **Trades are data** (26.x has no event for them). Offers can be changed by data packs.
+- **Wandering trader**: 26.x draws two rare offers instead of one, so ours come up a little more often.
+- **Wild cannabis** also grows in the new biomes dappled forest and pale garden, they are in the common tag `is_tree/deciduous`.
+- **Old worlds**: `OldChunkUpgrade` and the price correction for villagers from before 1.4.0 are left out, there are no such worlds.
 - **Create add-on**: no Create for 26.x, not ported.
 - **Worlds from the NeoForge version** are not a goal: loader data (player attachments, mod registry data) does not carry over. Ids and
   names of saved values stay the same anyway, where it costs nothing.
