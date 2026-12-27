@@ -7,6 +7,7 @@ import de.highcraft.drug.DrugHandler;
 import de.highcraft.drug.Quality;
 import de.highcraft.item.LighterHelper;
 import de.highcraft.registry.ModItems;
+import de.highcraft.registry.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -146,15 +147,16 @@ public class BongBlock extends HorizontalDirectionalBlock {
             DrugHandler.exhaleSmoke(player, 10);
             if (water) {
                 server.sendParticles(ParticleTypes.BUBBLE_POP, pos.getX() + 0.5, pos.getY() + 0.25, pos.getZ() + 0.5, 12, 0.12, 0.05, 0.12, 0.02);
-                level.playSound(null, pos, SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, SoundSource.BLOCKS, 1.0f, 1.2f);
+                level.playSound(null, pos, ModSounds.BONG.get(), SoundSource.BLOCKS, 0.9f, 1.0f);
             } else {
                 // Without water: coughing!
                 player.hurt(level.damageSources().generic(), 1.0f);
                 player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 80, 0, false, false, false));
+                level.playSound(null, pos, ModSounds.COUGH.get(), SoundSource.PLAYERS, 0.9f, 0.95f + level.random.nextFloat() * 0.1f);
                 player.displayClientMessage(Component.translatable("message.highcraft.cough").withStyle(ChatFormatting.GRAY), true);
             }
             server.sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.95, pos.getZ() + 0.5, 6, 0.05, 0.05, 0.05, 0.01);
-            level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.3f, 1.6f);
+            if (water) level.playSound(null, pos, ModSounds.EXHALE.get(), SoundSource.BLOCKS, 0.5f, 0.9f);
             // Water gets dirty over time: 25 % chance it needs to be changed
             boolean keepWater = water && level.random.nextFloat() > 0.25f;
             level.setBlock(pos, state.setValue(LOAD, Load.EMPTY).setValue(QUALITY, 0).setValue(WATER, keepWater), 3);

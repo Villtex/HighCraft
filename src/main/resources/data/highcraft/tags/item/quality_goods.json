@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "highcraft:joint",
+    "highcraft:spliff",
+    "highcraft:cigarette",
+    "highcraft:cigar",
+    "highcraft:hashish",
+    "highcraft:cocaine",
+    "highcraft:opium",
+    "highcraft:morphine_syringe",
+    "highcraft:crystal_meth",
+    "highcraft:mdma_powder",
+    "highcraft:ecstasy_pill_pink",
+    "highcraft:ecstasy_pill_blue",
+    "highcraft:ecstasy_pill_yellow",
+    "highcraft:ecstasy_pill_purple",
+    "highcraft:cannabis_leaf",
+    "highcraft:tobacco_leaf",
+    "highcraft:dried_cannabis_bud",
+    "highcraft:poppy_pod",
+    "highcraft:coca_leaves"
+  ]
+}

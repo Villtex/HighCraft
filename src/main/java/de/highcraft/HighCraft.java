@@ -31,6 +31,7 @@ public class HighCraft {
         ModEffects.EFFECTS.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
         ModParticles.PARTICLES.register(modBus);
+        ModSounds.SOUNDS.register(modBus);
         ModVillagers.POI_TYPES.register(modBus);
         ModVillagers.PROFESSIONS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);

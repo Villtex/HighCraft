@@ -4,6 +4,18 @@
     "minecraft:savanna",
     "minecraft:savanna_plateau",
     "minecraft:plains",
-    "minecraft:wooded_badlands"
+    "minecraft:wooded_badlands",
+    {
+      "id": "#c:is_savanna",
+      "required": false
+    },
+    {
+      "id": "#c:is_plains",
+      "required": false
+    },
+    {
+      "id": "#c:is_tree/savanna",
+      "required": false
+    }
   ]
 }

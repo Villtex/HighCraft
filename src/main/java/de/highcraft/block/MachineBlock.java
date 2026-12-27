@@ -4,13 +4,15 @@ import com.mojang.serialization.MapCodec;
 import de.highcraft.block.entity.AbstractMachineBlockEntity;
 import de.highcraft.block.entity.GrowTentBlockEntity;
 import de.highcraft.block.entity.ProcessingMachineBlockEntity;
+import de.highcraft.config.HighCraftConfig;
 import de.highcraft.registry.ModBlockEntities;
+import de.highcraft.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
@@ -167,6 +169,12 @@ public class MachineBlock extends BaseEntityBlock {
         level.addParticle(type, at.x + random.nextGaussian() * spread, at.y, at.z + random.nextGaussian() * spread, 0, speedY, 0);
     }
 
+    /** Client side machine sound, volume from the client config. */
+    static void hum(Level level, BlockPos pos, SoundEvent sound, float volume, RandomSource random) {
+        float v = volume * HighCraftConfig.MACHINE_VOLUME.get().floatValue();
+        if (v > 0) level.playLocalSound(pos, sound, SoundSource.BLOCKS, v, 0.95f + random.nextFloat() * 0.1f, false);
+    }
+
     /** Smoke, steam and sounds - flames and bubbles are part of the animated models. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
@@ -175,31 +183,31 @@ public class MachineBlock extends BaseEntityBlock {
         switch (machine) {
             case GRINDER -> {
                 if (random.nextInt(3) == 0) particle(level, ParticleTypes.WHITE_ASH, onModel(state, pos, 8, 4, 0), random, 0.12, 0.02);
-                if (random.nextInt(20) == 0) level.playLocalSound(x, y, z, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.25f, 0.8f + random.nextFloat() * 0.3f, false);
+                if (random.nextInt(10) == 0) hum(level, pos, ModSounds.GRINDER.get(), 0.45f, random);
             }
             case EXTRACTOR -> {
                 if (random.nextInt(4) == 0) particle(level, ParticleTypes.WHITE_SMOKE, onModel(state, pos, 13, 9, 3), random, 0.01, 0.01);
-                if (random.nextInt(25) == 0) level.playLocalSound(x, y, z, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.3f, 1.2f, false);
+                if (random.nextInt(12) == 0) hum(level, pos, ModSounds.EXTRACTOR.get(), 0.45f, random);
             }
             case LAB -> {
                 if (random.nextInt(6) == 0) particle(level, ParticleTypes.WITCH, onModel(state, pos, 11.5, 17, 8.5), random, 0.04, 0.05);
-                if (random.nextInt(30) == 0) level.playLocalSound(x, y, z, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.4f, 0.7f, false);
+                if (random.nextInt(12) == 0) hum(level, pos, ModSounds.LAB_STATION.get(), 0.45f, random);
             }
             case PRESS -> {
                 if (random.nextInt(4) == 0) particle(level, ParticleTypes.SMOKE, onModel(state, pos, 8, 7, 8), random, 0.15, 0.02);
-                if (random.nextInt(30) == 0) level.playLocalSound(x, y, z, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.2f, 0.6f, false);
+                if (random.nextInt(12) == 0) hum(level, pos, ModSounds.PRESS.get(), 0.45f, random);
             }
             case REACTOR -> {
                 if (random.nextInt(4) == 0) particle(level, ParticleTypes.WHITE_SMOKE, onModel(state, pos, 4, 15, 5), random, 0.01, 0.06);
                 if (random.nextInt(8) == 0) particle(level, ParticleTypes.SMALL_FLAME, onModel(state, pos, 8, 2.5, 2.8), random, 0.1, 0.003);
-                if (random.nextInt(25) == 0) level.playLocalSound(x, y, z, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.4f, 0.6f, false);
+                if (random.nextInt(12) == 0) hum(level, pos, ModSounds.CHEMICAL_REACTOR.get(), 0.55f, random);
             }
             case CRYSTALLIZER -> {
                 if (random.nextInt(3) == 0) particle(level, ParticleTypes.SNOWFLAKE, onModel(state, pos, 8, 11.5, 8), random, 0.25, 0.01);
-                if (random.nextInt(40) == 0) level.playLocalSound(x, y, z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.5f, 1.5f, false);
+                if (random.nextInt(14) == 0) hum(level, pos, ModSounds.CRYSTALLIZER.get(), 0.45f, random);
             }
             case PILL_PRESS -> {
-                if (random.nextInt(12) == 0) level.playLocalSound(x, y, z, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.15f, 1.6f, false);
+                if (random.nextInt(10) == 0) hum(level, pos, ModSounds.PILL_PRESS.get(), 0.4f, random);
                 if (random.nextInt(6) == 0) particle(level, ParticleTypes.WHITE_ASH, onModel(state, pos, 8, 17, 8), random, 0.1, 0.02);
             }
             case GROW_TENT -> {

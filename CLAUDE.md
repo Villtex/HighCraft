@@ -19,13 +19,14 @@ See `README.md` for features and the changelog. Current version: see `gradle.pro
   - `gen_assets.py` (textures, models, blockstates; uses `tex_plants.py`, `tex_blocks.py`, `tex_lab.py`, `models3d.py`,
     `tex_items_hd.py` + `hd.py` for the 32x32 item icons, and `geo_machines.py` + `geo.py` for the GeckoLib machine models), `gen_lang.py` (en_us), `gen_data.py` (recipes, loot, tags,
     worldgen, advancements; also calls `gen_structures.py` for the village lab NBTs via `nbt.py`), `gen_addon.py`.
+  - `gen_sounds.py` (needs ffmpeg) synthesises the .ogg files and `sounds.json`; not part of "regenerate all", only run it to change a sound.
   - Regenerate all: `python3 tools/gen_assets.py && python3 tools/gen_lang.py && python3 tools/gen_data.py && python3 tools/gen_addon.py`
   - `gen_data.py` and `gen_assets.py` wipe their output folders first - always regenerate rather than patch outputs.
 
 ## Build & test
 - `./gradlew build` -> `build/libs/highcraft-neoforge-1.21.1-<v>.jar` and `highcraft_create-neoforge-1.21.1-<v>.jar`.
 - Headless client: `Xvfb :99 &`, `DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 ./gradlew runClient -Pdevtest -PdevtestOnly=<mode>`;
-  modes: `all`, `effects`, `items`, `iris`, `create` (needs `-Puse_create_in_dev=true`), `lab`, `tent`, `icons`, `geo` (machine models),
+  modes: `all`, `effects`, `items`, `iris`, `create` (needs `-Puse_create_in_dev=true`), `lab`, `tent`, `icons`, `geo` (machine models), `fixes` (behaviour checks of 1.4.0),
   `structures` (village lab templates side by side + labs in real villages), `villages` (only the real villages).
   Fresh checkout: DevTest creates the flat quick-play world `run/saves/hctest` itself and skips the first-start
   accessibility screen (no dedicated server / EULA file needed). Screenshots land in
@@ -44,6 +45,8 @@ See `README.md` for features and the changelog. Current version: see `gradle.pro
 - The grow tent model is drawn by the lower half; a lower half without an upper one is legal (worlds from before 1.2.1) and drawn half as high.
 
 ## Pitfalls already hit
+- Every uniform used in `drugs.fsh` must be listed in `gen_shaders()`, otherwise `PostChain.setUniform` ignores it silently.
+- New goods that carry quality belong into the item tag `quality_goods` (premium prices, see `villager/QualityOffers`).
 - Giving an existing block a block entity: chunks saved before don't have it and a purely BER-drawn block stays invisible
   (see `world/OldChunkUpgrade`). The same goes for stored light when an opaque block becomes `noOcclusion()`: BERs render black.
 - Use `ModEffects.X.getDelegate()` (not the DeferredHolder) for effect lookups - hashCode differs, map lookups fail.

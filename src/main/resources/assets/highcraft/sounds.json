@@ -1,0 +1,106 @@
+{
+  "lighter": {
+    "subtitle": "subtitles.highcraft.lighter",
+    "sounds": [
+      "highcraft:lighter"
+    ]
+  },
+  "inhale": {
+    "subtitle": "subtitles.highcraft.inhale",
+    "sounds": [
+      "highcraft:inhale"
+    ]
+  },
+  "exhale": {
+    "subtitle": "subtitles.highcraft.exhale",
+    "sounds": [
+      "highcraft:exhale"
+    ]
+  },
+  "bong": {
+    "subtitle": "subtitles.highcraft.bong",
+    "sounds": [
+      "highcraft:bong"
+    ]
+  },
+  "cough": {
+    "subtitle": "subtitles.highcraft.cough",
+    "sounds": [
+      "highcraft:cough"
+    ]
+  },
+  "snort": {
+    "subtitle": "subtitles.highcraft.snort",
+    "sounds": [
+      "highcraft:snort"
+    ]
+  },
+  "syringe": {
+    "subtitle": "subtitles.highcraft.syringe",
+    "sounds": [
+      "highcraft:syringe"
+    ]
+  },
+  "heartbeat": {
+    "subtitle": "subtitles.highcraft.heartbeat",
+    "sounds": [
+      "highcraft:heartbeat"
+    ]
+  },
+  "trip": {
+    "subtitle": "subtitles.highcraft.trip",
+    "sounds": [
+      "highcraft:trip_1",
+      "highcraft:trip_2",
+      "highcraft:trip_3"
+    ]
+  },
+  "machine.grinder": {
+    "subtitle": "subtitles.highcraft.machine.grinder",
+    "sounds": [
+      "highcraft:machine_grinder"
+    ]
+  },
+  "machine.extractor": {
+    "subtitle": "subtitles.highcraft.machine.extractor",
+    "sounds": [
+      "highcraft:machine_extractor"
+    ]
+  },
+  "machine.lab_station": {
+    "subtitle": "subtitles.highcraft.machine.lab_station",
+    "sounds": [
+      "highcraft:machine_lab"
+    ]
+  },
+  "machine.press": {
+    "subtitle": "subtitles.highcraft.machine.press",
+    "sounds": [
+      "highcraft:machine_press"
+    ]
+  },
+  "machine.chemical_reactor": {
+    "subtitle": "subtitles.highcraft.machine.chemical_reactor",
+    "sounds": [
+      "highcraft:machine_reactor"
+    ]
+  },
+  "machine.crystallizer": {
+    "subtitle": "subtitles.highcraft.machine.crystallizer",
+    "sounds": [
+      "highcraft:machine_crystallizer"
+    ]
+  },
+  "machine.pill_press": {
+    "subtitle": "subtitles.highcraft.machine.pill_press",
+    "sounds": [
+      "highcraft:machine_pill_press"
+    ]
+  },
+  "machine.fan": {
+    "subtitle": "subtitles.highcraft.machine.fan",
+    "sounds": [
+      "highcraft:machine_fan"
+    ]
+  }
+}

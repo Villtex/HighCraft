@@ -24,7 +24,7 @@ public final class ModEffects {
             .addAttributeModifier(Attributes.BLOCK_BREAK_SPEED, HighCraft.id("effect.rush"), 0.20, Operation.ADD_MULTIPLIED_TOTAL)
             .addAttributeModifier(Attributes.JUMP_STRENGTH, HighCraft.id("effect.rush"), 0.05, Operation.ADD_MULTIPLIED_TOTAL));
 
-    public static final DeferredHolder<MobEffect, MobEffect> CRASH = EFFECTS.register("crash", () -> new DrugEffect(MobEffectCategory.HARMFUL, 0x4A4A55)
+    public static final DeferredHolder<MobEffect, MobEffect> CRASH = EFFECTS.register("crash", () -> new HangoverEffect(0x4A4A55)
             .addAttributeModifier(Attributes.MOVEMENT_SPEED, HighCraft.id("effect.crash"), -0.10, Operation.ADD_MULTIPLIED_TOTAL)
             .addAttributeModifier(Attributes.ATTACK_DAMAGE, HighCraft.id("effect.crash"), -0.15, Operation.ADD_MULTIPLIED_TOTAL)
             .addAttributeModifier(Attributes.BLOCK_BREAK_SPEED, HighCraft.id("effect.crash"), -0.20, Operation.ADD_MULTIPLIED_TOTAL));
@@ -67,7 +67,7 @@ public final class ModEffects {
             .addAttributeModifier(Attributes.JUMP_STRENGTH, HighCraft.id("effect.euphoria"), 0.06, Operation.ADD_MULTIPLIED_TOTAL));
 
     /** After meth or ecstasy: drained, slow, gloomy. */
-    public static final DeferredHolder<MobEffect, MobEffect> COMEDOWN = EFFECTS.register("comedown", () -> new DrugEffect(MobEffectCategory.HARMFUL, 0x4E4E6E)
+    public static final DeferredHolder<MobEffect, MobEffect> COMEDOWN = EFFECTS.register("comedown", () -> new HangoverEffect(0x4E4E6E)
             .addAttributeModifier(Attributes.MOVEMENT_SPEED, HighCraft.id("effect.comedown"), -0.12, Operation.ADD_MULTIPLIED_TOTAL)
             .addAttributeModifier(Attributes.ATTACK_DAMAGE, HighCraft.id("effect.comedown"), -0.15, Operation.ADD_MULTIPLIED_TOTAL)
             .addAttributeModifier(Attributes.BLOCK_BREAK_SPEED, HighCraft.id("effect.comedown"), -0.25, Operation.ADD_MULTIPLIED_TOTAL));

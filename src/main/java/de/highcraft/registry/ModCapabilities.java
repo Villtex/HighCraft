@@ -20,10 +20,14 @@ public final class ModCapabilities {
         }
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.GROW_TENT.get(), (be, side) -> be.automationHandler());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.GROW_TENT.get(), AbstractMachineBlockEntity::energyStorageFor);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.GROW_TENT.get(), (be, side) -> be.waterTank());
         // Upper half of the grow tent (no block entity): forward to the lower half, so hoppers/cables on the roof keep working
         event.registerBlock(Capabilities.ItemHandler.BLOCK, (level, pos, state, be, side) ->
                 GrowTentBlock.isUpper(state) && level.getBlockEntity(pos.below()) instanceof GrowTentBlockEntity tent
                         ? tent.automationHandler() : null, ModBlocks.GROW_TENT.get());
+        event.registerBlock(Capabilities.FluidHandler.BLOCK, (level, pos, state, be, side) ->
+                GrowTentBlock.isUpper(state) && level.getBlockEntity(pos.below()) instanceof GrowTentBlockEntity tent
+                        ? tent.waterTank() : null, ModBlocks.GROW_TENT.get());
         event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, be, side) ->
                 GrowTentBlock.isUpper(state) && level.getBlockEntity(pos.below()) instanceof GrowTentBlockEntity tent
                         ? tent.energyStorageFor(side) : null, ModBlocks.GROW_TENT.get());

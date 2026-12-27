@@ -228,6 +228,7 @@ public class DevTest {
         if ("create".equals(System.getProperty("highcraft.devtest.only"))) { createTest(); return; }
         if ("lab".equals(System.getProperty("highcraft.devtest.only"))) { labTest(); return; }
         if ("geo".equals(System.getProperty("highcraft.devtest.only"))) { geoTest(); return; }
+        if ("fixes".equals(System.getProperty("highcraft.devtest.only"))) { fixesTest(); return; }
         if ("tent".equals(System.getProperty("highcraft.devtest.only"))) { tentTest(); return; }
         if ("icons".equals(System.getProperty("highcraft.devtest.only"))) { iconTest(); return; }
         if ("structures".equals(System.getProperty("highcraft.devtest.only"))) { structureTest(true); return; }
@@ -510,6 +511,183 @@ public class DevTest {
         }));
         step(20, mc -> {});
         step(20, mc -> { HighCraft.LOGGER.info("[DevTest] done"); mc.stop(); });
+    }
+
+    // ------------------------------------------------------------------ behaviour checks of 1.4.0
+    private static final BlockPos FIX = new BlockPos(20, Y + 1, 36);
+
+    private static void server(Minecraft mc, Consumer<ServerLevel> action) {
+        MinecraftServer server = mc.getSingleplayerServer();
+        server.execute(() -> {
+            try { action.accept(server.overworld()); } catch (Throwable t) { HighCraft.LOGGER.error("[DevTest] FAIL exception", t); }
+        });
+    }
+
+    private static net.minecraft.server.level.ServerPlayer serverPlayer(ServerLevel level) { return level.getServer().getPlayerList().getPlayers().get(0); }
+
+    private static int grassSeeds(ServerLevel level) {
+        int n = 0;
+        for (int i = 0; i < 2000; i++)
+            for (ItemStack s : net.minecraft.world.level.block.Block.getDrops(net.minecraft.world.level.block.Blocks.SHORT_GRASS.defaultBlockState(), level, FIX, null))
+                if (net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace().equals("highcraft")) n++;
+        return n;
+    }
+
+    private void fixesTest() {
+        var hopperLab = FIX; var bong = FIX.east(2); var poppy = FIX.east(4); var cold = FIX.east(6); var tent = FIX.east(8); var direct = FIX.east(11);
+        final int[] flips = new int[2], tentProgress = new int[1];
+        final boolean[] hopperDone = new boolean[1];
+        step(20, mc -> {
+            cmd(mc, "effect clear Dev"); cmd(mc, "gamemode creative Dev"); cmd(mc, "highcraft reset Dev");
+            cmd(mc, "fill 16 " + Y + " 30 36 " + (Y + 6) + " 40 minecraft:air"); cmd(mc, "fill 16 " + Y + " 30 36 " + Y + " 40 highcraft:lab_tiles");
+            cmd(mc, setb(hopperLab.getX(), Y + 1, hopperLab.getZ(), "highcraft:lab_station")); cmd(mc, setb(hopperLab.getX(), Y + 2, hopperLab.getZ(), "minecraft:hopper"));
+            cmd(mc, setb(direct.getX(), Y + 1, direct.getZ(), "highcraft:chemical_reactor"));
+            cmd(mc, setb(bong.getX(), Y + 1, bong.getZ(), "highcraft:bong[water=true]"));
+            cmd(mc, setb(poppy.getX(), Y, poppy.getZ(), "minecraft:farmland[moisture=7]")); cmd(mc, setb(poppy.getX(), Y + 1, poppy.getZ(), "highcraft:poppy_crop[age=7,fertilized=true]"));
+            cmd(mc, setb(cold.getX(), Y, cold.getZ(), "minecraft:ice")); cmd(mc, setb(cold.getX(), Y + 1, cold.getZ(), "highcraft:crystallizer"));
+            cmd(mc, setb(tent.getX(), Y + 1, tent.getZ(), "highcraft:grow_tent"));
+            tp(mc, FIX.getX() + 4, Y + 1, FIX.getZ() - 3, 0f, 20f);
+        });
+        step(30, mc -> server(mc, l -> {
+            // hopper with far more sugar than one slot holds, then the other ingredients
+            var hopper = (net.minecraft.world.level.block.entity.HopperBlockEntity) l.getBlockEntity(hopperLab.above());
+            hopper.setItem(0, st(net.minecraft.world.item.Items.SUGAR, 64)); hopper.setItem(1, st(net.minecraft.world.item.Items.SUGAR, 64));
+            hopper.setItem(2, st(net.minecraft.world.item.Items.GUNPOWDER, 3)); hopper.setItem(3, st(ModItems.REAGENT.get(), 3));
+            // the same through the capability, all at once
+            var h = l.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, direct, Direction.UP);
+            var ins = (java.util.function.Function<ItemStack, ItemStack>) s -> net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(h, s, false);
+            check("second stack of the same ingredient is refused", ins.apply(st(ModItems.PRECURSOR.get(), 64)).isEmpty() && ins.apply(st(ModItems.PRECURSOR.get(), 64)).getCount() == 64, h.getStackInSlot(1));
+            check("matching ingredient is accepted", ins.apply(st(ModItems.CATALYST.get(), 5)).isEmpty(), h.getStackInSlot(1));
+            check("ingredient of another recipe is refused", ins.apply(st(ModItems.AROMATIC_OIL.get(), 4)).getCount() == 4, h.getStackInSlot(2));
+            check("last ingredient is accepted", ins.apply(st(ModItems.SOLVENT.get(), 4)).isEmpty(), h.getStackInSlot(2));
+
+            // bong
+            var p = serverPlayer(l);
+            var hit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(bong), Direction.UP, bong, false);
+            int[] duration = new int[2];
+            for (int k = 0; k < 2; k++) {
+                p.removeAllEffects(); p.getData(de.highcraft.registry.ModAttachments.DRUG_DATA).reset();
+                ItemStack weed = de.highcraft.drug.Quality.set(st(ModItems.GROUND_CANNABIS.get(), 1), k * 5);
+                l.getBlockState(bong).useItemOn(weed, l, p, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+                l.getBlockState(bong).useWithoutItem(l, p, hit);
+                var e = p.getEffect(de.highcraft.registry.ModEffects.STONED.getDelegate());
+                duration[k] = e == null ? 0 : e.getDuration();
+                l.setBlockAndUpdate(bong, l.getBlockState(bong).setValue(de.highcraft.block.BongBlock.WATER, true));
+            }
+            check("5 star bowl lasts 60 % longer", duration[0] > 0 && Math.abs(duration[1] / (float) duration[0] - 1.6f) < 0.02f, duration[0] + " -> " + duration[1]);
+            p.removeAllEffects(); p.getData(de.highcraft.registry.ModAttachments.DRUG_DATA).reset();
+
+            // poppy
+            var ph = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(poppy), Direction.UP, poppy, false);
+            l.getBlockState(poppy).useItemOn(new ItemStack(ModItems.SCORING_KNIFE.get()), l, p, net.minecraft.world.InteractionHand.MAIN_HAND, ph);
+            check("scoring uses up the fertilizer", !l.getBlockState(poppy).getValue(de.highcraft.block.HighCropBlock.FERTILIZED), l.getBlockState(poppy));
+
+            // crystallizer on plain ice
+            machineAt(l.getServer(), cold).inventory().setStackInSlot(0, st(ModItems.METH_BATCH.get(), 4));
+
+            // config
+            int on = grassSeeds(l);
+            de.highcraft.config.HighCraftConfig.GRASS_DROPS_SEEDS.set(false);
+            int off = grassSeeds(l);
+            de.highcraft.config.HighCraftConfig.GRASS_DROPS_SEEDS.set(true);
+            check("grassDropsSeeds works", on > 40 && off == 0, "on=" + on + " off=" + off);
+
+            // tent: water from pipes, no transferable progress
+            var fluid = l.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, tent.above(), Direction.UP);
+            var act = net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
+            int lava = fluid == null ? -1 : fluid.fill(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.LAVA, 500), act);
+            int water = fluid == null ? -1 : fluid.fill(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 9000), act);
+            var be = (GrowTentBlockEntity) l.getBlockEntity(tent);
+            check("tent takes water through the roof, no lava", lava == 0 && water == 4000 && be.water() == 4000, lava + " / " + water);
+            be.inventory().setStackInSlot(0, st(ModItems.TOBACCO_SEEDS.get(), 4));
+            for (int i = 0; i < 40; i++) be.energyStorage().receiveEnergy(400, false);
+        }));
+        // count how often the crystallizer changes between lit and unlit
+        step(1, mc -> NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
+            if (flips[1] < 0) return;
+            boolean lit = e.getServer().overworld().getBlockState(cold).getOptionalValue(de.highcraft.block.MachineBlock.LIT).orElse(false);
+            if (flips[1] != (lit ? 2 : 1)) { flips[0]++; flips[1] = lit ? 2 : 1; }
+        }));
+        step(100, mc -> {});
+        step(20, mc -> server(mc, l -> {
+            int n = flips[0]; flips[1] = -1;
+            check("crystallizer stays on in plain cold", n <= 2 && l.getBlockState(cold).getValue(de.highcraft.block.MachineBlock.LIT) && progressOf(l.getBlockEntity(cold)) > 20, "changes=" + n + " progress=" + progressOf(l.getBlockEntity(cold)));
+            tentProgress[0] = progressOf(l.getBlockEntity(tent));
+            ((GrowTentBlockEntity) l.getBlockEntity(tent)).inventory().setStackInSlot(0, st(ModItems.MUSHROOM_SPORES.get(), 4));
+        }));
+        step(5, mc -> server(mc, l -> {
+            int now = progressOf(l.getBlockEntity(tent));
+            check("other seeds start from zero", tentProgress[0] > 100 && now > 0 && now < 100, tentProgress[0] + " -> " + now);
+        }));
+        // milk
+        step(5, mc -> { cmd(mc, "gamemode survival Dev"); cmd(mc, "effect give Dev highcraft:rush 100 1"); });
+        step(40, mc -> server(mc, l -> serverPlayer(l).removeEffectsCuredBy(net.neoforged.neoforge.common.EffectCures.MILK)));
+        step(5, mc -> server(mc, l -> {
+            var p = serverPlayer(l);
+            var crash = de.highcraft.registry.ModEffects.CRASH.getDelegate();
+            check("milk ends the rush, the crash still comes", !p.hasEffect(de.highcraft.registry.ModEffects.RUSH.getDelegate()) && p.hasEffect(crash), p.getActiveEffects());
+            p.removeEffectsCuredBy(net.neoforged.neoforge.common.EffectCures.MILK);
+            check("milk doesn't cure the crash", p.hasEffect(crash), p.getActiveEffects());
+            new ItemStack(ModItems.DETOX_TEA.get()).finishUsingItem(l, p);
+            check("detox tea cures the crash", !p.hasEffect(crash), p.getActiveEffects());
+        }));
+        step(5, mc -> { cmd(mc, "effect clear Dev"); cmd(mc, "gamemode creative Dev"); });
+        // villagers
+        step(5, mc -> server(mc, l -> {
+            var offers = new net.minecraft.world.item.trading.MerchantOffers();
+            var cost = net.minecraft.world.item.trading.ItemCost.class;
+            offers.add(new net.minecraft.world.item.trading.MerchantOffer(new net.minecraft.world.item.trading.ItemCost(ModItems.COCAINE.get(), 1), st(net.minecraft.world.item.Items.EMERALD, 7), 10, 15, 0.05f));
+            offers.add(new net.minecraft.world.item.trading.MerchantOffer(new net.minecraft.world.item.trading.ItemCost(ModItems.ECSTASY_PILL_PINK.get(), 3), st(net.minecraft.world.item.Items.EMERALD, 6), 10, 15, 0.05f));
+            offers.add(new net.minecraft.world.item.trading.MerchantOffer(new net.minecraft.world.item.trading.ItemCost(net.minecraft.world.item.Items.EMERALD, 2), st(ModItems.LIGHTER.get(), 1), 10, 15, 0.05f));
+            de.highcraft.villager.QualityOffers.addTo(offers);
+            int size = offers.size();
+            de.highcraft.villager.QualityOffers.addTo(offers);
+            StringBuilder sb = new StringBuilder();
+            for (int q = 0; q <= 5; q++) {
+                var o = offers.getRecipeFor(de.highcraft.drug.Quality.set(st(ModItems.COCAINE.get(), 1), q), ItemStack.EMPTY, 0);
+                sb.append(o == null ? "-" : o.getResult().getCount()).append(' ');
+            }
+            check("price by quality 0-5 stars", sb.toString().equals("7 7 7 7 10 14 "), sb);
+            check("offers are added once", size == 7 && offers.size() == 7, size + " " + offers.size());
+            var pills = offers.getRecipeFor(st(ModItems.ECSTASY_PILL_PINK.get(), 8), ItemStack.EMPTY, 0);
+            check("old ecstasy price is updated", pills != null && pills.getResult().getCount() == 5 && offers.getRecipeFor(st(ModItems.ECSTASY_PILL_PINK.get(), 3), ItemStack.EMPTY, 0) == null, pills == null ? "-" : pills.getResult());
+            // wild plants: birch forests only come in through the common tag
+            var birch = l.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME).getHolderOrThrow(net.minecraft.world.level.biome.Biomes.BIRCH_FOREST);
+            check("biome tags include common tags", birch.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BIOME, HighCraft.id("spawns_wild_cannabis"))), birch.unwrapKey());
+            cmd(mc, "kill @e[type=villager]");
+            cmd(mc, "summon minecraft:villager 24 " + (Y + 1) + " 34 {NoAI:1b,Tags:[\"hcdealer\"],VillagerData:{profession:\"highcraft:dealer\",level:5,type:\"minecraft:plains\"},"
+                    + "Offers:{Recipes:[{buy:{id:\"highcraft:cocaine\",count:1},sell:{id:\"minecraft:emerald\",count:7},maxUses:10,xp:15,priceMultiplier:0.05f},"
+                    + "{buy:{id:\"highcraft:ecstasy_pill_pink\",count:3},sell:{id:\"minecraft:emerald\",count:6},maxUses:10,xp:15,priceMultiplier:0.05f}]}}");
+            cmd(mc, "clear Dev"); cmd(mc, "give Dev highcraft:cocaine[highcraft:quality=5] 8"); cmd(mc, "give Dev highcraft:cocaine[highcraft:quality=3] 8");
+            cmd(mc, "kill @e[type=item]"); cmd(mc, "time set 6000");
+        }));
+        step(30, mc -> tp(mc, 24.5, Y + 1, 32.5, 0f, 10f));
+        step(20, mc -> mc.level.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class, mc.player.getBoundingBox().inflate(4)).stream().findFirst()
+                .ifPresentOrElse(v -> mc.gameMode.interact(mc.player, v, net.minecraft.world.InteractionHand.MAIN_HAND), () -> HighCraft.LOGGER.warn("[DevTest] FAIL no villager")));
+        step(20, mc -> { shot(mc, "97_trades_quality"); mc.player.closeContainer(); });
+        // sounds
+        step(5, mc -> {
+            var missing = new ArrayList<String>();
+            for (var s : de.highcraft.registry.ModSounds.SOUNDS.getEntries())
+                if (mc.getSoundManager().getSoundEvent(s.getId()) == null) missing.add(s.getId().toString());
+            check("all sounds are loaded", missing.isEmpty(), de.highcraft.registry.ModSounds.SOUNDS.getEntries().size() + " events, missing " + missing);
+        });
+        // hopper result (one item every 8 ticks)
+        waitUntil(mc -> {
+            server(mc, l -> hopperDone[0] = machineAt(l.getServer(), hopperLab).inventory().getStackInSlot(2).getCount() > 0);
+            return hopperDone[0];
+        });
+        step(5, mc -> server(mc, l -> {
+            var inv = machineAt(l.getServer(), hopperLab).inventory();
+            check("hopper fills three different slots", inv.getStackInSlot(0).is(net.minecraft.world.item.Items.SUGAR) && inv.getStackInSlot(1).is(net.minecraft.world.item.Items.GUNPOWDER)
+                    && inv.getStackInSlot(2).is(ModItems.REAGENT.get()), inv.getStackInSlot(0) + " " + inv.getStackInSlot(1) + " " + inv.getStackInSlot(2));
+        }));
+        // shaders
+        step(10, mc -> { mc.options.hideGui = true; tp(mc, 21.5, Y + 2.0, 26.0, -10f, 16f); });
+        step(40, mc -> shot(mc, "98_sober"));
+        effectShot("meth_high", de.highcraft.client.DrugVisuals.METH, "98_shader_meth");
+        effectShot("euphoria", de.highcraft.client.DrugVisuals.ECSTASY, "98_shader_ecstasy");
+        step(20, mc -> { cmd(mc, "effect clear Dev"); HighCraft.LOGGER.info("[DevTest] fixes done"); mc.stop(); });
     }
 
     // ------------------------------------------------------------------ drug lab test

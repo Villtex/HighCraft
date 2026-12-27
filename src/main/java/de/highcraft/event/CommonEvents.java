@@ -9,9 +9,11 @@ import de.highcraft.registry.ModEffects;
 import de.highcraft.villager.ModTrades;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.EffectCures;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -32,15 +34,21 @@ public final class CommonEvents {
 
     @SubscribeEvent
     public static void onEffectExpired(MobEffectEvent.Expired event) {
-        MobEffectInstance inst = event.getEffectInstance();
-        if (inst == null) return;
-        if (inst.is(ModEffects.RUSH.getDelegate()) && event.getEntity() instanceof Player player) {
-            // Don't add directly (ConcurrentModification during tickEffects) - queue it
-            player.getData(ModAttachments.DRUG_DATA).setPendingCrash(inst.getAmplifier() + 1);
-        }
-        if ((inst.is(ModEffects.METH_HIGH.getDelegate()) || inst.is(ModEffects.EUPHORIA.getDelegate())) && event.getEntity() instanceof Player player) {
-            player.getData(ModAttachments.DRUG_DATA).setPendingComedown(inst.getAmplifier() + 1);
-        }
+        queueHangover(event.getEntity(), event.getEffectInstance());
+    }
+
+    /** Milk ends the high early, but what follows still comes. Other ways to remove effects (commands, death) skip it. */
+    @SubscribeEvent
+    public static void onEffectRemoved(MobEffectEvent.Remove event) {
+        if (event.getCure() == EffectCures.MILK) queueHangover(event.getEntity(), event.getEffectInstance());
+    }
+
+    /** Don't add effects directly here (ConcurrentModification during tickEffects) - DrugHandler.tickPlayer does it. */
+    private static void queueHangover(LivingEntity entity, MobEffectInstance inst) {
+        if (inst == null || !(entity instanceof Player player) || player.level().isClientSide) return;
+        PlayerDrugData data = player.getData(ModAttachments.DRUG_DATA);
+        if (inst.is(ModEffects.RUSH.getDelegate())) data.setPendingCrash(inst.getAmplifier() + 1);
+        if (inst.is(ModEffects.METH_HIGH.getDelegate()) || inst.is(ModEffects.EUPHORIA.getDelegate())) data.setPendingComedown(inst.getAmplifier() + 1);
     }
 
     /** Nobody sleeps while on meth. */

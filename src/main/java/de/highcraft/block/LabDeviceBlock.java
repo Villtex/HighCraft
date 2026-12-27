@@ -1,7 +1,11 @@
 package de.highcraft.block;
 
 import de.highcraft.block.entity.LabDeviceBlockEntity;
+import de.highcraft.registry.ModBlocks;
+import de.highcraft.registry.ModSounds;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -19,5 +23,10 @@ public class LabDeviceBlock extends LabDecorBlock implements EntityBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new LabDeviceBlockEntity(pos, state);
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (state.is(ModBlocks.EXHAUST_FAN.get()) && random.nextInt(16) == 0) MachineBlock.hum(level, pos, ModSounds.FAN.get(), 0.25f, random);
     }
 }

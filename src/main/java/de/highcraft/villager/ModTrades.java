@@ -20,6 +20,9 @@ import java.util.function.Supplier;
 public final class ModTrades {
     private ModTrades() {}
 
+    /** One raw MDMA batch gives 8 powder or 32 pills: 12 emeralds as powder, 20 as pills (it was 20 and 64 before 1.4.0). */
+    static final int PILLS = 8, PILLS_PRICE = 5, POWDER = 4, POWDER_PRICE = 6;
+
     /** Villager buys goods for emeralds. */
     private static VillagerTrades.ItemListing buy(Supplier<? extends Item> item, int count, int emeralds, int maxUses, int xp) {
         return (trader, random) -> new MerchantOffer(new ItemCost(item.get(), count), new ItemStack(Items.EMERALD, emeralds), maxUses, xp, 0.05f);
@@ -41,7 +44,7 @@ public final class ModTrades {
         if (event.getType() == ModVillagers.DEALER.get()) {
             t.get(1).add(sell(ModItems.ROLLING_PAPER, 8, 1, 16, 2));
             t.get(1).add(sell(ModItems.LIGHTER, 1, 2, 8, 2));
-            t.get(1).add(buy(ModItems.JOINT, 3, 2, 16, 3));
+            t.get(1).add(buy(ModItems.JOINT, 3, 3, 16, 3));
             t.get(1).add(buy(ModItems.CIGARETTE, 6, 1, 16, 2));
             t.get(2).add(buy(ModItems.HASHISH, 2, 4, 12, 8));
             t.get(2).add(sell(ModItems.SMOKING_PIPE, 1, 4, 6, 6));
@@ -59,8 +62,8 @@ public final class ModTrades {
             t.get(5).add(sellQuality(ModItems.DRIED_CANNABIS_BUD, 4, 12, 5, 4, 30));
             t.get(2).add(sell(ModItems.GAS_MASK, 1, 6, 4, 6));
             t.get(2).add(sell(ModItems.GLASS_PIPE, 1, 4, 6, 6));
-            t.get(3).add(buy(ModItems.ECSTASY_PILL_PINK, 3, 6, 10, 15));
-            t.get(3).add(buy(ModItems.ECSTASY_PILL_BLUE, 3, 6, 10, 15));
+            t.get(3).add(buy(ModItems.ECSTASY_PILL_PINK, PILLS, PILLS_PRICE, 10, 15));
+            t.get(3).add(buy(ModItems.ECSTASY_PILL_BLUE, PILLS, PILLS_PRICE, 10, 15));
             t.get(3).add(sell(ModItems.CATALYST, 4, 5, 8, 12));
             t.get(4).add(buy(ModItems.CRYSTAL_METH, 1, 9, 10, 20));
             t.get(4).add(sell(ModItems.PRECURSOR, 2, 6, 8, 15));
@@ -80,7 +83,7 @@ public final class ModTrades {
             t.get(3).add(sell(ModItems.CATALYST, 2, 4, 10, 10));
             t.get(3).add(sell(ModItems.FUME_HOOD, 1, 8, 4, 10));
             t.get(3).add(sell(ModItems.GAS_MASK, 1, 5, 6, 10));
-            t.get(3).add(buy(ModItems.MDMA_POWDER, 2, 5, 10, 15));
+            t.get(3).add(buy(ModItems.MDMA_POWDER, POWDER, POWDER_PRICE, 10, 15));
             // expert: precursor, exhaust fan, hazmat parts, buys finished crystals
             t.get(4).add(sell(ModItems.PRECURSOR, 2, 5, 8, 15));
             t.get(4).add(sell(ModItems.EXHAUST_FAN, 1, 6, 4, 15));

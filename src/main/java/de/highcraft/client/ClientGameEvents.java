@@ -4,6 +4,7 @@ import de.highcraft.HighCraft;
 import de.highcraft.config.HighCraftConfig;
 import de.highcraft.drug.Quality;
 import de.highcraft.registry.ModParticles;
+import de.highcraft.registry.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -20,15 +21,10 @@ import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
-import java.util.List;
 
 @EventBusSubscriber(modid = HighCraft.MODID, value = Dist.CLIENT)
 public final class ClientGameEvents {
     private ClientGameEvents() {}
-
-    private static final List<SoundEvent> TRIP_SOUNDS = List.of(
-            SoundEvents.AMETHYST_BLOCK_CHIME, SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, SoundEvents.NOTE_BLOCK_CHIME.value(),
-            SoundEvents.ENDERMAN_AMBIENT, SoundEvents.CAT_PURR, SoundEvents.BELL_RESONATE);
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
@@ -50,9 +46,10 @@ public final class ClientGameEvents {
                 mc.level.addParticle(ModParticles.TRIP_SPARKLE.get(), x, y, z, (r.nextDouble() - 0.5) * 0.02, 0.01, (r.nextDouble() - 0.5) * 0.02);
             }
             if (r.nextFloat() < 0.004f * trip * 4) {
-                SoundEvent s = TRIP_SOUNDS.get(r.nextInt(TRIP_SOUNDS.size()));
+                // mostly our own, now and then something familiar that isn't there
+                SoundEvent s = r.nextInt(4) > 0 ? ModSounds.TRIP.get() : r.nextBoolean() ? SoundEvents.ENDERMAN_AMBIENT : SoundEvents.CAT_PURR;
                 mc.level.playLocalSound(player.getX() + r.nextGaussian() * 6, player.getY() + r.nextGaussian() * 2,
-                        player.getZ() + r.nextGaussian() * 6, s, SoundSource.AMBIENT, 0.4f, 0.5f + r.nextFloat(), false);
+                        player.getZ() + r.nextGaussian() * 6, s, SoundSource.AMBIENT, 0.5f, 0.7f + r.nextFloat() * 0.6f, false);
             }
         }
         float stoned = DrugVisuals.get(DrugVisuals.STONED, 1f);
@@ -76,13 +73,13 @@ public final class ClientGameEvents {
         // Meth: racing heart
         float meth = DrugVisuals.get(DrugVisuals.METH, 1f);
         if (meth > 0.3f && player.tickCount % 11 == 0) {
-            mc.level.playLocalSound(player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_HEARTBEAT,
-                    SoundSource.PLAYERS, 0.25f * meth, 1.6f, false);
+            mc.level.playLocalSound(player.getX(), player.getY(), player.getZ(), ModSounds.HEARTBEAT.get(),
+                    SoundSource.PLAYERS, 0.4f * meth, 1.25f, false);
         }
         float overdose = DrugVisuals.get(DrugVisuals.OVERDOSE, 1f);
         if (overdose > 0.2f && player.tickCount % 18 == 0) {
-            mc.level.playLocalSound(player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_HEARTBEAT,
-                    SoundSource.PLAYERS, 0.6f * overdose, 1.2f, false);
+            mc.level.playLocalSound(player.getX(), player.getY(), player.getZ(), ModSounds.HEARTBEAT.get(),
+                    SoundSource.PLAYERS, 0.8f * overdose, 0.95f, false);
         }
     }
 

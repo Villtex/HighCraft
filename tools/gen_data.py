@@ -225,14 +225,22 @@ def tags():
     tag('minecraft/tags/damage_type/bypasses_shield.json', [f'{NS}:overdose'])
     tag('minecraft/tags/damage_type/no_knockback.json', [f'{NS}:overdose'])
     tag('minecraft/tags/damage_type/bypasses_effects.json', [f'{NS}:overdose'])
-    # Biomes
+    tag(f'{NS}/tags/item/quality_goods.json', [it(i) for i in ('joint', 'spliff', 'cigarette', 'cigar', 'hashish', 'cocaine', 'opium', 'morphine_syringe',
+        'crystal_meth', 'mdma_powder', 'ecstasy_pill_pink', 'ecstasy_pill_blue', 'ecstasy_pill_yellow', 'ecstasy_pill_purple',
+        'cannabis_leaf', 'tobacco_leaf', 'dried_cannabis_bud', 'poppy_pod', 'coca_leaves')])
+    # Biomes: vanilla by name, biomes of other mods through the common tags
+    mod = lambda *tags: [{'id': f'#{t}', 'required': False} for t in tags]
     biomes = {
-        'spawns_wild_cannabis': ['minecraft:plains', 'minecraft:sunflower_plains', 'minecraft:meadow', 'minecraft:savanna', 'minecraft:forest'],
-        'spawns_wild_tobacco': ['minecraft:savanna', 'minecraft:savanna_plateau', 'minecraft:plains', 'minecraft:wooded_badlands'],
-        'spawns_wild_coca': ['#minecraft:is_jungle'],
-        'spawns_wild_poppy': ['minecraft:flower_forest', 'minecraft:meadow', 'minecraft:windswept_hills', 'minecraft:cherry_grove'],
+        'spawns_wild_cannabis': ['minecraft:plains', 'minecraft:sunflower_plains', 'minecraft:meadow', 'minecraft:savanna', 'minecraft:forest',
+                                 *mod('c:is_plains', 'c:is_savanna', 'c:is_tree/deciduous')],
+        'spawns_wild_tobacco': ['minecraft:savanna', 'minecraft:savanna_plateau', 'minecraft:plains', 'minecraft:wooded_badlands',
+                                *mod('c:is_savanna', 'c:is_plains', 'c:is_tree/savanna')],
+        'spawns_wild_coca': ['#minecraft:is_jungle', *mod('c:is_jungle', 'c:is_tree/jungle')],
+        'spawns_wild_poppy': ['minecraft:flower_forest', 'minecraft:meadow', 'minecraft:windswept_hills', 'minecraft:cherry_grove',
+                              *mod('c:is_floral', 'c:is_flower_forest')],
         'spawns_magic_mushrooms': ['minecraft:dark_forest', 'minecraft:swamp', 'minecraft:mangrove_swamp', 'minecraft:mushroom_fields',
-                                   'minecraft:old_growth_spruce_taiga', 'minecraft:old_growth_pine_taiga'],
+                                   'minecraft:old_growth_spruce_taiga', 'minecraft:old_growth_pine_taiga',
+                                   *mod('c:is_swamp', 'c:is_mushroom', 'c:is_old_growth')],
     }
     for k, v in biomes.items():
         tag(f'{NS}/tags/worldgen/biome/{k}.json', v)

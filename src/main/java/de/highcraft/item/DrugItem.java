@@ -5,10 +5,10 @@ import de.highcraft.drug.DrugDose;
 import de.highcraft.drug.DrugHandler;
 import de.highcraft.drug.Quality;
 import de.highcraft.registry.ModParticles;
+import de.highcraft.registry.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -51,6 +51,9 @@ public class DrugItem extends Item {
         }
     }
 
+    /** Ticks before the end of smoking at which the drag is heard (after the lighter). */
+    static final int INHALE_TICK = 32;
+
     private final Supplier<DrugDose> dose;
     private final Style style;
     private final Supplier<? extends Item> remainder;
@@ -81,8 +84,8 @@ public class DrugItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
         if (style.needsLighter && !level.isClientSide) LighterHelper.useLighter(player);
-        if (style == Style.SNORT) level.playSound(null, player.blockPosition(), SoundEvents.SNIFFER_SNIFFING, SoundSource.PLAYERS, 0.8f, 1.5f);
-        if (style == Style.INJECT) level.playSound(null, player.blockPosition(), SoundEvents.BEEHIVE_SHEAR, SoundSource.PLAYERS, 0.5f, 1.8f);
+        if (style == Style.SNORT) level.playSound(null, player.blockPosition(), ModSounds.SNORT.get(), SoundSource.PLAYERS, 0.8f, 1.0f);
+        if (style == Style.INJECT) level.playSound(null, player.blockPosition(), ModSounds.SYRINGE.get(), SoundSource.PLAYERS, 0.7f, 1.0f);
         return ItemUtils.startUsingInstantly(level, player, hand);
     }
 
@@ -95,8 +98,8 @@ public class DrugItem extends Item {
             level.addParticle(ModParticles.SMOKE_PUFF.get(), tip.x, tip.y, tip.z, look.x * 0.01, 0.015, look.z * 0.01);
             if (remaining % 12 == 0) level.addParticle(net.minecraft.core.particles.ParticleTypes.SMALL_FLAME, tip.x, tip.y, tip.z, 0, 0.005, 0);
         }
-        if (style == Style.SMOKE && !level.isClientSide && remaining % 16 == 0) {
-            level.playSound(null, entity.blockPosition(), SoundEvents.CAMPFIRE_CRACKLE, SoundSource.PLAYERS, 0.4f, 1.6f);
+        if (style == Style.SMOKE && !level.isClientSide && remaining == INHALE_TICK) {
+            level.playSound(null, entity.blockPosition(), ModSounds.INHALE.get(), SoundSource.PLAYERS, 0.7f, 1.0f);
         }
     }
 
@@ -114,7 +117,7 @@ public class DrugItem extends Item {
             DrugHandler.consume(entity, dose.get(), qualityMult);
             if (style == Style.SMOKE) {
                 DrugHandler.exhaleSmoke(entity, 8);
-                level.playSound(null, entity.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.2f, 1.8f);
+                level.playSound(null, entity.blockPosition(), ModSounds.EXHALE.get(), SoundSource.PLAYERS, 0.7f, 1.0f);
             }
             if (entity instanceof ServerPlayer sp) sp.awardStat(Stats.ITEM_USED.get(this));
         }
