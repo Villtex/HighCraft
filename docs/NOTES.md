@@ -22,6 +22,8 @@ Tasks belong into `docs/TODO.md`.
 
 - **Everyday helpers** (user, 2026-12-27): fanny pack, dealer phone and eye drops exist only on Fabric. The phone needs packets, the only ones of the mod.
   Messages are not signed and not part of the chat report system; blocked players and accounts without chat are respected on the client.
+- **Meetings** (user, 2026-12-27): whoever waits at a meeting point is `highcraft:meeting_villager`, a villager of our own that is never saved. The deal is
+  saved with the messages and brings him back. A real villager would stay behind as a free one, or lose his village.
 - **Plant models**: Fabric has its own ones (`tools/plants3d.py`, curved leaves, free angles, turned at random per block), 1.21.1 cannot display
   such models and keeps the old ones. Growth, shapes and drops are the same.
 

@@ -61,6 +61,7 @@ A drug effect needs about 3 seconds to build up: `context.waitFor(mc -> DrugVisu
 Compare with pictures of the 1.21.1 version (skill `neoforge-1211`).
 
 Real keys and clicks, and a second player who answers: `HelperScenes` (`-Pscene=helper`); GUI coordinates times `window.getGuiScale()` give the cursor position.
+The use key acts on whoever stands in the crosshair before the item in the hand: move the player away first.
 
 ## By hand on the dev server (RCON)
 

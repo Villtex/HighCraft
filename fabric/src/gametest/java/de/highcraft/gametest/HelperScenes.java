@@ -157,9 +157,10 @@ final class HelperScenes {
         context.waitFor(mc -> ClientPhone.visible(mc).stream().anyMatch(c -> c.deal().isPresent()), 100);
         use(context, 1);
         context.waitForScreen(PhoneScreen.class);
+        context.runOnClient(mc -> mc.gui.toastManager().clear()); // advancements for the goods
         tap(context, 60, 44);
         ClientTests.scene(context, game, "helper_meet_offer");
-        tap(context, 35, 206 - 10 - 38 + 28);   // "Deal"
+        tap(context, 35, 185);   // "Deal"
         context.waitFor(mc -> ClientPhone.visible(mc).stream().anyMatch(c -> c.deal().flatMap(Deal::meet).isPresent()), 100);
         ClientTests.scene(context, game, "helper_meet_place");
         BlockPos pos = context.computeOnClient(mc -> ClientPhone.visible(mc).stream().flatMap(c -> c.deal().flatMap(Deal::meet).stream()).findFirst().orElseThrow());
@@ -175,19 +176,21 @@ final class HelperScenes {
         ClientTests.scene(context, game, "helper_meet_trade");
         context.setScreen(() -> null);
         game.getServer().runCommand("gamemode creative @a");
-        // the others next to each other
+        game.getServer().runCommand("tp @a ~ ~ ~-20"); // or the phone in the hand means the junkie
+        context.waitTicks(5);
         game.getServer().runCommand("execute as @a run highcraft text jobless");
         context.waitFor(mc -> ClientPhone.visible(mc).stream().filter(c -> c.deal().isPresent()).count() == 2, 100);
         use(context, 1);
         context.waitForScreen(PhoneScreen.class);
         tap(context, 60, 44);
-        tap(context, 35, 206 - 10 - 38 + 28);
+        tap(context, 35, 185);
         context.waitFor(mc -> ClientPhone.visible(mc).stream().filter(c -> c.deal().flatMap(Deal::meet).isPresent()).count() == 2, 100);
         BlockPos second = context.computeOnClient(mc -> ClientPhone.visible(mc).getFirst().deal().orElseThrow().meet().orElseThrow());
         context.setScreen(() -> null);
         game.getServer().runCommand("tp @a " + (second.getX() + 0.5) + " " + second.getY() + " " + (second.getZ() - 2.2) + " 0 5");
         context.waitTicks(40);
         ClientTests.scene(context, game, "helper_meet_jobless");
+        game.getServer().runCommand("tp @a ~ ~ ~-20");
     }
 
     private static MerchantOffer buys(Item item, int count, int emeralds) {

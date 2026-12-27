@@ -39,7 +39,7 @@ import java.util.UUID;
  */
 public class PhoneScreen extends Screen {
     private static final int W = 150, H = 222, EDGE = 6, INNER = W - 2 * EDGE;
-    private static final int STATUS = 11, HEADER = 16, NAV = 20, INPUT = 18, DEAL = 38, LINE = 9;
+    private static final int STATUS = 11, HEADER = 16, NAV = 20, INPUT = 18, DEAL = 41, LINE = 9;
     private static final int CASE = 0xFF17131F, RIM = 0xFFFF3EA5, GLASS = 0xFF0E0B16, BAR = 0xFF1E1830, CARD = 0xFF241D38, HOVER = 0xFF33294F,
             TEXT = 0xFFF2EEFF, DIM = 0xFF9B90B8, NEON = 0xFF46F0C0, PINK = 0xFFFF5DB4, RED = 0xFFFF6B6B, MINE = 0xFF7A2E8E, THEIRS = 0xFF2E2648;
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault());
@@ -419,12 +419,12 @@ public class PhoneScreen extends Screen {
         g.text(font, left, x + INNER - 6 - font.width(left), y + 6, seconds < 60 ? RED : DIM, false);
         if (deal.meet().isPresent()) {
             BlockPos pos = deal.meet().get();
-            g.text(font, pos.getX() + " " + pos.getY() + " " + pos.getZ(), x + 5, y + 19, NEON, false);
-            g.text(font, ClientPhone.way(minecraft, pos), x + 5, y + 28, TEXT, false);
-            small(g, "✘", RED, x + INNER - 20, y + 21, () -> ClientPhone.send(Action.Kind.NO, c.id(), ""));
+            g.text(font, pos.getX() + " " + pos.getY() + " " + pos.getZ(), x + 5, y + 21, NEON, false);
+            g.text(font, ClientPhone.way(minecraft, pos), x + 5, y + 31, TEXT, false);
+            small(g, "✘", RED, x + INNER - 20, y + 23, () -> ClientPhone.send(Action.Kind.NO, c.id(), ""));
         } else {
-            wide(g, "phone.highcraft.button.yes", NEON, x + 5, y + 21, () -> ClientPhone.send(Action.Kind.YES, c.id(), ""));
-            wide(g, "phone.highcraft.button.no", RED, x + 5 + INNER / 2, y + 21, () -> ClientPhone.send(Action.Kind.NO, c.id(), ""));
+            wide(g, "phone.highcraft.button.yes", NEON, x + 5, y + 23, () -> ClientPhone.send(Action.Kind.YES, c.id(), ""));
+            wide(g, "phone.highcraft.button.no", RED, x + 5 + INNER / 2, y + 23, () -> ClientPhone.send(Action.Kind.NO, c.id(), ""));
         }
     }
 

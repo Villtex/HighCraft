@@ -164,11 +164,16 @@ All GUI machines run on **fuel** (like a furnace) or **power** (FE, on Fabric Te
 | Item | Recipe | What it does |
 |---|---|---|
 | **Fanny Pack** | leather, hemp fibre, pink dye, iron ingot | two rows for HighCraft goods, open with right-click; the contents stay in the item |
-| **Dealer Phone** | iron ingots, glass pane, amethyst shard, redstone | **Prices**: what dealers, chemists and growers within 96 blocks buy, also with the bonus for quality. **Add**: ask another player for the number. **Chats**: write to each other once the request is accepted; messages also reach players who are offline. Now and then a dealer nearby writes what he needs |
+| **Dealer Phone** | iron ingots, glass pane, amethyst shard, redstone | **Prices**: what dealers, chemists and growers within 96 blocks buy, also with the bonus for quality. **Add**: ask another player for the number. **Chats**: write to each other once the request is accepted; messages also reach players who are offline. Now and then somebody writes to you, see below |
 | **Eye Drops** | glass bottle, cornflower, snowball, slime ball | 8 uses: one minute without the pictures of the high, everything else goes on |
 
+**Meetings:** while you carry the phone in the overworld, somebody writes every few minutes. Dealers nearby tell what they buy, other dealers have something to
+sell, junkies want the hard stuff and unemployed villagers the light one. Tap **Deal** and you get coordinates 35 to 75 blocks away; the phone (in the hand also the
+line above the hotbar) shows the way. He waits there for 10 minutes, makes one trade with you and leaves. Customers pay more than a village and more again for
+4 and 5 stars. Two deals can be open at once. For testing: `/highcraft text <dealer|junkie|jobless> [player]`.
+
 Contacts and messages belong to the player, not to the phone, and are saved with the world. Whoever is blocked in the social menu of Minecraft stays silent
-here too. Servers can switch the messages off: `phoneMessages` and `dealerMessages` in `highcraft-common.toml`.
+here too. Servers can switch the messages off: `phoneMessages`, `dealerMessages` and `customerMessages` in `highcraft-common.toml`.
 
 ### Villagers
 All of them pay 50 % more for goods with 4 stars and double for 5 stars.
@@ -210,7 +215,7 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 ## Changelog
 
 ### 1.4.0 for Fabric (Minecraft 26.4.1)
-* New: **fanny pack, dealer phone (prices, contacts and chats between players) and eye drops**.
+* New: **fanny pack, dealer phone (prices, contacts and chats between players, meetings with dealers, junkies and unemployed villagers) and eye drops**.
 * New models and textures for all five crops.
 * First version for Fabric: the complete content of 1.4.0 on Minecraft 26.4.1, without the Create add-on.
 * The config screen opens through Mod Menu. Villager trades are data files and can be changed by data packs.

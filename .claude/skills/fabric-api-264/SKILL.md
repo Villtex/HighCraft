@@ -95,6 +95,9 @@ Tried in part 3 (`ModCapabilities`, `block/entity`, tests in `MachineTests`):
   records with `StreamCodec.composite`, lists with `X.apply(ByteBufCodecs.list())`. Ask `canSend` first (players of game tests have no channels), trust nothing the client sends.
 - Data of the whole server, also for players who are offline: `SavedDataType<>(id, New::new, CODEC, null)` (Fabric allows the missing data fixer),
   `server.getDataStorage().computeIfAbsent(TYPE)`, `setDirty()` after every change (`PhoneData`, test `phoneDataIsSaved` writes to the disk).
+- Own entity (`ModEntities`, `MeetingVillager`): `EntityType.Builder.<T>of(..).noSave().noSummon().build(ResourceKey)`, `FabricDefaultAttributeRegistry.register(type, attributes)`
+  (every living entity needs it), on the client `EntityRenderers.register((WritableRegistry<..>) BuiltInClientRegistries.ENTITY_RENDERER, type, X::new)`. A subclass of
+  `Villager` can use `VillagerRenderer`; clothes are the texture of the profession. `setVillagerData` with a new profession forgets the offers: set them afterwards.
 - Inventory in an item (`FannyPackMenu`): component `minecraft:container`, written at every `setChanged`; block all clicks on the held slot **and** `SWAP` with its number, and let
   `stillValid` compare the stack in the hand by identity. Otherwise it can be duplicated.
 
