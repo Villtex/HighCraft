@@ -1,12 +1,19 @@
 package de.highcraft.gametest;
 
+import de.highcraft.drug.Quality;
 import de.highcraft.registry.ModCreativeTabs;
+import de.highcraft.registry.ModItems;
 import de.highcraft.registry.ModRecipes;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +34,12 @@ public class ClientTests implements FabricClientGameTest {
                 int n = mc.level.recipeAccess().getSynchronizedRecipes().getAllOfType(ModRecipes.DRYING.get()).size();
                 if (n != 5) throw new AssertionError("the client knows " + n + " drying recipes instead of 5");
             });
+            context.runOnClient(mc -> {
+                ItemStack bud = new ItemStack(ModItems.CANNABIS_BUD.get());
+                Quality.set(bud, 4);
+                var lines = bud.getTooltipLines(Item.TooltipContext.of(mc.level), mc.player, TooltipFlag.NORMAL);
+                if (!lines.get(1).equals(Quality.tooltip(4))) throw new AssertionError("tooltip without quality: " + lines);
+            });
             scene(context, game, "decor", "tp @a 4.5 -59 -5 0 15", "setblock 0 -60 0 highcraft:lab_counter[facing=north]",
                     "setblock 1 -60 0 highcraft:chemical_barrel", "setblock 2 -60 0 highcraft:hazard_barrel", "setblock 3 -60 0 highcraft:gas_cylinder",
                     "setblock 4 -60 0 highcraft:lab_tiles", "setblock 5 -60 0 highcraft:hazard_stripes", "setblock 6 -60 0 highcraft:lab_tile_stairs[facing=south]",
@@ -38,7 +51,27 @@ public class ClientTests implements FabricClientGameTest {
                     "item replace entity @a weapon.mainhand with highcraft:joint");
             scene(context, game, "crops", crops());
             MachineScenes.run(context, game);
+            EffectScenes.run(context, game);
+            if (wanted("mods_jei") && FabricLoader.getInstance().isModLoaded("jei")) JeiScenes.run(context, game);
+            if (wanted("mods_modmenu") && FabricLoader.getInstance().isModLoaded("modmenu")) modMenu(context);
         }
+    }
+
+    /** The config screen behind the button in Mod Menu. */
+    private static void modMenu(ClientGameTestContext context) {
+        context.runOnClient(mc -> {
+            try {
+                Class<?> modMenu = Class.forName("com.terraformersmc.modmenu.ModMenu");
+                Screen screen = (Screen) modMenu.getMethod("getConfigScreen", String.class, Screen.class).invoke(null, "highcraft", null);
+                if (screen == null) throw new AssertionError("no config screen in Mod Menu");
+                mc.gui.setScreen(screen);
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError(e);
+            }
+        });
+        context.waitTicks(5);
+        context.takeScreenshot("hc_mods_modmenu");
+        context.setScreen(() -> null);
     }
 
     /** One row per crop with its stages, the wild plants behind them, a filled bong, and the report of the drug test in the chat. */

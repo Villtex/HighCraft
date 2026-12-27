@@ -14,9 +14,12 @@ import de.highcraft.registry.ModBlockEntities;
 import de.highcraft.registry.ModMenus;
 import de.highcraft.registry.ModParticles;
 import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.api.v6.client.ConfigScreenFactoryRegistry;
 import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -30,11 +33,14 @@ public class HighCraftClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ConfigRegistry.INSTANCE.register(HighCraft.MODID, ModConfig.Type.CLIENT, HighCraftConfig.CLIENT_SPEC);
+        ConfigScreenFactoryRegistry.INSTANCE.register(HighCraft.MODID); // button in Mod Menu
         DrugItem.shiftDown = () -> Minecraft.getInstance().hasShiftDown();
 
         ParticleProviderRegistry particles = ParticleProviderRegistry.getInstance();
         particles.register(ModParticles.SMOKE_PUFF.get(), SmokePuffParticle.Provider::new);
         particles.register(ModParticles.TRIP_SPARKLE.get(), TripSparkleParticle.Provider::new);
+        HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, HighCraft.id("drug_overlay"), DrugHudLayer::render);
+        ClientGameEvents.register();
         registerScreens();
         registerRenderers();
     }

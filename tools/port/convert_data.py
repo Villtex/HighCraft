@@ -11,11 +11,14 @@ unknown JSON keys silently: after a change check the behaviour, not only that th
 
 What this does not convert: loot_modifiers -> world/LootInjection.java, shaders/ -> post_effect.
 """
+import io
 import json
 import shutil
 import sys
 import zipfile
 from pathlib import Path
+
+from PIL import Image, ImageDraw
 
 import trades
 
@@ -277,6 +280,17 @@ def check(files):
     print(f'{len(missing)} vanilla ids not found in {version}')
 
 
+def mod_icon():
+    """icon of the mod in the list of Mod Menu and on download pages: the cannabis leaf, enlarged, on a dark tile"""
+    leaf = Image.open(SRC / f'assets/{NS}/textures/item/cannabis_leaf.png').convert('RGBA').resize((224, 224), Image.NEAREST)
+    icon = Image.new('RGBA', (256, 256))
+    ImageDraw.Draw(icon).rounded_rectangle((0, 0, 255, 255), 40, '#1d2a22', '#4f8f4a', 8)
+    icon.alpha_composite(leaf, (16, 16))
+    out = io.BytesIO()
+    icon.save(out, 'PNG')
+    return out.getvalue()
+
+
 def main(argv):
     files = convert()
     if argv == ['--check']:
@@ -285,6 +299,7 @@ def main(argv):
         sys.exit(__doc__)
     if OUT.exists():
         shutil.rmtree(OUT)
+    files[f'assets/{NS}/icon.png'] = mod_icon()
     for rel, j in files.items():
         t = OUT / rel
         t.parent.mkdir(parents=True, exist_ok=True)
