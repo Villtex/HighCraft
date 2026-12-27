@@ -4,8 +4,8 @@
 Usage: python3 tools/port/convert_data.py           writes fabric/src/generated/resources (wiped first, never edit it)
        python3 tools/port/convert_data.py --check   writes nothing, only lists vanilla ids and tags that 26.4.1 does not know
 
-tools/gen_*.py stay the only source of assets and data for both versions; run them first when something changes. The one exception are the
-crops: their models and textures come from tools/plants3d.py, because 1.21.1 cannot turn model elements freely.
+tools/gen_*.py stay the only source of assets and data for both versions; run them first when something changes. Exceptions: the models
+and textures of the crops (tools/plants3d.py, 1.21.1 cannot turn model elements freely) and items only Fabric has (tools/fabric_items.py).
 Hand-written files of the Fabric version (fabric.mod.json, class tweaker, post effect and its shader) live in
 fabric/src/main/resources and are not touched. Villager trades are read from ModTrades.java (trades.py). Formats were read off the vanilla 26.4.1 files (skill data-264). 26.x ignores
 unknown JSON keys silently: after a change check the behaviour, not only that the server starts.
@@ -25,6 +25,7 @@ from PIL import Image, ImageDraw
 import trades
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import fabric_items
 import plants3d
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -173,7 +174,11 @@ def advancement(j):
 # --- assets -----------------------------------------------------------------------------------------------------------
 
 def block_model(j):
-    """render_type is gone (the layer follows the sprite); translucent textures say so themselves"""
+    """render_type is gone (the layer follows the sprite); translucent textures say so themselves;
+    "shade": false is ignored since 26.4, the light of the top face is the same thing"""
+    for e in j.get('elements', []):
+        if e.pop('shade', True) is False:
+            e['shade_direction_override'] = 'up'
     if j.pop('render_type', None) == 'minecraft:translucent' and 'textures' in j:
         j['textures'] = {k: v if v.startswith('#') or k == 'particle' else {'sprite': v, 'force_translucent': True} for k, v in j['textures'].items()}
     return j
@@ -259,6 +264,10 @@ def convert():
     out.update(trades.files())
     out = {rel: j for rel, j in out.items() if not OLD_PLANTS.fullmatch(rel)}
     out.update(plants3d.files())
+    out.update(fabric_items.files())
+    lang = out[f'assets/{NS}/lang/en_us.json']
+    lang.update(fabric_items.LANG)
+    out[f'assets/{NS}/lang/en_us.json'] = dict(sorted(lang.items()))
     return {rel: walk(j, lambda o: RENAMED.get(o, o) if isinstance(o, str) else o) if isinstance(j, dict) else j for rel, j in out.items()}
 
 

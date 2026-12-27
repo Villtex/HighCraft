@@ -5,7 +5,7 @@
   "name": "HighCraft tests",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["de.highcraft.gametest.ServerTests", "de.highcraft.gametest.CropTests", "de.highcraft.gametest.DrugTests", "de.highcraft.gametest.MachineTests",
+    "fabric-gametest": ["de.highcraft.gametest.ServerTests", "de.highcraft.gametest.CropTests", "de.highcraft.gametest.DrugTests", "de.highcraft.gametest.HelperItemTests", "de.highcraft.gametest.MachineTests",
       "de.highcraft.gametest.WorldTests"],
     "fabric-client-gametest": ["de.highcraft.gametest.ClientTests"]
   },

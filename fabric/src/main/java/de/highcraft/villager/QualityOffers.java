@@ -9,7 +9,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.Item;
@@ -35,15 +34,24 @@ public final class QualityOffers {
     /** Runs before the villager opens its menu. */
     public static void register() {
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-            if (!level.isClientSide()) onInteract(entity);
+            if (!level.isClientSide() && entity instanceof Villager villager) refresh(villager);
             return InteractionResult.PASS;
         });
     }
 
-    private static void onInteract(Entity target) {
-        if (!(target instanceof Villager villager) || villager.isBaby() || villager.isTrading()) return;
+    /** Adds the better prices if they are missing. */
+    public static void refresh(Villager villager) {
+        if (isTrader(villager) && !villager.isTrading()) addTo(villager.getOffers());
+    }
+
+    public static boolean isTrader(Villager villager) {
         Holder<VillagerProfession> p = villager.getVillagerData().profession();
-        if (p.is(ModVillagers.DEALER.getId()) || p.is(ModVillagers.CHEMIST.getId()) || p.is(ModVillagers.GROWER.getId())) addTo(villager.getOffers());
+        return !villager.isBaby() && (p.is(ModVillagers.DEALER.getId()) || p.is(ModVillagers.CHEMIST.getId()) || p.is(ModVillagers.GROWER.getId()));
+    }
+
+    /** The villager pays emeralds for something. */
+    public static boolean buysAnything(MerchantOffer offer) {
+        return offer.getItemCostB().isEmpty() && offer.getResult().is(Items.EMERALD);
     }
 
     public static void addTo(MerchantOffers offers) {
@@ -62,7 +70,7 @@ public final class QualityOffers {
     }
 
     private static boolean buysGoods(MerchantOffer offer) {
-        return offer.getItemCostB().isEmpty() && offer.getResult().is(Items.EMERALD) && offer.getItemCostA().itemStack().is(QUALITY_GOODS);
+        return buysAnything(offer) && offer.getItemCostA().itemStack().is(QUALITY_GOODS);
     }
 
     private static int qualityOf(MerchantOffer offer) {

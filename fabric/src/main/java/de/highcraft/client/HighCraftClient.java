@@ -7,6 +7,7 @@ import de.highcraft.client.particle.TripSparkleParticle;
 import de.highcraft.client.render.DryingRackRenderer;
 import de.highcraft.client.render.GrowTentRenderer;
 import de.highcraft.client.render.LabDeviceRenderer;
+import de.highcraft.client.screen.FannyPackScreen;
 import de.highcraft.client.screen.MachineScreen;
 import de.highcraft.config.HighCraftConfig;
 import de.highcraft.item.DrugItem;
@@ -41,6 +42,7 @@ public class HighCraftClient implements ClientModInitializer {
         particles.register(ModParticles.TRIP_SPARKLE.get(), TripSparkleParticle.Provider::new);
         HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, HighCraft.id("drug_overlay"), DrugHudLayer::render);
         ClientGameEvents.register();
+        ClientPhone.register();
         registerScreens();
         registerRenderers();
     }
@@ -57,6 +59,7 @@ public class HighCraftClient implements ClientModInitializer {
         MenuScreens.register(screens, ModMenus.CHEMICAL_REACTOR.get(), MachineScreen::new);
         MenuScreens.register(screens, ModMenus.CRYSTALLIZER.get(), MachineScreen::new);
         MenuScreens.register(screens, ModMenus.PILL_PRESS.get(), MachineScreen::new);
+        MenuScreens.register(screens, ModMenus.FANNY_PACK.get(), FannyPackScreen::new);
     }
 
     @SuppressWarnings("unchecked")
