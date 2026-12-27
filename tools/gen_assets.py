@@ -332,6 +332,7 @@ def block_item(name, model_name=None):
 
 def gen_machines():
     # ---- Textures (the machines themselves are GeckoLib models, see geo_machines.py) ----
+    wtex('block/lab_glass', B.glass_tex())   # used by the 3D syringes
     wtex('block/bong_glass', B.bong_glass()); wtex('block/bong_water', B.bong_water()); wtex('block/bong_metal', B.bong_metal())
     wtex('block/scale_top', B.scale_top()); wtex('block/scale_side', B.scale_side()); wtex('block/rope', B.rope())
 

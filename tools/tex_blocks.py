@@ -32,6 +32,20 @@ def glass_tex(tint=(220, 240, 255), alpha=70):
     cv.set(3, 3, (255, 255, 255, 200))
     return cv
 
+# ---------------- Glass (3D syringes) ----------------
+def glass_tex(tint=(220, 240, 255), alpha=70):
+    cv = Canvas()
+    for y in range(16):
+        for x in range(16):
+            cv.set(x, y, (*tint, alpha))
+    for i in range(16):
+        cv.set(i, 0, (255, 255, 255, 170)); cv.set(i, 15, (180, 200, 210, 170))
+        cv.set(0, i, (255, 255, 255, 170)); cv.set(15, i, (180, 200, 210, 170))
+    for i in range(2, 9):
+        cv.set(2 + i // 3, 2 + i, (255, 255, 255, 150))
+    cv.set(3, 3, (255, 255, 255, 200))
+    return cv
+
 # ---------------- Bong ----------------
 def bong_glass():
     cv = glass_tex((190, 235, 225), 80)
