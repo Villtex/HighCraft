@@ -10,6 +10,7 @@ import de.highcraft.phone.Contact;
 import de.highcraft.phone.Phone;
 import de.highcraft.phone.PhonePayloads.Action;
 import de.highcraft.registry.ModItems;
+import de.highcraft.registry.ModVillagers;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -18,7 +19,13 @@ import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.MerchantOffer;
 
 import java.util.UUID;
 
@@ -76,6 +83,14 @@ final class HelperScenes {
         game.getServer().runCommand("summon villager 3 -60 212 {NoAI:1b,VillagerData:{profession:\"highcraft:dealer\",level:3,type:\"minecraft:plains\"}}");
         game.getServer().runCommand("summon villager -9 -60 192 {NoAI:1b,VillagerData:{profession:\"highcraft:grower\",level:2,type:\"minecraft:plains\"}}");
         game.getServer().runOnServer(server -> {
+            // fixed offers, the rolled ones do not always buy something
+            for (Villager v : server.overworld().getEntities(EntityTypes.VILLAGER, v -> true)) {
+                boolean dealer = v.getVillagerData().profession().is(ModVillagers.DEALER.getId());
+                v.getOffers().clear();
+                v.getOffers().add(buys(dealer ? ModItems.JOINT.get() : ModItems.CANNABIS_LEAF.get(), dealer ? 3 : 12, dealer ? 3 : 1));
+                if (dealer) v.getOffers().add(buys(ModItems.COCAINE.get(), 1, 7));
+                if (dealer) v.getOffers().getLast().setToOutOfStock();
+            }
             CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), FRIEND), false);
             ServerPlayer player = new ServerPlayer(server, server.overworld(), cookie.gameProfile(), cookie.clientInformation());
             Connection connection = new Connection(PacketFlow.SERVERBOUND);
@@ -122,6 +137,10 @@ final class HelperScenes {
         context.setScreen(() -> null);
         game.getServer().runOnServer(server -> server.getPlayerList().remove(friend(server)));
         game.getServer().runCommand("kill @e[type=villager]");
+    }
+
+    private static MerchantOffer buys(Item item, int count, int emeralds) {
+        return new MerchantOffer(new ItemCost(item, count), new ItemStack(Items.EMERALD, emeralds), 16, 2, 0.05f);
     }
 
     private static void drops(ClientGameTestContext context, TestSingleplayerContext game) {

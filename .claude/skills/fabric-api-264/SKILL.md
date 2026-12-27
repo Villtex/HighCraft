@@ -91,7 +91,12 @@ Tried in part 3 (`ModCapabilities`, `block/entity`, tests in `MachineTests`):
 - Client events (tried): `ClientTickEvents.END_CLIENT_TICK`, `ItemTooltipCallback` (not called for hidden tooltips, so `lines.add(1, ..)` is safe),
   `ClientPlayConnectionEvents.DISCONNECT`.
 - Packets: `PayloadTypeRegistry.clientboundPlay()/serverboundPlay().register(type, codec)`, `ServerPlayNetworking.send(player, payload)`,
-  `ServerPlayNetworking.registerGlobalReceiver(type, (payload, ctx) -> ..)`. HighCraft needs none so far.
+  `ServerPlayNetworking.registerGlobalReceiver(type, (payload, ctx) -> ..)`, handlers run on the main thread. Tried in `phone/` (`PhonePayloads`, `Phone`, `ClientPhone`):
+  records with `StreamCodec.composite`, lists with `X.apply(ByteBufCodecs.list())`. Ask `canSend` first (players of game tests have no channels), trust nothing the client sends.
+- Data of the whole server, also for players who are offline: `SavedDataType<>(id, New::new, CODEC, null)` (Fabric allows the missing data fixer),
+  `server.getDataStorage().computeIfAbsent(TYPE)`, `setDirty()` after every change (`PhoneData`, test `phoneDataIsSaved` writes to the disk).
+- Inventory in an item (`FannyPackMenu`): component `minecraft:container`, written at every `setChanged`; block all clicks on the held slot **and** `SWAP` with its number, and let
+  `stillValid` compare the stack in the hand by identity. Otherwise it can be duplicated.
 
 ## Config
 

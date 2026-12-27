@@ -46,6 +46,7 @@ public class ClientTests implements FabricClientGameTest {
                     "setblock 7 -60 0 highcraft:lab_tile_slab", "setblock 8 -60 0 highcraft:plastic_sheeting[east=true,west=true]",
                     "setblock 4 -59 0 highcraft:glassware_shelf[facing=north]", "setblock 5 -59 0 highcraft:hazard_sign[facing=north]",
                     "setblock 4 -57 0 highcraft:lab_light", "setblock 0 -59 0 highcraft:bong[load=cannabis,water=true]", "setblock 1 -59 0 highcraft:precision_scale");
+            scene(context, game, "decor_light", "tp @a 4.5 -60 -2 0 -35", "setblock 4 -57 0 highcraft:lab_light", "setblock 5 -57 0 highcraft:lab_tiles");
             scene(context, game, "gear", "tp @a 4.5 -60 -2 180 0", "kill @e[type=armor_stand]", "summon armor_stand 4.5 -60 -5 {equipment:{"
                     + "head:{id:\"highcraft:gas_mask\"},chest:{id:\"highcraft:hazmat_suit\"},legs:{id:\"highcraft:hazmat_pants\"},feet:{id:\"highcraft:hazmat_boots\"}}}",
                     "item replace entity @a weapon.mainhand with highcraft:joint");

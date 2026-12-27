@@ -17,6 +17,7 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 |---|---|
 | `gen_assets.py` | textures, models, blockstates; uses `tex_plants.py`, `tex_blocks.py`, `tex_lab.py`, `models3d.py`, `tex_items_hd.py` + `hd.py` (32x32 icons), `geo_machines.py` + `geo.py` |
 | `plants3d.py` | crop models, their textures and blockstates **of the Fabric version** (called by `convert_data.py`, lies over the converted ones) |
+| `fabric_items.py` | everything of the items only Fabric has: icons, GUI, models, recipes, texts (called by `convert_data.py`; `preview <file.png>`). New ids also go into `FABRIC_ONLY` of `ServerTests` |
 | `gen_lang.py` | `en_us` |
 | `gen_data.py` | recipes, loot, tags, worldgen, advancements; calls `gen_structures.py` (village labs as NBT via `nbt.py`) |
 | `gen_addon.py` | Create add-on |

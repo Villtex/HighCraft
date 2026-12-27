@@ -4,12 +4,9 @@ Only what really has to be done. Delete finished entries. Remarks and limits: `d
 
 ## Questions for the user
 
-None open.
+- The Fabric version now has more than 1.4.0 of NeoForge (plants, fanny pack, phone, eye drops). Release it as 1.4.0 as planned or as 1.5.0?
 
 ## Tasks
 
-- `lab_light` is drawn too dark on Fabric: its model says `"shade": false`, which 26.4 ignores. `convert_data.py` has to turn it into
-  `"shade_direction_override": "up"` (found while working on the plants, not fixed yet).
-- Publish the Fabric jar 1.4.0 (Modrinth, CurseForge): decision of the user.
-- Listen to the sounds once in a real client: the cloud has no sound device, only the calls were checked.
-- `download/` still holds the 1.2.1 jars that were meant to be temporary (commit 9391e42). Remove or replace them, ask the user.
+- Publish the Fabric jar (Modrinth, CurseForge): needs the accounts of the user.
+- Listen to the sounds once in a real client: the cloud has no sound device. The files themselves are fine (mono, no clipping, similar loudness).

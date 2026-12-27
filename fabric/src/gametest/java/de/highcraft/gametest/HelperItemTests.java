@@ -1,5 +1,6 @@
 package de.highcraft.gametest;
 
+import de.highcraft.drug.Quality;
 import de.highcraft.item.EyeDropsItem;
 import de.highcraft.menu.FannyPackMenu;
 import de.highcraft.phone.Buyer;
@@ -15,8 +16,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,7 +28,13 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.level.storage.SavedDataStorage;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -211,10 +216,15 @@ public class HelperItemTests {
         DrugTests.withPlayer(helper, "hc_price", player -> {
             Villager dealer = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(4, 2, 4));
             dealer.setVillagerData(dealer.getVillagerData().withProfession(ModVillagers.DEALER.getDelegate()).withLevel(1));
+            // the rolled offers are not always ones that buy: fixed ones instead
+            dealer.getOffers().clear();
+            dealer.getOffers().add(new MerchantOffer(new ItemCost(Items.EMERALD, 2), new ItemStack(ModItems.LIGHTER.get()), 8, 2, 0.05f));
+            dealer.getOffers().add(new MerchantOffer(new ItemCost(ModItems.JOINT.get(), 3), new ItemStack(Items.EMERALD, 3), 16, 3, 0.05f));
             Buyer buyer = Phone.buyers(player).stream().filter(b -> b.pos().equals(dealer.blockPosition())).findFirst().orElseThrow();
-            long real = dealer.getOffers().stream().filter(o -> o.getResult().is(Items.EMERALD)).count();
-            helper.assertValueEqual((long) buyer.offers().size(), real, "offers");
-            helper.assertTrue(buyer.offers().stream().allMatch(o -> o.emeralds() > 0 && !o.goods().isEmpty() && !o.soldOut()), "offers " + buyer.offers());
+            helper.assertValueEqual(buyer.offers().stream().map(o -> o.goods().getCount() + "x" + Quality.get(o.goods()) + "* " + o.emeralds()).toList(),
+                    List.of("3x5* 6", "3x4* 4", "3x0* 3"), "offers with the prices for quality");
+            dealer.getOffers().getLast().setToOutOfStock();
+            helper.assertTrue(Phone.buyers(player).stream().filter(b -> b.pos().equals(dealer.blockPosition())).findFirst().orElseThrow().offers().getLast().soldOut(), "sold out");
             helper.assertFalse(Phone.dealerWrites(player), "a message without a phone");
             player.getInventory().add(new ItemStack(ModItems.DEALER_PHONE.get()));
             helper.assertTrue(Phone.dealerWrites(player), "no message");
@@ -225,18 +235,25 @@ public class HelperItemTests {
         });
     }
 
-    /** Saved and loaded again, with a message that is a translated text. */
+    /** Written to the disk and read again (Fabric has to accept the missing data fixer), with a message that is a translated text. */
     @GameTest
-    public void phoneDataIsSaved(GameTestHelper helper) {
+    public void phoneDataIsSaved(GameTestHelper helper) throws IOException {
         MinecraftServer server = helper.getLevel().getServer();
         UUID a = UUID.randomUUID(), b = UUID.randomUUID();
         PhoneData data = new PhoneData();
         data.rename(a, "Anna");
         PhoneData.Talk talk = data.add(new PhoneData.Talk(a, b, PhoneData.Talk.State.FRIENDS));
         for (int i = 0; i < PhoneData.MAX_MESSAGES + 5; i++) talk.write(a, net.minecraft.network.chat.Component.translatable("phone.highcraft.unread", i));
-        var ops = server.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        Tag tag = PhoneData.TYPE.codec().encodeStart(ops, data).getOrThrow();
-        PhoneData loaded = PhoneData.TYPE.codec().parse(ops, tag).getOrThrow();
+        Path folder = Files.createTempDirectory("hc_phone");
+        try (SavedDataStorage disk = new SavedDataStorage(folder, server.getFixerUpper(), server.registryAccess())) {
+            disk.set(PhoneData.TYPE, data);
+            disk.saveAndJoin();
+        }
+        PhoneData loaded;
+        try (SavedDataStorage disk = new SavedDataStorage(folder, server.getFixerUpper(), server.registryAccess())) {
+            loaded = disk.get(PhoneData.TYPE);
+        }
+        helper.assertTrue(loaded != null && loaded != data, "nothing was read");
         PhoneData.Talk same = loaded.find(b, a);
         helper.assertValueEqual(loaded.name(a), "Anna", "name");
         helper.assertValueEqual(same.messages.size(), PhoneData.MAX_MESSAGES, "messages");

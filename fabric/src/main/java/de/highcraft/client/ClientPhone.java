@@ -41,8 +41,10 @@ public final class ClientPhone {
         contacts.clear();
         for (Contact c : list.contacts()) contacts.put(c.id(), c);
         int unread = unread(mc);
-        if (list.open()) mc.gui.setScreen(new PhoneScreen());
-        else if (unread > 0) ring(mc, Component.translatable("phone.highcraft.title"), Component.translatable("phone.highcraft.unread", unread));
+        if (list.open()) {
+            SystemToast.forceHide(mc.gui.toastManager(), TOAST);
+            mc.gui.setScreen(new PhoneScreen());
+        } else if (unread > 0) ring(mc, Component.translatable("phone.highcraft.title"), Component.translatable("phone.highcraft.unread", unread));
     }
 
     private static void onUpdate(Minecraft mc, PhonePayloads.Update update) {
@@ -65,7 +67,8 @@ public final class ClientPhone {
     }
 
     private static void ring(Minecraft mc, Component title, Component text) {
-        SystemToast.add(mc.gui.toastManager(), TOAST, title, text);
+        // only the newest one, and none in front of the open phone
+        if (!(mc.gui.screen() instanceof PhoneScreen)) SystemToast.addOrUpdate(mc.gui.toastManager(), TOAST, title, text);
         mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BIT, 1.6f, 0.5f));
     }
 

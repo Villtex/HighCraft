@@ -28,6 +28,8 @@ Then *submit*: hand geometry to a collector, using only the state. No `MultiBuff
 - `g.pose()` is a 2D `Matrix3x2fStack` (`pushMatrix`, `translate(x, y)`, `popMatrix`). Overlapping things: `g.nextStratum()`.
 - HUD: `HudElementRegistry.addFirst(id, g -> ..)` (below everything) or `attachElementAfter(VanillaHudElements.HOTBAR, id, ..)`.
 - `mc.screen` -> `mc.gui.screen()`, `mc.setScreen` -> `mc.gui.setScreen(..)`, `options.hideGui` -> `mc.gui.hud.isHidden()`.
+- Own screen without a menu: `PhoneScreen` (drawn with `fill`/`text`, notes the tappable areas while drawing). Player heads: `PlayerFaceExtractor`. Text field: `setVisible`, the
+  field `visible` is protected. Notifications: `SystemToast.addOrUpdate(mc.gui.toastManager(), id, title, text)`, `forceHide`.
 - Mouse buttons count from 1 (`InputConstants.MOUSE_BUTTON_LEFT`), key and mouse events are records.
 
 ## Particles (tried)

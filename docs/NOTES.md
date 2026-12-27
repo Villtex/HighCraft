@@ -20,6 +20,8 @@ Tasks belong into `docs/TODO.md`.
 - **Purring during a trip**: 26.4 has several cat voices, ours is the classic one.
 - Machine recipes in data packs use `{"ingredient": "ns:id", "count": n}` instead of NeoForge's `{"item": .., "count": n}`.
 
+- **Everyday helpers** (user, 2026-12-27): fanny pack, dealer phone and eye drops exist only on Fabric. The phone needs packets, the only ones of the mod.
+  Messages are not signed and not part of the chat report system; blocked players and accounts without chat are respected on the client.
 - **Plant models**: Fabric has its own ones (`tools/plants3d.py`, curved leaves, free angles, turned at random per block), 1.21.1 cannot display
   such models and keeps the old ones. Growth, shapes and drops are the same.
 
