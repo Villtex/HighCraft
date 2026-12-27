@@ -61,6 +61,7 @@ public final class ModBlocks {
             () -> new MachineBlock(machine(MapColor.COLOR_LIGHT_GRAY).noOcclusion(), MachineType.LAB));
     public static final DeferredBlock<MachineBlock> PRESS = BLOCKS.register("press",
             () -> new MachineBlock(machine(MapColor.METAL).noOcclusion(), MachineType.PRESS));
+    /** Two blocks tall (lower half: block entity, upper half: roof + lamp). */
     public static final DeferredBlock<GrowTentBlock> GROW_TENT = BLOCKS.register("grow_tent",
             () -> new GrowTentBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.0f).pushReaction(PushReaction.BLOCK)
                     .sound(SoundType.WOOL).noOcclusion().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 10 : 0)));

@@ -260,32 +260,32 @@ def grow_tent():
     # rolled-up door with straps, the door edges hang down on both sides
     def roll(p):
         fabric('343740', 0.05)(p)
-        p.rgb *= (1.2 - 0.35 * np.floor((30.9 - p.Y) / 2.8 * 5) / 4)[..., None]
-        if abs(p.n[0]) > 0.5: p.rgb *= (1 - 0.25 * (np.floor(np.hypot(p.Y - 29.5, p.Z - 1.1) * 2) % 2))[..., None]
-    m.round('base', 'x', (29.5, 1.1), 2.8, 1, 15, roll, step=0.7)
-    for x in (4, 11.25): m.box('base', (x, 27.9, -0.45), (x + 0.75, 31.1, 2.65), solid(YELLOW))
-    for x0, x1 in ((1, 2), (14, 15)): m.box('base', (x0, 1, 0.3), (x1, 28.1, 0.8), cloth, detail={'north': lambda p: p.rect(p.w // 2, 0, p.w // 2, -1, '7d868f')})
+        p.rgb *= (1.2 - 0.35 * np.floor((31.3 - p.Y) / 2.8 * 5) / 4)[..., None]
+        if abs(p.n[0]) > 0.5: p.rgb *= (1 - 0.25 * (np.floor(np.hypot(p.Y - 29.9, p.Z - 1.1) * 2) % 2))[..., None]
+    m.round('base', 'x', (29.9, 1.1), 2.8, 1, 15, roll, step=0.7)
+    for x in (4, 11.25): m.box('base', (x, 28.3, -0.45), (x + 0.75, 31.4, 2.65), solid(YELLOW))
+    for x0, x1 in ((1, 2), (14, 15)): m.box('base', (x0, 1, 0.3), (x1, 28.5, 0.8), cloth, detail={'north': lambda p: p.rect(p.w // 2, 0, p.w // 2, -1, '7d868f')})
     # mesh vent low on one side, exhaust duct flange high on the other
     mesh = lambda p: p.rgb.__setitem__(slice(None), np.where(((p.i % 2 == 0) | (p.j % 2 == 0))[..., None], col('5a6169'), col('15171a')))
     m.box('base', (0, 3, 5), (0.25, 7.5, 11), mesh)
-    d = (27.5, 9)
-    m.round('base', 'x', d, 5, 15.75, 16, tube('x', d, 'a3abb3', cap='7d858f'), detail={'east': lambda p: p.rgb.__imul__(np.where(np.hypot(p.Y - d[0], p.Z - d[1]) < 1.8, 0.3, 1)[..., None])}, step=0.5)
+    d = (29.3, 9)
+    m.round('base', 'x', d, 4, 15.75, 16, tube('x', d, 'a3abb3', cap='7d858f'), detail={'east': lambda p: p.rgb.__imul__(np.where(np.hypot(p.Y - d[0], p.Z - d[1]) < 1.4, 0.3, 1)[..., None])}, step=0.5)
     # carbon filter under the roof, connected to the duct
     pore = lambda p: p.rgb.__imul__(np.where((p.i + p.j * 2) % 4 == 0, 0.72, 1)[..., None]) if p.n[0] == 0 else None
-    m.round('base', 'x', d, 4.5, 3, 11.5, tube('x', d, 'b9bfc6'), detail={'north south up down': pore}, step=0.75)
-    for x0, x1 in ((2.5, 3), (11.5, 12)): m.round('base', 'x', d, 5, x0, x1, tube('x', d, '3a3f46'), step=1)
-    m.round('base', 'x', d, 3, 12, 15.25, tube('x', d, 'd6dade', bands=[(12.5 + k * 0.75, 12.9 + k * 0.75, '8d959f') for k in range(4)]))
-    for x in (4.5, 9.5): m.box('base', (x, 29.5, d[1] - 0.2), (x + 0.5, 31.25, d[1] + 0.2), solid('dba331'))
+    m.round('base', 'x', d, 3, 3, 11.5, tube('x', d, 'b9bfc6'), detail={'north south up down': pore}, step=0.75)
+    for x0, x1 in ((2.5, 3), (11.5, 12)): m.round('base', 'x', d, 3.5, x0, x1, tube('x', d, '3a3f46'), step=0.5)
+    m.round('base', 'x', d, 2.5, 12, 15.25, tube('x', d, 'd6dade', bands=[(12.5 + k * 0.75, 12.9 + k * 0.75, '8d959f') for k in range(4)]))
+    for x in (4.5, 9.5): m.box('base', (x, 30.6, d[1] - 0.2), (x + 0.5, 31.25, d[1] + 0.2), solid('dba331'))
     # LED panel on ratchet hangers
     def diodes(p):
         p.rgb[:] = col('1b1d22')
         cs = ('ff5fd0', '9a6bff', 'ff5fd0', 'fff0d8')
         for y in range(2, p.h - 2, 3):
             for x in range(2, p.w - 2, 3): p.light(x, y, x + 1, y + 1, cs[(x // 3 + y // 3 * 3) % 4], '2f2836')
-    m.box('base', (2.5, 23.5, 3), (13.5, 24.25, 13.5), {'down': diodes, '*': plate('d5dade', rivets=False)}, detail={'north': leds((3, 0, '43e88d'))})
-    for k in range(6): m.box('base', (3.5 + k * 1.7, 24.25, 4.5), (3.9 + k * 1.7, 24.75, 12), solid('8d959f'))
+    m.box('base', (2.5, 26.4, 3), (13.5, 27.15, 13.5), {'down': diodes, '*': plate('d5dade', rivets=False)}, detail={'north': leds((3, 0, '43e88d'))})
+    for k in range(6): m.box('base', (3.5 + k * 1.7, 27.15, 4.5), (3.9 + k * 1.7, 27.6, 12), solid('8d959f'))
     for x in (2.9, 12.7):
-        for z in (3.6, 12.5): m.box('base', (x, 24.25, z), (x + 0.4, 31.25, z + 0.4), solid('6d757f'))
+        for z in (3.6, 12.5): m.box('base', (x, 27.15, z), (x + 0.4, 31.25, z + 0.4), solid('6d757f'))
     # clip fan at the back pole, blowing over the plant
     fan = (13, 18.5, 13.4)
     m.box('base', (12.7, 18.2, 13.9), (13.3, 18.8, 15.25), solid('30343a'))

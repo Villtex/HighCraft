@@ -2,7 +2,7 @@
 
 Grow, process and trade: five crops with volumetric 3D models, LSD from ergot, meth and ecstasy from your own drug lab,
 twelve machines and devices, lab furniture and protective gear, drug labs in villages,
-two villager professions, a quality, addiction and tolerance system, and screen effects.
+three villager professions, a quality, addiction and tolerance system, and screen effects.
 Supports JEI and is compatible with Sodium and Iris.
 
 | | |
@@ -99,7 +99,10 @@ All chemistry is fictional game chemistry with invented ingredients.
 * **Lab blocks:** fume hood, exhaust fan, lab tiles (+ slab, stairs), hazard stripes, lab counter, chemical barrel, hazard barrel,
   gas cylinder, glassware shelf, plastic sheeting, toxic hazard sign and lab ceiling light.
 * **Village drug labs:** plains, desert, savanna, snowy and taiga villages sometimes contain a lab house in their own building style
-  with working machines, a fume hood, a crystallizer on packed ice, a loot chest and a precision scale (villagers can become dealers).
+  (timber frame with a gable roof, a snow-covered roof in snowy villages, a low mud-brick house in the savanna, a flat-roofed adobe
+  house with vigas in the desert; smoking chimney, shutters, planters, porch) with working machines, a fume hood, a crystallizer on
+  packed ice, a loot chest, a precision scale (villagers can become dealers), a drying rack outside (growers) and its own
+  chemist working at the chemical reactor.
   Frequency: config `villageLabWeight` (default 2; vanilla houses use 1-5, 0 turns village labs off).
 
 ### Item icons & 3D item models
@@ -121,7 +124,7 @@ tablet press, flames, bubbles and pressure gauges. Screens, LEDs and burners glo
 | **Extractor** | with solvent: resin, coca paste, raw opium |
 | **Chemistry lab** | 3 inputs: cocaine, morphine, LSD |
 | **Hydraulic press** | resin -> hashish, hemp fiber -> paper |
-| **Grow tent** | two blocks tall; weather-independent growing with water, fertilizer and light (power, lamp or sun); the plant visibly grows inside; hoppers and cables connect to both halves |
+| **Grow tent** | two blocks tall; weather-independent growing with water, fertilizer and light (power, lamp or sun); the plant visibly grows inside (cannabis to full height). Hoppers and cables work on both halves |
 | **Grow lamp** | light level 15, speeds up crops up to 5 blocks below |
 | **Bong** | fill with water, pack, smoke |
 | **Precision scale** | the dealer's workstation, shows weight and quality |
@@ -144,6 +147,9 @@ All GUI machines run on **fuel** (like a furnace) or **FE power** and support ho
 ### Villagers
 * **Dealer** (workstation: precision scale) buys finished goods and sells accessories, chemicals and rare seeds.
 * **Grower** (workstation: drying rack) buys harvests and sells seeds, fertilizer, grow lamps and grow tents.
+* **Chemist** (workstation: chemical reactor; white lab coat and safety goggles) sells solvent, reagent, catalyst, precursor,
+  lab furniture, ventilation, gas mask and hazmat gear, and at master level the crystallizer and pill press; buys glass bottles,
+  coal, sugar, MDMA powder and crystals. Every village drug lab spawns one.
 
 ### Add-on "HighCraft: Create" (`highcraft_create`)
 Automate the whole processing chain with Create machines (49 recipes, all visible in Create's JEI categories):
@@ -179,9 +185,34 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 ### 1.3.0
 * New: all machines (grinder, extractor, chemistry lab, press, grow tent, chemical reactor, crystallizer, pill press), the exhaust fan,
   the fume hood and the grow lamp are now detailed, animated GeckoLib models - in the world and as items. **GeckoLib is now required.**
-* The grow tent is two blocks tall and shows the plant much larger. It needs a free block above when placed. Tents from older worlds keep
-  working and get their upper half as soon as there is air above them.
+* The grow tent has room for a carbon filter, clip fan, drip irrigation and a climate controller next to the plant. If its upper half gets
+  lost, it comes back as soon as there is room.
 * Hitboxes and particles of the machines match the new models.
+
+### 1.2.1
+* Village drug labs redesigned following common building guidelines (shape before detail, depth, small palette, roof overhang):
+  9 x 9 timber-frame body on a stone plinth with a sloped skirt, gable roof facing the street with a one-block overhang and corbels,
+  windows on all sides with trapdoor shutters and stair sills, planters and a porch with awning and lanterns, a stepped chimney with
+  campfire smoke above the fume hood, an exposed roof truss with pendant lab lights inside, a central lab bench and a drying rack
+  (grower job site) behind the house. Each village type has its own palette and roof (snow-covered in snowy villages, low slab roof
+  with mud bricks in the savanna, flat roof with parapet, cornice and vigas in the desert). The piece stays 11 x 11 (vanilla
+  medium-house size) so it still fits between the other village pieces.
+* New villager profession **Chemist** (job site: chemical reactor) with 20 trades over five levels; every village lab spawns one.
+* The **grow tent is now two blocks tall** (new model with roof and lamp in the upper half); a mature cannabis plant grows to full
+  height inside. Placing needs a free block above, breaking either half removes the whole tent, and hoppers, pipes, cables and
+  comparators work on both halves. Tents from older worlds get their roof automatically if there is room above.
+* Performance: machines no longer call `setChanged()` every tick (that notified all six neighbours - pipes and cables of other mods
+  react to it); the processing machines cache recipe, slot assignment and result instead of matching every tick; the drying rack
+  caches its recipes per slot and checks sky/rain/biome once per second instead of every 2 ticks; hopper inserts validate once instead
+  of twice; crop hitboxes, particle options and the grow tent plant are no longer rebuilt on every call; the client skips all drug
+  effect work while sober.
+* Fix: shift-clicking more of an ingredient onto a partial stack (e.g. 1 resin in the press, the recipe needs 2) didn't start the
+  machine - the menu merged the stack in place without notifying it.
+* Fix: grow tent harvests and chemical reactor quality upgrades that didn't fit the output slots were deleted; they now stay in the
+  machine or pop out.
+* `/reload` now refreshes the recipes cached in running machines.
+* Fix: the effects added in 1.2.0 (Meth High, Euphoria, Comedown, Toxic Fumes) showed a missing texture (black/magenta) as their
+  icon - they now have their own icons.
 
 ### 1.2.0
 * New: **meth** and **ecstasy** with their own production chain (fictional in-game chemistry), three new machines (chemical reactor,
