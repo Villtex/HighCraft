@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "count": 5,
+    "id": "minecraft:emerald"
+  },
+  "gives": {
+    "count": 4,
+    "id": "highcraft:catalyst"
+  },
+  "max_uses": 8,
+  "xp": 12,
+  "reputation_discount": 0.05
+}

@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "count": 12,
+    "id": "minecraft:emerald"
+  },
+  "gives": {
+    "count": 1,
+    "id": "highcraft:hazmat_suit"
+  },
+  "max_uses": 3,
+  "xp": 30,
+  "reputation_discount": 0.05
+}

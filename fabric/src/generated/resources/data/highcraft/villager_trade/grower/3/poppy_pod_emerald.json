@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "count": 6,
+    "id": "highcraft:poppy_pod"
+  },
+  "gives": {
+    "count": 2,
+    "id": "minecraft:emerald"
+  },
+  "max_uses": 12,
+  "xp": 10,
+  "reputation_discount": 0.05
+}

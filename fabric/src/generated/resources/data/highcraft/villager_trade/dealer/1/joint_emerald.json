@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "count": 3,
+    "id": "highcraft:joint"
+  },
+  "gives": {
+    "count": 3,
+    "id": "minecraft:emerald"
+  },
+  "max_uses": 16,
+  "xp": 3,
+  "reputation_discount": 0.05
+}

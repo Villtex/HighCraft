@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "count": 1,
+    "id": "highcraft:morphine_syringe"
+  },
+  "gives": {
+    "count": 10,
+    "id": "minecraft:emerald"
+  },
+  "max_uses": 8,
+  "xp": 30,
+  "reputation_discount": 0.05
+}

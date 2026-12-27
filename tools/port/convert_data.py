@@ -5,18 +5,19 @@ Usage: python3 tools/port/convert_data.py           writes fabric/src/generated/
        python3 tools/port/convert_data.py --check   writes nothing, only lists vanilla ids and tags that 26.4.1 does not know
 
 tools/gen_*.py stay the only source of assets and data for both versions; run them first when something changes.
-Hand-written files of the Fabric version (fabric.mod.json, class tweaker, post effect and its shader, villager trades) live in
-fabric/src/main/resources and are not touched. Formats were read off the vanilla 26.4.1 files (skill data-264). 26.x ignores
+Hand-written files of the Fabric version (fabric.mod.json, class tweaker, post effect and its shader) live in
+fabric/src/main/resources and are not touched. Villager trades are read from ModTrades.java (trades.py). Formats were read off the vanilla 26.4.1 files (skill data-264). 26.x ignores
 unknown JSON keys silently: after a change check the behaviour, not only that the server starts.
 
-What this does not convert (needs code or a decision, docs/PLAN.md): loot_modifiers -> LootTableEvents in Java,
-shaders/ -> post_effect, trades -> villager_trade + trade_set.
+What this does not convert: loot_modifiers -> world/LootInjection.java, shaders/ -> post_effect.
 """
 import json
 import shutil
 import sys
 import zipfile
 from pathlib import Path
+
+import trades
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'src/main/resources'
@@ -242,6 +243,7 @@ def convert():
     for rel, j in out.items():
         if '/worldgen/placed_feature/' in rel and j['feature'] in patches:
             j['placement'] = j['placement'] + patches[j['feature']]
+    out.update(trades.files())
     return {rel: walk(j, lambda o: RENAMED.get(o, o) if isinstance(o, str) else o) if isinstance(j, dict) else j for rel, j in out.items()}
 
 

@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "count": 9,
+    "id": "minecraft:glass_bottle"
+  },
+  "gives": {
+    "count": 1,
+    "id": "minecraft:emerald"
+  },
+  "max_uses": 16,
+  "xp": 2,
+  "reputation_discount": 0.05
+}

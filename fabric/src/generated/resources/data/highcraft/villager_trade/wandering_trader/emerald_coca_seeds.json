@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "count": 6,
+    "id": "minecraft:emerald"
+  },
+  "gives": {
+    "count": 2,
+    "id": "highcraft:coca_seeds"
+  },
+  "max_uses": 3,
+  "xp": 1,
+  "reputation_discount": 0.05
+}
