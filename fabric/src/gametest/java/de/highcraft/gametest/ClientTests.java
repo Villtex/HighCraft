@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * Scenes with screenshots (successor of the 1.21.1 DevTest). Pictures land in build/run/clientGameTest/screenshots.
- * -Pscene=name runs only that scene.
+ * -Pscene=name runs only the scenes whose name starts like that.
  */
 @SuppressWarnings("UnstableApiUsage")
 public class ClientTests implements FabricClientGameTest {
@@ -37,6 +37,7 @@ public class ClientTests implements FabricClientGameTest {
                     + "head:{id:\"highcraft:gas_mask\"},chest:{id:\"highcraft:hazmat_suit\"},legs:{id:\"highcraft:hazmat_pants\"},feet:{id:\"highcraft:hazmat_boots\"}}}",
                     "item replace entity @a weapon.mainhand with highcraft:joint");
             scene(context, game, "crops", crops());
+            MachineScenes.run(context, game);
         }
     }
 
@@ -63,10 +64,15 @@ public class ClientTests implements FabricClientGameTest {
         return c.toArray(String[]::new);
     }
 
+    /** A group name ("geo") is wanted for a single scene of it ("geo_press_a"), and the other way round. */
+    static boolean wanted(String name) {
+        String only = System.getProperty("highcraft.scene", "");
+        return name.startsWith(only) || only.startsWith(name);
+    }
+
     /** All pages of our creative tab, by scrolling. */
     private static void creativeTab(ClientGameTestContext context) {
-        String only = System.getProperty("highcraft.scene", "");
-        if (!only.isEmpty() && !only.equals("tab")) return;
+        if (!wanted("tab")) return;
         context.setScreen(() -> {
             Minecraft mc = Minecraft.getInstance();
             return new CreativeModeInventoryScreen(mc.player, mc.level.enabledFeatures(), false);
@@ -81,9 +87,8 @@ public class ClientTests implements FabricClientGameTest {
     }
 
     /** Runs the commands, waits until the client has drawn the result and takes a picture. */
-    private static void scene(ClientGameTestContext context, TestSingleplayerContext game, String name, String... commands) {
-        String only = System.getProperty("highcraft.scene", "");
-        if (!only.isEmpty() && !only.equals(name)) return;
+    static void scene(ClientGameTestContext context, TestSingleplayerContext game, String name, String... commands) {
+        if (!wanted(name)) return;
         for (String command : commands) game.getServer().runCommand(command);
         game.getConnection().waitForClientboundPackets();
         context.waitTicks(5);

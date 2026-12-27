@@ -1,16 +1,30 @@
 package de.highcraft.client;
 
 import de.highcraft.HighCraft;
+import de.highcraft.client.geo.GeoMachineRenderer;
+import de.highcraft.client.particle.SmokePuffParticle;
+import de.highcraft.client.particle.TripSparkleParticle;
+import de.highcraft.client.render.DryingRackRenderer;
+import de.highcraft.client.render.GrowTentRenderer;
+import de.highcraft.client.render.LabDeviceRenderer;
+import de.highcraft.client.screen.MachineScreen;
 import de.highcraft.config.HighCraftConfig;
 import de.highcraft.item.DrugItem;
+import de.highcraft.registry.ModBlockEntities;
+import de.highcraft.registry.ModMenus;
 import de.highcraft.registry.ModParticles;
 import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
 import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.particle.EndRodParticle;
-import net.minecraft.client.particle.SmokeParticle;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.core.WritableRegistry;
+
+import java.util.List;
 
 public class HighCraftClient implements ClientModInitializer {
     @Override
@@ -18,9 +32,38 @@ public class HighCraftClient implements ClientModInitializer {
         ConfigRegistry.INSTANCE.register(HighCraft.MODID, ModConfig.Type.CLIENT, HighCraftConfig.CLIENT_SPEC);
         DrugItem.shiftDown = () -> Minecraft.getInstance().hasShiftDown();
 
-        // placeholder until part 5: vanilla movement with our textures (a particle type without a provider stops the client)
         ParticleProviderRegistry particles = ParticleProviderRegistry.getInstance();
-        particles.register(ModParticles.SMOKE_PUFF.get(), SmokeParticle.Provider::new);
-        particles.register(ModParticles.TRIP_SPARKLE.get(), EndRodParticle.Provider::new);
+        particles.register(ModParticles.SMOKE_PUFF.get(), SmokePuffParticle.Provider::new);
+        particles.register(ModParticles.TRIP_SPARKLE.get(), TripSparkleParticle.Provider::new);
+        registerScreens();
+        registerRenderers();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void registerScreens() {
+        var screens = (WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN;
+        // one line each: in a loop all of them would be the same lambda object, which the registry refuses as a duplicate
+        MenuScreens.register(screens, ModMenus.GRINDER.get(), MachineScreen::new);
+        MenuScreens.register(screens, ModMenus.EXTRACTOR.get(), MachineScreen::new);
+        MenuScreens.register(screens, ModMenus.LAB_STATION.get(), MachineScreen::new);
+        MenuScreens.register(screens, ModMenus.PRESS.get(), MachineScreen::new);
+        MenuScreens.register(screens, ModMenus.GROW_TENT.get(), MachineScreen::new);
+        MenuScreens.register(screens, ModMenus.CHEMICAL_REACTOR.get(), MachineScreen::new);
+        MenuScreens.register(screens, ModMenus.CRYSTALLIZER.get(), MachineScreen::new);
+        MenuScreens.register(screens, ModMenus.PILL_PRESS.get(), MachineScreen::new);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void registerRenderers() {
+        var renderers = (WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER;
+        BlockEntityRenderers.register(renderers, ModBlockEntities.DRYING_RACK.get(), DryingRackRenderer::new);
+        BlockEntityRenderers.register(renderers, ModBlockEntities.GROW_TENT.get(), GrowTentRenderer::new);
+        BlockEntityRenderers.register(renderers, ModBlockEntities.LAB_DEVICE.get(), LabDeviceRenderer::new);
+        // GeckoLib models (tools/geo_machines.py), named like the block
+        for (var type : List.of(ModBlockEntities.GRINDER, ModBlockEntities.EXTRACTOR, ModBlockEntities.LAB_STATION, ModBlockEntities.PRESS,
+                ModBlockEntities.CHEMICAL_REACTOR, ModBlockEntities.CRYSTALLIZER, ModBlockEntities.PILL_PRESS)) {
+            BlockEntityRenderers.register(renderers, type.get(), ctx -> new GeoMachineRenderer<>(ctx, type.getId().getPath()));
+        }
+        BlockEntityRenderers.register(renderers, ModBlockEntities.GROW_LAMP.get(), ctx -> new GeoMachineRenderer<>(ctx, "grow_lamp"));
     }
 }
