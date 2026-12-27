@@ -44,12 +44,17 @@ public final class GunRenderer implements SpecialModelRenderer<GunRenderer.State
     private static final float GRIP_X = -0.37f, GRIP_Y = -0.93f;
 
     /** Ages in milliseconds. */
-    public record State(boolean automatic, boolean empty, float shot, float reload) {}
+    public record State(boolean automatic, boolean empty, float shot, float reload, float inspect) {}
+
+    /** Looking at the pistol: milliseconds, then forward, up, right in millimetres, then turn, muzzle up and roll in degrees; first the left side, then the right one. */
+    private static final float[][] INSPECT = {
+            {0, 0, 0, 0, 0, 0, 0}, {450, 15, 42, -62, 58, 20, -14}, {1700, 15, 46, -66, 70, 12, 10}, {2250, 25, 48, -48, -52, 30, 14},
+            {3500, 25, 46, -52, -64, 18, -12}, {4100, 0, 0, 0, 0, 0, 0}};
 
     private final Map<String, float[]> mesh;
     private final List<String> parts;
     private final Identifier texture;
-    private final boolean animated;
+    private final boolean animated, firstPerson;
     private final Vector3f center;
 
     private GunRenderer(Map<String, float[]> mesh, Unbaked u) {
@@ -57,6 +62,7 @@ public final class GunRenderer implements SpecialModelRenderer<GunRenderer.State
         this.parts = u.parts;
         this.texture = u.texture;
         this.animated = u.animated;
+        this.firstPerson = u.firstPerson;
         // what is held in the hand turns around the grip, everything else around its middle
         Vector3f min = new Vector3f(Float.MAX_VALUE), max = new Vector3f(-Float.MAX_VALUE);
         forEachVertex(v -> { min.min(v); max.max(v); });
@@ -80,7 +86,8 @@ public final class GunRenderer implements SpecialModelRenderer<GunRenderer.State
         if (!(stack.getItem() instanceof GunItem)) return null;
         return new State(GunItem.isAutomatic(stack), GunItem.ammo(stack) == 0,
                 animated ? GunClient.age(stack.get(ModDataComponents.LAST_SHOT.get()), false) : NEVER,
-                animated ? GunClient.age(stack.get(ModDataComponents.RELOAD_START.get()), true) : NEVER);
+                animated ? GunClient.age(stack.get(ModDataComponents.RELOAD_START.get()), true) : NEVER,
+                firstPerson ? GunClient.inspectAge() : NEVER);
     }
 
     @Override
@@ -106,6 +113,7 @@ public final class GunRenderer implements SpecialModelRenderer<GunRenderer.State
     private void gun(State s, PoseStack pose, SubmitNodeCollector collector, int light, int overlay) {
         float reload = s.reload / (GunItem.RELOAD_TICKS * 50f);                             // 0 to 1
         boolean reloading = reload < 1;
+        float look = inspect(s.inspect, pose);
         // kick: up and back at once, slowly down again
         float kick = s.shot < 220 ? (s.shot < 18 ? s.shot / 18 : 1 - Mth.smoothstep((s.shot - 18) / 202)) : 0;
         pose.translate(-9 * kick, 3 * kick, 0);
@@ -118,6 +126,7 @@ public final class GunRenderer implements SpecialModelRenderer<GunRenderer.State
 
         // 45 ms for the way back and forth: with the switch the next shot follows after 50
         float back = s.shot < 14 ? s.shot / 14 : s.shot < 45 ? 1 - (s.shot - 14) / 31 : 0;
+        back = Math.max(back, look);
         // an empty pistol stays open until the new magazine is in
         if (reloading ? s.empty && reload < 0.82f : s.empty && s.shot < NEVER && s.shot >= 14) back = 1;
         pose.pushPose();
@@ -163,6 +172,22 @@ public final class GunRenderer implements SpecialModelRenderer<GunRenderer.State
         }
     }
 
+    /** Moves the whole pistol; returns how far the slide is pulled back for a look into the chamber. */
+    private static float inspect(float age, PoseStack pose) {
+        int k = 1;
+        while (k < INSPECT.length && age >= INSPECT[k][0]) k++;
+        if (k == INSPECT.length) return 0;
+        float[] a = INSPECT[k - 1], b = INSPECT[k], v = new float[7];
+        float t = Mth.smoothstep((age - a[0]) / (b[0] - a[0]));
+        for (int i = 1; i < 7; i++) v[i] = Mth.lerp(t, a[i], b[i]);
+        pose.translate(55 + v[1], -20 + v[2], v[3]);
+        pose.rotateDegrees(Axis.YP, v[4]);
+        pose.rotateDegrees(Axis.ZP, v[5]);
+        pose.rotateDegrees(Axis.XP, v[6]);
+        pose.translate(-55, 20, 0);
+        return 0.55f * (ramp(age, 2450, 2700) - ramp(age, 3150, 3230));
+    }
+
     private static float ramp(float x, float from, float to) { return Mth.smoothstep(Math.clamp((x - from) / (to - from), 0f, 1f)); }
 
     private void draw(String part, PoseStack pose, SubmitNodeCollector collector, int light, int overlay) {
@@ -202,11 +227,12 @@ public final class GunRenderer implements SpecialModelRenderer<GunRenderer.State
         forEachVertex(v -> output.accept(pose.last().pose().transformPosition(v, new Vector3f())));
     }
 
-    public record Unbaked(List<String> parts, Identifier texture, boolean animated) implements SpecialModelRenderer.Unbaked<State> {
+    public record Unbaked(List<String> parts, Identifier texture, boolean animated, boolean firstPerson) implements SpecialModelRenderer.Unbaked<State> {
         public static final MapCodec<Unbaked> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.STRING.listOf().fieldOf("parts").forGetter(Unbaked::parts),
                 Identifier.CODEC.fieldOf("texture").forGetter(Unbaked::texture),
-                Codec.BOOL.optionalFieldOf("animated", false).forGetter(Unbaked::animated)).apply(i, Unbaked::new));
+                Codec.BOOL.optionalFieldOf("animated", false).forGetter(Unbaked::animated),
+                Codec.BOOL.optionalFieldOf("first_person", false).forGetter(Unbaked::firstPerson)).apply(i, Unbaked::new));
 
         @Override
         public SpecialModelRenderer<State> bake(BakingContext context) { return new GunRenderer(load(), this); }

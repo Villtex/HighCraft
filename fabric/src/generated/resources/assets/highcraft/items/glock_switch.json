@@ -8,7 +8,8 @@
         "switch"
       ],
       "texture": "highcraft:textures/gun/glock_small.png",
-      "animated": false
+      "animated": false,
+      "first_person": false
     }
   }
 }

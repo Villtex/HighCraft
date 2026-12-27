@@ -353,6 +353,7 @@ LANG = {
     'tooltip.highcraft.glock_switch': 'Makes a Glock fully automatic. Right-click a Glock with it in the inventory, or craft them together.',
     'tooltip.highcraft.pistol_ammo': 'Ammunition for the Glock',
     'key.highcraft.reload': 'Reload Glock',
+    'key.highcraft.inspect': 'Inspect Glock (with Ctrl)',
     'message.highcraft.no_ammo': 'No 9mm rounds left',
     'death.attack.highcraft.gunshot': '%1$s was shot',
     'death.attack.highcraft.gunshot.player': '%1$s was shot by %2$s',
@@ -363,7 +364,7 @@ LANG = {
 
 def _special(parts, small=True, animated=False, **more):
     texture = 'highcraft:textures/gun/glock' + ('_small' if small else '') + '.png'
-    return {'type': 'minecraft:special', 'base': more.pop('base'), 'model': {'type': 'highcraft:gun', 'parts': parts, 'texture': texture, 'animated': animated}}
+    return {'type': 'minecraft:special', 'base': more.pop('base'), 'model': {'type': 'highcraft:gun', 'parts': parts, 'texture': texture, 'animated': animated, 'first_person': not small}}
 
 
 def _pose(rotation, translation, scale): return {'rotation': rotation, 'translation': translation, 'scale': [scale] * 3}

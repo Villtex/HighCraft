@@ -21,7 +21,8 @@
               "magazine"
             ],
             "texture": "highcraft:textures/gun/glock_small.png",
-            "animated": false
+            "animated": false,
+            "first_person": false
           }
         }
       },
@@ -43,7 +44,8 @@
               "magazine"
             ],
             "texture": "highcraft:textures/gun/glock.png",
-            "animated": true
+            "animated": true,
+            "first_person": true
           }
         }
       }
@@ -61,7 +63,8 @@
           "magazine"
         ],
         "texture": "highcraft:textures/gun/glock_small.png",
-        "animated": true
+        "animated": true,
+        "first_person": false
       }
     }
   }

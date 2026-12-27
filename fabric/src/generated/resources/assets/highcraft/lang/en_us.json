@@ -256,6 +256,7 @@
   "jei.highcraft.optional": "Optional: +50%% speed, +1 quality",
   "jei.highcraft.time": "%s s",
   "jei.highcraft.water": "%s mB",
+  "key.highcraft.inspect": "Inspect Glock (with Ctrl)",
   "key.highcraft.reload": "Reload Glock",
   "message.highcraft.bong_empty": "The bong is not packed.",
   "message.highcraft.comedown": "The high is gone - you feel empty and drained.",

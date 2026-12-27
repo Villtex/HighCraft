@@ -1,6 +1,7 @@
 package de.highcraft.gametest;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import de.highcraft.client.GunClient;
 import de.highcraft.item.GunItem;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -53,6 +54,31 @@ final class GunScenes {
         }
         context.waitTicks(20);
         rounds(context, 17, "reload key");
+
+        // Ctrl+F inspects and does not swap the hands; shooting ends it
+        context.getInput().holdKey(InputConstants.KEY_LCONTROL);
+        context.getInput().pressKey(InputConstants.KEY_F);
+        context.waitTicks(1);
+        context.getInput().releaseKey(InputConstants.KEY_LCONTROL);
+        context.waitTicks(20);
+        context.takeScreenshot("hc_glock_inspect_1");
+        context.waitTicks(38);
+        context.takeScreenshot("hc_glock_inspect_2");
+        rounds(context, 17, "inspecting");
+        context.runOnClient(mc -> {
+            if (GunClient.inspectAge() > 4000) throw new AssertionError("does not inspect");
+        });
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(3);
+        context.runOnClient(mc -> {
+            if (GunClient.inspectAge() < 50_000) throw new AssertionError("still inspecting after a shot");
+        });
+        // F alone swaps the hands as always
+        for (int i = 0; i < 2; i++) {
+            boolean away = i == 0;
+            context.getInput().pressKey(InputConstants.KEY_F);
+            context.waitFor(mc -> mc.player.getOffhandItem().getItem() instanceof GunItem == away);
+        }
 
         context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
         scene(context, game, "glock_front");

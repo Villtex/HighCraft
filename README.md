@@ -169,6 +169,7 @@ the magazine is empty, cases fly, the magazine is changed by hand, trigger and m
 | **Glock switch** | 3 gold ingots, repeater, lever | makes it **fully automatic** (20 shots per second while right-click is held, wider spread), visible as a golden block at the back of the slide |
 
 * **R** reloads (key can be changed), pulling the trigger of an empty pistol too. Creative mode needs no rounds.
+* **Ctrl+F** inspects it: the left side, then the right one with a look into the chamber. Shooting or reloading ends it.
 * Switch on: craft it together with the Glock, or right-click the Glock with it in the inventory. Off: right-click the Glock with an empty cursor.
 * Every bullet counts (no pause after a hit), armour and Projectile Protection help. Shots do not break blocks. Sneaking halves the spread.
 
@@ -212,7 +213,7 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 ## Changelog
 
 ### Unreleased (Fabric)
-* New: **Glock 17** with a detailed animated model, 9mm rounds and a **switch** that makes it fully automatic.
+* New: **Glock 17** with a detailed animated model, 9mm rounds and a **switch** that makes it fully automatic; Ctrl+F inspects it.
 
 ### 1.4.0 for Fabric (Minecraft 26.4.1)
 * First version for Fabric: the complete content of 1.4.0 on Minecraft 26.4.1, without the Create add-on.
