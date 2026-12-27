@@ -13,7 +13,6 @@ import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.trading.MerchantOffer;
-import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
@@ -36,12 +35,10 @@ public class MeetingVillager extends Villager {
         setPersistenceRequired();
     }
 
-    void expect(UUID owner, Stranger stranger, MerchantOffers offers) {
+    void expect(UUID owner, Stranger stranger) {
         this.owner = owner;
         this.stranger = stranger;
-        this.offers = offers;
         setVillagerData(getVillagerData().withProfession(level().registryAccess(), stranger.kind.profession));
-        this.offers = offers; // a new profession forgets the offers
         setCustomName(stranger.displayName());
     }
 
@@ -67,6 +64,9 @@ public class MeetingVillager extends Villager {
             player.sendOverlayMessage(Component.translatable("message.highcraft.wrong_guy"));
             return InteractionResult.SUCCESS;
         }
+        Deal deal = level() instanceof ServerLevel server && stranger != null ? Deals.deal(server, owner, stranger) : null;
+        if (deal == null) return InteractionResult.SUCCESS;
+        offers = Deals.offers(deal, player); // depends on what the player has with him right now
         setTradingPlayer(player);
         openTradingScreen(player, getDisplayName(), 1);
         return InteractionResult.SUCCESS;

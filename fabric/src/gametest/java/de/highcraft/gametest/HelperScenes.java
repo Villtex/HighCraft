@@ -167,6 +167,12 @@ final class HelperScenes {
         context.setScreen(() -> null);
         context.waitTicks(15);
         ClientTests.scene(context, game, "helper_meet_way");
+        // a wall between the player and the meeting point
+        game.getServer().runCommand("tp @a " + (pos.getX() + 0.5) + " " + pos.getY() + " " + (pos.getZ() - 14) + " 0 0");
+        game.getServer().runCommand("fill " + (pos.getX() - 6) + " " + pos.getY() + " " + (pos.getZ() - 8) + " " + (pos.getX() + 6) + " " + (pos.getY() + 5) + " " + (pos.getZ() - 8) + " stone_bricks");
+        context.waitTicks(40);
+        ClientTests.scene(context, game, "helper_meet_marker");
+        game.getServer().runCommand("fill " + (pos.getX() - 6) + " " + pos.getY() + " " + (pos.getZ() - 8) + " " + (pos.getX() + 6) + " " + (pos.getY() + 5) + " " + (pos.getZ() - 8) + " air");
         game.getServer().runCommand("tp @a " + (pos.getX() + 0.5) + " " + pos.getY() + " " + (pos.getZ() - 1.7) + " 0 5");
         context.waitFor(mc -> mc.level.getEntitiesOfClass(MeetingVillager.class, mc.player.getBoundingBox().inflate(8)).size() == 1, 200);
         context.waitTicks(20);

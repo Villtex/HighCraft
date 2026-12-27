@@ -169,8 +169,8 @@ All GUI machines run on **fuel** (like a furnace) or **power** (FE, on Fabric Te
 
 **Meetings:** while you carry the phone in the overworld, somebody writes every few minutes. Dealers nearby tell what they buy, other dealers have something to
 sell, junkies want the hard stuff and unemployed villagers the light one. Tap **Deal** and you get coordinates 35 to 75 blocks away; the phone (in the hand also the
-line above the hotbar) shows the way. He waits there for 10 minutes, makes one trade with you and leaves. Customers pay more than a village and more again for
-4 and 5 stars. Two deals can be open at once. For testing: `/highcraft text <dealer|junkie|jobless> [player]`.
+line above the hotbar) shows the way, and a small pin that shines through blocks marks where he stands. He waits there for 10 minutes, makes one trade with you and leaves. Customers pay more than a village and more again for
+4 and 5 stars: the one trade they show is the best price for what you carry. Two deals can be open at once. For testing: `/highcraft text <dealer|junkie|jobless> [player]`.
 
 Contacts and messages belong to the player, not to the phone, and are saved with the world. Whoever is blocked in the social menu of Minecraft stays silent
 here too. Servers can switch the messages off: `phoneMessages`, `dealerMessages` and `customerMessages` in `highcraft-common.toml`.

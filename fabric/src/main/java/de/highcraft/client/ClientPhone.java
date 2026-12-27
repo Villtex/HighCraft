@@ -39,6 +39,7 @@ public final class ClientPhone {
         ClientPlayNetworking.registerGlobalReceiver(PhonePayloads.Contacts.TYPE, (list, ctx) -> onContacts(ctx.client(), list));
         ClientPlayNetworking.registerGlobalReceiver(PhonePayloads.Update.TYPE, (update, ctx) -> onUpdate(ctx.client(), update));
         ClientTickEvents.END_CLIENT_TICK.register(ClientPhone::showWay);
+        ClientTickEvents.END_CLIENT_TICK.register(MeetingMarker::tick);
         ClientPlayConnectionEvents.DISCONNECT.register((listener, mc) -> {
             contacts.clear();
             buyers = List.of();

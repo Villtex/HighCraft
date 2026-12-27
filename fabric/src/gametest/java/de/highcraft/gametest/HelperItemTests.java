@@ -292,6 +292,7 @@ public class HelperItemTests {
             steve.mobInteract(player, InteractionHand.MAIN_HAND);
             helper.assertTrue(player.containerMenu instanceof MerchantMenu, "no trade");
             MerchantMenu menu = (MerchantMenu) player.containerMenu;
+            helper.assertValueEqual(menu.getOffers().size(), 1, "trades");
             menu.setSelectionHint(0);
             menu.tryMoveItems(0);
             menu.clicked(2, 0, ContainerInput.QUICK_MOVE, player);
@@ -310,6 +311,27 @@ public class HelperItemTests {
         });
     }
 
+    /** One trade, at the best price for what the player has: enough of one quality is needed. */
+    @GameTest(maxTicks = 80)
+    public void strangerPaysForWhatIsThere(GameTestHelper helper) {
+        ServerPlayer player = caller(helper, "hc_best");
+        BlockPos pos = meet(helper, player, Stranger.JOE, new ItemStack(ModItems.JOINT.get(), 3), 4, false, 2000);
+        helper.runAfterDelay(45, () -> {
+            MeetingVillager joe = stranger(helper, pos).orElseThrow(() -> new AssertionError("nobody came"));
+            int[][] stock = {{0, 0, 4}, {2, 4, 4}, {5, 2, 4}, {3, 1, 4}, {4, 3, 6}, {5, 3, 8}}; // stars, count, price then
+            for (int[] s : stock) {
+                if (s[1] > 0) player.getInventory().add(Quality.set(new ItemStack(ModItems.JOINT.get(), s[1]), s[0]));
+                joe.mobInteract(player, InteractionHand.MAIN_HAND);
+                var offers = ((MerchantMenu) player.containerMenu).getOffers();
+                helper.assertValueEqual(offers.size(), 1, "trades");
+                helper.assertValueEqual(offers.getFirst().getResult().getCount(), s[2], "price after " + s[1] + " more with " + s[0] + " stars");
+                player.closeContainer();
+            }
+            DrugTests.leave(helper, "hc_best");
+            helper.succeed();
+        });
+    }
+
     /** Too late: he goes and says so. */
     @GameTest(maxTicks = 160)
     public void strangerDoesNotWaitForever(GameTestHelper helper) {
@@ -317,6 +339,8 @@ public class HelperItemTests {
         BlockPos pos = meet(helper, player, Stranger.DEALER, new ItemStack(ModItems.JOINT.get(), 6), 8, true, 60);
         helper.runAfterDelay(45, () -> {
             MeetingVillager dealer = stranger(helper, pos).orElseThrow(() -> new AssertionError("nobody came"));
+            dealer.mobInteract(player, InteractionHand.MAIN_HAND);
+            player.closeContainer();
             helper.assertTrue(dealer.getOffers().size() == 1 && dealer.getOffers().getFirst().getCostA().is(Items.EMERALD)
                     && dealer.getOffers().getFirst().getResult().getCount() == 6, "what he sells");
         });

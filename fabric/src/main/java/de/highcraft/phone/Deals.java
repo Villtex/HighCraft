@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -188,28 +189,45 @@ public final class Deals {
         BlockPos at = stands(level, pos) ? pos : level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos); // somebody built there
         villager.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360, 0);
         villager.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.EVENT, null);
-        villager.expect(owner, stranger, offers(deal));
+        villager.expect(owner, stranger);
         level.addFreshEntity(villager);
     }
 
-    /** One trade. Whoever buys pays more for four and five stars, as in a village. */
-    static MerchantOffers offers(Deal deal) {
+    /**
+     * Always a single trade. Whoever buys pays more for four and five stars, as in a village: the best price for what the player has with him.
+     */
+    static MerchantOffers offers(Deal deal, Player player) {
         MerchantOffers offers = new MerchantOffers();
         ItemStack goods = deal.goods();
         if (deal.selling()) {
             offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, deal.emeralds()), goods.copy(), 1, 1, 0));
         } else {
             offers.add(new MerchantOffer(new ItemCost(goods.getItem(), goods.getCount()), new ItemStack(Items.EMERALD, deal.emeralds()), 1, 0, 0));
-            QualityOffers.addTo(offers);
+            QualityOffers.addTo(offers); // five stars, four stars, any
+            MerchantOffer best = offers.stream().filter(o -> has(player, o.getItemCostA())).findFirst().orElse(offers.getLast());
+            offers.clear();
+            offers.add(best);
         }
         return offers;
+    }
+
+    private static boolean has(Player player, ItemCost cost) {
+        int count = 0;
+        for (ItemStack stack : player.getInventory()) if (cost.test(stack)) count += stack.getCount();
+        return count >= cost.count();
+    }
+
+    /** The agreed deal, null if there is none (any more). */
+    static @Nullable Deal deal(ServerLevel level, UUID owner, Stranger stranger) {
+        Talk talk = PhoneData.get(level.getServer()).find(owner, stranger.id);
+        return talk == null || talk.deal == null || talk.deal.meet().isEmpty() ? null : talk.deal;
     }
 
     /** Still wanted here? Otherwise the villager leaves: deal over, called off, chat deleted, player gone. */
     static boolean expects(ServerLevel level, @Nullable UUID owner, @Nullable Stranger stranger, MeetingVillager villager) {
         if (owner == null || stranger == null || level.getServer().getPlayerList().getPlayer(owner) == null) return false;
-        Talk talk = PhoneData.get(level.getServer()).find(owner, stranger.id);
-        return talk != null && talk.deal != null && talk.deal.meet().isPresent() && talk.deal.meet().get().closerToCenterThan(villager.position(), STRAY);
+        Deal deal = deal(level, owner, stranger);
+        return deal != null && deal.meet().orElseThrow().closerToCenterThan(villager.position(), STRAY);
     }
 
     static void done(ServerPlayer player, Stranger stranger) {
