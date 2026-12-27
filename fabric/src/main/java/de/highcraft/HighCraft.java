@@ -4,6 +4,7 @@ import de.highcraft.config.HighCraftConfig;
 import de.highcraft.event.CommonEvents;
 import de.highcraft.item.ReloadPayload;
 import de.highcraft.registry.*;
+import de.highcraft.villager.ArmedNpcs;
 import de.highcraft.villager.QualityOffers;
 import de.highcraft.world.LootInjection;
 import de.highcraft.world.VillageLabs;
@@ -41,6 +42,7 @@ public class HighCraft implements ModInitializer {
         ModCreativeTabs.TABS.init();
         CommonEvents.register();
         QualityOffers.register();
+        ArmedNpcs.register();
         LootInjection.register();
         VillageLabs.register();
         ReloadPayload.register();

@@ -3,17 +3,25 @@ package de.highcraft.gametest;
 import de.highcraft.item.GunItem;
 import de.highcraft.registry.ModDataComponents;
 import de.highcraft.registry.ModItems;
+import de.highcraft.registry.ModVillagers;
+import de.highcraft.villager.ArmedNpcs;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
@@ -22,9 +30,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import java.util.UUID;
 
 /** The Glock: shots, magazine, switch. */
 public class GunTests {
@@ -91,7 +101,7 @@ public class GunTests {
 
     @GameTest
     public void glockStopsAtWalls(GameTestHelper helper) {
-        for (int x = 3; x < 6; x++) for (int y = 2; y < 6; y++) helper.setBlock(x, y, 4, net.minecraft.world.level.block.Blocks.STONE);
+        for (int x = 3; x < 6; x++) for (int y = 2; y < 6; y++) helper.setBlock(x, y, 4, Blocks.STONE);
         Player player = shooter(helper, glock(17, false));
         LivingEntity target = target(helper);
         float health = target.getHealth();
@@ -149,6 +159,48 @@ public class GunTests {
         result = craft(helper, 3, List.of(i, i.copy(), i.copy(), b, new ItemStack(Items.TRIPWIRE_HOOK), new ItemStack(Items.PISTON), o, o, b.copy()));
         helper.assertTrue(result.is(ModItems.GLOCK.get()), "recipe of the Glock gives " + result);
         helper.succeed();
+    }
+
+    /** About a quarter of our professions carries one, always the same ones, nobody else. */
+    @GameTest
+    public void someNpcsAreArmed(GameTestHelper helper) {
+        int armed = 0;
+        for (int i = 0; i < 10_000; i++) if (ArmedNpcs.isChosen(UUID.randomUUID())) armed++;
+        helper.assertTrue(armed > 2200 && armed < 2800, armed + " of 10000 have a Glock");
+        Holder<VillagerProfession> farmer = helper.getLevel().registryAccess().lookupOrThrow(Registries.VILLAGER_PROFESSION).getOrThrow(VillagerProfession.FARMER);
+        helper.assertTrue(!ArmedNpcs.isArmed(npc(helper, farmer, true, new BlockPos(2, 2, 2))), "armed farmer");
+        helper.assertTrue(!ArmedNpcs.isArmed(npc(helper, ModVillagers.DEALER.getDelegate(), false, new BlockPos(5, 2, 5))), "a dealer who was not chosen");
+        helper.assertTrue(ArmedNpcs.isArmed(npc(helper, ModVillagers.GROWER.getDelegate(), true, new BlockPos(5, 2, 2))), "a grower who was chosen");
+        helper.succeed();
+    }
+
+    private static Villager npc(GameTestHelper helper, Holder<VillagerProfession> job, boolean chosen, BlockPos pos) {
+        Villager npc = EntityTypes.VILLAGER.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+        UUID id = UUID.randomUUID();
+        while (ArmedNpcs.isChosen(id) != chosen) id = UUID.randomUUID();
+        npc.setUUID(id);
+        npc.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(pos)));
+        npc.setVillagerData(npc.getVillagerData().withProfession(job).withLevel(2));        // level 1 without a workstation loses the profession
+        helper.getLevel().addFreshEntity(npc);
+        return npc;
+    }
+
+    /** The whole way: equips himself, sees the husk, shoots, reloads. The farmer in between is not hurt. */
+    @GameTest(maxTicks = 700)
+    public void armedNpcDefendsHimself(GameTestHelper helper) {
+        for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) helper.setBlock(x, 1, z, Blocks.STONE);
+        Villager dealer = npc(helper, ModVillagers.DEALER.getDelegate(), true, new BlockPos(4, 2, 1));
+        LivingEntity farmer = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(4, 2, 4));
+        LivingEntity husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(4, 2, 7));
+        husk.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+        husk.setHealth(1000);
+        boolean[] seen = new boolean[1];
+        helper.onEachTick(() -> seen[0] |= GunItem.isReloading(dealer.getMainHandItem()));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(husk.getHealth() < 970, "the husk was not hit: " + husk.getHealth());
+            helper.assertTrue(seen[0] && GunItem.ammo(dealer.getMainHandItem()) > 0, "not reloaded");
+            helper.assertValueEqual(farmer.getHealth(), farmer.getMaxHealth(), "health of the farmer in between");
+        });
     }
 
     private static ItemStack craft(GameTestHelper helper, int width, List<ItemStack> items) {

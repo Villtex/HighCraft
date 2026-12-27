@@ -392,7 +392,9 @@ def files():
         items + 'pistol_ammo.json': {'model': _special(['ammo'], base=base['pistol_ammo'])},
         models + 'glock.json': {'gui_light': 'side', 'textures': particle, 'display': {
             'gui': _pose([0, 90, 0], [0, 0, 0], 1.12), 'fixed': _pose([0, 90, 0], [0, 0, 0], 1.0), 'ground': _pose([0, 0, 90], [0, 1, 0], 0.55),
-            'thirdperson_righthand': _pose([0, 0, 0], [0, 0, 0], 0.6), 'firstperson_righthand': _pose([0, 5, 0], [-1.6, 3.4, -1.5], 0.62)}},
+            'thirdperson_righthand': _pose([0, 0, 0], [0, 0, 0], 0.6),
+            'head': _pose([0, 0, 0], [0, 0, 0], 0.6),                                                   # in the arms of villagers
+            'firstperson_righthand': _pose([0, 5, 0], [-1.6, 3.4, -1.5], 0.62)}},
         models + 'glock_switch.json': {'gui_light': 'side', 'textures': particle, 'display': {'gui': _pose([20, 35, 0], [0, 0, 0], 1.1), **small}},
         models + 'pistol_ammo.json': {'gui_light': 'side', 'textures': particle, 'display': {'gui': _pose([18, 30, 0], [0, 0, 0], 1), **small}},
         'data/highcraft/recipe/glock.json': _recipe('equipment', ['III', 'BTP', '  B'],

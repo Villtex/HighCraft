@@ -11,7 +11,8 @@
     "client.CameraMixin",
     "client.FirstPersonHandsAndItemsMixin",
     "client.FirstPersonHandsAndItemsRendererMixin",
-    "client.GameRendererMixin"
+    "client.GameRendererMixin",
+    "client.HoldingEntityRenderStateMixin"
   ],
   "injectors": {
     "defaultRequire": 1

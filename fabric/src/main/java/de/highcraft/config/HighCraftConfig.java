@@ -18,6 +18,7 @@ public final class HighCraftConfig {
     public static final ModConfigSpec.BooleanValue LAB_FUMES;
     public static final ModConfigSpec.BooleanValue LAB_ACCIDENTS;
     public static final ModConfigSpec.IntValue VILLAGE_LAB_WEIGHT;
+    public static final ModConfigSpec.DoubleValue NPC_GLOCK_CHANCE;
 
     // ---- Client ----
     public static final ModConfigSpec.BooleanValue ENABLE_SHADERS;
@@ -45,6 +46,10 @@ public final class HighCraftConfig {
         LAB_ACCIDENTS = b.comment("An unventilated chemical reactor can have small accidents (explosion without block damage)").define("labAccidents", true);
         VILLAGE_LAB_WEIGHT = b.comment("Weight of drug labs in the village house pools (vanilla houses use 1-5; 0 = no village labs). Needs a world restart.")
                 .defineInRange("villageLabWeight", 2, 0, 50);
+        b.pop();
+        b.comment("Glock").push("glock");
+        NPC_GLOCK_CHANCE = b.comment("Share of dealers, growers and chemists who carry a Glock and defend themselves with it (0 = none)")
+                .defineInRange("npcGlockChance", 0.25, 0.0, 1.0);
         b.pop();
         COMMON_SPEC = b.build();
 

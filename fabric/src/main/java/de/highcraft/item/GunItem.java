@@ -43,6 +43,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * The Glock: one shot per right-click, with the switch one per tick as long as the button is held. Hits at once, no projectile.
@@ -72,7 +73,7 @@ public class GunItem extends Item {
         player.startUsingItem(hand);
         if (level instanceof ServerLevel server) {
             if (ammo(stack) == 0) reload(player, stack);
-            else if (sinceLastShot(level, stack) >= SEMI_DELAY || isAutomatic(stack)) shoot(server, player, stack);
+            else if (sinceLastShot(level, stack) >= SEMI_DELAY || isAutomatic(stack)) shootWhereLooking(server, player, stack);
         }
         return InteractionResult.CONSUME;
     }
@@ -80,7 +81,7 @@ public class GunItem extends Item {
     @Override
     public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int ticksRemaining) {
         if (!(level instanceof ServerLevel server) || !isAutomatic(stack) || isReloading(stack) || sinceLastShot(level, stack) < 1) return;
-        if (ammo(stack) > 0) shoot(server, entity, stack);
+        if (ammo(stack) > 0) shootWhereLooking(server, entity, stack);
         else entity.stopUsingItem();
     }
 
@@ -94,20 +95,25 @@ public class GunItem extends Item {
         return time < 0 ? Long.MAX_VALUE : time;
     }
 
-    private static void shoot(ServerLevel level, LivingEntity shooter, ItemStack stack) {
+    private static void shootWhereLooking(ServerLevel level, LivingEntity shooter, ItemStack stack) {
+        double spread = (isAutomatic(stack) ? 0.045 : 0.008) * (shooter.isCrouching() ? 0.5 : 1);
+        shoot(level, shooter, stack, shooter.getLookAngle(), spread, e -> true);
+    }
+
+    /** One round. canHit: the bullet flies through everything else that lives. */
+    public static void shoot(ServerLevel level, LivingEntity shooter, ItemStack stack, Vec3 direction, double spread, Predicate<Entity> canHit) {
         stack.set(ModDataComponents.AMMO.get(), ammo(stack) - 1);
         stack.set(ModDataComponents.LAST_SHOT.get(), level.getGameTime());
         sound(shooter, ModSounds.GLOCK_SHOT.get(), 3f, 0.94f + shooter.getRandom().nextFloat() * 0.12f);
 
         RandomSource random = shooter.getRandom();
-        double spread = (isAutomatic(stack) ? 0.045 : 0.008) * (shooter.isCrouching() ? 0.5 : 1);
         Vec3 from = shooter.getEyePosition();
-        Vec3 look = shooter.getLookAngle().add(random.nextGaussian() * spread, random.nextGaussian() * spread, random.nextGaussian() * spread).normalize();
+        Vec3 look = direction.add(random.nextGaussian() * spread, random.nextGaussian() * spread, random.nextGaussian() * spread).normalize();
         Vec3 to = from.add(look.scale(RANGE));
         BlockHitResult block = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter));
         to = block.getLocation();
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(shooter, from, to, new AABB(from, to).inflate(1),
-                e -> e.isPickable() && !e.isSpectator(), from.distanceToSqr(to));
+                e -> e.isPickable() && !e.isSpectator() && canHit.test(e), from.distanceToSqr(to));
         if (hit != null) {
             hit.getEntity().hurtServer(level, level.damageSources().source(GUNSHOT, shooter), DAMAGE);
         } else if (block.getType() == HitResult.Type.BLOCK) {
@@ -129,8 +135,12 @@ public class GunItem extends Item {
             return;
         }
         player.stopUsingItem();
-        stack.set(ModDataComponents.RELOAD_START.get(), player.level().getGameTime());
-        sound(player, ModSounds.GLOCK_RELOAD.get(), 0.8f, 1);
+        startReload(player, stack);
+    }
+
+    public static void startReload(LivingEntity owner, ItemStack stack) {
+        stack.set(ModDataComponents.RELOAD_START.get(), owner.level().getGameTime());
+        sound(owner, ModSounds.GLOCK_RELOAD.get(), 0.8f, 1);
     }
 
     @Override
@@ -141,9 +151,9 @@ public class GunItem extends Item {
         boolean inHand = slot == EquipmentSlot.MAINHAND && time >= 0;
         if (inHand && time < RELOAD_TICKS) return;
         stack.remove(ModDataComponents.RELOAD_START.get());
-        if (inHand && owner instanceof Player player) {
+        if (inHand) {
             int missing = MAGAZINE - ammo(stack);
-            stack.set(ModDataComponents.AMMO.get(), ammo(stack) + (player.hasInfiniteMaterials() ? missing : takeRounds(player, missing, false)));
+            stack.set(ModDataComponents.AMMO.get(), ammo(stack) + (owner instanceof Player player && !player.hasInfiniteMaterials() ? takeRounds(player, missing, false) : missing));
         }
     }
 

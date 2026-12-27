@@ -91,7 +91,10 @@ final class GunScenes {
 
         scene(context, game, "glock_aim", "tp @a 0.5 -60 -24.5 180 5", "clear @a", "summon mannequin 1.3 -60 -26.6 {Rotation:[90f,0f],equipment:{mainhand:{id:\"highcraft:glock\","
                 + "components:{\"highcraft:glock_switch\":{},\"highcraft:ammo\":17}}}}");
-        scene(context, game, "glock_items", "kill @e[type=mannequin]", "tp @a 0.5 -60 -19.2 180 12", "fill -1 -59 -23 2 -58 -23 minecraft:smooth_quartz",
+        String npc = "summon villager %s -60 -26.5 {NoAI:1b,Rotation:[%sf,0f],VillagerData:{profession:\"highcraft:%s\",level:2,type:\"minecraft:plains\"},"
+                + "equipment:{mainhand:{id:\"highcraft:glock\",components:{\"highcraft:ammo\":17}}}}";
+        scene(context, game, "glock_npcs", "kill @e[type=mannequin]", npc.formatted("-0.9", "0", "dealer"), npc.formatted("0.5", "35", "grower"), npc.formatted("1.9", "90", "chemist"));
+        scene(context, game, "glock_items", "kill @e[type=villager]", "tp @a 0.5 -60 -19.2 180 12", "fill -1 -59 -23 2 -58 -23 minecraft:smooth_quartz",
                 "summon item_frame 0 -58 -22 {Facing:3b,Item:{id:\"highcraft:glock\"}}", "summon item_frame 1 -58 -22 {Facing:3b,Item:{id:\"highcraft:glock_switch\"}}",
                 "summon item -0.2 -60 -21.5 {PickupDelay:32767,Item:{id:\"highcraft:glock\"}}", "summon item 0.6 -60 -21.5 {PickupDelay:32767,Item:{id:\"highcraft:glock_switch\"}}",
                 "summon item 1.3 -60 -21.5 {PickupDelay:32767,Item:{id:\"highcraft:pistol_ammo\"}}",
