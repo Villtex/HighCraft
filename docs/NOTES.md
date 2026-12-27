@@ -8,6 +8,8 @@ Tasks belong into `docs/TODO.md`.
 - **Create add-on**: no Create for 26.x, not ported.
 - **Worlds from the NeoForge version** are not a goal: loader data (player attachments, mod registry data) does not carry over. Ids and
   names of saved values stay the same anyway, where it costs nothing.
+- **Sleeping on meth**: by day the vanilla message ("only at night") comes first, 1.21.1 always showed ours. Sleeping is refused either way.
+- **Soil**: coca and wild plants also accept pale moss, which 1.21.1 did not have.
 - **Hangover and milk**: 1.21.1 excluded the effects from the milk cure, here they are put back right after drinking (same result, the
   icon is sent again).
 - Machine recipes in data packs use `{"ingredient": "ns:id", "count": n}` instead of NeoForge's `{"item": .., "count": n}`.

@@ -17,7 +17,7 @@ Supports JEI and is compatible with Sodium and Iris.
 ## Fabric version (Minecraft 26.4.1)
 
 A port to Fabric and the newest Minecraft is in progress in `fabric/`, an own Gradle build (Java 25 is downloaded by Gradle).
-**Not playable yet:** all items, blocks and effects are registered and consuming works, but crops, machines and trades have no function. Status: part 1 of 7 (core and registration) is finished, see [`docs/PLAN.md`](docs/PLAN.md).
+**Not playable yet:** crops, consumption, addiction and the lab rules work, machines, trades and screen effects do not yet. Status: part 2 of 7 is finished, see [`docs/PLAN.md`](docs/PLAN.md).
 
 ```bash
 cd fabric

@@ -148,7 +148,7 @@ public class ServerTests {
         helper.succeed();
     }
 
-    private static void drink(Player player, ItemStack stack) {
+    static void drink(Player player, ItemStack stack) {
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         player.startUsingItem(InteractionHand.MAIN_HAND);
         ItemStack rest = stack.finishUsingItem(player.level(), player);

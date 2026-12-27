@@ -2,7 +2,7 @@
 
 Goal: the same mod as the NeoForge 1.21.1 version (1.4.0) on the newest Minecraft with Fabric. Same ids, content, values and behaviour.
 
-**Status: parts 0 and 1 finished, part 2 is next.** In a new session: "Start part 2".
+**Status: parts 0 to 2 finished, part 3 is next.** In a new session: "Start part 3".
 
 ## Starting point (2026-12-27)
 
@@ -63,13 +63,19 @@ Result:
   machines, drying rack, scale, lab devices, block entities, menu, recipe classes for part 3; block item renderer and particle providers for part 5.
 - The trade sets the professions point to do not exist until part 4: villagers with our professions have no trades, nothing crashes.
 - Machines and lab devices are invisible as placed blocks until part 5 (icons are there).
-- 8 server tests, client scenes `tab`, `decor`, `gear` looked at; no model warnings in the client log. Not compared side by side with 1.21.1 pictures.
+- 7 server tests, client scenes `tab`, `decor`, `gear` looked at; no model warnings in the client log. Not compared side by side with 1.21.1 pictures.
 
-## Part 2 - Crops, consumption, addiction
+## Part 2 - Crops, consumption, addiction (finished, 2026-12-27)
 
 Packages: `block` (crops, mushrooms, wild plants, bong, grow lamp, `CropQuality`), `event` (nothing calls `DrugHandler.tickPlayer` yet), `command`, `lab`, `world/OldChunkUpgrade` (not needed, drop it).
 - Growth, quality, harvest and regrowth, scoring knife, fertilizer, smoking and eating, addiction, withdrawal, overdose, detox tea, fumes and gas mask.
 - **Done:** game test per crop (grow, harvest by age, quality), consumption and overdose, `/highcraft` commands, sleep and respawn rules.
+
+Result:
+- Ported: all crops, mushrooms, wild plants, bong, grow lamp, `CropQuality`, `LabSafety` (called by the reactor from part 3 on), `CommonEvents`,
+  `HighCraftCommand`, and `GeoMachine`, because the grow lamp needs it. `OldChunkUpgrade` dropped. The trade events follow as data in part 4.
+- 24 new server tests (`CropTests`, `DrugTests`), 31 in all (the log counts one more, from Minecraft itself); client scene `crops` looked at.
+- Open for part 5: the grow lamp works but is invisible, smoke and sparkles use vanilla movement.
 
 ## Part 3 - Machines and recipes (server side)
 

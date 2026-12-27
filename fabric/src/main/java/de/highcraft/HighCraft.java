@@ -1,6 +1,7 @@
 package de.highcraft;
 
 import de.highcraft.config.HighCraftConfig;
+import de.highcraft.event.CommonEvents;
 import de.highcraft.registry.*;
 import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
 import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
@@ -33,6 +34,7 @@ public class HighCraft implements ModInitializer {
         ModLootConditions.CONDITIONS.init();
         ModVillagers.PROFESSIONS.init();
         ModCreativeTabs.TABS.init();
+        CommonEvents.register();
 
         // LOCAL is NeoForge's COMMON; the file name keeps the old one
         ConfigRegistry.INSTANCE.register(MODID, ModConfig.Type.LOCAL, HighCraftConfig.COMMON_SPEC, MODID + "-common.toml");

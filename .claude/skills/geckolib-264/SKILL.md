@@ -19,7 +19,7 @@ In code the names are bare: `HighCraft.id("block/grinder")`, without folder and 
 
 | HighCraft 1.21.1 | GeckoLib 5.6 |
 |---|---|
-| `GeoMachine` (block entity) | `GeoBlockEntity`; `AnimatableManager` in `animatable.manager`; `new AnimationController<>("main", 5, test -> ..)` without `this`; the handler gets `AnimationTest` (`setAndContinue`, `setControllerSpeed`), `PlayState` in `animation.object` |
+| `GeoMachine` (block entity) | `GeoBlockEntity`; `AnimatableManager` in `animatable.manager`; `new AnimationController<GeoMachine>("main", 4, test -> ..)` without `this`, with the type written out (compiled, `geo/GeoMachine`); the handler gets `AnimationTest` (`setAndContinue`, `setControllerSpeed`), `PlayState` in `animation.object` |
 | `HighGeoModel.getModelResource(T)` / `getTextureResource(T)` | argument is the `GeoRenderState`; `getAnimationResource(T)` stays |
 | `isRunning` read while drawing | `addAdditionalStateData(T, Object, GeoRenderState)` stores `state.addGeckolibData(RUNNING, value)` with `static final DataTicket<Boolean> RUNNING = DataTicket.create("highcraft_running", Boolean.class)` |
 | `getRenderType(T, texture)` | on the renderer: `getRenderType(R state, Identifier texture)` -> `RenderTypes.entityCutout(texture)` |

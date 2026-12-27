@@ -2,6 +2,7 @@ package de.highcraft.item;
 
 import de.highcraft.registry.ModItems;
 import de.highcraft.registry.ModSounds;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -43,6 +44,6 @@ public final class LighterHelper {
         if (player.level().isClientSide()) return;
         player.level().playSound(null, player.blockPosition(), ModSounds.LIGHTER.get(), SoundSource.PLAYERS, 0.6f, 1.0f);
         if (slot != null) stack.hurtAndBreak(1, player, slot);
-        else if (player instanceof ServerPlayer sp) stack.hurtAndBreak(1, sp.level(), sp, item -> {});
+        else if (player.level() instanceof ServerLevel level) stack.hurtAndBreak(1, level, player instanceof ServerPlayer sp ? sp : null, item -> {});
     }
 }

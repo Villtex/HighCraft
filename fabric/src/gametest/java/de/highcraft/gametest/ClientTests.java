@@ -7,6 +7,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Scenes with screenshots (successor of the 1.21.1 DevTest). Pictures land in build/run/clientGameTest/screenshots.
  * -Pscene=name runs only that scene.
@@ -28,7 +31,31 @@ public class ClientTests implements FabricClientGameTest {
             scene(context, game, "gear", "tp @a 4.5 -60 -2 180 0", "kill @e[type=armor_stand]", "summon armor_stand 4.5 -60 -5 {equipment:{"
                     + "head:{id:\"highcraft:gas_mask\"},chest:{id:\"highcraft:hazmat_suit\"},legs:{id:\"highcraft:hazmat_pants\"},feet:{id:\"highcraft:hazmat_boots\"}}}",
                     "item replace entity @a weapon.mainhand with highcraft:joint");
+            scene(context, game, "crops", crops());
         }
+    }
+
+    /** One row per crop with its stages, the wild plants behind them, a filled bong, and the report of the drug test in the chat. */
+    private static String[] crops() {
+        List<String> c = new ArrayList<>(List.of("kill @e[type=armor_stand]", "tp @a 31 -56.5 -2.5 0 38", "fill 24 -61 0 38 -61 8 farmland[moisture=7]"));
+        String[] rows = {"tobacco_crop", "poppy_crop", "cannabis_crop"};
+        for (int row = 0; row < rows.length; row++) {
+            for (int age = 0; age < 8; age++) {
+                String at = "setblock " + (27 + age) + " %d " + row * 2 + " highcraft:" + rows[row] + "[age=" + age;
+                boolean tall = row == 2 && age >= 4;
+                if (tall) c.add(at.formatted(-59) + ",half=upper] strict");
+                c.add(at.formatted(-60) + "]" + (tall ? " strict" : ""));
+            }
+        }
+        for (int age = 0; age < 5; age++) c.add("setblock " + (36 + age % 3) + " -60 " + age / 3 * 2 + " highcraft:coca_bush[age=" + age + "]");
+        c.add("fill 24 -61 0 26 -61 0 mycelium");
+        for (int age = 0; age < 3; age++) c.add("setblock " + (24 + age) + " -60 0 highcraft:magic_mushroom[age=" + age + "]");
+        String[] wild = {"cannabis", "tobacco", "coca", "poppy"};
+        for (int i = 0; i < 4; i++) c.add("setblock " + (27 + i * 2) + " -60 6 highcraft:wild_" + wild[i]);
+        c.add("setblock 25 -60 2 highcraft:bong[load=cannabis,water=true]");
+        c.add("execute as @a run highcraft addiction @s cannabis 40");
+        c.add("execute as @a run highcraft status");
+        return c.toArray(String[]::new);
     }
 
     /** All pages of our creative tab, by scrolling. */

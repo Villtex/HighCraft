@@ -18,7 +18,7 @@ All commands in `fabric/`, always with `CI=true` (quiet output, no needless deco
 `build/run/gameTest/report.xml`. Pictures: `build/run/clientGameTest/screenshots/*.png`, look at them with Read.
 `runClientGameTest` needs `tools/setup_container.sh --client` once per container and brings its own virtual screen.
 
-## Server tests (`src/gametest/java/de/highcraft/gametest/ServerTests.java`)
+## Server tests (`src/gametest/java/de/highcraft/gametest`: `ServerTests` core, `CropTests`, `DrugTests`)
 
 One method per behaviour with `@GameTest` (`maxTicks`, `setupTicks`, `structure` as options; default structure is empty, 8x8x8),
 end with `helper.succeed()` or `helper.succeedWhen(..)`. For HighCraft: growth and harvest per crop, each machine type (input -> time ->
@@ -31,13 +31,23 @@ grow tent halves. The behaviour checks of the old `DevTest` mode `fixes` are the
   1.21.1 sources). It still skips `recipe_serializer`: remove that line in part 3.
 - `helper.makeMockPlayer(GameType.SURVIVAL)` is enough for items, effects, attributes and attachments. `makeMockServerPlayer` is a real
   `ServerPlayer` but has no connection: adding an effect ends in "this.connection is null".
+- For events, commands, respawn, sleep and `DrugHandler.tickPlayer`: `DrugTests.withPlayer(helper, "hc_name", player -> ..)`, a real player with an
+  embedded connection who leaves again. Unique name per test (they run at the same time). Without `handleAcceptPlayerLoad` nothing can hurt them
+  for 60 ticks. Effects of a connected player only tick in `player.doTick()`.
+- Light is worked out in the background, a fixed delay fails now and then: wait for the condition (`CropTests.when`, `field` prepares soil and light). Random growth: call
+  `state.randomTick(..)` a few thousand times instead of waiting.
+- `helper.onEachTick`/`runAfterDelay` must not be called inside a delayed callback: the whole test server crashes with a NullPointerException in
+  `GameTestInfo.tickInternal`. A summary line that is missing in the log means such a crash: `grep -E 'Caused|server crashed'`.
+- **A test that fails only sometimes is not repeated until it is green**: run it 5 times (`for i in 1 2 3 4 5; do ./gradlew runGameTest --rerun`,
+  16 s each) and find the cause. In part 2 one of three was a real mistake in the mod (order of listeners). Random tests need so many tries that
+  a failure by chance is out of the question.
 - Finish using an item: `setItemInHand`, `startUsingItem`, `stack.finishUsingItem(level, player)`, `stopUsingItem` (`drink` in `ServerTests`).
 - Coordinates are relative to the structure. A mock player starts at 0/0/0 outside of it: `setPos(helper.absoluteVec(..))` first.
 - No `ItemStack` in static fields of test classes.
 
 ## Client tests (`ClientTests.java`)
 
-`scene(context, game, "name", commands...)` runs commands in a flat creative world, waits for the client and takes a picture. One scene per
+`scene(context, game, "name", commands...)` runs commands in a flat creative world, waits for the client and takes a picture. Limit a run to one scene while working (`-Pscene=crops`). One scene per
 machine (off/on), crop stages, screens, each drug effect, items in hand. Ground level of the test world: y -60.
 `creativeTab` opens the inventory on our tab (`setSelectedTab` of Fabric API) and scrolls through it; `-Pscene=tab`. Afterwards grep the log
 for `Rejecting|Missing|Unable`: broken models are only warnings there.
