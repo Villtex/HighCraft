@@ -27,8 +27,6 @@ NS = 'highcraft'
 RENAMED = {}
 
 SKIP = ('data/neoforge/', f'data/{NS}/loot_modifiers/', f'assets/{NS}/shaders/')
-# recipe types without a serializer in the mod yet: one unknown type stops the server. Empty from part 3 on (docs/PLAN.md)
-UNPORTED_RECIPES = ('crystallizing', 'drying', 'extracting', 'grinding', 'growing', 'lab', 'pill_pressing', 'pressing', 'quality_shapeless', 'reacting')
 MOVE = [
     (f'data/{NS}/neoforge/biome_modifier/', f'data/{NS}/fabric/biome_modifier/'),
     (f'data/{NS}/worldgen/configured_feature/', f'data/{NS}/worldgen/feature/'),
@@ -226,8 +224,6 @@ def convert():
         elif '/biome_modifier/' in rel:
             j['type'] = j['type'].replace('neoforge:', 'fabric:')
         elif parts[2] == 'recipe':
-            if j['type'] in [f'{NS}:{t}' for t in UNPORTED_RECIPES]:
-                continue
             j = recipe(j)
         elif parts[2] == 'loot_table':
             j = loot_node(j)

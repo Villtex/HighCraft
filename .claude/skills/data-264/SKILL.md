@@ -40,8 +40,7 @@ machine types), loot, advancements, tags and worldgen; loot conditions and wild 
 
 Pack formats: resources 104, data 129.
 
-Recipe types without a serializer in the mod are left out by `UNPORTED_RECIPES` in the converter (one unknown type stops the server). Whoever
-adds the serializer removes the type there and runs the converter again.
+One recipe with an unknown type or a broken codec stops the server. `allRecipesAreLoaded` counts them per type: adapt it when a recipe is added.
 
 ## Not converted, written by hand
 

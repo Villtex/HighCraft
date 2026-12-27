@@ -48,7 +48,6 @@ public class ServerTests {
         try (var in = ServerTests.class.getResourceAsStream("/ids_1211.txt")) {
             expected = new TreeSet<>(new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().toList());
         }
-        expected.removeIf(line -> line.startsWith("recipe_serializer ")); // they follow in part 3
         Set<String> found = new TreeSet<>();
         for (Registry<?> registry : BuiltInRegistries.REGISTRY) {
             for (Identifier id : registry.keySet()) {

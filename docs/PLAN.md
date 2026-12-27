@@ -2,7 +2,7 @@
 
 Goal: the same mod as the NeoForge 1.21.1 version (1.4.0) on the newest Minecraft with Fabric. Same ids, content, values and behaviour.
 
-**Status: parts 0 to 2 finished, part 3 is next.** In a new session: "Start part 3".
+**Status: parts 0 to 3 finished, part 4 is next.** In a new session: "Start part 4".
 
 ## Starting point (2026-12-27)
 
@@ -77,14 +77,21 @@ Result:
 - 24 new server tests (`CropTests`, `DrugTests`), 31 in all (the log counts one more, from Minecraft itself); client scene `crops` looked at.
 - Open for part 5: the grow lamp works but is invisible, smoke and sparkles use vanilla movement.
 
-## Part 3 - Machines and recipes (server side)
+## Part 3 - Machines and recipes (server side) (finished, 2026-12-27)
 
 Packages: `block/entity`, `recipe`, `menu`, `geo` (server part), machine blocks, grow tent, drying rack, scale.
 - Storages: items through a vanilla `Container`, water in droplets, energy through Team Reborn Energy; sides as in `AutomationItemHandler`.
-- Serializers for all types including `quality_shapeless`, empty `UNPORTED_RECIPES` in `convert_data.py` and run it.
+- Serializers for all types including `quality_shapeless`; the converter leaves no recipe out any more.
 - Recipe codecs read the converted form (`{"ingredient", "count"}`), synchronisation to the client, all machine recipes active.
 - **Done:** game test per machine type (fuel, energy, quality, ventilation, cooling), hopper per side, grow tent with water pipe on both halves, inventories survive
   save/load and drop on breaking.
+
+Result:
+- All machines, grow tent, drying rack, scale, fan and fume hood work on the server; all 44 recipes of our types load, quality crafting included.
+- `AutomationItemHandler` became `MachineInventory`, `SizedIngredient` is our own, `invalidateCapabilities` is not needed on Fabric.
+- 17 new server tests (`MachineTests`), 48 in all: every recipe runs through its machine, real hoppers, transactions, both tent halves, saving and
+  dropping. By hand on the dev server: `/reload` while a machine runs. The client test checks that the recipes arrive there.
+- Open for part 5: menus have no screen yet (the client logs a warning and nothing opens), machines are still invisible as blocks.
 
 ## Part 4 - Data and world
 
@@ -96,6 +103,7 @@ Skill `data-264`. Packages: `villager`, `world`, loot in `registry`.
 ## Part 5 - Client: screens, renderers, machine models
 
 Skills: `client-render-264`, `geckolib-264`. Packages: `client/screen`, `client/geo`, `client/render`, `client/particle`, `HighCraftClient`.
+- Remove what is left of `placeholder until part 5`.
 - Machine screens, GeckoLib machines with `lit_`/`idle_` bones, glow and glass, block items, drying rack, scale, plant in the grow tent, particles.
 - **Done:** a scene per machine (off and on), per screen and per crop stage, compared with the 1.21.1 pictures (skill `neoforge-1211`).
 

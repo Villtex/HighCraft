@@ -76,6 +76,13 @@ registries, capabilities): skill `fabric-api-264`. JSON: `data-264`. Rendering: 
 | `Blocks.WHITE_BED`, `Blocks.WHITE_CONCRETE_POWDER` | colour collections: `Blocks.BED.white()`, `Blocks.CONCRETE_POWDER.white()` | |
 | `SoundEvents.FUNGUS_BREAK` (sounds of a block sound set) | `SoundEvents.FUNGUS.breakSound().orElseThrow().value()` | |
 | `BlockTags.MUSHROOM_GROW_BLOCK` | `OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT` (same blocks) | script |
+| `stack.getBurnTime(RecipeType.SMELTING)` | component `DataComponents.COOKING_FUEL`; the time needs a `LootContext`: `ProcessingMachineBlockEntity.burnTime` | |
+| `stack.getCraftingRemainingItem()` | `stack.getCraftingRemainder()` (Fabric), an `ItemStackTemplate` or `null` | |
+| `SizedIngredient` (NeoForge) | own record `recipe/SizedIngredient` | |
+| `ItemHandlerHelper.calcRedstoneFromInventory` | `AbstractContainerMenu.getRedstoneSignalFromContainer(container)`, same result | |
+| `level.updateNeighbourForOutputSignal` in `onRemove` | `Containers.updateNeighboursAfterDestroy(state, level, pos)` in `affectNeighborsAfterRemoval` | |
+| subclass of a vanilla recipe (`ShapelessRecipe`) | `getSerializer` is typed with the base class: `RecipeSerializer<ShapelessRecipe>` made with `xmap`; its fields are opened in the class tweaker | |
+| `RecipeType<..>` recipes that are not for the recipe book | `isSpecial() true`, `PlacementInfo.NOT_PLACEABLE`, any `RecipeBookCategories.X` | |
 | `DeferredRegister`, `DeferredHolder`, `DeferredItem/Block` | own `Registrar`, `Reg` (skill `fabric-api-264`) | |
 | `RecipeType.simple(id)` | anonymous `new RecipeType<>() { toString }` | |
 | `stack.getFoodProperties(entity) != null` | `stack.has(DataComponents.FOOD)` | |

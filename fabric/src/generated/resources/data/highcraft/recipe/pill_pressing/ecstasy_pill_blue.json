@@ -1,0 +1,22 @@
+{
+  "type": "highcraft:pill_pressing",
+  "ingredients": [
+    {
+      "ingredient": "highcraft:mdma_powder",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:sugar",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:light_blue_dye",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "highcraft:ecstasy_pill_blue",
+    "count": 4
+  },
+  "processing_time": 120
+}

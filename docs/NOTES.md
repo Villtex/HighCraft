@@ -10,6 +10,8 @@ Tasks belong into `docs/TODO.md`.
   names of saved values stay the same anyway, where it costs nothing.
 - **Sleeping on meth**: by day the vanilla message ("only at night") comes first, 1.21.1 always showed ours. Sleeping is refused either way.
 - **Soil**: coca and wild plants also accept pale moss, which 1.21.1 did not have.
+- **Fuel**: burn times come from the item component `cooking_fuel` instead of a list, values as in the furnace of 26.4.
+- **Water of the grow tent** counts in droplets inside, fractions of a mB are lost when the world is saved.
 - **Hangover and milk**: 1.21.1 excluded the effects from the milk cure, here they are put back right after drinking (same result, the
   icon is sent again).
 - Machine recipes in data packs use `{"ingredient": "ns:id", "count": n}` instead of NeoForge's `{"item": .., "count": n}`.

@@ -1,6 +1,7 @@
 package de.highcraft.gametest;
 
 import de.highcraft.registry.ModCreativeTabs;
+import de.highcraft.registry.ModRecipes;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -22,6 +23,10 @@ public class ClientTests implements FabricClientGameTest {
             game.getServer().runCommand("gamemode creative @a");
             scene(context, game, "start", "tp @a 0.5 -60 -4 0 15", "setblock 0 -60 0 minecraft:brewing_stand");
             creativeTab(context);
+            context.runOnClient(mc -> {
+                int n = mc.level.recipeAccess().getSynchronizedRecipes().getAllOfType(ModRecipes.DRYING.get()).size();
+                if (n != 5) throw new AssertionError("the client knows " + n + " drying recipes instead of 5");
+            });
             scene(context, game, "decor", "tp @a 4.5 -59 -5 0 15", "setblock 0 -60 0 highcraft:lab_counter[facing=north]",
                     "setblock 1 -60 0 highcraft:chemical_barrel", "setblock 2 -60 0 highcraft:hazard_barrel", "setblock 3 -60 0 highcraft:gas_cylinder",
                     "setblock 4 -60 0 highcraft:lab_tiles", "setblock 5 -60 0 highcraft:hazard_stripes", "setblock 6 -60 0 highcraft:lab_tile_stairs[facing=south]",

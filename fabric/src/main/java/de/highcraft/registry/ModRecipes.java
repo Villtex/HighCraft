@@ -3,12 +3,19 @@ package de.highcraft.registry;
 import de.highcraft.HighCraft;
 import de.highcraft.recipe.GrowingRecipe;
 import de.highcraft.recipe.MachineRecipe;
+import de.highcraft.recipe.QualityShapelessRecipe;
+import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
 
-/** Only the recipe types so far; the serializers follow in part 3. */
+import java.util.function.Supplier;
+
 public final class ModRecipes {
     public static final Registrar<RecipeType<?>> RECIPE_TYPES = new Registrar<>(BuiltInRegistries.RECIPE_TYPE);
+    public static final Registrar<RecipeSerializer<?>> RECIPE_SERIALIZERS = new Registrar<>(BuiltInRegistries.RECIPE_SERIALIZER);
 
     public static final Reg<RecipeType<MachineRecipe>> DRYING = type("drying");
     public static final Reg<RecipeType<MachineRecipe>> GRINDING = type("grinding");
@@ -20,7 +27,25 @@ public final class ModRecipes {
     public static final Reg<RecipeType<MachineRecipe>> CRYSTALLIZING = type("crystallizing");
     public static final Reg<RecipeType<MachineRecipe>> PILL_PRESSING = type("pill_pressing");
 
-    private static <T extends net.minecraft.world.item.crafting.Recipe<?>> Reg<RecipeType<T>> type(String name) {
+    public static final Reg<RecipeSerializer<MachineRecipe>> DRYING_SERIALIZER = serializer("drying", () -> MachineRecipe.createSerializer(MachineRecipe.Kind.DRYING));
+    public static final Reg<RecipeSerializer<MachineRecipe>> GRINDING_SERIALIZER = serializer("grinding", () -> MachineRecipe.createSerializer(MachineRecipe.Kind.GRINDING));
+    public static final Reg<RecipeSerializer<MachineRecipe>> EXTRACTING_SERIALIZER = serializer("extracting", () -> MachineRecipe.createSerializer(MachineRecipe.Kind.EXTRACTING));
+    public static final Reg<RecipeSerializer<MachineRecipe>> LAB_SERIALIZER = serializer("lab", () -> MachineRecipe.createSerializer(MachineRecipe.Kind.LAB));
+    public static final Reg<RecipeSerializer<MachineRecipe>> PRESSING_SERIALIZER = serializer("pressing", () -> MachineRecipe.createSerializer(MachineRecipe.Kind.PRESSING));
+    public static final Reg<RecipeSerializer<MachineRecipe>> REACTING_SERIALIZER = serializer("reacting", () -> MachineRecipe.createSerializer(MachineRecipe.Kind.REACTING));
+    public static final Reg<RecipeSerializer<MachineRecipe>> CRYSTALLIZING_SERIALIZER = serializer("crystallizing", () -> MachineRecipe.createSerializer(MachineRecipe.Kind.CRYSTALLIZING));
+    public static final Reg<RecipeSerializer<MachineRecipe>> PILL_PRESSING_SERIALIZER = serializer("pill_pressing", () -> MachineRecipe.createSerializer(MachineRecipe.Kind.PILL_PRESSING));
+    public static final Reg<RecipeSerializer<GrowingRecipe>> GROWING_SERIALIZER = serializer("growing", () -> GrowingRecipe.SERIALIZER);
+    public static final Reg<RecipeSerializer<ShapelessRecipe>> QUALITY_SHAPELESS = serializer("quality_shapeless", QualityShapelessRecipe::serializer);
+
+    /** All of them are sent to the client: the drying rack asks there what it can dry, and JEI shows the recipes. */
+    private static <T extends Recipe<?>> Reg<RecipeSerializer<T>> serializer(String name, Supplier<RecipeSerializer<T>> factory) {
+        Reg<RecipeSerializer<T>> serializer = RECIPE_SERIALIZERS.register(name, factory);
+        RecipeSynchronization.synchronizeRecipeSerializer(serializer.get());
+        return serializer;
+    }
+
+    private static <T extends Recipe<?>> Reg<RecipeType<T>> type(String name) {
         return RECIPE_TYPES.register(name, () -> new RecipeType<>() {
             @Override
             public String toString() { return HighCraft.id(name).toString(); }

@@ -1,0 +1,13 @@
+{
+  "type": "highcraft:quality_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "highcraft:rolling_paper",
+    "highcraft:ground_cannabis",
+    "highcraft:cut_tobacco"
+  ],
+  "result": {
+    "id": "highcraft:spliff",
+    "count": 1
+  }
+}

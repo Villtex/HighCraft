@@ -1,0 +1,13 @@
+{
+  "type": "highcraft:quality_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "highcraft:rolling_paper",
+    "highcraft:ground_cannabis",
+    "highcraft:ground_cannabis"
+  ],
+  "result": {
+    "id": "highcraft:joint",
+    "count": 1
+  }
+}

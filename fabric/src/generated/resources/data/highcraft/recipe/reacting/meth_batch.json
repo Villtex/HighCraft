@@ -1,0 +1,22 @@
+{
+  "type": "highcraft:reacting",
+  "ingredients": [
+    {
+      "ingredient": "highcraft:precursor",
+      "count": 2
+    },
+    {
+      "ingredient": "highcraft:catalyst",
+      "count": 1
+    },
+    {
+      "ingredient": "highcraft:solvent",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "highcraft:meth_batch",
+    "count": 1
+  },
+  "processing_time": 400
+}

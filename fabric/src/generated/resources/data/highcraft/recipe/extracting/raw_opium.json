@@ -1,0 +1,18 @@
+{
+  "type": "highcraft:extracting",
+  "ingredients": [
+    {
+      "ingredient": "highcraft:poppy_pod",
+      "count": 3
+    },
+    {
+      "ingredient": "highcraft:solvent",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "highcraft:raw_opium",
+    "count": 1
+  },
+  "processing_time": 300
+}

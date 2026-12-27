@@ -1,0 +1,22 @@
+{
+  "type": "highcraft:lab",
+  "ingredients": [
+    {
+      "ingredient": "highcraft:ergot",
+      "count": 2
+    },
+    {
+      "ingredient": "highcraft:reagent",
+      "count": 1
+    },
+    {
+      "ingredient": "highcraft:solvent",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "highcraft:lsd_solution",
+    "count": 1
+  },
+  "processing_time": 480
+}

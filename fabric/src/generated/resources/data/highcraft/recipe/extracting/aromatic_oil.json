@@ -1,0 +1,18 @@
+{
+  "type": "highcraft:extracting",
+  "ingredients": [
+    {
+      "ingredient": "#minecraft:spruce_logs",
+      "count": 2
+    },
+    {
+      "ingredient": "highcraft:solvent",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "highcraft:aromatic_oil",
+    "count": 1
+  },
+  "processing_time": 280
+}

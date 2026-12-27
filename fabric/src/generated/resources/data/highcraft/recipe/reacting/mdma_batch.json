@@ -1,0 +1,22 @@
+{
+  "type": "highcraft:reacting",
+  "ingredients": [
+    {
+      "ingredient": "highcraft:aromatic_oil",
+      "count": 2
+    },
+    {
+      "ingredient": "highcraft:catalyst",
+      "count": 1
+    },
+    {
+      "ingredient": "highcraft:reagent",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "highcraft:mdma_batch",
+    "count": 1
+  },
+  "processing_time": 440
+}

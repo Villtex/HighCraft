@@ -56,6 +56,15 @@ The order of mods, and with it of listeners in the same phase, changes from star
 
 ## Items, fluids, energy
 
+Tried in part 3 (`ModCapabilities`, `block/entity`, tests in `MachineTests`):
+
+- **Vanilla hoppers use `ItemStorage.SIDED`** when the block entity itself is no `Container`: one rule set for hoppers and pipes, also at the upper half
+  of the tent. So our block entities do not implement `Container`, they only own one.
+- `MachineInventory` = `SimpleContainer` + `WorldlyContainer`: `canPlaceItem` for everybody (the menu asks it as well),
+  `canPlaceItemThroughFace`/`canTakeItemThroughFace` for automation. `ContainerStorage.of(inv, null)` ignores the face rules, always pass a side.
+- `SimpleContainer.setChanged()` has no slot and is held back by Fabric until a transaction commits: refresh caches and comparators there. It is not
+  called when the item list is filled directly while loading.
+- One `registerForBlocks` provider with `basePos(state, pos)` serves both halves of the tent.
 - Offer: `ItemStorage.SIDED` / `FluidStorage.SIDED` / `EnergyStorage.SIDED` `.registerForBlockEntity((be, side) -> storage, TYPE)`.
   The upper half of the grow tent has no block entity: `registerForBlocks((level, pos, state, be, side) -> .., block)` and forward
   to `pos.below()`. No `invalidateCapabilities` needed, `find` asks every time.
@@ -73,8 +82,9 @@ The order of mods, and with it of listeners in the same phase, changes from star
 - `AttachmentRegistry.create(id, b -> b.persistent(codec).initializer(..).copyOnDeath().syncWith(streamCodec, AttachmentSyncPredicate.targetOnly()))`;
   `player.getAttachedOrCreate(TYPE)`, `setAttached`. `setAttached` with the same, changed object does nothing (`equals`): make
   `PlayerDrugData` immutable or `removeAttached` first.
-- Recipes on the client (JEI, menu): `RecipeSynchronization.synchronizeRecipeSerializer(serializer)` on both sides at start, client
-  `ClientRecipeSynchronizedEvent` with `recipes.getAllOfType(TYPE)`. (Signatures checked, not run yet.)
+- Recipes on the client: `RecipeSynchronization.synchronizeRecipeSerializer(serializer)` in common code (`ModRecipes`), then anywhere
+  `level.recipeAccess().getSynchronizedRecipes().getAllOfType(TYPE)` / `getFirstMatch(..)` (tried in the client test). JEI: `ClientRecipeSynchronizedEvent`.
+- Server: `serverLevel.recipeAccess()`; `/reload` creates a new `RecipeManager`, comparing the instance is enough to drop caches (tried).
 - Menu with a block position: read data through `ContainerData` where possible and use the plain `MenuType` as in the sample;
   otherwise `ExtendedMenuType` + `ExtendedMenuProvider`. `ContainerData` has 16 bits per value: split energy into two.
 - Packets: `PayloadTypeRegistry.clientboundPlay()/serverboundPlay().register(type, codec)`, `ServerPlayNetworking.send(player, payload)`,

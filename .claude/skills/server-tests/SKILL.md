@@ -18,7 +18,7 @@ All commands in `fabric/`, always with `CI=true` (quiet output, no needless deco
 `build/run/gameTest/report.xml`. Pictures: `build/run/clientGameTest/screenshots/*.png`, look at them with Read.
 `runClientGameTest` needs `tools/setup_container.sh --client` once per container and brings its own virtual screen.
 
-## Server tests (`src/gametest/java/de/highcraft/gametest`: `ServerTests` core, `CropTests`, `DrugTests`)
+## Server tests (`src/gametest/java/de/highcraft/gametest`: `ServerTests` core, `CropTests`, `DrugTests`, `MachineTests`)
 
 One method per behaviour with `@GameTest` (`maxTicks`, `setupTicks`, `structure` as options; default structure is empty, 8x8x8),
 end with `helper.succeed()` or `helper.succeedWhen(..)`. For HighCraft: growth and harvest per crop, each machine type (input -> time ->
@@ -28,9 +28,11 @@ grow tent halves. The behaviour checks of the old `DevTest` mode `fixes` are the
 - Take expected values from the 1.21.1 code, never from what the port happens to do. A failing test usually shows a real
   mistake in the port: check the mod first, never weaken the test.
 - `allIdsExist` compares all registries with `src/gametest/resources/ids_1211.txt` (`python3 tools/port/ids_1211.py` writes it from the
-  1.21.1 sources). It still skips `recipe_serializer`: remove that line in part 3.
+  1.21.1 sources).
 - `helper.makeMockPlayer(GameType.SURVIVAL)` is enough for items, effects, attributes and attachments. `makeMockServerPlayer` is a real
   `ServerPlayer` but has no connection: adding an effect ends in "this.connection is null".
+- Machines: call `be.serverTick()` n times instead of waiting, energy with `energyStorage().setStored(..)`. What depends on the time of the world
+  (fumes every 40 ticks, plain cold every 2nd) has to run in real ticks. Progress and burn time: `be.saveCustomOnly(registryAccess).getIntOr("Progress", -1)`.
 - For events, commands, respawn, sleep and `DrugHandler.tickPlayer`: `DrugTests.withPlayer(helper, "hc_name", player -> ..)`, a real player with an
   embedded connection who leaves again. Unique name per test (they run at the same time). Without `handleAcceptPlayerLoad` nothing can hurt them
   for 60 ticks. Effects of a connected player only tick in `player.doTick()`.
@@ -70,6 +72,7 @@ level-type=minecraft\:flat
 `CI=true ./gradlew runServer > server.log 2>&1` in the background, ready at `Done (` (15 seconds). Then
 `python3 ../tools/rcon.py '<command>' ['<command>' ..]`, stop with `python3 ../tools/rcon.py stop`.
 
+- Contents of a machine: `data merge block x y z {Inventory:{Items:[{Slot:0b,id:"minecraft:bone",count:8}]}}`.
 - Without a player nothing ticks: `forceload add 0 0` first. Fast forward: `tick sprint <n>` (returns at once, read results in a second
   call), exact: `tick freeze`, `tick step <n>`.
 - `data get block x y z`, `data merge block x y z {Items:[{Slot:0b,id:"..",count:1}]}`, `loot spawn x y z mine bx by bz <tool>`,
