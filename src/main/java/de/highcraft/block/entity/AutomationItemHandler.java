@@ -12,10 +12,18 @@ import java.util.function.IntPredicate;
 public class AutomationItemHandler implements IItemHandler {
     private final ItemStackHandler inner;
     private final IntPredicate canExtract;
+    private final InsertFilter canInsert;
 
-    public AutomationItemHandler(ItemStackHandler inner, IntPredicate canExtract) {
+    /** Additional rule for hoppers and pipes that doesn't apply to players. */
+    @FunctionalInterface
+    public interface InsertFilter {
+        boolean test(int slot, ItemStack stack);
+    }
+
+    public AutomationItemHandler(ItemStackHandler inner, IntPredicate canExtract, InsertFilter canInsert) {
         this.inner = inner;
         this.canExtract = canExtract;
+        this.canInsert = canInsert;
     }
 
     @Override public int getSlots() { return inner.getSlots(); }
@@ -24,7 +32,7 @@ public class AutomationItemHandler implements IItemHandler {
     @Override
     public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
         // ItemStackHandler#insertItem already checks isItemValid (= recipe scan) - don't run it twice per hopper insert
-        return inner.insertItem(slot, stack, simulate);
+        return canInsert.test(slot, stack) ? inner.insertItem(slot, stack, simulate) : stack;
     }
 
     @Override

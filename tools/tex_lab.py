@@ -17,14 +17,6 @@ def steel(seed=1, frame=True):
     if frame: _frame(cv, STEEL_D, STEEL_L)
     return cv
 
-def brushed(seed=2):
-    cv = Canvas(); rnd = random.Random(seed)
-    for y in range(16):
-        base = rnd.choice(STEEL)
-        for x in range(16):
-            cv.set(x, y, base if rnd.random() < 0.8 else rnd.choice(STEEL))
-    return cv
-
 # ---------------- tiles / stripes ----------------
 def lab_tiles():
     cv = Canvas(); rnd = random.Random(3)
@@ -50,145 +42,10 @@ def hazard_stripes():
         cv.set(i, 0, shade(cv.get(i, 0), 1.1)); cv.set(i, 15, shade(cv.get(i, 15), 0.8))
     return cv
 
-# ---------------- chemical reactor ----------------
-def reactor_base(on=False):
-    cv = steel(4)
-    cv.rect(3, 4, 12, 11, hexc('#2a2d32'))
-    for x in range(4, 12):
-        for y in (5, 7, 9):
-            cv.set(x, y, hexc('#ff6a1a') if on else hexc('#4a4e55'))
-            if on and x % 2 == 0: cv.set(x, y + 1, hexc('#ffb040'))
-    cv.set(13, 4, hexc('#40d040') if on else hexc('#304030')); cv.set(13, 6, hexc('#d04040'))
-    return cv
-
-def reactor_vessel():
-    cv = brushed(5)
-    for y in (3, 12):
-        for x in range(16):
-            cv.set(x, y, STEEL_D)
-            if x % 3 == 1: cv.set(x, y, STEEL_L)
-    # gauge
-    for (x, y) in ((11, 6), (12, 6), (13, 7), (13, 8), (12, 9), (11, 9), (10, 8), (10, 7)):
-        cv.set(x, y, hexc('#2a2a2a'))
-    cv.rect(11, 7, 12, 8, hexc('#f4f4f0')); cv.set(12, 7, hexc('#d03030'))
-    return cv
-
-def reactor_top():
-    cv = brushed(6)
-    for x in range(16):
-        for y in range(16):
-            d = math.hypot(x - 7.5, y - 7.5)
-            if 5.5 < d < 6.6: cv.set(x, y, STEEL_D)
-            if d < 2: cv.set(x, y, hexc('#3a3e45'))
-    return cv
-
-def reactor_liquid(on=False):
-    cv = Canvas(); rnd = random.Random(7)
-    cols = [hexc('#bfe0ea', 220), hexc('#d8eef3', 220), hexc('#a6d0de', 220)] if on else [hexc('#9fb8c0', 200), hexc('#b0c6cc', 200)]
-    _noise(cv, cols, 7)
-    return cv
-
-# ---------------- crystallizer ----------------
-def crystallizer_side():
-    cv = steel(8)
-    rnd = random.Random(8)
-    for _ in range(14):
-        x, y = rnd.randrange(1, 15), rnd.randrange(1, 6)
-        cv.set(x, y, hexc('#eaf6fb'))
-    cv.rect(2, 8, 13, 9, hexc('#3a6ab0'))
-    return cv
-
-def crystallizer_front(on=False):
-    cv = crystallizer_side()
-    cv.rect(4, 10, 11, 14, hexc('#24272c'))
-    flake = hexc('#7fd0ff') if on else hexc('#4a5560')
-    for (x, y) in ((7, 10), (7, 11), (7, 12), (7, 13), (7, 14), (5, 12), (6, 12), (8, 12), (9, 12), (5, 10), (9, 14), (9, 10), (5, 14)):
-        cv.set(x, y, flake)
-    return cv
-
-def crystallizer_top(on=False):
-    cv = Canvas()
-    _noise(cv, [hexc('#2f3a44'), hexc('#36424d')], 9)
-    rnd = random.Random(10)
-    if on:
-        for _ in range(26):
-            x, y = rnd.randrange(1, 15), rnd.randrange(1, 15)
-            cv.set(x, y, rnd.choice([hexc('#e6f4f8'), hexc('#c7e6ef'), hexc('#ffffff')]))
-            if rnd.random() < 0.5: cv.set(x + 1, y, hexc('#a9d3e0'))
-    for i in range(16):
-        cv.set(i, 0, STEEL_L); cv.set(0, i, STEEL_L); cv.set(i, 15, STEEL_D); cv.set(15, i, STEEL_D)
-    return cv
-
-def frost():
-    cv = Canvas(); rnd = random.Random(11)
-    for y in range(16):
-        for x in range(16):
-            if rnd.random() < 0.35: cv.set(x, y, hexc('#e8f6fb', 150))
-    return cv
-
-# ---------------- pill press ----------------
-def press_paint(seed=12):
-    cv = Canvas(); _noise(cv, [hexc('#3f6b5a'), hexc('#456f5e'), hexc('#3a6252')], seed)
-    _frame(cv, hexc('#294538'), hexc('#5d8a77'))
-    return cv
-
-def pill_press_front(on=False):
-    cv = press_paint(13)
-    cv.rect(5, 4, 10, 9, hexc('#e8e6dc'))
-    for (x, y) in ((6, 5), (9, 5), (7, 8)):
-        cv.set(x, y, hexc('#555555'))
-    cv.set(7, 6, hexc('#d03030')); cv.set(8, 7, hexc('#d03030'))
-    cv.set(12, 11, hexc('#40d040') if on else hexc('#305030'))
-    return cv
-
-def pill_press_hopper():
-    cv = brushed(14)
-    cv.rect(3, 3, 12, 12, hexc('#2a2d32'))
-    for (x, y) in ((5, 6), (8, 5), (10, 8), (6, 10), (9, 11)):
-        cv.set(x, y, hexc('#f07ab5')); cv.set(x + 1, y, hexc('#d05a95'))
-    return cv
-
 # ---------------- fume hood / exhaust fan ----------------
 def enamel(seed=15):
     cv = Canvas(); _noise(cv, [hexc('#e9ebe6'), hexc('#e1e3de'), hexc('#eff1ec')], seed)
     _frame(cv, hexc('#a9aca6'), hexc('#ffffff'))
-    return cv
-
-def hood_inside():
-    cv = Canvas(); _noise(cv, [hexc('#3a3f44'), hexc('#41474d')], 16)
-    for x in range(2, 14, 3):
-        for y in range(2, 6):
-            cv.set(x, y, hexc('#22262a'))
-    return cv
-
-def hood_glass():
-    cv = Canvas()
-    for y in range(16):
-        for x in range(16):
-            cv.set(x, y, hexc('#cfe7ef', 70))
-    for i in range(5):
-        cv.set(2 + i, 2 + i, hexc('#ffffff', 150)); cv.set(3 + i, 2 + i, hexc('#ffffff', 100))
-    return cv
-
-def fan_front():
-    cv = steel(17)
-    cv.rect(1, 1, 14, 14, hexc('#2b2e33'))
-    cx = cy = 7.5
-    for y in range(1, 15):
-        for x in range(1, 15):
-            a = math.atan2(y - cy, x - cx); r = math.hypot(x - cx, y - cy)
-            if 1.5 < r < 6.5 and (math.sin(a * 4 + r * 0.35) > 0.35):
-                cv.set(x, y, hexc('#8d949c'))
-            if r <= 1.5: cv.set(x, y, hexc('#c9d0d6'))
-    for i in range(1, 15, 2):
-        for j in range(1, 15):
-            if cv.get(i, j) == hexc('#2b2e33'): cv.set(i, j, hexc('#3a3e44'))
-    return cv
-
-def duct():
-    cv = brushed(18)
-    for x in range(16):
-        cv.set(x, 4, STEEL_D); cv.set(x, 11, STEEL_D)
     return cv
 
 # ---------------- furniture ----------------

@@ -2,11 +2,13 @@ package de.highcraft.block.entity;
 
 import de.highcraft.block.MachineBlock;
 import de.highcraft.block.MachineType;
+import de.highcraft.geo.GeoMachine;
 import de.highcraft.menu.MachineMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -23,11 +25,15 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
  * Shared base of all GUI machines: inventory, energy (FE), progress, ContainerData, saving.
  */
-public abstract class AbstractMachineBlockEntity extends BlockEntity implements MenuProvider {
+public abstract class AbstractMachineBlockEntity extends BlockEntity implements MenuProvider, GeoMachine {
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+    private final Smoother smoother = new Smoother();
     protected final MachineType machine;
     protected final ItemStackHandler inventory;
     protected final MachineEnergyStorage energy;
@@ -35,6 +41,9 @@ public abstract class AbstractMachineBlockEntity extends BlockEntity implements 
 
     protected int progress;
     protected int maxProgress = 1;
+    /** Recipe the current progress belongs to; null after loading (the saved progress is kept). */
+    @Nullable
+    private ResourceLocation progressRecipe;
     protected int burnTime;
     protected int burnDuration;
 
@@ -72,7 +81,7 @@ public abstract class AbstractMachineBlockEntity extends BlockEntity implements 
         };
         // Energy is not part of the comparator signal -> no neighbour updates needed
         this.energy = new MachineEnergyStorage(MachineType.ENERGY_CAPACITY, 400, this::markUnsaved);
-        this.automation = new AutomationItemHandler(inventory, this::canAutomationExtract);
+        this.automation = new AutomationItemHandler(inventory, this::canAutomationExtract, this::canAutomationInsert);
     }
 
     /**
@@ -86,6 +95,15 @@ public abstract class AbstractMachineBlockEntity extends BlockEntity implements 
     }
 
     public MachineType machine() { return machine; }
+
+    @Override
+    public boolean isRunning() {
+        return smoother.update(this, getBlockState().hasProperty(MachineBlock.LIT) && getBlockState().getValue(MachineBlock.LIT));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() { return geoCache; }
+
     public ItemStackHandler inventory() { return inventory; }
     public IItemHandler automationHandler() { return automation; }
     public IEnergyStorage energyStorage() { return energy; }
@@ -102,7 +120,19 @@ public abstract class AbstractMachineBlockEntity extends BlockEntity implements 
         };
     }
 
+    /** Progress isn't transferable: swapping the ingredients for another recipe starts from zero. */
+    protected void startRecipe(ResourceLocation recipe) {
+        if (progressRecipe != null && !progressRecipe.equals(recipe) && progress > 0) {
+            progress = 0;
+            markUnsaved();
+        }
+        progressRecipe = recipe;
+    }
+
     protected abstract boolean isValidForSlot(int slot, ItemStack stack);
+
+    /** Whether hoppers and pipes may put the stack into this slot (on top of {@link #isValidForSlot}). */
+    protected boolean canAutomationInsert(int slot, ItemStack stack) { return true; }
 
     protected boolean canAutomationExtract(int slot) {
         return machine.isOutput(slot);

@@ -6,9 +6,9 @@ import de.highcraft.drug.DrugHandler;
 import de.highcraft.drug.Quality;
 import de.highcraft.registry.ModItems;
 import de.highcraft.registry.ModParticles;
+import de.highcraft.registry.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -87,6 +87,9 @@ public class SmokingPipeItem extends Item {
             Vec3 tip = entity.getEyePosition().add(look.scale(0.55)).add(0, -0.1, 0);
             level.addParticle(ModParticles.SMOKE_PUFF.get(), tip.x, tip.y, tip.z, 0, 0.02, 0);
         }
+        if (!level.isClientSide && remaining == DrugItem.INHALE_TICK) {
+            level.playSound(null, entity.blockPosition(), ModSounds.INHALE.get(), SoundSource.PLAYERS, 0.7f, 0.9f);
+        }
     }
 
     @Override
@@ -99,7 +102,7 @@ public class SmokingPipeItem extends Item {
                 if (!player.getAbilities().instabuild) fill.shrink(1);
                 DrugHandler.consume(player, f[0].dose().get(), mult);
                 DrugHandler.exhaleSmoke(player, 8);
-                level.playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.2f, 1.8f);
+                level.playSound(null, player.blockPosition(), ModSounds.EXHALE.get(), SoundSource.PLAYERS, 0.7f, 1.0f);
                 stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(player.getUsedItemHand()));
             }
         }

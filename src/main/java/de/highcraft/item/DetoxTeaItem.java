@@ -43,13 +43,18 @@ public class DetoxTeaItem extends Item {
             data.setIntoxication(data.intoxication() * 0.5f);
             player.removeEffect(ModEffects.WITHDRAWAL.getDelegate());
             player.removeEffect(ModEffects.OVERDOSE.getDelegate());
+            player.removeEffect(ModEffects.CRASH.getDelegate());
+            player.removeEffect(ModEffects.COMEDOWN.getDelegate());
+            data.setPendingCrash(0);
+            data.clearPendingComedown();
             player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 0));
             player.displayClientMessage(Component.translatable("message.highcraft.detox").withStyle(ChatFormatting.AQUA), true);
         }
         if (entity instanceof Player p && !p.getAbilities().instabuild) {
             stack.shrink(1);
             if (stack.isEmpty()) return new ItemStack(Items.GLASS_BOTTLE);
-            p.getInventory().add(new ItemStack(Items.GLASS_BOTTLE));
+            ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
+            if (!p.getInventory().add(bottle)) p.drop(bottle, false);
         }
         return stack;
     }

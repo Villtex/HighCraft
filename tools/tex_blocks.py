@@ -18,82 +18,7 @@ def bevel(cv, x0, y0, x1, y1, light, dark):
     for y in range(y0, y1 + 1):
         cv.set(x0, y, light); cv.set(x1, y, dark)
 
-def rivets(cv, pts, c=hexc('#d0d4d8'), d=hexc('#5a5e64')):
-    for x, y in pts:
-        cv.set(x, y, c); cv.set(x + 1, y + 1, d)
-
-# ---------------- Grinder ----------------
-def grinder_side():
-    cv = Canvas()
-    rnd = random.Random(3)
-    stones = [hexc('#8a8a86'), hexc('#7a7a76'), hexc('#9a9a94'), hexc('#6e6e6a')]
-    for y in range(16):
-        for x in range(16):
-            cv.set(x, y, rnd.choice(stones))
-    for y in (4, 9):
-        for x in range(16): cv.set(x, y, hexc('#55554f'))
-    for x in (5, 12):
-        for y in range(0, 4): cv.set(x, y, hexc('#55554f'))
-    for x in (2, 9):
-        for y in range(5, 9): cv.set(x, y, hexc('#55554f'))
-    for y in range(10, 16):
-        for x in range(16):
-            cv.set(x, y, metal(1, '#5a5e66').get(x, y))
-    bevel(cv, 0, 10, 15, 15, hexc('#7a808a'), hexc('#3a3e44'))
-    rivets(cv, [(2, 12), (13, 12)])
-    return cv
-
-def grinder_front(on=False):
-    cv = grinder_side()
-    cv.rect(5, 10, 10, 15, hexc('#1e1e1e'))
-    bevel(cv, 4, 10, 11, 15, hexc('#9aa0aa'), hexc('#2a2e34'))
-    if on:
-        cv.rect(5, 13, 10, 14, hexc('#5f9a3a')); cv.set(6, 12, hexc('#88c24e')); cv.set(8, 13, hexc('#a7d46a')); cv.set(9, 12, hexc('#6aa83a'))
-    else:
-        cv.rect(5, 14, 10, 14, hexc('#2a2a2a'))
-    return cv
-
-def millstone():
-    cv = Canvas()
-    rnd = random.Random(8)
-    for y in range(16):
-        for x in range(16):
-            cv.set(x, y, rnd.choice([hexc('#b0aba0'), hexc('#a29d92'), hexc('#bdb8ad'), hexc('#958f84')]))
-    for x in range(16):
-        cv.set(x, 0, hexc('#d0cbc0')); cv.set(x, 15, hexc('#6e695e'))
-    return cv
-
-def millstone_top():
-    cv = Canvas()
-    rnd = random.Random(9)
-    for y in range(16):
-        for x in range(16):
-            dx, dy = x + 0.5 - 8, y + 0.5 - 8
-            r = math.hypot(dx, dy)
-            c = rnd.choice([hexc('#b0aba0'), hexc('#a29d92'), hexc('#bdb8ad')])
-            ang = math.atan2(dy, dx)
-            if int((ang + math.pi) / (2 * math.pi) * 12) % 2 == 0 and r > 3: c = shade(c, 0.85)
-            if r < 2.5: c = hexc('#2a2a2a')
-            cv.set(x, y, c)
-    return cv
-
 # ---------------- Extractor ----------------
-def extractor_base(front=False, on=False):
-    cv = metal(4, '#6a7078')
-    bevel(cv, 0, 0, 15, 15, hexc('#9aa0a8'), hexc('#3a3e44'))
-    rivets(cv, [(1, 1), (13, 1), (1, 13), (13, 13)])
-    if front:
-        cv.rect(4, 4, 11, 11, hexc('#2a2e34'))
-        bevel(cv, 3, 3, 12, 12, hexc('#3a3e44'), hexc('#9aa0a8'))
-        # pressure gauge
-        for y in range(5, 10):
-            for x in range(5, 10):
-                if math.hypot(x - 7, y - 7) <= 2.3: cv.set(x, y, hexc('#e8e8e0'))
-        cv.line(7, 7, 8 if on else 6, 5, hexc('#c02020'))
-        cv.set(10, 6, hexc('#30e040') if on else hexc('#205020'))
-        cv.set(10, 9, hexc('#e04030') if not on else hexc('#502020'))
-    return cv
-
 def glass_tex(tint=(220, 240, 255), alpha=70):
     cv = Canvas()
     for y in range(16):
@@ -107,181 +32,18 @@ def glass_tex(tint=(220, 240, 255), alpha=70):
     cv.set(3, 3, (255, 255, 255, 200))
     return cv
 
-def liquid_frames(base, hl, frames=8, alpha=200):
-    """Animated liquid (16 x 16*frames) with rising bubbles."""
-    cv = Canvas(16, 16 * frames)
-    rnd = random.Random(7)
-    b, h = hexc(base, alpha), hexc(hl, alpha)
-    bubbles = [(rnd.randint(1, 14), rnd.randint(0, 15)) for _ in range(6)]
-    for f in range(frames):
-        for y in range(16):
-            for x in range(16):
-                wave = math.sin((x + f * 2) * 0.8) * 0.5
-                c = mix(b, h, 0.25 + 0.25 * wave) if y > 1 else h
-                cv.set(x, f * 16 + y, c)
-        for bx, by in bubbles:
-            yy = (by - f * 2) % 16
-            cv.set(bx, f * 16 + yy, (230, 255, 230, 230))
-            cv.set(bx + 1, f * 16 + yy, (200, 240, 200, 200))
-    return cv
-
-def extractor_cap():
-    cv = metal(5, '#7a8088')
-    bevel(cv, 0, 0, 15, 15, hexc('#a8aeb6'), hexc('#4a4e54'))
-    for y in range(5, 11):
-        for x in range(5, 11):
-            if math.hypot(x - 7.5, y - 7.5) <= 3: cv.set(x, y, hexc('#4a4e54'))
-            if math.hypot(x - 7.5, y - 7.5) <= 2: cv.set(x, y, hexc('#8a9098'))
-    return cv
-
-# ---------------- Lab ----------------
-def lab_side():
+# ---------------- Glass (3D syringes) ----------------
+def glass_tex(tint=(220, 240, 255), alpha=70):
     cv = Canvas()
     for y in range(16):
         for x in range(16):
-            cv.set(x, y, hexc('#e4e6e8'))
-    bevel(cv, 0, 0, 15, 15, hexc('#ffffff'), hexc('#a0a4a8'))
-    for y in (5, 10):
-        for x in range(1, 15): cv.set(x, y, hexc('#b0b4b8'))
-    return cv
-
-def lab_front():
-    cv = lab_side()
-    for (y0, y1) in ((1, 4), (6, 9), (11, 14)):
-        bevel(cv, 1, y0, 14, y1, hexc('#ffffff'), hexc('#a0a4a8'))
-        cv.rect(6, (y0 + y1) // 2, 9, (y0 + y1) // 2, hexc('#5a5e64'))
-    cv.set(2, 2, hexc('#f0c040')); cv.set(3, 2, hexc('#1a1a1a'))  # Warnaufkleber
-    return cv
-
-def lab_top():
-    cv = Canvas()
-    rnd = random.Random(2)
-    for y in range(16):
-        for x in range(16):
-            cv.set(x, y, rnd.choice([hexc('#26282c'), hexc('#2c2e33'), hexc('#222428')]))
+            cv.set(x, y, (*tint, alpha))
     for i in range(16):
-        cv.set(i, 7, hexc('#3a3d42'))
-    return cv
-
-def burner():
-    cv = metal(6, '#3a5a8a')
-    for x in range(16):
-        cv.set(x, 0, hexc('#8aa0c0')); cv.set(x, 15, hexc('#1a2a44'))
-    return cv
-
-# ---------------- Press ----------------
-def press_base():
-    cv = metal(7, '#4a4e56', 14)
-    for y in range(10, 16):
-        for x in range(16):
-            cv.set(x, y, hexc('#e8c020') if ((x + y) // 3) % 2 == 0 else hexc('#1e1e1e'))
-    bevel(cv, 0, 0, 15, 15, hexc('#7a808a'), hexc('#2a2e34'))
-    rivets(cv, [(2, 3), (12, 3)])
-    return cv
-
-def press_column():
-    cv = Canvas()
-    for y in range(16):
-        for x in range(16):
-            c = [hexc('#c8ccd2'), hexc('#a8aeb6'), hexc('#8a9098'), hexc('#6a7078')][min(3, abs(x - 5) // 3)]
-            cv.set(x, y, c)
-    return cv
-
-def press_plate():
-    cv = metal(8, '#8a9098')
-    bevel(cv, 0, 0, 15, 15, hexc('#c0c6ce'), hexc('#4a4e56'))
-    for i in range(3, 13, 3):
-        cv.line(i, 2, i, 13, hexc('#6a7078'))
-    return cv
-
-def press_top():
-    cv = metal(9, '#3a5a2a', 10)
-    bevel(cv, 0, 0, 15, 15, hexc('#5a8a42'), hexc('#1e3014'))
-    rivets(cv, [(2, 2), (12, 2), (2, 12), (12, 12)])
-    for y in range(5, 11):
-        for x in range(5, 11):
-            if math.hypot(x - 7.5, y - 7.5) <= 3: cv.set(x, y, hexc('#8a9098'))
-    return cv
-
-# ---------------- Grow tent ----------------
-def tent_fabric(zipper=False):
-    cv = Canvas()
-    rnd = random.Random(11)
-    for y in range(16):
-        for x in range(16):
-            c = rnd.choice([hexc('#1e1f22'), hexc('#222326'), hexc('#1a1b1e')])
-            if (x + y) % 4 == 0: c = shade(c, 1.15)
-            cv.set(x, y, c)
-    for i in range(16):
-        cv.set(i, 0, hexc('#34363b')); cv.set(0, i, hexc('#34363b'))
-    if zipper:
-        for y in range(16):
-            cv.set(7, y, hexc('#55575c')); cv.set(8, y, hexc('#7a7c82') if y % 2 else hexc('#44464b'))
-        cv.rect(7, 9, 8, 11, hexc('#a0a4aa'))
-    return cv
-
-def tent_mylar():
-    cv = Canvas()
-    rnd = random.Random(12)
-    for y in range(16):
-        for x in range(16):
-            v = 170 + int(40 * math.sin((x + y) * 0.8)) + rnd.randint(-12, 12)
-            if (x - y) % 8 == 0 or (x + y) % 8 == 0: v += 30
-            v = max(0, min(255, v))
-            cv.set(x, y, (v, v, min(255, v + 8), 255))
-    return cv
-
-def tent_frame():
-    cv = metal(13, '#2e3034', 8)
-    return cv
-
-def tent_lamp(on=True):
-    cv = Canvas()
-    for y in range(16):
-        for x in range(16):
-            cv.set(x, y, hexc('#2a2a2e'))
-            if x % 3 == 1 and y % 3 == 1:
-                cv.set(x, y, hexc('#ff6ad8') if on and (x + y) % 2 else hexc('#7a8aff') if on else hexc('#444444')) 
-    return cv
-
-def soil():
-    cv = Canvas()
-    rnd = random.Random(14)
-    for y in range(16):
-        for x in range(16):
-            cv.set(x, y, rnd.choice([hexc('#3e2a1a'), hexc('#4a3220'), hexc('#35241a'), hexc('#5a4030')]))
-    for _ in range(10):
-        cv.set(rnd.randrange(16), rnd.randrange(16), hexc('#d8d4c8'))   # Perlit
-    return cv
-
-# ---------------- Grow lamp ----------------
-def lamp_bottom():
-    cv = Canvas()
-    for y in range(16):
-        for x in range(16):
-            cv.set(x, y, hexc('#1e1e22'))
-    for y in range(2, 14, 2):
-        for x in range(2, 14, 2):
-            c = [hexc('#ff4fd8'), hexc('#ff8ae6'), hexc('#8a6aff'), hexc('#ff4f6a')][(x // 2 + y // 2) % 4]
-            cv.set(x, y, c)
-    bevel(cv, 0, 0, 15, 15, hexc('#3a3a40'), hexc('#0e0e10'))
-    return cv
-
-def lamp_top():
-    cv = Canvas()
-    for y in range(16):
-        for x in range(16):
-            cv.set(x, y, hexc('#4a4e56') if x % 2 else hexc('#2a2e34'))
-    bevel(cv, 0, 0, 15, 15, hexc('#6a6e76'), hexc('#1a1c20'))
-    return cv
-
-def lamp_side():
-    cv = Canvas()
-    for y in range(16):
-        for x in range(16):
-            cv.set(x, y, hexc('#2a2e34'))
-    for x in range(16):
-        cv.set(x, 0, hexc('#5a5e66')); cv.set(x, 15, hexc('#ff6ad8'))
+        cv.set(i, 0, (255, 255, 255, 170)); cv.set(i, 15, (180, 200, 210, 170))
+        cv.set(0, i, (255, 255, 255, 170)); cv.set(15, i, (180, 200, 210, 170))
+    for i in range(2, 9):
+        cv.set(2 + i // 3, 2 + i, (255, 255, 255, 150))
+    cv.set(3, 3, (255, 255, 255, 200))
     return cv
 
 # ---------------- Bong ----------------
@@ -903,13 +665,7 @@ def chemist_villager():
     return cv
 
 if __name__ == '__main__':
-    items = [(n, f()) for n, f in [('grinder_side', grinder_side), ('grinder_front', grinder_front), ('grinder_on', lambda: grinder_front(True)),
-             ('millstone', millstone), ('millstone_top', millstone_top), ('extr_base', extractor_base), ('extr_front', lambda: extractor_base(True)),
-             ('extr_cap', extractor_cap), ('glass', glass_tex), ('lab_side', lab_side), ('lab_front', lab_front), ('lab_top', lab_top),
-             ('burner', burner), ('press_base', press_base), ('press_col', press_column), ('press_plate', press_plate), ('press_top', press_top),
-             ('tent', tent_fabric), ('tent_zip', lambda: tent_fabric(True)), ('mylar', tent_mylar), ('frame', tent_frame), ('tlamp', tent_lamp),
-             ('soil', soil), ('lamp_b', lamp_bottom), ('lamp_t', lamp_top), ('lamp_s', lamp_side), ('bong_glass', bong_glass), ('bong_w', bong_water),
-             ('scale_top', scale_top), ('scale_side', scale_side), ('rope', rope)]]
+    items = [(n, f()) for n, f in [('bong_glass', bong_glass), ('bong_w', bong_water), ('scale_top', scale_top), ('scale_side', scale_side), ('rope', rope)]]
     items += [(k, v) for k, v in effect_icons().items()]
     items += [(f'smoke{i}', c) for i, c in enumerate(smoke_frames())] + [(f'spark{i}', c) for i, c in enumerate(sparkle_frames())]
     contact_sheet(items, scale=5, cols=10, out='/tmp/claude-0/-home-user/91e744b7-49a3-5ae1-9eec-1733811b2a18/scratchpad/blocks.png')

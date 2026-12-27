@@ -1,7 +1,7 @@
 package de.highcraft.item;
 
 import de.highcraft.registry.ModItems;
-import net.minecraft.sounds.SoundEvents;
+import de.highcraft.registry.ModSounds;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -40,7 +40,7 @@ public final class LighterHelper {
 
     private static void damage(Player player, ItemStack stack, EquipmentSlot slot) {
         if (player.level().isClientSide) return;
-        player.level().playSound(null, player.blockPosition(), SoundEvents.FLINTANDSTEEL_USE, SoundSource.PLAYERS, 0.6f, 1.3f);
+        player.level().playSound(null, player.blockPosition(), ModSounds.LIGHTER.get(), SoundSource.PLAYERS, 0.6f, 1.0f);
         if (slot != null) stack.hurtAndBreak(1, player, slot);
         else if (player.level() instanceof net.minecraft.server.level.ServerLevel sl) {
             stack.hurtAndBreak(1, sl, player, item -> {});

@@ -10,6 +10,7 @@ Supports JEI and is compatible with Sodium and Iris.
 | Minecraft | 1.21.1 |
 | NeoForge | 21.1.x (tested: 21.1.265) |
 | Java | 21 |
+| Required | **GeckoLib 4.7+** for NeoForge 1.21.1 (tested: 4.9.6) |
 | Optional | JEI 19.x, Sodium (tested: 0.6.13 and 0.8.x), Iris (tested: 1.8.12 + Complementary Reimagined r5.9.3) |
 | Add-on | **HighCraft: Create** (separate jar) - requires Create 6.0.x (tested: 6.0.10) |
 
@@ -20,8 +21,8 @@ Supports JEI and is compatible with Sodium and Iris.
 ```
 
 Output in `build/libs/`:
-* `highcraft-neoforge-1.21.1-1.2.1.jar` - the mod
-* `highcraft_create-neoforge-1.21.1-1.2.1.jar` - the Create add-on (only use it together with Create and HighCraft)
+* `highcraft-neoforge-1.21.1-1.4.0.jar` - the mod
+* `highcraft_create-neoforge-1.21.1-1.4.0.jar` - the Create add-on (only use it together with Create and HighCraft)
 
 Testing in the dev environment (`-Pdevtest` additionally runs an automated screenshot scenario):
 
@@ -40,7 +41,9 @@ Python scripts in `tools/`:
 python3 tools/gen_assets.py && python3 tools/gen_lang.py && python3 tools/gen_data.py && python3 tools/gen_addon.py
 ```
 
-Requires Python 3 with Pillow and NumPy. The 32x32 item icons come from `tools/tex_items_hd.py`, which is built on a small
+Requires Python 3 with Pillow and NumPy. The machine models are built by `tools/geo_machines.py` on top of `tools/geo.py`
+(GeckoLib model, animation and textures with baked shadows from one description);
+`python3 tools/geo_machines.py preview <folder>` renders them without starting the game. The 32x32 item icons come from `tools/tex_items_hd.py`, which is built on a small
 SDF pixel-art renderer (`tools/hd.py`: shapes as signed distance fields, a fixed top-left light, hue-shifted colour ramps
 and selective outlines).
 
@@ -110,6 +113,10 @@ solvent canister and tea cups also have 3D models for the hand, ground, item fra
 (`neoforge:separate_transforms`). The inventory keeps the crisp 2D icon.
 
 ### Machines & devices
+All machines, the grow lamp, the exhaust fan and the fume hood are animated **GeckoLib models** with 32x32 textures: turning
+millstones, a hydraulic press that really presses, a stirring reactor with a boiling sight glass, growing crystals, a rotating
+tablet press, flames, bubbles and pressure gauges. Screens, LEDs and burners glow in the dark while a machine runs.
+
 | Block | Function |
 |---|---|
 | **Drying rack** | hang up to 4 parts (visible, gently swinging); speed depends on climate, sun and rain; works with hoppers |
@@ -117,7 +124,7 @@ solvent canister and tea cups also have 3D models for the hand, ground, item fra
 | **Extractor** | with solvent: resin, coca paste, raw opium |
 | **Chemistry lab** | 3 inputs: cocaine, morphine, LSD |
 | **Hydraulic press** | resin -> hashish, hemp fiber -> paper |
-| **Grow tent** | two blocks tall; weather-independent growing with water, fertilizer and light (power, lamp or sun); the plant visibly grows inside (cannabis to full height). Hoppers and cables work on both halves |
+| **Grow tent** | two blocks tall; weather-independent growing with water, fertilizer and light (power, lamp or sun); the plant visibly grows inside (cannabis to full height). Hoppers, cables and water pipes work on both halves |
 | **Grow lamp** | light level 15, speeds up crops up to 5 blocks below |
 | **Bong** | fill with water, pack, smoke |
 | **Precision scale** | the dealer's workstation, shows weight and quality |
@@ -131,13 +138,14 @@ All GUI machines run on **fuel** (like a furnace) or **FE power** and support ho
 ### Consumption, effects & addiction
 * Effects: *Stoned, Munchies, Cocaine Rush -> Crash, Sedated, Psychedelic Trip, Acid Trip, Nicotine Buzz, Meth High, Euphoria -> Comedown, Toxic Fumes, Withdrawal, Overdose*
 * Every substance has its own addiction, tolerance and craving values. Tolerance shortens the effect, addiction leads to withdrawal.
-* An intoxication level above 100 means overdose, above 170 it is lethal. Antidote: detox tea.
+* An intoxication level above 100 means overdose, above 170 it is lethal. Antidote: detox tea (milk doesn't help against crash and comedown).
 * Smokables need a **lighter** (or flint and steel).
 * Visuals: full-screen shaders (waves, colour shifts, blur, chromatic aberration, vignettes), camera sway,
   FOV pulsing, hallucination particles and sounds, smoke puffs. Everything can be turned off in the client config.
 * `/highcraft status`, `/highcraft reset`, `/highcraft addiction <player> <type> <value>`
 
 ### Villagers
+All of them pay 50 % more for goods with 4 stars and double for 5 stars.
 * **Dealer** (workstation: precision scale) buys finished goods and sells accessories, chemicals and rare seeds.
 * **Grower** (workstation: drying rack) buys harvests and sells seeds, fertilizer, grow lamps and grow tents.
 * **Chemist** (workstation: chemical reactor; white lab coat and safety goggles) sells solvent, reagent, catalyst, precursor,
@@ -163,7 +171,7 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 (the plant regrows just like after a right-click harvest). Note: processing with Create does not keep the quality stars.
 
 ### Compatibility
-* **Sodium:** only standard JSON models (render types via `render_type`), block entity renderers and the vanilla PostChain.
+* **Sodium:** only standard JSON models (render types via `render_type`), block entity renderers (vanilla and GeckoLib) and the vanilla PostChain.
   There are no mixins into the chunk pipeline.
 * **Iris:** the drug shaders are applied as the lowest HUD layer, i.e. after the shader pack has written its final image.
   They therefore also work with an active shader pack and include the hand. Whether a shader pack is active is detected automatically
@@ -174,6 +182,31 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 * **Large modpacks:** tested in a 200+ mod Fantasy pack (ModernFix, More Culling, Sinytra Connector, Sable/Veil, FancyMenu, Sodium 0.8, Iris 1.8).
 
 ## Changelog
+
+### 1.4.0
+* New: **own sounds** for lighter, smoking, bong, coughing, snorting, syringe, heartbeat, trips and all machines (with subtitles; machine
+  volume in the client config).
+* New: dealer, chemist and grower **pay for quality** - 50 % more for 4 stars, double for 5 stars. Existing villagers get these offers too.
+* New: the grow tent accepts **water from pipes and pumps** (both halves).
+* Wild plants also grow in biomes of other mods (through the common `c:` biome tags).
+* Balance: ecstasy sold for far too much (64 emeralds per raw batch, now 20; MDMA powder 12), joints sell a little better. Existing
+  dealers and chemists switch to the new prices.
+* Balance: milk no longer skips the crash or comedown after a high - detox tea does.
+* Fix: the screen shaders of Meth High and Euphoria did nothing.
+* Fix: hoppers and pipes filled all input slots of a machine with one ingredient and blocked it.
+* Fix: the bong ignored the quality of what was packed into it.
+* Fix: a fertilized opium poppy stayed fertilized forever.
+* Fix: in cold biomes the crystallizer switched on and off every tick.
+* Fix: the config option `grassDropsSeeds` had no effect.
+* Fix: swapping ingredients or seeds kept the progress of the previous recipe.
+* Fix: a comedown could follow you beyond death; the empty bottle of a detox tea vanished with a full inventory.
+
+### 1.3.0
+* New: all machines (grinder, extractor, chemistry lab, press, grow tent, chemical reactor, crystallizer, pill press), the exhaust fan,
+  the fume hood and the grow lamp are now detailed, animated GeckoLib models - in the world and as items. **GeckoLib is now required.**
+* The grow tent has room for a carbon filter, clip fan, drip irrigation and a climate controller next to the plant. If its upper half gets
+  lost, it comes back as soon as there is room.
+* Hitboxes and particles of the machines match the new models.
 
 ### 1.2.1
 * Village drug labs redesigned following common building guidelines (shape before detail, depth, small palette, roof overhang):

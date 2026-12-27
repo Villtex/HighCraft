@@ -159,7 +159,7 @@ void main() {
         vec3 blurM = blurSample(uv, 1.2);
         vec3 sharp = col + (col - blurM) * 2.2;
         col = mix(col, sharp, 0.9 * Meth);
-        col = mix(col, (col - 0.5) * 1.6 + 0.53, Meth * 0.7);
+        col = mix(col, (col - 0.5) * 1.4 + 0.47, Meth * 0.7);
         float l2 = dot(col, vec3(0.299, 0.587, 0.114));
         col = mix(col, vec3(l2) * vec3(0.78, 1.0, 1.22), 0.5 * Meth);
         vec3 edgeM = abs(col - blurM);
@@ -169,11 +169,12 @@ void main() {
     // Ecstasy: warm pink bloom, saturated colours, brightness pulsing to the beat
     if (Ecstasy > 0.01) {
         vec3 bloom = blurSample(uv, 3.0);
-        col += Ecstasy * 0.9 * max(bloom - 0.35, 0.0) * vec3(1.25, 0.75, 1.15);
+        // glow only where there is headroom left, so bright scenes turn pink instead of white
+        col += Ecstasy * 0.55 * max(bloom - 0.35, 0.0) * vec3(1.25, 0.6, 1.1) * (1.0 - clamp(col, 0.0, 1.0));
         float l3 = dot(col, vec3(0.299, 0.587, 0.114));
         col = mix(vec3(l3), col, 1.0 + 0.8 * Ecstasy);
-        col = mix(col, col * vec3(1.15, 0.86, 1.12) + vec3(0.06, 0.0, 0.05), 0.6 * Ecstasy);
-        col *= 1.0 + Ecstasy * 0.18 * danceBeat;
+        col = mix(col, col * vec3(1.04, 0.80, 0.98) + vec3(0.05, 0.0, 0.04), 0.7 * Ecstasy);
+        col *= 1.0 + Ecstasy * 0.09 * danceBeat;
         float sparkle = pow(max(0.0, sin(uv.x * 40.0 + t * 2.0) * sin(uv.y * 30.0 - t * 1.5)), 24.0);
         col += Ecstasy * sparkle * 0.35 * vec3(1.0, 0.6, 0.9);
     }

@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
  *     <li>Placing needs a free block above; breaking either half removes the whole tent.</li>
  *     <li>The upper half mirrors facing and lamp state ({@link #LIT}) of the lower half.</li>
  *     <li>A lower half without a roof is tolerated (tents from before 1.2.1 were one block tall - they get their
- *     roof back on the next tick if there is room, see {@link #restoreUpperHalf}).</li>
+ *     roof as soon as there is room, see {@link #restoreUpperHalf}).</li>
  * </ul>
  */
 public class GrowTentBlock extends MachineBlock {

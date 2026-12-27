@@ -187,7 +187,7 @@ LANG = {
     "tooltip.highcraft.scoring_knife": "Right-click a mature opium poppy to harvest raw opium",
     "tooltip.highcraft.fertilizer": "Speeds up HighCraft crops and improves quality",
     "tooltip.highcraft.drug_test": "Shows intoxication, addiction and tolerance",
-    "tooltip.highcraft.detox_tea": "Halves addiction and tolerance, ends withdrawal",
+    "tooltip.highcraft.detox_tea": "Halves addiction and tolerance, ends withdrawal, crash and comedown",
     "message.highcraft.dizzy": "You feel dizzy… maybe that is enough for today.",
     "message.highcraft.crash": "The rush fades – you feel drained.",
     "message.highcraft.craving": "You have a strong craving for %s…",
@@ -237,12 +237,12 @@ LANG = {
     "jei.highcraft.info.lsd": "LSD blotters cause a very long, kaleidoscopic trip. Barely addictive, but tolerance builds quickly.",
     "jei.highcraft.info.fertilizer": "On HighCraft crops: +1 growth stage, +50% growth speed and +1 harvest quality. Acts like bone meal on other plants.",
     "jei.highcraft.info.grow_lamp": "Bright light that speeds up crops up to 5 blocks below (5×5). Counts as ideal light for harvest quality and lights nearby grow tents.",
-    "jei.highcraft.info.grow_tent": "Two blocks tall (needs a free block above). Grows crops independent of weather: insert seeds, water buckets and optionally fertilizer. Light comes from FE power, a nearby grow lamp, or open sky during the day. Hoppers and cables work on both halves.",
+    "jei.highcraft.info.grow_tent": "Two blocks tall (needs a free block above). Grows crops independent of weather: insert seeds, water (buckets or pipes) and optionally fertilizer. Light comes from FE power, a nearby grow lamp, or open sky during the day. Hoppers and cables work on both halves.",
     "jei.highcraft.info.drying_rack": "Right-click with plant parts to hang them up (max. 4). Dries faster in warm biomes and sunshine, pauses in rain. Right-click with an empty hand to take finished goods. Works with hoppers.",
-    "jei.highcraft.info.bong": "Fill with water, pack with cannabis, tobacco or opium and take a hit with an empty hand (lighter in inventory).",
-    "jei.highcraft.info.precision_scale": "Job site of the Dealer. Right-click with goods to see weight and quality.",
+    "jei.highcraft.info.bong": "Fill with water, pack with cannabis, tobacco or opium and take a hit with an empty hand (lighter in inventory). The quality of the packed bowl counts.",
+    "jei.highcraft.info.precision_scale": "Job site of the Dealer. Right-click with goods to see weight and quality. Villagers pay 50% more for 4 stars and double for 5 stars.",
     "jei.highcraft.info.drug_test": "Shows your intoxication, addiction and tolerance for each substance.",
-    "jei.highcraft.info.detox_tea": "Halves addiction and tolerance for all substances and ends withdrawal and overdose.",
+    "jei.highcraft.info.detox_tea": "Halves addiction and tolerance for all substances and ends withdrawal, overdose, crash and comedown. Milk doesn't help against what follows a high.",
     "jei.highcraft.info.lighter": "Smokables, pipes and bongs need a lighter or flint and steel in your inventory.",
     "jei.highcraft.info.smoking_pipe": "Automatically smokes cannabis, tobacco or opium from your inventory.",
     "jei.highcraft.info.addiction": "Addiction & tolerance: each dose increases tolerance (shorter effects) and addiction. With high addiction, withdrawal sets in after a while without use. Intoxication above 100 causes an overdose – above 170 is lethal. Detox tea helps.",
@@ -265,6 +265,8 @@ LANG = {
     "highcraft.configuration.enableCameraEffects": "Camera effects",
     "highcraft.configuration.enableHudOverlay": "HUD vignette",
     "highcraft.configuration.enableParticles": "Particles",
+    "highcraft.configuration.sounds": "Sounds",
+    "highcraft.configuration.machineVolume": "Machine volume",
     "highcraft.configuration.shadersWithShaderpack": "Shaders with Iris shader pack",
     "drug.highcraft.meth": "Meth",
     "drug.highcraft.mdma": "MDMA",
@@ -327,6 +329,8 @@ def build():
     for k, v in EFFECTS.items(): out[f'effect.highcraft.{k}'] = v
     for k, v in TOOLTIPS.items(): out[f'tooltip.highcraft.{k}'] = v
     for k, v in LANG.items(): out[k] = v
+    from gen_sounds import SOUNDS
+    for k, (subtitle, _) in SOUNDS.items(): out[f'subtitles.highcraft.{k}'] = subtitle
     for k, (title, desc) in ADV.items():
         out[f'advancements.highcraft.{k}.title'] = title
         out[f'advancements.highcraft.{k}.description'] = desc

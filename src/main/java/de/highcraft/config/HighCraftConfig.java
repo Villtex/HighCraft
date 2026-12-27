@@ -26,6 +26,7 @@ public final class HighCraftConfig {
     public static final ModConfigSpec.BooleanValue ENABLE_HUD_OVERLAY;
     public static final ModConfigSpec.BooleanValue ENABLE_PARTICLES;
     public static final ModConfigSpec.BooleanValue SHADERS_WITH_SHADERPACK;
+    public static final ModConfigSpec.DoubleValue MACHINE_VOLUME;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -37,7 +38,7 @@ public final class HighCraftConfig {
         EFFECT_DURATION_MULTIPLIER = b.comment("Multiplier for effect duration").defineInRange("effectDurationMultiplier", 1.0, 0.1, 10.0);
         CROP_GROWTH_MULTIPLIER = b.comment("Multiplier for crop growth").defineInRange("cropGrowthMultiplier", 1.0, 0.1, 10.0);
         MACHINE_ENERGY_PER_TICK = b.comment("FE used by machines per tick (instead of fuel)").defineInRange("machineEnergyPerTick", 20, 1, 10000);
-        GRASS_DROPS_SEEDS = b.comment("Controlled by the loot modifier file; informational only").define("grassDropsSeeds", true);
+        GRASS_DROPS_SEEDS = b.comment("Grass and tall grass sometimes drop cannabis, tobacco, poppy and coca seeds").define("grassDropsSeeds", true);
         b.pop();
         b.comment("Drug labs (chemical reactor, crystallizer, pill press)").push("labs");
         LAB_FUMES = b.comment("An unventilated chemical reactor poisons nearby players and mobs without a gas mask (toxic fumes)").define("labFumes", true);
@@ -56,6 +57,9 @@ public final class HighCraftConfig {
         ENABLE_PARTICLES = c.comment("Hallucination and smoke particles").define("enableParticles", true);
         SHADERS_WITH_SHADERPACK = c.comment("Also apply the screen shaders while an Iris shader pack is active (applied after the shader pack)")
                 .define("shadersWithShaderpack", true);
+        c.pop();
+        c.comment("Sounds (client)").push("sounds");
+        MACHINE_VOLUME = c.comment("Volume of running machines and exhaust fans").defineInRange("machineVolume", 1.0, 0.0, 2.0);
         c.pop();
         CLIENT_SPEC = c.build();
     }

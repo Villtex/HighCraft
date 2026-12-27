@@ -67,6 +67,21 @@ public class ProcessingMachineBlockEntity extends AbstractMachineBlockEntity {
         return false;
     }
 
+    /**
+     * Hoppers fill slot after slot: without this check 200 sugar would take all three slots of the chemistry lab and block it.
+     * An empty slot only accepts what completes a recipe together with the other slots.
+     */
+    @Override
+    protected boolean canAutomationInsert(int slot, ItemStack stack) {
+        if (level == null || slot >= machine.inputCount() || machine.inputCount() == 1 || !inventory.getStackInSlot(slot).isEmpty()) return true;
+        List<ItemStack> planned = inputs();
+        planned.set(slot, stack);
+        for (RecipeHolder<MachineRecipe> r : level.getRecipeManager().getAllRecipesFor(machine.kind.type())) {
+            if (r.value().canContain(planned)) return true;
+        }
+        return false;
+    }
+
     @Override
     protected void onInventoryChanged(int slot) {
         if (slot < machine.inputCount()) recipeDirty = true;
@@ -93,6 +108,7 @@ public class ProcessingMachineBlockEntity extends AbstractMachineBlockEntity {
         List<ItemStack> inputs = inputs();
         cachedRecipe = recipes.getRecipeFor(machine.kind.type(), new MachineRecipeInput(inputs), level, cachedRecipe).orElse(null);
         cachedMatch = cachedRecipe == null ? null : cachedRecipe.value().match(inputs);
+        if (cachedRecipe != null) startRecipe(cachedRecipe.id());
     }
 
     /** Lab conditions that change the predicted quality (see {@link #predictResult}). */
@@ -194,7 +210,9 @@ public class ProcessingMachineBlockEntity extends AbstractMachineBlockEntity {
             progress = Math.max(0, progress - 2);
             markUnsaved();
         }
-        setLit(burnTime > 0 || (canRun && powered));
+        // Plain cold only works every other tick - the crystallizer is still running
+        boolean halfSpeed = machine == MachineType.CRYSTALLIZER && environment >= 1;
+        setLit(burnTime > 0 || (canRun && (powered || halfSpeed)));
     }
 
     private void craft(MachineRecipe recipe) {

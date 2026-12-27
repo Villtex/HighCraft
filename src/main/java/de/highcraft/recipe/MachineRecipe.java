@@ -128,6 +128,24 @@ public class MachineRecipe implements Recipe<MachineRecipeInput> {
         return false;
     }
 
+    /** Whether every stack can be a different ingredient of this recipe - amounts and missing ingredients don't matter. */
+    public boolean canContain(List<ItemStack> stacks) {
+        return canContain(0, stacks, new boolean[ingredients.size()]);
+    }
+
+    private boolean canContain(int idx, List<ItemStack> stacks, boolean[] used) {
+        if (idx == stacks.size()) return true;
+        ItemStack stack = stacks.get(idx);
+        if (stack.isEmpty()) return canContain(idx + 1, stacks, used);
+        for (int i = 0; i < used.length; i++) {
+            if (used[i] || !ingredients.get(i).ingredient().test(stack)) continue;
+            used[i] = true;
+            if (canContain(idx + 1, stacks, used)) return true;
+            used[i] = false;
+        }
+        return false;
+    }
+
     /** Whether the stack matches any ingredient (for slot validation/automation). */
     public boolean isIngredient(ItemStack stack) {
         for (SizedIngredient ing : ingredients) if (ing.ingredient().test(stack)) return true;

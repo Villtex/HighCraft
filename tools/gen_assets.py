@@ -46,21 +46,6 @@ def box(frm, to, tex, faces=None, rot=None, shade=True, uvs=None):
     if not shade: e['shade'] = False
     return e
 
-def default_uv(e, d):
-    """Minecraft's automatic face UV (BlockElement#uvsByFace) for element e and face d."""
-    (x1, y1, z1), (x2, y2, z2) = e['from'], e['to']
-    return {'down': [x1, 16 - z2, x2, 16 - z1], 'up': [x1, z1, x2, z2], 'north': [16 - x2, 16 - y2, 16 - x1, 16 - y1],
-            'south': [x1, 16 - y2, x2, 16 - y1], 'west': [z1, 16 - y2, z2, 16 - y1], 'east': [16 - z2, 16 - y2, 16 - z1, 16 - y1]}[d]
-
-def shift_y(e, dy):
-    """Copy of element e moved up by dy pixels; UVs are pinned first so the texture mapping doesn't change."""
-    faces = {d: {**f, 'uv': f.get('uv', default_uv(e, d))} for d, f in e['faces'].items()}
-    out = {**e, 'from': [e['from'][0], e['from'][1] + dy, e['from'][2]], 'to': [e['to'][0], e['to'][1] + dy, e['to'][2]], 'faces': faces}
-    if 'rotation' in e:
-        o = e['rotation']['origin']
-        out['rotation'] = {**e['rotation'], 'origin': [o[0], o[1] + dy, o[2]]}
-    return out
-
 def cross(tex, h=16, size=16, shade=False):
     """Two diagonal planes like vanilla 'cross'."""
     m = (16 - size) / 2
@@ -346,177 +331,10 @@ def block_item(name, model_name=None):
     model(f'item/{name}', {}, parent=f'{NS}:block/{model_name or name}')
 
 def gen_machines():
-    # ---- Textures ----
-    wtex('block/grinder_side', B.grinder_side()); wtex('block/grinder_front', B.grinder_front()); wtex('block/grinder_front_on', B.grinder_front(True))
-    wtex('block/millstone', B.millstone()); wtex('block/millstone_top', B.millstone_top())
-    wtex('block/extractor_base', B.extractor_base()); wtex('block/extractor_front', B.extractor_base(True)); wtex('block/extractor_front_on', B.extractor_base(True, True))
-    wtex('block/extractor_cap', B.extractor_cap()); wtex('block/lab_glass', B.glass_tex())
-    wtex('block/extractor_liquid', B.liquid_frames('#3a9a3a', '#7ad86a'), {'animation': {'frametime': 3, 'interpolate': True}})
-    idle = Canvas(); [idle.set(x, y, hexc('#3a8a3a', 200) if y > 1 else hexc('#6ac85a', 200)) for y in range(16) for x in range(16)]
-    wtex('block/extractor_liquid_idle', idle)
-    wtex('block/lab_side', B.lab_side()); wtex('block/lab_front', B.lab_front()); wtex('block/lab_top', B.lab_top()); wtex('block/burner', B.burner())
-    purple = Canvas(); [purple.set(x, y, hexc('#a040c0', 210) if y > 1 else hexc('#d080f0', 210)) for y in range(16) for x in range(16)]
-    wtex('block/lab_liquid', purple)
-    blue = Canvas(); [blue.set(x, y, hexc('#2fa8e0', 210)) for y in range(16) for x in range(16)]
-    wtex('block/lab_liquid_blue', blue)
-    wtex('block/press_base', B.press_base()); wtex('block/press_column', B.press_column()); wtex('block/press_plate', B.press_plate()); wtex('block/press_top', B.press_top())
-    wtex('block/tent_fabric', B.tent_fabric()); wtex('block/tent_zipper', B.tent_fabric(True)); wtex('block/tent_mylar', B.tent_mylar())
-    wtex('block/tent_frame', B.tent_frame()); wtex('block/tent_lamp', B.tent_lamp(True)); wtex('block/tent_lamp_off', B.tent_lamp(False)); wtex('block/tent_soil', B.soil())
-    wtex('block/grow_lamp_bottom', B.lamp_bottom()); wtex('block/grow_lamp_top', B.lamp_top()); wtex('block/grow_lamp_side', B.lamp_side())
+    # ---- Textures (the machines themselves are GeckoLib models, see geo_machines.py) ----
+    wtex('block/lab_glass', B.glass_tex())   # used by the 3D syringes
     wtex('block/bong_glass', B.bong_glass()); wtex('block/bong_water', B.bong_water()); wtex('block/bong_metal', B.bong_metal())
     wtex('block/scale_top', B.scale_top()); wtex('block/scale_side', B.scale_side()); wtex('block/rope', B.rope())
-
-    # ---- Grinder ----
-    for lit in (False, True):
-        front = 'front_on' if lit else 'front'
-        els = [
-            box([0, 0, 0], [16, 9, 16], {'north': front, 'south': 'side', 'east': 'side', 'west': 'side', 'up': 'stone_top', 'down': 'bottom'}),
-            box([1, 9, 1], [15, 12, 15], {'north': 'mill', 'south': 'mill', 'east': 'mill', 'west': 'mill', 'up': 'mill_top', 'down': 'mill'}),
-            box([2, 12, 2], [14, 14.5, 14], {'north': 'mill', 'south': 'mill', 'east': 'mill', 'west': 'mill', 'up': 'mill_top', 'down': 'mill'}),
-            box([5, 14.5, 5], [11, 16, 11], {'north': 'wood', 'south': 'wood', 'east': 'wood', 'west': 'wood', 'up': 'hopper', 'down': 'wood'}),
-            box([7.5, 14.5, 7.5], [13, 15.5, 8.5], 'wood'),            # crank arm
-            box([12, 15.5, 7.5], [13, 18, 8.5], 'handle'),             # handle
-        ]
-        model(f'block/grinder{"_on" if lit else ""}', {'particle': f'{NS}:block/grinder_side', 'side': f'{NS}:block/grinder_side',
-                                                       'front': f'{NS}:block/grinder_front', 'front_on': f'{NS}:block/grinder_front_on',
-                                                       'stone_top': 'minecraft:block/smooth_stone', 'bottom': 'minecraft:block/smooth_stone',
-                                                       'mill': f'{NS}:block/millstone', 'mill_top': f'{NS}:block/millstone_top',
-                                                       'wood': 'minecraft:block/stripped_dark_oak_log', 'hopper': 'minecraft:block/hopper_inside',
-                                                       'handle': 'minecraft:block/spruce_planks'}, els, parent='minecraft:block/block')
-    facing_states('grinder', {'false': 'grinder', 'true': 'grinder_on'}); block_item('grinder')
-
-    # ---- Extractor ----
-    for lit in (False, True):
-        els = [
-            box([1, 0, 1], [15, 4, 15], {'north': 'front_on' if lit else 'front', 'south': 'base', 'east': 'base', 'west': 'base', 'up': 'base', 'down': 'base'}),
-            box([3.5, 4, 3.5], [12.5, 12, 12.5], 'liquid', faces=['north', 'south', 'east', 'west', 'up']),
-            box([3, 4, 3], [13, 14, 13], 'glass', faces=['north', 'south', 'east', 'west']),
-            box([2, 14, 2], [14, 16, 14], 'cap'),
-            box([7, 16, 7], [9, 18, 9], 'pipe'),
-            box([9, 17, 7.25], [14, 18, 8.75], 'pipe'),
-            box([13, 13, 7.25], [14.5, 17, 8.75], 'pipe'),
-        ]
-        model(f'block/extractor{"_on" if lit else ""}', {'particle': f'{NS}:block/extractor_base', 'base': f'{NS}:block/extractor_base',
-                                                         'front': f'{NS}:block/extractor_front', 'front_on': f'{NS}:block/extractor_front_on',
-                                                         'glass': f'{NS}:block/lab_glass', 'cap': f'{NS}:block/extractor_cap', 'pipe': 'minecraft:block/copper_block',
-                                                         'liquid': f'{NS}:block/extractor_liquid' if lit else f'{NS}:block/extractor_liquid_idle'},
-              els, parent='minecraft:block/block', render_type='minecraft:translucent')
-    facing_states('extractor', {'false': 'extractor', 'true': 'extractor_on'}); block_item('extractor')
-
-    # ---- Chemistry lab ----
-    for lit in (False, True):
-        els = [
-            box([0, 0, 0], [16, 11, 16], {'north': 'front', 'south': 'side', 'east': 'side', 'west': 'side', 'up': 'top', 'down': 'side'}),
-            box([-0.5, 11, -0.5], [16.5, 12, 16.5], 'top'),
-            # Erlenmeyer flask
-            box([3.5, 12, 4.5], [7.5, 14, 8.5], 'liquid', faces=['north', 'south', 'east', 'west', 'up']),
-            box([3, 12, 4], [8, 15, 9], 'glass', faces=['north', 'south', 'east', 'west', 'up']),
-            box([4.5, 15, 5.5], [6.5, 17, 7.5], 'glass', faces=['north', 'south', 'east', 'west']),
-            # test tube rack
-            box([9.5, 12, 3], [14.5, 13, 6], 'rack'),
-            box([10, 13, 4], [11, 16, 5], 'glass'), box([10.15, 13, 4.15], [10.85, 14.5, 4.85], 'liquid2'),
-            box([12, 13, 4], [13, 16, 5], 'glass'), box([12.15, 13, 4.15], [12.85, 15, 4.85], 'liquid'),
-            # burner
-            box([10, 12, 9.5], [13, 13, 12.5], 'burner'),
-            box([11, 13, 10.5], [12, 14.5, 11.5], 'burner'),
-        ]
-        if lit:
-            fl = cross('fire', 6)
-            for e in fl:
-                e['from'] = [e['from'][0] * 0.25 + 9.5, 14.5, e['from'][2] * 0.25 + 9 if e['from'][2] != 8 else 11]
-                e['to'] = [e['to'][0] * 0.25 + 9.5, 17.5, e['to'][2] * 0.25 + 9 if e['to'][2] != 8 else 11]
-                e['rotation'] = {'origin': [11.5, 15, 11], 'axis': 'y', 'angle': 45, 'rescale': True}
-            els += [
-                {'from': [10.5, 14.5, 11], 'to': [12.5, 17.5, 11], 'shade': False, 'rotation': {'origin': [11.5, 15, 11], 'axis': 'y', 'angle': 45},
-                 'faces': {'north': face('fire', [0, 0, 16, 16]), 'south': face('fire', [0, 0, 16, 16])}},
-                {'from': [11.5, 14.5, 10], 'to': [11.5, 17.5, 12], 'shade': False, 'rotation': {'origin': [11.5, 15, 11], 'axis': 'y', 'angle': 45},
-                 'faces': {'east': face('fire', [0, 0, 16, 16]), 'west': face('fire', [0, 0, 16, 16])}},
-            ]
-        model(f'block/lab_station{"_on" if lit else ""}', {'particle': f'{NS}:block/lab_side', 'side': f'{NS}:block/lab_side', 'front': f'{NS}:block/lab_front',
-                                                           'top': f'{NS}:block/lab_top', 'glass': f'{NS}:block/lab_glass', 'liquid': f'{NS}:block/lab_liquid',
-                                                           'liquid2': f'{NS}:block/lab_liquid_blue', 'rack': 'minecraft:block/spruce_planks',
-                                                           'burner': f'{NS}:block/burner', 'fire': 'minecraft:block/fire_0'},
-              els, parent='minecraft:block/block', render_type='minecraft:translucent')
-    facing_states('lab_station', {'false': 'lab_station', 'true': 'lab_station_on'}); block_item('lab_station')
-
-    # ---- Press ----
-    for lit in (False, True):
-        py = 5 if lit else 8
-        els = [
-            box([0, 0, 0], [16, 5, 16], {'north': 'base', 'south': 'base', 'east': 'base', 'west': 'base', 'up': 'plate', 'down': 'bottom'}),
-            box([1, 5, 1], [3, 14, 3], 'col'), box([13, 5, 1], [15, 14, 3], 'col'),
-            box([1, 5, 13], [3, 14, 15], 'col'), box([13, 5, 13], [15, 14, 15], 'col'),
-            box([0.5, 14, 0.5], [15.5, 16, 15.5], {'north': 'beam', 'south': 'beam', 'east': 'beam', 'west': 'beam', 'up': 'top', 'down': 'beam'}),
-            box([6, py + 2, 6], [10, 14, 10], 'col'),
-            box([3, py, 3], [13, py + 2, 13], 'plate'),
-            box([4, 5, 4], [12, 6, 12], 'cake'),
-        ]
-        model(f'block/press{"_on" if lit else ""}', {'particle': f'{NS}:block/press_base', 'base': f'{NS}:block/press_base', 'col': f'{NS}:block/press_column',
-                                                     'plate': f'{NS}:block/press_plate', 'top': f'{NS}:block/press_top', 'beam': 'minecraft:block/iron_block',
-                                                     'bottom': 'minecraft:block/smooth_stone', 'cake': f'{NS}:item/hashish'},
-              els, parent='minecraft:block/block')
-    facing_states('press', {'false': 'press', 'true': 'press_on'}); block_item('press')
-
-    # ---- Grow tent: two blocks tall, front open to the north ----
-    # Lower half: floor + walls (open top). Upper half: walls, roof, rolled-up door and the lamp.
-    # The walls meet at the seam without inner faces; the lamp (bottom at 1.875 blocks) sits above a mature cannabis plant.
-    tent_tex = {'particle': f'{NS}:block/tent_fabric', 'fabric': f'{NS}:block/tent_fabric', 'zipper': f'{NS}:block/tent_zipper',
-                'mylar': f'{NS}:block/tent_mylar', 'frame': f'{NS}:block/tent_frame', 'soil': f'{NS}:block/tent_soil'}
-    lower = [
-        box([0.5, 0, 0.5], [15.5, 1, 15.5], {'north': 'frame', 'south': 'frame', 'east': 'frame', 'west': 'frame', 'up': 'soil', 'down': 'frame'}),
-        box([0, 0, 15], [16, 16, 16], {'south': 'fabric', 'north': 'mylar', 'east': 'fabric', 'west': 'fabric', 'down': 'fabric'}),
-        box([0, 0, 0], [1, 16, 15], {'west': 'fabric', 'east': 'mylar', 'north': 'fabric', 'south': 'fabric', 'down': 'fabric'}),
-        box([15, 0, 0], [16, 16, 15], {'east': 'fabric', 'west': 'mylar', 'north': 'fabric', 'south': 'fabric', 'down': 'fabric'}),
-        box([1, 0, 0], [2.5, 16, 1], {'north': 'fabric', 'south': 'fabric', 'east': 'fabric', 'west': 'fabric', 'down': 'fabric'}),   # door flaps
-        box([13.5, 0, 0], [15, 16, 1], {'north': 'fabric', 'south': 'fabric', 'east': 'fabric', 'west': 'fabric', 'down': 'fabric'}),
-    ]
-    def tent_upper():
-        return [
-            box([0, 0, 15], [16, 16, 16], {'south': 'fabric', 'north': 'mylar', 'east': 'fabric', 'west': 'fabric', 'up': 'fabric'}),
-            box([0, 0, 0], [1, 16, 15], {'west': 'fabric', 'east': 'mylar', 'north': 'fabric', 'south': 'fabric', 'up': 'fabric'}),
-            box([15, 0, 0], [16, 16, 15], {'east': 'fabric', 'west': 'mylar', 'north': 'fabric', 'south': 'fabric', 'up': 'fabric'}),
-            box([1, 15, 0], [15, 16, 15], {'up': 'fabric', 'down': 'mylar', 'north': 'fabric', 'south': 'fabric'}),
-            box([1, 12.5, 0], [15, 15, 1.5], {'north': 'zipper', 'south': 'fabric', 'down': 'fabric', 'east': 'fabric', 'west': 'fabric'}),  # rolled-up door
-            box([1, 0, 0], [2.5, 12.5, 1], {'north': 'fabric', 'south': 'fabric', 'east': 'fabric', 'west': 'fabric'}),
-            box([13.5, 0, 0], [15, 12.5, 1], {'north': 'fabric', 'south': 'fabric', 'east': 'fabric', 'west': 'fabric'}),
-            box([3, 14, 3], [13, 14.75, 13], {'down': 'lamp', 'north': 'frame', 'south': 'frame', 'east': 'frame', 'west': 'frame'}),
-            box([2, 14.75, 7.5], [14, 15, 8.5], 'frame'),
-        ]
-    model('block/grow_tent_lower', tent_tex, lower, parent='minecraft:block/block', render_type='minecraft:cutout')
-    for lit in (False, True):
-        model(f'block/grow_tent_upper{"_on" if lit else ""}', {**tent_tex, 'lamp': f'{NS}:block/tent_lamp' if lit else f'{NS}:block/tent_lamp_off'},
-              tent_upper(), parent='minecraft:block/block', render_type='minecraft:cutout')
-    variants = {}
-    for f, y in FACING_Y.items():
-        for half in ('lower', 'upper'):
-            for lit in ('false', 'true'):
-                m = 'grow_tent_lower' if half == 'lower' else ('grow_tent_upper_on' if lit == 'true' else 'grow_tent_upper')
-                v = {'model': f'{NS}:block/{m}'}
-                if y: v['y'] = y
-                variants[f'facing={f},half={half},lit={lit}'] = v
-    wjson('blockstates/grow_tent.json', {'variants': variants})
-    # Item: both halves in one model (y 0..32), scaled down so the tall tent fits into a slot
-    item_els = lower + [shift_y(e, 16) for e in tent_upper()]
-    model('item/grow_tent', {**tent_tex, 'lamp': f'{NS}:block/tent_lamp'}, item_els, render_type='minecraft:cutout', display={
-        'gui': {'rotation': [30, 225, 0], 'translation': [0, -3.25, 0], 'scale': [0.4, 0.4, 0.4]},
-        'ground': {'rotation': [0, 0, 0], 'translation': [0, 1.5, 0], 'scale': [0.18, 0.18, 0.18]},
-        'fixed': {'rotation': [0, 0, 0], 'translation': [0, -3.5, 0], 'scale': [0.4, 0.4, 0.4]},
-        'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 1.5, 1], 'scale': [0.25, 0.25, 0.25]},
-        'thirdperson_lefthand': {'rotation': [75, 225, 0], 'translation': [0, 1.5, 1], 'scale': [0.25, 0.25, 0.25]},
-        'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.22, 0.22, 0.22]},
-        'firstperson_lefthand': {'rotation': [0, 225, 0], 'translation': [0, 2.5, 0], 'scale': [0.22, 0.22, 0.22]},
-        'head': {'rotation': [0, 0, 0], 'translation': [0, 6, 0], 'scale': [0.5, 0.5, 0.5]},
-    })
-
-    # ---- Grow lamp ----
-    els = [
-        box([1, 12, 1], [15, 14, 15], {'down': 'bottom', 'up': 'top', 'north': 'side', 'south': 'side', 'east': 'side', 'west': 'side'}),
-        box([7, 14, 7], [9, 16, 9], 'top'),
-        box([1.5, 11.5, 1.5], [14.5, 12, 14.5], {'down': 'bottom'}),
-    ]
-    model('block/grow_lamp', {'particle': f'{NS}:block/grow_lamp_side', 'bottom': f'{NS}:block/grow_lamp_bottom', 'top': f'{NS}:block/grow_lamp_top',
-                              'side': f'{NS}:block/grow_lamp_side'}, els, parent='minecraft:block/block')
-    wjson('blockstates/grow_lamp.json', {'variants': {'': {'model': f'{NS}:block/grow_lamp'}}}); block_item('grow_lamp')
 
     # ---- Drying rack ----
     els = [
@@ -623,10 +441,46 @@ def gen_shaders():
             {'name': 'InSize', 'type': 'float', 'count': 2, 'values': [1, 1]},
             {'name': 'OutSize', 'type': 'float', 'count': 2, 'values': [1, 1]},
             uni('HcTime'), uni('Stoned'), uni('Trip'), uni('Rush'), uni('Sedated'), uni('Withdrawal'), uni('Overdose'), uni('Acid'),
+            uni('Meth'), uni('Ecstasy'),
         ]})
 
 # =====================================================================
-# Drug lab: machines, furniture, armor
+# Machines: animated GeckoLib models (geo_machines.py). The block model only carries the particle texture.
+# =====================================================================
+GEO_PARTICLES = {
+    'grinder': 'minecraft:block/smooth_stone', 'extractor': 'minecraft:block/copper_block', 'lab_station': f'{NS}:block/enamel',
+    'press': 'minecraft:block/iron_block', 'grow_tent': 'minecraft:block/black_wool', 'grow_lamp': f'{NS}:block/lab_steel',
+    'chemical_reactor': f'{NS}:block/lab_steel', 'crystallizer': f'{NS}:block/enamel', 'pill_press': 'minecraft:block/warped_planks',
+    'exhaust_fan': f'{NS}:block/lab_steel', 'fume_hood': f'{NS}:block/enamel',
+}
+BLOCK_DISPLAY = {  # same as minecraft:block/block
+    'gui': {'rotation': [30, 225, 0], 'translation': [0, 0, 0], 'scale': [0.625, 0.625, 0.625]},
+    'ground': {'rotation': [0, 0, 0], 'translation': [0, 3, 0], 'scale': [0.25, 0.25, 0.25]},
+    'fixed': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [0.5, 0.5, 0.5]},
+    'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.375, 0.375, 0.375]},
+    'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 0, 0], 'scale': [0.40, 0.40, 0.40]},
+    'firstperson_lefthand': {'rotation': [0, 225, 0], 'translation': [0, 0, 0], 'scale': [0.40, 0.40, 0.40]},
+}
+
+TALL_DISPLAY = {  # two blocks tall: smaller and moved down so the middle stays in the middle
+    'gui': {'rotation': [30, 225, 0], 'translation': [0, -2.6, 0], 'scale': [0.38, 0.38, 0.38]},
+    'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.18, 0.18, 0.18]},
+    'fixed': {'rotation': [0, 0, 0], 'translation': [0, -2.6, 0], 'scale': [0.33, 0.33, 0.33]},
+    'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 1.5, -1.5], 'scale': [0.26, 0.26, 0.26]},
+    'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, -2, 0], 'scale': [0.28, 0.28, 0.28]},
+    'firstperson_lefthand': {'rotation': [0, 225, 0], 'translation': [0, -2, 0], 'scale': [0.28, 0.28, 0.28]},
+}
+
+def gen_geo():
+    import geo_machines
+    geo_machines.build(ROOT)
+    for name, particle in GEO_PARTICLES.items():
+        model(f'block/{name}', {'particle': particle})
+        wjson(f'blockstates/{name}.json', {'variants': {'': {'model': f'{NS}:block/{name}'}}})
+        model(f'item/{name}', {'particle': particle}, parent='minecraft:builtin/entity', display=TALL_DISPLAY if name == 'grow_tent' else BLOCK_DISPLAY)
+
+# =====================================================================
+# Drug lab: furniture, armor
 # =====================================================================
 def stairs_states(name, base):
     variants = {}
@@ -651,100 +505,19 @@ def gen_lab():
     T = lambda n: f'{NS}:block/{n}'
     tex = {
         'lab_tiles': LT.lab_tiles(), 'hazard_stripes': LT.hazard_stripes(),
-        'reactor_base': LT.reactor_base(), 'reactor_base_on': LT.reactor_base(True), 'reactor_steel': LT.steel(4),
-        'reactor_vessel': LT.reactor_vessel(), 'reactor_top': LT.reactor_top(),
-        'reactor_liquid': LT.reactor_liquid(), 'reactor_liquid_on': LT.reactor_liquid(True),
-        'crystallizer_side': LT.crystallizer_side(), 'crystallizer_front': LT.crystallizer_front(),
-        'crystallizer_front_on': LT.crystallizer_front(True), 'crystallizer_top': LT.crystallizer_top(),
-        'crystallizer_top_on': LT.crystallizer_top(True), 'lab_steel': LT.steel(30), 'brushed_steel': LT.brushed(31),
-        'pill_press_paint': LT.press_paint(), 'pill_press_front': LT.pill_press_front(), 'pill_press_front_on': LT.pill_press_front(True),
-        'pill_press_hopper': LT.pill_press_hopper(),
-        'enamel': LT.enamel(), 'hood_inside': LT.hood_inside(), 'hood_glass': LT.hood_glass(), 'fan_front': LT.fan_front(), 'duct': LT.duct(),
+        'lab_steel': LT.steel(30), 'enamel': LT.enamel(),
         'counter_front': LT.counter_front(), 'counter_side': LT.counter_side(), 'counter_top': LT.counter_top(),
         'chemical_barrel_side': LT.barrel_side('#2f68b8', '#f0c020'), 'chemical_barrel_top': LT.barrel_top('#2f68b8'),
         'hazard_barrel_side': LT.barrel_side('#f0c020', '#f0c020', True), 'hazard_barrel_top': LT.barrel_top('#f0c020'),
         'gas_cylinder_side': LT.cylinder_side(), 'gas_cylinder_top': LT.cylinder_top(), 'lab_bottles': LT.bottles(),
         'plastic_sheeting': LT.plastic(), 'plastic_sheeting_top': LT.plastic_top(), 'hazard_sign': LT.hazard_sign(),
-        'sign_back': LT.sign_back(), 'lab_light': LT.light_panel(), 'frost': LT.frost(),
+        'sign_back': LT.sign_back(), 'lab_light': LT.light_panel(),
     }
     for k, v in tex.items():
         wtex(f'block/{k}', v)
     wtex('models/armor/gas_mask_layer_1', LT.gas_mask_layer())
     wtex('models/armor/hazmat_layer_1', LT.hazmat_layer1())
     wtex('models/armor/hazmat_layer_2', LT.hazmat_layer2())
-
-    # ---- Chemical reactor ----
-    for lit in (False, True):
-        els = [
-            box([0, 0, 0], [16, 6, 16], {'north': 'base', 'south': 'steel', 'east': 'steel', 'west': 'steel', 'up': 'steel', 'down': 'steel'}),
-            box([2, 6, 2], [14, 13, 14], 'vessel'),
-            box([3, 13, 3], [13, 15, 13], {'north': 'vessel', 'south': 'vessel', 'east': 'vessel', 'west': 'vessel', 'up': 'top', 'down': 'vessel'}),
-            box([5.5, 7.5, 1.4], [10.5, 12, 2], {'north': 'liquid', 'east': 'steel', 'west': 'steel', 'up': 'steel', 'down': 'steel'}),
-            box([7, 15, 7], [9, 17.5, 9], 'pipe'), box([9, 16.5, 7.25], [15, 17.5, 8.75], 'pipe'), box([14, 6, 7.25], [15, 17.5, 8.75], 'pipe'),
-            box([14, 9, 9.5], [15.5, 11, 11.5], 'valve'),
-        ]
-        model(f'block/chemical_reactor{"_on" if lit else ""}', {
-            'particle': T('reactor_steel'), 'base': T('reactor_base_on' if lit else 'reactor_base'), 'steel': T('reactor_steel'),
-            'vessel': T('reactor_vessel'), 'top': T('reactor_top'), 'liquid': T('reactor_liquid_on' if lit else 'reactor_liquid'),
-            'pipe': 'minecraft:block/copper_block', 'valve': 'minecraft:block/red_concrete'}, els, parent='minecraft:block/block')
-    facing_states('chemical_reactor', {'false': 'chemical_reactor', 'true': 'chemical_reactor_on'}); block_item('chemical_reactor')
-
-    # ---- Crystallizer ----
-    for lit in (False, True):
-        els = [
-            box([0, 0, 0], [16, 9, 16], {'north': 'front', 'south': 'side', 'east': 'side', 'west': 'side', 'up': 'tray', 'down': 'steel'}),
-            box([0, 9, 0], [16, 11, 1], 'steel'), box([0, 9, 15], [16, 11, 16], 'steel'),
-            box([0, 9, 1], [1, 11, 15], 'steel'), box([15, 9, 1], [16, 11, 15], 'steel'),
-            box([1, 9.05, 1], [15, 9.1, 15], 'frost', faces=['up']),
-        ]
-        if lit:
-            for (x, z, h, w_) in ((3, 4, 2.5, 2), (6.5, 9, 3.2, 1.6), (10, 4.5, 2.2, 2.2), (11.5, 10.5, 2.8, 1.5), (4, 11.5, 1.8, 1.8), (8, 6.5, 1.5, 1.5)):
-                els.append({'from': [x, 9, z], 'to': [x + w_, 9 + h, z + w_],
-                            'rotation': {'origin': [x + w_ / 2, 9, z + w_ / 2], 'axis': 'y', 'angle': 22.5},
-                            'faces': {d: face('crystal') for d in ('north', 'south', 'east', 'west', 'up')}})
-        model(f'block/crystallizer{"_on" if lit else ""}', {
-            'particle': T('crystallizer_side'), 'front': T('crystallizer_front_on' if lit else 'crystallizer_front'),
-            'side': T('crystallizer_side'), 'tray': T('crystallizer_top_on' if lit else 'crystallizer_top'), 'steel': T('lab_steel'),
-            'frost': T('frost'), 'crystal': 'minecraft:block/calcite'}, els, parent='minecraft:block/block', render_type='minecraft:cutout')
-    facing_states('crystallizer', {'false': 'crystallizer', 'true': 'crystallizer_on'}); block_item('crystallizer')
-
-    # ---- Pill press ----
-    for lit in (False, True):
-        py = 8 if lit else 10
-        els = [
-            box([1, 0, 1], [15, 6, 15], {'north': 'front', 'south': 'paint', 'east': 'paint', 'west': 'paint', 'up': 'paint', 'down': 'paint'}),
-            box([3, 6, 3], [13, 12, 13], 'paint'),
-            box([4, 12, 4], [12, 16, 12], {'north': 'steel', 'south': 'steel', 'east': 'steel', 'west': 'steel', 'up': 'hopper', 'down': 'steel'}),
-            box([6.5, py - 2, 1.5], [9.5, py, 3], 'steel'),
-            box([7.25, py, 1.9], [8.75, 12, 2.6], 'steel'),
-            box([13, 8, 7], [16, 9, 9], 'steel'), box([15.5, 7, 6], [16.5, 10, 10], 'lever'),
-            box([6, 1, 0], [10, 3, 1], 'steel'),
-        ]
-        model(f'block/pill_press{"_on" if lit else ""}', {
-            'particle': T('pill_press_paint'), 'front': T('pill_press_front_on' if lit else 'pill_press_front'), 'paint': T('pill_press_paint'),
-            'steel': T('brushed_steel'), 'hopper': T('pill_press_hopper'), 'lever': 'minecraft:block/red_concrete'}, els, parent='minecraft:block/block')
-    facing_states('pill_press', {'false': 'pill_press', 'true': 'pill_press_on'}); block_item('pill_press')
-
-    # ---- Fume hood ----
-    els = [
-        box([0, 0, 0], [16, 7, 16], {'north': 'cab', 'south': 'side', 'east': 'side', 'west': 'side', 'up': 'side', 'down': 'side'}),
-        box([0, 7, 0], [16, 8, 16], 'top'),
-        box([0, 8, 0], [1, 16, 16], 'enamel'), box([15, 8, 0], [16, 16, 16], 'enamel'),
-        box([1, 8, 15], [15, 16, 16], {'north': 'inside', 'south': 'enamel', 'up': 'enamel', 'down': 'enamel'}),
-        box([1, 13.5, 0], [15, 16, 15], {'north': 'enamel', 'south': 'inside', 'up': 'enamel', 'down': 'inside'}),
-        box([1, 8, 1], [15, 13.5, 1.5], 'glass', faces=['north', 'south']),
-        box([6, 16, 7], [10, 19, 11], 'duct'),
-    ]
-    model('block/fume_hood', {'particle': T('enamel'), 'cab': T('counter_front'), 'side': T('counter_side'), 'top': T('counter_top'),
-                              'enamel': T('enamel'), 'inside': T('hood_inside'), 'glass': T('hood_glass'), 'duct': T('duct')},
-          els, parent='minecraft:block/block', render_type='minecraft:translucent')
-    facing_states('fume_hood'); block_item('fume_hood')
-
-    # ---- Exhaust fan (wall) ----
-    model('block/exhaust_fan', {'particle': T('lab_steel'), 'front': T('fan_front'), 'steel': T('lab_steel')},
-          [box([0, 0, 12], [16, 16, 16], {'north': 'front', 'south': 'steel', 'east': 'steel', 'west': 'steel', 'up': 'steel', 'down': 'steel'})],
-          parent='minecraft:block/block')
-    facing_states('exhaust_fan'); block_item('exhaust_fan')
 
     # ---- Tiles, slab, stairs, stripes ----
     for name in ('lab_tiles', 'hazard_stripes'):
@@ -825,12 +598,12 @@ def gen_lab():
 
 if __name__ == '__main__':
     tex_dir = os.path.join(ROOT, 'textures')
-    for sub in ('models', 'blockstates', 'textures', 'particles'):
+    for sub in ('models', 'blockstates', 'textures', 'particles', 'geo', 'animations'):
         d = os.path.join(ROOT, sub)
         if os.path.isdir(d):
             shutil.rmtree(d)
     gen_cannabis(); gen_tobacco(); gen_poppy(); gen_coca(); gen_mushroom(); gen_wild()
-    gen_machines(); gen_items(); gen_misc(); gen_shaders(); gen_lab()
+    gen_machines(); gen_geo(); gen_items(); gen_misc(); gen_shaders(); gen_lab()
     # Volumetric 3D models replace the simple plant models and add 3D held-item models
     import models3d
     models3d.run()

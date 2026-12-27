@@ -2,60 +2,65 @@ package de.highcraft.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.highcraft.block.CannabisCropBlock;
+import de.highcraft.block.GrowTentBlock;
 import de.highcraft.block.MachineBlock;
 import de.highcraft.block.entity.GrowTentBlockEntity;
+import de.highcraft.client.geo.GeoMachineRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
 /**
- * Renders the growing plant inside the (two blocks tall) grow tent - growth stage follows the progress.
+ * Grow tent model (GeckoLib, two blocks tall) and the growing plant inside - growth stage follows the progress.
  * The plant state is cached in the block entity, so a frame only renders the block model.
  */
-public class GrowTentRenderer implements BlockEntityRenderer<GrowTentBlockEntity> {
-    /** Fits the 14 px wide interior; a mature cannabis plant (2 blocks) ends just below the lamp in the roof. */
-    private static final float SCALE = 0.84f;
-    private static final float FLOOR = 1 / 16f;
+public class GrowTentRenderer extends GeoMachineRenderer<GrowTentBlockEntity> {
+    /** A mature cannabis plant (2 blocks) ends just below the lamp; narrower, so its leaves don't stick through the walls. */
+    private static final float WIDTH = 0.66f, HEIGHT = 0.8f;
+    /** Surface of the soil in the model. */
+    private static final float SOIL = 1.45f / 16f;
 
     private final BlockRenderDispatcher blocks;
 
     public GrowTentRenderer(BlockEntityRendererProvider.Context ctx) {
+        super("grow_tent");
         this.blocks = ctx.getBlockRenderDispatcher();
     }
 
     @Override
     public void render(GrowTentBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        BlockState state = be.renderState();
-        if (state == null) return;
-        boolean lit = be.getBlockState().getValue(MachineBlock.LIT);
-        int packed = lit ? LightTexture.FULL_BRIGHT : light;
-
         pose.pushPose();
-        pose.translate(0.5, FLOOR, 0.5);
-        pose.scale(SCALE, SCALE, SCALE);
-        pose.translate(-0.5, 0, -0.5);
-        blocks.renderSingleBlock(state, pose, buffers, packed, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, RenderType.cutout());
-        if (state.getBlock() instanceof CannabisCropBlock && state.getValue(CannabisCropBlock.AGE) >= CannabisCropBlock.DOUBLE_AGE) {
-            pose.translate(0, 1, 0);
-            blocks.renderSingleBlock(state.setValue(CannabisCropBlock.HALF, DoubleBlockHalf.UPPER), pose, buffers, packed,
-                    OverlayTexture.NO_OVERLAY, ModelData.EMPTY, RenderType.cutout());
+        if (be.getLevel() != null && !GrowTentBlock.hasUpperHalf(be.getLevel(), be.getBlockPos())) {
+            pose.scale(1, 0.5f, 1); // old one-block tent without room for its upper half
         }
+        super.render(be, partialTick, pose, buffers, light, overlay);
+        BlockState plant = be.renderState();
+        if (plant != null) renderPlant(plant, be.getBlockState().getValue(MachineBlock.LIT) ? LightTexture.FULL_BRIGHT : light, pose, buffers);
         pose.popPose();
     }
 
-    /** The plant reaches into the upper half - don't cull it when only the roof is on screen. */
+    private void renderPlant(BlockState state, int light, PoseStack pose, MultiBufferSource buffers) {
+        pose.translate(0.5, SOIL, 8.25 / 16);
+        pose.scale(WIDTH, HEIGHT, WIDTH);
+        pose.translate(-0.5, 0, -0.5);
+        blocks.renderSingleBlock(state, pose, buffers, light, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, RenderType.cutout());
+        if (state.getBlock() instanceof CannabisCropBlock && state.getValue(CannabisCropBlock.AGE) >= CannabisCropBlock.DOUBLE_AGE) {
+            pose.translate(0, 1, 0);
+            blocks.renderSingleBlock(state.setValue(CannabisCropBlock.HALF, DoubleBlockHalf.UPPER), pose, buffers, light,
+                    OverlayTexture.NO_OVERLAY, ModelData.EMPTY, RenderType.cutout());
+        }
+    }
+
+    /** The tent reaches into the block above - don't cull it when only the upper half is on screen. */
     @Override
     public AABB getRenderBoundingBox(GrowTentBlockEntity be) {
-        BlockPos p = be.getBlockPos();
-        return new AABB(p.getX(), p.getY(), p.getZ(), p.getX() + 1, p.getY() + 2, p.getZ() + 1);
+        return super.getRenderBoundingBox(be).expandTowards(0, 1, 0);
     }
 }

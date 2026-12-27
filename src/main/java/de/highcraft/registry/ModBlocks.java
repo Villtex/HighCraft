@@ -54,7 +54,7 @@ public final class ModBlocks {
             () -> new DryingRackBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5f)
                     .sound(SoundType.WOOD).noOcclusion().ignitedByLava()));
     public static final DeferredBlock<MachineBlock> GRINDER = BLOCKS.register("grinder",
-            () -> new MachineBlock(machine(MapColor.STONE).sound(SoundType.STONE), MachineType.GRINDER));
+            () -> new MachineBlock(machine(MapColor.STONE).sound(SoundType.STONE).noOcclusion(), MachineType.GRINDER));
     public static final DeferredBlock<MachineBlock> EXTRACTOR = BLOCKS.register("extractor",
             () -> new MachineBlock(machine(MapColor.METAL).noOcclusion(), MachineType.EXTRACTOR));
     public static final DeferredBlock<MachineBlock> LAB_STATION = BLOCKS.register("lab_station",
@@ -63,7 +63,7 @@ public final class ModBlocks {
             () -> new MachineBlock(machine(MapColor.METAL).noOcclusion(), MachineType.PRESS));
     /** Two blocks tall (lower half: block entity, upper half: roof + lamp). */
     public static final DeferredBlock<GrowTentBlock> GROW_TENT = BLOCKS.register("grow_tent",
-            () -> new GrowTentBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.0f)
+            () -> new GrowTentBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.0f).pushReaction(PushReaction.BLOCK)
                     .sound(SoundType.WOOL).noOcclusion().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 10 : 0)));
     public static final DeferredBlock<GrowLampBlock> GROW_LAMP = BLOCKS.register("grow_lamp",
             () -> new GrowLampBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.0f)
@@ -92,10 +92,10 @@ public final class ModBlocks {
     public static final DeferredBlock<MachineBlock> PILL_PRESS = BLOCKS.register("pill_press",
             () -> new MachineBlock(machine(MapColor.COLOR_GRAY).noOcclusion(), MachineType.PILL_PRESS));
 
-    public static final DeferredBlock<LabDecorBlock> FUME_HOOD = BLOCKS.register("fume_hood",
-            () -> new LabDecorBlock(labMetal(), false, b(0, 0, 0, 16, 16, 16)));
-    public static final DeferredBlock<LabDecorBlock> EXHAUST_FAN = BLOCKS.register("exhaust_fan",
-            () -> new LabDecorBlock(labMetal(), true, b(0, 0, 12, 16, 16, 16)));
+    public static final DeferredBlock<LabDeviceBlock> FUME_HOOD = BLOCKS.register("fume_hood",
+            () -> new LabDeviceBlock(labMetal(), false, b(0, 0, 0, 16, 16, 16)));
+    public static final DeferredBlock<LabDeviceBlock> EXHAUST_FAN = BLOCKS.register("exhaust_fan",
+            () -> new LabDeviceBlock(labMetal(), true, b(0, 0, 12, 16, 16, 16)));
     public static final DeferredBlock<Block> LAB_TILES = BLOCKS.register("lab_tiles",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(1.5f, 6.0f)
                     .requiresCorrectToolForDrops().sound(SoundType.STONE)));
