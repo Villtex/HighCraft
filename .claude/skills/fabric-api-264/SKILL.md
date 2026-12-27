@@ -14,8 +14,13 @@ Compiled and tried sample code for all of it: `references/VerifiedApis.java.txt`
   `MobEffectInstance` wants, no more `getDelegate()`).
 - The id has to be in the properties before the object is built (`setId`), so a block registers before its item and its block
   entity type. Fabric sorts nothing: the order is the order in which the classes initialise.
-- HighCraft calls `ModItems.X.get()` in 287 places. Keep them: a small own `Registrar`/`Reg<T>` (`Supplier<T>` with `holder()`
-  and `id()`) with the method names of `DeferredRegister` instead of editing every call.
+- HighCraft's own `Registrar`/`Reg<T>` (package `registry`) have the method names of `DeferredRegister`/`DeferredHolder`: `X.get()`,
+  `X.getDelegate()` (the `Holder`, for effects), `X.getId()`, `BLOCKS.registerBlock(name, factory, props)`, `ITEMS.registerItem(name, p -> ..)`,
+  `registerSimpleBlockItem(ModBlocks.X)`. They set the id in the properties. A new `ModXyz` class needs its `init()` line in `HighCraft`.
+- **Registration happens at once, not later as with NeoForge.** A static list in an item or block class that names `ModItems.Y` reads `null`
+  without an error when `Y` stands further down in `ModItems`: use `() -> ModItems.Y.get()`.
+- `Holder.value()` of an own object throws until the registries freeze (after all mods have loaded); `Reg` therefore keeps the value itself.
+- A registered particle type without a client provider stops the client at start ("missing corresponding provider registration").
 - Private in vanilla, opened by Fabric API: `PoiTypes.register`, `BlockEntityRenderers.register`, `MenuScreens.register`.
 - `SimpleParticleType`: `FabricParticleTypes.simple()`. Creative tab: `FabricCreativeModeTab.builder()`.
 - Data registries of our own: `F.event.registry.DynamicRegistries.registerSynced(key, codec)`.
@@ -25,7 +30,8 @@ Compiled and tried sample code for all of it: `references/VerifiedApis.java.txt`
 | NeoForge | Fabric |
 |---|---|
 | `PlayerTickEvent.Post` (server) | `ServerTickEvents.END_LEVEL_TICK`, loop over `level.players()` |
-| `MobEffectEvent.Expired`, `.Remove` | `ServerMobEffectEvents.AFTER_REMOVE` / `ALLOW_EARLY_REMOVE` (milk etc.; replaces `EffectCure`) |
+| `MobEffectEvent.Expired`, `.Remove` | `ServerMobEffectEvents.AFTER_REMOVE`. **Do not veto with `ALLOW_EARLY_REMOVE`**: with `removeAllEffects` (milk) the kept effect loses its attribute modifiers and the client is told it is gone |
+| `EffectCure`, `EffectCures.MILK` | none: own mixin `ClearAllStatusEffectsMixin` adds the hangover effects again (game test `milkDoesNotCureHangover`) |
 | `LivingIncomingDamageEvent` | `ServerLivingEntityEvents.ALLOW_DAMAGE` (false = cancel) |
 | `CanPlayerSleepEvent` | `EntitySleepEvents.ALLOW_SLEEPING` (return a `Player.BedSleepingProblem`, null = allow) |
 | `PlayerEvent.PlayerRespawnEvent` | `ServerPlayerEvents.AFTER_RESPAWN` (old, new, alive = came back from the End) |
@@ -75,8 +81,14 @@ An event callback on both sides (`UseEntityCallback`) needs its own `level.isCli
 
 Forge Config API Port 26.4.4 (`maven.modrinth:forge-config-api-port:m3XFVcWH`, MPL-2.0) brings the original class
 `net.neoforged.neoforge.common.ModConfigSpec` and a config screen for Mod Menu; `HighCraftConfig` stays almost as it is and the
-file names stay the same. Register with `fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry`. Decided by the user:
-it is bundled with `include(implementation(..))`, so players install nothing extra. (Classes checked, not run yet.)
+file names stay the same. Decided by the user: bundled with `include(implementation(..))`, players install nothing extra. Tried on 26.4.1:
+
+- `ConfigRegistry.INSTANCE.register(modid, type, spec[, fileName])` (`fuzs.forgeconfigapiport.fabric.api.v6`), `ModConfig` is in
+  `fuzs.forgeconfigapiport.fabric.fml.config`. **v6 renamed the types**: `COMMON` -> `LOCAL`, `SERVER` -> `SYNCED`, and the default file names with
+  them (`-local.toml`). So pass `"highcraft-common.toml"` explicitly.
+- `CLIENT` is registered in `HighCraftClient`: otherwise a dedicated server writes `highcraft-client.toml`. So common code may read client
+  options only where it runs on the client.
+- Config screen (part 7): `ConfigScreenFactoryRegistry.INSTANCE.register(modid)` in `fabric.api.v6.client`.
 
 ## Access
 

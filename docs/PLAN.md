@@ -2,7 +2,7 @@
 
 Goal: the same mod as the NeoForge 1.21.1 version (1.4.0) on the newest Minecraft with Fabric. Same ids, content, values and behaviour.
 
-**Status: part 0 finished, part 1 is next.** In a new session: "Start part 1".
+**Status: parts 0 and 1 finished, part 2 is next.** In a new session: "Start part 2".
 
 ## Starting point (2026-12-27)
 
@@ -44,7 +44,7 @@ Gradle build with an empty mod, port tools, skills, tests.
   `place feature` are right; the client bakes all models and GeckoLib loads 11 models and 10 animations.
 - Server game tests (20 s) and client game tests with screenshots (30 s) run headless; a failing test fails the build.
 
-## Part 1 - Core and registration
+## Part 1 - Core and registration (finished, 2026-12-27)
 
 Skills: `port-1211-264`, `fabric-api-264`. Packages: root, `registry`, `config`, `effect`, `drug`, `recipe` (types only), `item`, simple blocks (`LabDecorBlock`,
 `ShapedDecorBlock`).
@@ -56,9 +56,18 @@ Skills: `port-1211-264`, `fabric-api-264`. Packages: root, `registry`, `config`,
 - **Done:** all block, item, effect, sound, particle, menu, recipe type and component ids equal the 1.21.1 version (write a small comparison), server starts without
   registry errors, tab and icons visible in a client scene, unit or game tests for the dose/tolerance maths.
 
+Result:
+- All 199 ids of the 1.21.1 version exist and no others (test `allIdsExist`); the 10 recipe serializers follow with their codecs in part 3.
+- Ported completely: `registry` (except `ModCapabilities`, part 3), `config`, `effect`, `drug` including `DrugHandler`, `item`, `GeoBlockItem`, the two decor blocks.
+- Placeholders (`grep -rn "placeholder until" fabric/src/main/java`): crops, mushroom, wild plants, bong, grow lamp, `CropQuality`, `LabSafety` for part 2;
+  machines, drying rack, scale, lab devices, block entities, menu, recipe classes for part 3; block item renderer and particle providers for part 5.
+- The trade sets the professions point to do not exist until part 4: villagers with our professions have no trades, nothing crashes.
+- Machines and lab devices are invisible as placed blocks until part 5 (icons are there).
+- 8 server tests, client scenes `tab`, `decor`, `gear` looked at; no model warnings in the client log. Not compared side by side with 1.21.1 pictures.
+
 ## Part 2 - Crops, consumption, addiction
 
-Packages: `block` (crops, mushrooms, wild plants, bong, grow lamp), `item`, `drug/DrugHandler`, `event`, `command`, `lab`, `world/OldChunkUpgrade` (not needed, drop it).
+Packages: `block` (crops, mushrooms, wild plants, bong, grow lamp, `CropQuality`), `event` (nothing calls `DrugHandler.tickPlayer` yet), `command`, `lab`, `world/OldChunkUpgrade` (not needed, drop it).
 - Growth, quality, harvest and regrowth, scoring knife, fertilizer, smoking and eating, addiction, withdrawal, overdose, detox tea, fumes and gas mask.
 - **Done:** game test per crop (grow, harvest by age, quality), consumption and overdose, `/highcraft` commands, sleep and respawn rules.
 
@@ -66,6 +75,7 @@ Packages: `block` (crops, mushrooms, wild plants, bong, grow lamp), `item`, `dru
 
 Packages: `block/entity`, `recipe`, `menu`, `geo` (server part), machine blocks, grow tent, drying rack, scale.
 - Storages: items through a vanilla `Container`, water in droplets, energy through Team Reborn Energy; sides as in `AutomationItemHandler`.
+- Serializers for all types including `quality_shapeless`, empty `UNPORTED_RECIPES` in `convert_data.py` and run it.
 - Recipe codecs read the converted form (`{"ingredient", "count"}`), synchronisation to the client, all machine recipes active.
 - **Done:** game test per machine type (fuel, energy, quality, ventilation, cooling), hopper per side, grow tent with water pipe on both halves, inventories survive
   save/load and drop on breaking.

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "F",
+    "I",
+    "D"
+  ],
+  "key": {
+    "F": "minecraft:flint",
+    "I": "minecraft:iron_ingot",
+    "D": "minecraft:red_dye"
+  },
+  "result": {
+    "id": "highcraft:lighter",
+    "count": 1
+  }
+}

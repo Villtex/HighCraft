@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:barrel",
+    "minecraft:blue_dye",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "highcraft:chemical_barrel",
+    "count": 1
+  }
+}

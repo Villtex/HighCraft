@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "ICI",
+    "GBG",
+    "III"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:copper_ingot",
+    "G": "minecraft:glass",
+    "B": "minecraft:brewing_stand"
+  },
+  "result": {
+    "id": "highcraft:extractor",
+    "count": 1
+  }
+}

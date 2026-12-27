@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "highcraft:dealer",
+    "highcraft:grower",
+    "highcraft:chemist"
+  ]
+}

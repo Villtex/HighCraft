@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "FBF",
+    "QQQ",
+    "ICI"
+  ],
+  "key": {
+    "F": "minecraft:glass_bottle",
+    "B": "minecraft:brewing_stand",
+    "Q": "minecraft:white_concrete",
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:crafting_table"
+  },
+  "result": {
+    "id": "highcraft:lab_station",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "ICI",
+    " W "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "#minecraft:coals",
+    "W": "minecraft:water_bucket"
+  },
+  "result": {
+    "id": "highcraft:solvent",
+    "count": 4
+  }
+}

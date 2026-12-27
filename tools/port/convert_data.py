@@ -27,6 +27,8 @@ NS = 'highcraft'
 RENAMED = {}
 
 SKIP = ('data/neoforge/', f'data/{NS}/loot_modifiers/', f'assets/{NS}/shaders/')
+# recipe types without a serializer in the mod yet: one unknown type stops the server. Empty from part 3 on (docs/PLAN.md)
+UNPORTED_RECIPES = ('crystallizing', 'drying', 'extracting', 'grinding', 'growing', 'lab', 'pill_pressing', 'pressing', 'quality_shapeless', 'reacting')
 MOVE = [
     (f'data/{NS}/neoforge/biome_modifier/', f'data/{NS}/fabric/biome_modifier/'),
     (f'data/{NS}/worldgen/configured_feature/', f'data/{NS}/worldgen/feature/'),
@@ -179,14 +181,15 @@ def item_model(name, j):
     return {'model': model}, block_model(j)
 
 
-def item_atlas(j, extra):
-    """an item model may use only one atlas: block textures of 3D item models are copied to textures/item/3d"""
+def one_atlas(j, extra, wrong, right):
+    """a model may use only one atlas: block textures of 3D item models are copied to textures/item/3d, item textures of
+    block models to textures/block/from_item"""
     for k, v in j.get('textures', {}).items():
         sprite = v['sprite'] if isinstance(v, dict) else v
-        if sprite.startswith(f'{NS}:block/'):
+        if sprite.startswith(f'{NS}:{wrong}/'):
             name = sprite.split('/')[-1]
-            extra[f'assets/{NS}/textures/item/3d/{name}.png'] = (SRC / f'assets/{NS}/textures/block/{name}.png').read_bytes()
-            j['textures'][k] = {**v, 'sprite': f'{NS}:item/3d/{name}'} if isinstance(v, dict) else f'{NS}:item/3d/{name}'
+            extra[f'assets/{NS}/textures/{right}/{name}.png'] = (SRC / f'assets/{NS}/textures/{wrong}/{name}.png').read_bytes()
+            j['textures'][k] = {**v, 'sprite': f'{NS}:{right}/{name}'} if isinstance(v, dict) else f'{NS}:{right}/{name}'
     return j
 
 
@@ -223,6 +226,8 @@ def convert():
         elif '/biome_modifier/' in rel:
             j['type'] = j['type'].replace('neoforge:', 'fabric:')
         elif parts[2] == 'recipe':
+            if j['type'] in [f'{NS}:{t}' for t in UNPORTED_RECIPES]:
+                continue
             j = recipe(j)
         elif parts[2] == 'loot_table':
             j = loot_node(j)
@@ -234,7 +239,9 @@ def convert():
         elif parts[2] == 'models':
             j = block_model(j)
             if parts[3:5] == ['item', '3d']:
-                j = item_atlas(j, out)
+                j = one_atlas(j, out, 'block', 'item/3d')
+            elif parts[3] == 'block':
+                j = one_atlas(j, out, 'item', 'block/from_item')
         out[rel] = j
     for rel, j in out.items():
         if '/worldgen/placed_feature/' in rel and j['feature'] in patches:

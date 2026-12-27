@@ -67,6 +67,17 @@ registries, capabilities): skill `fabric-api-264`. JSON: `data-264`. Rendering: 
 | `StringArgumentType.word()`, `FloatArgumentType.floatArg(..)` | `StringArgument.word()`, `FloatArgument.floatArg(..)` from `net.minecraft.commands.arguments` - see "crash" below | |
 | `SharedSuggestionProvider.suggest` | `.suggests(SuggestionProviders.serverOnly((server, ctx, b) -> SuggestionContext.suggest(list, b)))` | |
 | `getMinBuildHeight/getMaxBuildHeight` | `getMinY()`, `getMaxY() + 1` | |
+| `DeferredRegister`, `DeferredHolder`, `DeferredItem/Block` | own `Registrar`, `Reg` (skill `fabric-api-264`) | |
+| `RecipeType.simple(id)` | anonymous `new RecipeType<>() { toString }` | |
+| `stack.getFoodProperties(entity) != null` | `stack.has(DataComponents.FOOD)` | |
+| `FoodProperties.Builder.fast()` | `props.food(food, Consumables.defaultFood().consumeSeconds(0.8f).build())` | |
+| `getFoodData().setExhaustion/getExhaustionLevel` | gone; field opened in `highcraft.classtweaker` | |
+| `getInventory().items`, `player.getData(ModAttachments.X)` | `getNonEquipmentItems()`, `getAttachedOrCreate(..)` | script |
+| `getCooldowns().addCooldown(item, n)` | takes the `ItemStack` | |
+| `stack.hurtAndBreak(1, p, LivingEntity.getSlotForHand(hand))` | `hurtAndBreak(1, p, hand)`; the variant with a `ServerLevel` wants a `ServerPlayer` | |
+| `BoneMealItem.applyBonemeal(stack, level, pos, player)` | `growCrop(stack, level, pos)` | |
+| `new DamageSource(registryOrThrow(DAMAGE_TYPE).getHolderOrThrow(key))` | `level.damageSources().source(key)` | |
+| `flag.hasShiftDown()` (NeoForge) | nothing on `TooltipFlag`; client: `Minecraft.hasShiftDown()`, common code: `DrugItem.shiftDown` | |
 | `level.isDay()` | `level.isBrightOutside()` | |
 | fluids: tags for behaviour | `Fluid.Properties`; no separate flowing/still classes | |
 
@@ -78,6 +89,7 @@ registries, capabilities): skill `fabric-api-264`. JSON: `data-264`. Rendering: 
 - NeoForge extension methods without `@Override` (e.g. `getLightEmission(state, level, pos)`, `getRenderBoundingBox`, `onLoad`)
   compile on Fabric and are never called.
 - `ItemStack.useOn` returns a new `Success`: ask `consumesAction()`, never `== SUCCESS`.
+- Static lists that name registry entries can hold `null`, see "Registration" in `fabric-api-264`.
 - A static field with an `ItemStack` in a class that is loaded early: "Components not bound yet". Use a supplier.
 - `Player.drop`, `placeItemBackInInventory` take `Prediction.SERVER_ONLY` on the server side.
 - GUI text colours without alpha (`0x404040`) are not drawn: `0xFF404040`.

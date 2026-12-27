@@ -34,6 +34,8 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     implementation "maven.modrinth:geckolib:${geckolib_modrinth}"
     include(implementation("teamreborn:energy:${energy_version}")) { transitive = false }
+    // The config system of NeoForge (MPL-2.0), bundled so that players install nothing extra
+    include(implementation("maven.modrinth:forge-config-api-port:${forgeconfigapiport_modrinth}"))
     compileOnly "maven.modrinth:jei:${jei_modrinth}"
 }
 

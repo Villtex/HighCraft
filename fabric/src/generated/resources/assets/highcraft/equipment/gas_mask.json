@@ -1,0 +1,9 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "highcraft:gas_mask"
+      }
+    ]
+  }
+}

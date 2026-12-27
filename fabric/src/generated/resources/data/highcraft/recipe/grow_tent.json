@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "WWW",
+    "WLW",
+    "WDW"
+  ],
+  "key": {
+    "W": "minecraft:black_wool",
+    "L": "highcraft:grow_lamp",
+    "D": "minecraft:dirt"
+  },
+  "result": {
+    "id": "highcraft:grow_tent",
+    "count": 1
+  }
+}

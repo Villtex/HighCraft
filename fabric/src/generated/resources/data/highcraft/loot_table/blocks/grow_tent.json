@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "highcraft:grow_tent"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:survives_explosion"
+          },
+          {
+            "type": "minecraft:match_block",
+            "blocks": "highcraft:grow_tent",
+            "state": {
+              "half": "lower"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "random_sequence": "highcraft:blocks/grow_tent"
+}

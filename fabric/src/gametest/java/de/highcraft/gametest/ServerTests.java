@@ -1,16 +1,187 @@
 package de.highcraft.gametest;
 
+import de.highcraft.drug.DrugDoses;
+import de.highcraft.drug.DrugHandler;
+import de.highcraft.drug.DrugType;
+import de.highcraft.drug.PlayerDrugData;
+import de.highcraft.drug.Quality;
+import de.highcraft.registry.ModAttachments;
+import de.highcraft.registry.ModEffects;
+import de.highcraft.registry.ModItems;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Set;
+import java.util.TreeSet;
 
 /** Behaviour without a player at the screen: one method per feature. Names become highcraft_gametest:server_tests_<method>. */
 public class ServerTests {
     @GameTest
     public void modsAreLoaded(GameTestHelper helper) {
-        for (String mod : new String[] {"highcraft", "geckolib", "fabric-api"}) {
+        for (String mod : new String[] {"highcraft", "geckolib", "fabric-api", "forgeconfigapiport"}) {
             helper.assertTrue(FabricLoader.getInstance().isModLoaded(mod), mod + " is not loaded");
         }
+        helper.succeed();
+    }
+
+    /** Same ids as in 1.21.1, none missing and none new (list: tools/port/ids_1211.py). */
+    @GameTest
+    public void allIdsExist(GameTestHelper helper) throws IOException {
+        Set<String> expected;
+        try (var in = ServerTests.class.getResourceAsStream("/ids_1211.txt")) {
+            expected = new TreeSet<>(new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().toList());
+        }
+        expected.removeIf(line -> line.startsWith("recipe_serializer ")); // they follow in part 3
+        Set<String> found = new TreeSet<>();
+        for (Registry<?> registry : BuiltInRegistries.REGISTRY) {
+            for (Identifier id : registry.keySet()) {
+                if (id.getNamespace().equals("highcraft")) found.add(registry.key().identifier().getPath() + " " + id);
+            }
+        }
+        Set<String> missing = new TreeSet<>(expected), extra = new TreeSet<>(found);
+        missing.removeAll(found);
+        extra.removeAll(expected);
+        helper.assertTrue(missing.isEmpty() && extra.isEmpty(), "missing: " + missing + ", not in 1.21.1: " + extra);
+        helper.succeed();
+    }
+
+    /** Expected values worked out by hand from DrugHandler, DrugType and DrugDoses of the 1.21.1 version. */
+    @GameTest
+    public void doseMaths(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        PlayerDrugData data = player.getAttachedOrCreate(ModAttachments.DRUG_DATA);
+        DrugHandler.consume(player, DrugDoses.JOINT.get(), 1f);
+        near(helper, data.intoxication(), 18f, "intoxication after one joint");
+        near(helper, data.addiction(DrugType.CANNABIS), 4 * 0.45f, "addiction after one joint");
+        near(helper, data.tolerance(DrugType.CANNABIS), 0.06f, "tolerance after one joint");
+        helper.assertValueEqual(data.doses(DrugType.CANNABIS), 1, "doses");
+        effect(helper, player, 3000, 0);
+
+        // second dose: weaker through tolerance, addiction grows faster, effect is topped up; quality 5 = x1.6
+        float quality = Quality.multiplier(5);
+        near(helper, quality, 1.6f, "multiplier of quality 5");
+        DrugHandler.consume(player, DrugDoses.JOINT.get(), quality);
+        near(helper, data.intoxication(), 18f + 18f * 1.6f * (1 - 0.06f * 0.3f), "intoxication after two joints");
+        near(helper, data.addiction(DrugType.CANNABIS), 1.8f + 1.8f * 1.018f, "addiction after two joints");
+        near(helper, data.tolerance(DrugType.CANNABIS), 0.12f, "tolerance after two joints");
+        int duration = Math.round(3000 * 1.6f * (1 - 0.06f * 0.6f));
+        effect(helper, player, Math.min(9000, 3000 + duration / 2), 1);
+
+        data.setTolerance(DrugType.CANNABIS, 2f);
+        data.setAddiction(DrugType.CANNABIS, 200f);
+        data.setIntoxication(-1f);
+        near(helper, data.tolerance(DrugType.CANNABIS), 0.85f, "highest tolerance");
+        near(helper, data.addiction(DrugType.CANNABIS), 100f, "highest addiction");
+        near(helper, data.intoxication(), 0f, "lowest intoxication");
+        helper.succeed();
+    }
+
+    private static void effect(GameTestHelper helper, Player player, int duration, int amplifier) {
+        MobEffectInstance stoned = player.getEffect(ModEffects.STONED.getDelegate());
+        helper.assertTrue(stoned != null, "not stoned");
+        helper.assertValueEqual(stoned.getDuration(), duration, "duration of stoned");
+        helper.assertValueEqual(stoned.getAmplifier(), amplifier, "amplifier of stoned");
+    }
+
+    private static void near(GameTestHelper helper, float value, float expected, String name) {
+        helper.assertTrue(Math.abs(value - expected) < 0.001f, name + " is " + value + " instead of " + expected);
+    }
+
+    @GameTest
+    public void drugDataIsSaved(GameTestHelper helper) {
+        PlayerDrugData data = new PlayerDrugData();
+        data.setAddiction(DrugType.METH, 42f);
+        data.setTolerance(DrugType.LSD, 0.5f);
+        data.setLastUse(DrugType.NICOTINE, 123456789012L);
+        data.addDose(DrugType.MDMA);
+        data.setIntoxication(77f);
+        data.setPendingCrash(2);
+        data.setPendingComedown(3);
+        var tag = PlayerDrugData.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
+        PlayerDrugData copy = PlayerDrugData.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow();
+        near(helper, copy.addiction(DrugType.METH), 42f, "addiction");
+        near(helper, copy.tolerance(DrugType.LSD), 0.5f, "tolerance");
+        helper.assertValueEqual(copy.lastUse(DrugType.NICOTINE), 123456789012L, "last use");
+        helper.assertValueEqual(copy.doses(DrugType.MDMA), 1, "doses");
+        near(helper, copy.intoxication(), 77f, "intoxication");
+        helper.assertValueEqual(copy.pendingCrash(), 2, "pending crash");
+        helper.assertValueEqual(copy.pendingComedown(), 3, "pending comedown");
+        helper.succeed();
+    }
+
+    /** Milk ends everything but the hangover, whose attribute modifiers stay as well; detox tea ends that too. */
+    @GameTest
+    public void milkDoesNotCureHangover(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        double normal = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        player.addEffect(new MobEffectInstance(ModEffects.CRASH.getDelegate(), 1000));
+        player.addEffect(new MobEffectInstance(MobEffects.POISON, 1000));
+        double slow = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        helper.assertTrue(slow < normal, "the crash does not slow down");
+
+        drink(player, new ItemStack(Items.MILK_BUCKET));
+        helper.assertTrue(!player.hasEffect(MobEffects.POISON), "milk did not cure poison");
+        helper.assertTrue(player.hasEffect(ModEffects.CRASH.getDelegate()), "milk cured the crash");
+        helper.assertValueEqual(player.getAttributeValue(Attributes.MOVEMENT_SPEED), slow, "speed after milk");
+
+        drink(player, new ItemStack(ModItems.DETOX_TEA.get()));
+        helper.assertTrue(!player.hasEffect(ModEffects.CRASH.getDelegate()), "detox tea did not end the crash");
+        helper.assertValueEqual(player.getAttributeValue(Attributes.MOVEMENT_SPEED), normal, "speed after detox tea");
+        helper.assertTrue(player.getMainHandItem().is(Items.GLASS_BOTTLE), "no empty bottle left");
+        helper.succeed();
+    }
+
+    private static void drink(Player player, ItemStack stack) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        player.startUsingItem(InteractionHand.MAIN_HAND);
+        ItemStack rest = stack.finishUsingItem(player.level(), player);
+        player.stopUsingItem();
+        player.setItemInHand(InteractionHand.MAIN_HAND, rest);
+    }
+
+    @GameTest
+    public void pipesUseTheirFill(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        PlayerDrugData data = player.getAttachedOrCreate(ModAttachments.DRUG_DATA);
+        player.getInventory().setItem(5, Quality.set(new ItemStack(ModItems.CRYSTAL_METH.get(), 2), 3));
+        player.getInventory().setItem(6, new ItemStack(ModItems.OPIUM.get(), 2));
+        drink(player, new ItemStack(ModItems.GLASS_PIPE.get()));
+        near(helper, data.intoxication(), 44f * 1.3f, "intoxication from the glass pipe");
+        drink(player, new ItemStack(ModItems.SMOKING_PIPE.get()));
+        helper.assertValueEqual(data.doses(DrugType.OPIATES), 1, "doses of opium");
+        helper.assertValueEqual(player.getInventory().getItem(5).getCount(), 1, "meth left");
+        helper.assertValueEqual(player.getInventory().getItem(6).getCount(), 1, "opium left");
+        helper.assertValueEqual(player.getMainHandItem().getDamageValue(), 1, "damage of the pipe");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void itemValues(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack suit = new ItemStack(ModItems.HAZMAT_SUIT.get());
+        helper.assertValueEqual(suit.getMaxDamage(), 192, "durability of the hazmat suit");
+        helper.assertValueEqual(new ItemStack(ModItems.GAS_MASK.get()).getMaxDamage(), 132, "durability of the gas mask");
+        helper.assertValueEqual(suit.get(DataComponents.EQUIPPABLE).slot(), EquipmentSlot.CHEST, "slot of the hazmat suit");
+        helper.assertValueEqual(new ItemStack(ModItems.DRIED_MAGIC_MUSHROOM.get()).getUseDuration(player), 16, "ticks to eat a dried mushroom");
+        helper.assertValueEqual(new ItemStack(ModItems.SPACE_COOKIE.get()).getUseDuration(player), 32, "ticks to eat a cookie");
+        helper.assertValueEqual(new ItemStack(ModItems.JOINT.get()).getUseDuration(player), 48, "ticks to smoke a joint");
         helper.succeed();
     }
 }

@@ -27,6 +27,11 @@ grow tent halves. The behaviour checks of the old `DevTest` mode `fixes` are the
 
 - Take expected values from the 1.21.1 code, never from what the port happens to do. A failing test usually shows a real
   mistake in the port: check the mod first, never weaken the test.
+- `allIdsExist` compares all registries with `src/gametest/resources/ids_1211.txt` (`python3 tools/port/ids_1211.py` writes it from the
+  1.21.1 sources). It still skips `recipe_serializer`: remove that line in part 3.
+- `helper.makeMockPlayer(GameType.SURVIVAL)` is enough for items, effects, attributes and attachments. `makeMockServerPlayer` is a real
+  `ServerPlayer` but has no connection: adding an effect ends in "this.connection is null".
+- Finish using an item: `setItemInHand`, `startUsingItem`, `stack.finishUsingItem(level, player)`, `stopUsingItem` (`drink` in `ServerTests`).
 - Coordinates are relative to the structure. A mock player starts at 0/0/0 outside of it: `setPos(helper.absoluteVec(..))` first.
 - No `ItemStack` in static fields of test classes.
 
@@ -34,6 +39,8 @@ grow tent halves. The behaviour checks of the old `DevTest` mode `fixes` are the
 
 `scene(context, game, "name", commands...)` runs commands in a flat creative world, waits for the client and takes a picture. One scene per
 machine (off/on), crop stages, screens, each drug effect, items in hand. Ground level of the test world: y -60.
+`creativeTab` opens the inventory on our tab (`setSelectedTab` of Fabric API) and scrolls through it; `-Pscene=tab`. Afterwards grep the log
+for `Rejecting|Missing|Unable`: broken models are only warnings there.
 Compare with pictures of the 1.21.1 version (skill `neoforge-1211`).
 
 ## By hand on the dev server (RCON)

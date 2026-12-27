@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:yellow_dye",
+    "minecraft:black_dye",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "highcraft:hazard_sign",
+    "count": 3
+  }
+}

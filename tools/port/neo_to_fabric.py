@@ -87,6 +87,8 @@ RULES = [
     (r'\bnet\.minecraft\.world\.level\.block\.FarmBlock\b', 'net.minecraft.world.level.block.FarmlandBlock'),
     (r'\bFarmBlock\b', 'FarmlandBlock'),
     (r'\bRenderShape\.ENTITYBLOCK_ANIMATED\b', 'RenderShape.INVISIBLE'),
+    (r'getInventory\(\)\.items\b', 'getInventory().getNonEquipmentItems()'),
+    (r'\.getData\(ModAttachments\.', '.getAttachedOrCreate(ModAttachments.'),
     # --- signatures (bodies that use a removed parameter are left for the compiler) ---
     (r'super\.updateShape\((\w+), (\w+), (\w+), (\w+), (\w+), (\w+)\)', r'super.updateShape(\1, \4, tickAccess, \5, \2, \6, \3, random)'),
     (r'(?:public|protected) BlockState updateShape\(BlockState (\w+),\s+Direction (\w+),\s+BlockState (\w+),\s+LevelAccessor (\w+),\s+BlockPos (\w+),\s+BlockPos (\w+)\)',
@@ -187,6 +189,15 @@ def add_imports(text):
     return text[:m.end()] + '\n' + ''.join(missing) + text[m.end():] if m and missing else text
 
 
+def drop_unused(text):
+    """imports the rules made superfluous"""
+    for name, full in (('List', 'java.util.List'), ('MapCodec', 'com.mojang.serialization.MapCodec')):
+        line = f'import {full};\n'
+        if line in text and not re.search(r'\b' + name + r'\b', text.replace(line, '')):
+            text = text.replace(line, '')
+    return text
+
+
 def dedupe_imports(text):
     seen, out = set(), []
     for line in text.split('\n'):
@@ -202,7 +213,7 @@ def convert(text):
     text = interaction_calls(text)
     for pattern, repl in RULES:
         text = re.sub(pattern, repl, text)
-    return dedupe_imports(add_imports(drop_block_codec(hover_text(text))))
+    return dedupe_imports(add_imports(drop_unused(drop_block_codec(hover_text(text)))))
 
 
 def main(argv):

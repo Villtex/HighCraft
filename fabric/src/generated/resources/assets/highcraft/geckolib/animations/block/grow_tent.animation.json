@@ -1,0 +1,25 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "run": {
+      "loop": true,
+      "animation_length": 0.6,
+      "bones": {
+        "fan": {
+          "rotation": {
+            "0.0000": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "0.6000": [
+              0.0,
+              0.0,
+              360.0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

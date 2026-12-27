@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "YB",
+    "BY"
+  ],
+  "key": {
+    "Y": "minecraft:yellow_concrete",
+    "B": "minecraft:black_concrete"
+  },
+  "result": {
+    "id": "highcraft:hazard_stripes",
+    "count": 4
+  }
+}

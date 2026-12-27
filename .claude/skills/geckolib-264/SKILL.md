@@ -6,7 +6,7 @@ description: "GeckoLib 4 -> 5.6 for HighCraft's machines: asset paths, GeoModel/
 # GeckoLib 5.6 (Fabric 26.4.1)
 
 Package `com.geckolib` (was `software.bernie.geckolib`), version id `bIvIVKMZ`. With the converted files the client reports "Loaded 11 models and
-10 animations", so the generated models are valid. Renderer code was only checked with javap so far.
+10 animations", so the generated models are valid. Block items were tried in the client (part 1), block entity renderers only checked with javap.
 
 ## Files
 
@@ -31,6 +31,8 @@ In code the names are bare: `HighCraft.id("block/grinder")`, without folder and 
   `GeoRenderState` (GeckoLib adds it by mixin). Own state class
   `class MachineState extends BlockEntityRenderState implements GeoRenderState {}` and `createRenderState()`, or raw casts with
   `@SuppressWarnings({"unchecked", "rawtypes"})`.
+- Tried in `GeoBlockItemRenderer`: hiding bones in `adjustModelBonesForRender` (walk `info.model().topLevelBones()` and `children()`), and
+  `adjustRenderPose`: `super`, then `info.poseStack().translate(0, -0.51f, 0)`, without it the icons sit half a block too high.
 - Bones, cubes: `cache.model.GeoBone` (`name()`, `children()`), `cache.model.BakedGeoModel`. Hidden bones are per frame snapshots, nothing
   has to be reset.
 - Full brightness for glow: light `LightCoordsUtil.FULL_BRIGHT`, render type `RenderTypes.eyes(texture)` as before.

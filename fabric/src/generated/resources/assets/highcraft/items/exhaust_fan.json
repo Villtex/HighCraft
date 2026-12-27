@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "highcraft:item/exhaust_fan",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}
