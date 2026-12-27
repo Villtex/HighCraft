@@ -4,9 +4,9 @@ Only what really has to be done. Delete finished entries. Remarks and limits: `d
 
 ## Questions for the user
 
-- The Fabric version now has more than 1.4.0 of NeoForge (plants, fanny pack, phone, eye drops). Release it as 1.4.0 as planned or as 1.5.0?
+None open.
 
 ## Tasks
 
-- Publish the Fabric jar (Modrinth, CurseForge): needs the accounts of the user.
+- Publish the Fabric jar 1.5.0 (Modrinth, CurseForge): needs the accounts of the user.
 - Listen to the sounds once in a real client: the cloud has no sound device. The files themselves are fine (mono, no clipping, similar loudness).
