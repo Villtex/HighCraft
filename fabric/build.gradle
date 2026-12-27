@@ -1,0 +1,111 @@
+plugins {
+    id 'java-library'
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = mod_version
+group = mod_group_id
+base.archivesName = "${mod_id}-fabric-${minecraft_version}"
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+    // show all errors of the port at once (javac stops at 100 by default)
+    options.compilerArgs += ['-Xmaxerrs', '100000']
+}
+
+repositories {
+    // GeckoLib, JEI. Exclusive: otherwise Gradle asks Maven Central first, which answers 429 in cloud containers
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.fabricmc.net/' } }
+        filter { includeGroup 'teamreborn' }
+    }
+}
+
+dependencies {
+    // Mojang names, no remapping: plain "implementation", never "modImplementation"; no "mappings" line
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    implementation "maven.modrinth:geckolib:${geckolib_modrinth}"
+    include(implementation("teamreborn:energy:${energy_version}")) { transitive = false }
+    compileOnly "maven.modrinth:jei:${jei_modrinth}"
+}
+
+// Assets and data, converted from the 1.21.1 ones by tools/port/convert_data.py - never edit them by hand
+sourceSets.main.resources.srcDir('src/generated/resources')
+
+// Work in progress of the port (docs/PLAN.md): sources in wip/java do not build yet and are only compiled with -Pwip.
+// The normal build ignores them and stays green. A file in wip/java replaces the one of the same path in src/main/java.
+if (hasProperty('wip') && file('wip/java').isDirectory()) {
+    def wipDir = file('wip/java')
+    def mainDir = file('src/main/java').canonicalPath + File.separator
+    sourceSets.main.java.srcDir(wipDir)
+    sourceSets.main.java.exclude { e ->
+        !e.directory && e.file.canonicalPath.startsWith(mainDir) && new File(wipDir, e.relativePath.pathString).exists()
+    }
+    // Thousands of javac errors fill the Gradle daemon heap when they come back as structured diagnostics.
+    // The javac command-line tool reports them as plain text instead.
+    def javac = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+    tasks.named('compileJava', JavaCompile) {
+        options.fork = true
+        options.forkOptions.executable = javac.get().executablePath.asFile.absolutePath
+    }
+}
+
+loom {
+    if (file("src/main/resources/${mod_id}.classtweaker").exists()) {
+        accessWidenerPath = file("src/main/resources/${mod_id}.classtweaker")
+    }
+    runs {
+        client {
+            runDir 'run/client'
+        }
+        server {
+            runDir 'run/server'
+        }
+    }
+}
+
+// Tests live in src/gametest, a mod of its own that is never shipped (skill server-tests).
+//   ./gradlew runGameTest         server tests without a window, also part of "build"
+//   ./gradlew runClientGameTest   starts the game, builds scenes and takes screenshots
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "${mod_id}_gametest"
+    }
+}
+loom.runs {
+    named('gameTest') {
+        vmArg "-Dfabric-api.gametest.report-file=${file('build/run/gameTest/report.xml')}"
+        // -Ptests=highcraft_gametest:<name> selects tests (wildcards allowed)
+        if (project.hasProperty('tests')) vmArg "-Dfabric-api.gametest.filter=${project.property('tests')}"
+    }
+    named('clientGameTest') {
+        // -Pscene=<name> runs only one scene of ClientTests
+        if (project.hasProperty('scene')) vmArg "-Dhighcraft.scene=${project.property('scene')}"
+    }
+}
+
+def metadata = [
+        mod_id               : mod_id,
+        mod_name             : mod_name,
+        mod_version          : mod_version,
+        mod_authors          : mod_authors,
+        mod_license          : mod_license,
+        mod_description      : mod_description,
+        minecraft_version    : minecraft_version,
+        fabric_loader_version: fabric_loader_version,
+        fabric_api_version   : fabric_api_version,
+        geckolib_version     : geckolib_version,
+]
+tasks.named('processResources', ProcessResources) {
+    inputs.properties(metadata)
+    filesMatching('fabric.mod.json') { expand(metadata) }
+}

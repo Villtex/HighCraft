@@ -1,0 +1,14 @@
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        gradlePluginPortal()
+    }
+}
+
+plugins {
+    // Downloads JDK 25 when none is installed (Minecraft 26.x needs it, and so does Loom itself:
+    // gradle/gradle-daemon-jvm.properties makes the Gradle daemon run on it too).
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'highcraft-fabric'

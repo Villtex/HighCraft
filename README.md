@@ -14,6 +14,22 @@ Supports JEI and is compatible with Sodium and Iris.
 | Optional | JEI 19.x, Sodium (tested: 0.6.13 and 0.8.x), Iris (tested: 1.8.12 + Complementary Reimagined r5.9.3) |
 | Add-on | **HighCraft: Create** (separate jar) - requires Create 6.0.x (tested: 6.0.10) |
 
+## Fabric version (Minecraft 26.4.1)
+
+A port to Fabric and the newest Minecraft is in progress in `fabric/`, an own Gradle build (Java 25 is downloaded by Gradle).
+**Not playable yet:** the mod there is still empty. Status: part 0 of 7 (setup) is finished, see [`docs/PLAN.md`](docs/PLAN.md).
+
+```bash
+cd fabric
+./gradlew build                  # jar in fabric/build/libs, runs the server tests
+./gradlew runClient              # development client
+./gradlew runClientGameTest      # automatic scenes with screenshots
+```
+
+Required on Fabric: Fabric API and GeckoLib 5.6+. The Create add-on is not ported, because Create has no version for 26.x.
+
+Everything below describes the NeoForge 1.21.1 version in the root folder.
+
 ## Building
 
 ```bash

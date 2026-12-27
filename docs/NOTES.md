@@ -1,0 +1,29 @@
+# Notes: limits, decisions, measurements
+
+Tasks belong into `docs/TODO.md`.
+
+## Differences to 1.21.1 that the new version forces
+
+- **Trades are data** (26.x has no event for them). Offers can be changed by data packs.
+- **Create add-on**: no Create for 26.x, not ported.
+- **Worlds from the NeoForge version** are not a goal: loader data (player attachments, mod registry data) does not carry over. Ids and
+  names of saved values stay the same anyway, where it costs nothing.
+- Machine recipes in data packs use `{"ingredient": "ns:id", "count": n}` instead of NeoForge's `{"item": .., "count": n}`.
+
+## Measurements
+
+| What | Value (2026-12-27, cloud container, 4 cores) |
+|---|---|
+| Errors after the mechanical script | 935 in 84 files |
+| `compileJava -Pwip` | 5 s |
+| `runGameTest` / `runClientGameTest` | 20 s / 30 s |
+| Dev server until `Done` | 15 s |
+| `genSources` | 90 s |
+
+## Observations
+
+- 26.4 changed or removed members in 1063 classes since 26.3, among them block sounds (data registry), GUI method signatures, client registries,
+  command argument types. The skills of the 26.3 repositories were checked against that.
+- `Requested post effect does not exist: minecraft:end_of_frame` in the client log is vanilla (a hook for resource packs), harmless.
+- The Loom task `runClientGameTest` brings its own virtual display when `CI` is set; `runClient` must be started without `CI`.
+- There are no permission rules in `.claude/settings.json`: granting them is the decision of the user.

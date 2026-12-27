@@ -8,5 +8,7 @@ out/
 run-server-create/
 screenshots/
 highcraft-source.zip
-tools/__pycache__/
+__pycache__/
 *.pyc
+build.log
+.claude/worktrees/

@@ -1,0 +1,18 @@
+// Opt-in, for cloud containers only: Maven Central often answers 429 there (shared address). This init script makes
+// Gradle use Google's public mirror of Maven Central instead. Install it in the container, never on a player's machine:
+//   mkdir -p ~/.gradle/init.d && cp tools/central-mirror.gradle ~/.gradle/init.d/
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def swap = { repositories ->
+    repositories.withType(MavenArtifactRepository).configureEach { r ->
+        if (r.url.toString().startsWith('https://repo.maven.apache.org/maven2')) r.url = uri(mirror)
+    }
+}
+def uri(String s) { new URI(s) }
+settingsEvaluated { s ->
+    swap(s.pluginManagement.repositories)
+    swap(s.buildscript.repositories)
+}
+allprojects {
+    swap(buildscript.repositories)
+    swap(repositories)
+}
