@@ -60,10 +60,11 @@ final class GunScenes {
         context.getInput().pressKey(InputConstants.KEY_F);
         context.waitTicks(1);
         context.getInput().releaseKey(InputConstants.KEY_LCONTROL);
-        context.waitTicks(20);
-        context.takeScreenshot("hc_glock_inspect_1");
-        context.waitTicks(38);
-        context.takeScreenshot("hc_glock_inspect_2");
+        for (int i = 1; i <= 6; i++) {
+            float from = i * 550;
+            context.waitFor(mc -> GunClient.inspectAge() >= from);
+            context.takeScreenshot("hc_glock_inspect_" + i);
+        }
         rounds(context, 17, "inspecting");
         context.runOnClient(mc -> {
             if (GunClient.inspectAge() > 4000) throw new AssertionError("does not inspect");
