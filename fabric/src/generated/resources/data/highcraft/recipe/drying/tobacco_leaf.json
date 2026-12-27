@@ -1,0 +1,14 @@
+{
+  "type": "highcraft:drying",
+  "ingredients": [
+    {
+      "ingredient": "highcraft:tobacco_leaf",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "highcraft:dried_tobacco",
+    "count": 1
+  },
+  "processing_time": 1200
+}

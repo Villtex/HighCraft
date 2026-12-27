@@ -1,0 +1,22 @@
+{
+  "type": "highcraft:lab",
+  "ingredients": [
+    {
+      "ingredient": "highcraft:opium",
+      "count": 1
+    },
+    {
+      "ingredient": "highcraft:reagent",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:glass_bottle",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "highcraft:morphine",
+    "count": 1
+  },
+  "processing_time": 360
+}

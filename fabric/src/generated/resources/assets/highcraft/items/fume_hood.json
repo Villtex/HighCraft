@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "highcraft:item/fume_hood",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

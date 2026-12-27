@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "highcraft:item/chemical_reactor",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

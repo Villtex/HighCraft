@@ -67,17 +67,48 @@ registries, capabilities): skill `fabric-api-264`. JSON: `data-264`. Rendering: 
 | `StringArgumentType.word()`, `FloatArgumentType.floatArg(..)` | `StringArgument.word()`, `FloatArgument.floatArg(..)` from `net.minecraft.commands.arguments` - see "crash" below | |
 | `SharedSuggestionProvider.suggest` | `.suggests(SuggestionProviders.serverOnly((server, ctx, b) -> SuggestionContext.suggest(list, b)))` | |
 | `getMinBuildHeight/getMaxBuildHeight` | `getMinY()`, `getMaxY() + 1` | |
-| `level.isDay()` | `level.isBrightOutside()` | |
+| `isValidBonemealTarget`, `isBonemealSuccess`, `performBonemeal` | one more argument: `BonemealSource source` (`world.level.block`) | |
+| `public getCloneItemStack(level, pos, state)` | `protected`, plus `boolean includeData` | |
+| `CommonHooks.canCropGrow/fireCropGrowPost`, `level.isAreaLoaded(pos, 1)` | plain `if`; `level.hasChunksAt(pos.offset(-1, 0, -1), pos.offset(1, 0, 1))` | |
+| `getGrowthSpeed(state, level, pos)` | `getGrowthSpeed(this, level, pos)` | |
+| `Block.getDrops(state, level, pos, be)` | plus breaker and tool: `.., null, null, ItemStack.EMPTY` | |
+| `state.getOffset(level, pos)`, `biome.coldEnoughToSnow(pos)` | `getOffset(pos)`, `coldEnoughToSnow(pos, level.getSeaLevel())` | |
+| `Blocks.WHITE_BED`, `Blocks.WHITE_CONCRETE_POWDER` | colour collections: `Blocks.BED.white()`, `Blocks.CONCRETE_POWDER.white()` | |
+| `SoundEvents.FUNGUS_BREAK` (sounds of a block sound set) | `SoundEvents.FUNGUS.breakSound().orElseThrow().value()` | |
+| `BlockTags.MUSHROOM_GROW_BLOCK` | `OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT` (same blocks) | script |
+| `stack.getBurnTime(RecipeType.SMELTING)` | component `DataComponents.COOKING_FUEL`; the time needs a `LootContext`: `ProcessingMachineBlockEntity.burnTime` | |
+| `stack.getCraftingRemainingItem()` | `stack.getCraftingRemainder()` (Fabric), an `ItemStackTemplate` or `null` | |
+| `SizedIngredient` (NeoForge) | own record `recipe/SizedIngredient` | |
+| `ItemHandlerHelper.calcRedstoneFromInventory` | `AbstractContainerMenu.getRedstoneSignalFromContainer(container)`, same result | |
+| `level.updateNeighbourForOutputSignal` in `onRemove` | `Containers.updateNeighboursAfterDestroy(state, level, pos)` in `affectNeighborsAfterRemoval` | |
+| subclass of a vanilla recipe (`ShapelessRecipe`) | `getSerializer` is typed with the base class: `RecipeSerializer<ShapelessRecipe>` made with `xmap`; its fields are opened in the class tweaker | |
+| `RecipeType<..>` recipes that are not for the recipe book | `isSpecial() true`, `PlacementInfo.NOT_PLACEABLE`, any `RecipeBookCategories.X` | |
+| `DeferredRegister`, `DeferredHolder`, `DeferredItem/Block` | own `Registrar`, `Reg` (skill `fabric-api-264`) | |
+| `RecipeType.simple(id)` | anonymous `new RecipeType<>() { toString }` | |
+| `stack.getFoodProperties(entity) != null` | `stack.has(DataComponents.FOOD)` | |
+| `FoodProperties.Builder.fast()` | `props.food(food, Consumables.defaultFood().consumeSeconds(0.8f).build())` | |
+| `getFoodData().setExhaustion/getExhaustionLevel` | gone; field opened in `highcraft.classtweaker` | |
+| `getInventory().items`, `player.getData(ModAttachments.X)` | `getNonEquipmentItems()`, `getAttachedOrCreate(..)` | script |
+| `getCooldowns().addCooldown(item, n)` | takes the `ItemStack` | |
+| `stack.hurtAndBreak(1, p, LivingEntity.getSlotForHand(hand))` | `hurtAndBreak(1, p, hand)`; the variant with a `ServerLevel` takes a `ServerPlayer` or `null`: pass `p instanceof ServerPlayer sp ? sp : null`, do not skip other players | script (hand) |
+| `BoneMealItem.applyBonemeal(stack, level, pos, player)` | `growCrop(stack, level, pos)` | |
+| `new DamageSource(registryOrThrow(DAMAGE_TYPE).getHolderOrThrow(key))` | `level.damageSources().source(key)` | |
+| `flag.hasShiftDown()` (NeoForge) | nothing on `TooltipFlag`; client: `Minecraft.hasShiftDown()`, common code: `DrugItem.shiftDown` | |
+| `level.isDay()` | `level.isBrightOutside()` | script |
 | fluids: tags for behaviour | `Fluid.Properties`; no separate flowing/still classes | |
 
 ## Compiles, but wrong
 
 - **Brigadier's own argument types and plain predicates in `requires` still compile and crash the game when a world is
   loaded** (26.4). Always use the types from `net.minecraft.commands.arguments` and `Commands.hasPermission`.
+- **`#minecraft:dirt` / `BlockTags.DIRT` shrank to dirt, coarse and rooted dirt.** Grass, podzol, mycelium, moss and mud are in
+  `SUBSTRATE_OVERWORLD` (the script replaces it; adds pale moss). Same name does not mean same content: for every vanilla tag compare the JSON in the
+  26.4.1 jar (`data/minecraft/tags/block`) with what 1.21.1 had. JSON of our own is affected too, `--check` does not notice it.
 - `tag.getString(k).equals("x")` is always false (Optional). Same with `map.get(holder.id())` and `Identifier` keys.
 - NeoForge extension methods without `@Override` (e.g. `getLightEmission(state, level, pos)`, `getRenderBoundingBox`, `onLoad`)
   compile on Fabric and are never called.
 - `ItemStack.useOn` returns a new `Success`: ask `consumesAction()`, never `== SUCCESS`.
+- Static lists that name registry entries can hold `null`, see "Registration" in `fabric-api-264`.
 - A static field with an `ItemStack` in a class that is loaded early: "Components not bound yet". Use a supplier.
 - `Player.drop`, `placeItemBackInInventory` take `Prediction.SERVER_ONLY` on the server side.
 - GUI text colours without alpha (`0x404040`) are not drawn: `0xFF404040`.

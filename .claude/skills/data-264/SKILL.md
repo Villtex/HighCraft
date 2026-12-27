@@ -34,11 +34,13 @@ machine types), loot, advancements, tags and worldgen; loot conditions and wild 
 | 2D icon + 3D in hand | `neoforge:separate_transforms` | `minecraft:select` on `minecraft:display_context` |
 | GeckoLib block item | `builtin/entity` | `{"type": "minecraft:special", "base": .., "model": {"type": "geckolib:geckolib"}}` |
 | `render_type` | in the model | gone, follows the sprite; translucent: `{"sprite": .., "force_translucent": true}` |
-| Item model textures | any atlas | **one atlas per item model**: a 3D item model must not use `block/` textures ("Multiple atlases used") |
+| Item model textures | any atlas | **one atlas per item model**: a 3D item model must not use `block/` textures ("Multiple atlases used"), a block model no `item/` textures ("Rejecting block model"). The converter copies them |
 | Armour | `textures/models/armor/x_layer_1.png` | `textures/entity/equipment/humanoid/x.png` + `equipment/x.json` |
 | GeckoLib files | `geo/block`, `animations/block` | `geckolib/models/block`, `geckolib/animations/block` |
 
 Pack formats: resources 104, data 129.
+
+One recipe with an unknown type or a broken codec stops the server. `allRecipesAreLoaded` counts them per type: adapt it when a recipe is added.
 
 ## Not converted, written by hand
 

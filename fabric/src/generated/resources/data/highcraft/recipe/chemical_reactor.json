@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "IGI",
+    "ICI",
+    "IFI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:glass",
+    "C": "minecraft:cauldron",
+    "F": "minecraft:blast_furnace"
+  },
+  "result": {
+    "id": "highcraft:chemical_reactor",
+    "count": 1
+  }
+}

@@ -60,7 +60,8 @@ The 1.21.1 version: `./gradlew build` in the root folder. The two builds have th
 - "Start part N": read "Rules for every part" and part N in `docs/PLAN.md`, do exactly this part, update the status there and in
   `README.md`, commit, push.
 - `docs/TODO.md` holds only real tasks and questions; delete what is done. Remarks and limits go to `docs/NOTES.md`.
-- Knowledge a later session needs goes into a skill right away (rules: `docs/WORKFLOW.md`), checked, not assumed.
+- **End of every task, without being asked:** put the important things learned into the matching skill or a new one (rules: `docs/WORKFLOW.md`),
+  checked, not assumed; correct what turned out to be wrong there.
 
 ## Git
 

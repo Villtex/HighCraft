@@ -1,21 +1,47 @@
 package de.highcraft;
 
+import de.highcraft.config.HighCraftConfig;
+import de.highcraft.event.CommonEvents;
+import de.highcraft.registry.*;
+import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Empty mod until the port moves in: the ported class of the same path in wip/java replaces it (docs/PLAN.md). */
+/**
+ * HighCraft - growing, processing and trading.
+ * Mod entry point: registers everything. The order matters, see {@link Registrar}.
+ */
 public class HighCraft implements ModInitializer {
     public static final String MODID = "highcraft";
     public static final Logger LOGGER = LoggerFactory.getLogger("HighCraft");
 
-    public static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(MODID, path);
-    }
-
     @Override
     public void onInitialize() {
-        LOGGER.info("HighCraft (Fabric) loaded");
+        ModDataComponents.COMPONENTS.init();
+        ModAttachments.init();
+        ModSounds.SOUNDS.init();
+        ModEffects.EFFECTS.init();
+        ModParticles.PARTICLES.init();
+        ModBlocks.BLOCKS.init();
+        ModItems.ITEMS.init();
+        ModBlockEntities.BLOCK_ENTITIES.init();
+        ModCapabilities.register();
+        ModMenus.MENUS.init();
+        ModRecipes.RECIPE_TYPES.init();
+        ModLootFunctions.FUNCTIONS.init();
+        ModLootConditions.CONDITIONS.init();
+        ModVillagers.PROFESSIONS.init();
+        ModCreativeTabs.TABS.init();
+        CommonEvents.register();
+
+        // LOCAL is NeoForge's COMMON; the file name keeps the old one
+        ConfigRegistry.INSTANCE.register(MODID, ModConfig.Type.LOCAL, HighCraftConfig.COMMON_SPEC, MODID + "-common.toml");
+    }
+
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MODID, path);
     }
 }

@@ -179,14 +179,15 @@ def item_model(name, j):
     return {'model': model}, block_model(j)
 
 
-def item_atlas(j, extra):
-    """an item model may use only one atlas: block textures of 3D item models are copied to textures/item/3d"""
+def one_atlas(j, extra, wrong, right):
+    """a model may use only one atlas: block textures of 3D item models are copied to textures/item/3d, item textures of
+    block models to textures/block/from_item"""
     for k, v in j.get('textures', {}).items():
         sprite = v['sprite'] if isinstance(v, dict) else v
-        if sprite.startswith(f'{NS}:block/'):
+        if sprite.startswith(f'{NS}:{wrong}/'):
             name = sprite.split('/')[-1]
-            extra[f'assets/{NS}/textures/item/3d/{name}.png'] = (SRC / f'assets/{NS}/textures/block/{name}.png').read_bytes()
-            j['textures'][k] = {**v, 'sprite': f'{NS}:item/3d/{name}'} if isinstance(v, dict) else f'{NS}:item/3d/{name}'
+            extra[f'assets/{NS}/textures/{right}/{name}.png'] = (SRC / f'assets/{NS}/textures/{wrong}/{name}.png').read_bytes()
+            j['textures'][k] = {**v, 'sprite': f'{NS}:{right}/{name}'} if isinstance(v, dict) else f'{NS}:{right}/{name}'
     return j
 
 
@@ -234,7 +235,9 @@ def convert():
         elif parts[2] == 'models':
             j = block_model(j)
             if parts[3:5] == ['item', '3d']:
-                j = item_atlas(j, out)
+                j = one_atlas(j, out, 'block', 'item/3d')
+            elif parts[3] == 'block':
+                j = one_atlas(j, out, 'item', 'block/from_item')
         out[rel] = j
     for rel, j in out.items():
         if '/worldgen/placed_feature/' in rel and j['feature'] in patches:

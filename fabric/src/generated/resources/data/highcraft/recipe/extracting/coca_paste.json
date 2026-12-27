@@ -1,0 +1,18 @@
+{
+  "type": "highcraft:extracting",
+  "ingredients": [
+    {
+      "ingredient": "highcraft:dried_coca_leaves",
+      "count": 4
+    },
+    {
+      "ingredient": "highcraft:solvent",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "highcraft:coca_paste",
+    "count": 1
+  },
+  "processing_time": 300
+}

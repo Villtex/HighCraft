@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:poppy",
+    "minecraft:poppy"
+  ],
+  "result": {
+    "id": "highcraft:poppy_seeds",
+    "count": 1
+  }
+}

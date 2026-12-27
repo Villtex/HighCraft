@@ -30,6 +30,11 @@ Then *submit*: hand geometry to a collector, using only the state. No `MultiBuff
 - `mc.screen` -> `mc.gui.screen()`, `mc.setScreen` -> `mc.gui.setScreen(..)`, `options.hideGui` -> `mc.gui.hud.isHidden()`.
 - Mouse buttons count from 1 (`InputConstants.MOUSE_BUTTON_LEFT`), key and mouse events are records.
 
+## Particles (tried)
+
+`ParticleProviderRegistry.getInstance().register(type, SomeParticle.Provider::new)` (gets the `SpriteSet`) in `HighCraftClient`, for every registered
+type. Until part 5 ours use vanilla providers.
+
 ## Block entity renderers (registration tried)
 
 `BlockEntityRenderer<T, S extends BlockEntityRenderState>`: `createRenderState()`, `extractRenderState(be, state, partialTick, cameraPos,

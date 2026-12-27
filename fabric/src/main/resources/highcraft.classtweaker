@@ -1,0 +1,7 @@
+classTweaker v1 official
+
+accessible field net/minecraft/world/food/FoodData exhaustionLevel F
+accessible field net/minecraft/world/item/crafting/ShapelessRecipe result Lnet/minecraft/world/item/ItemStackTemplate;
+accessible field net/minecraft/world/item/crafting/ShapelessRecipe ingredients Ljava/util/List;
+accessible field net/minecraft/world/item/crafting/NormalCraftingRecipe commonInfo Lnet/minecraft/world/item/crafting/Recipe$CommonInfo;
+accessible field net/minecraft/world/item/crafting/NormalCraftingRecipe bookInfo Lnet/minecraft/world/item/crafting/CraftingRecipe$CraftingBookInfo;

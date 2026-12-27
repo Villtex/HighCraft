@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "highcraft:cannabis_leaf",
+    "highcraft:cannabis_leaf",
+    "highcraft:cannabis_leaf"
+  ],
+  "result": {
+    "id": "highcraft:hemp_fiber",
+    "count": 2
+  }
+}

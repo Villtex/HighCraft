@@ -1,0 +1,57 @@
+package de.highcraft.registry;
+
+import de.highcraft.block.MachineType;
+import de.highcraft.menu.MachineMenu;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.level.block.Block;
+
+public final class ModMenus {
+    public static final Registrar<MenuType<?>> MENUS = new Registrar<>(BuiltInRegistries.MENU);
+
+    public static final Reg<MenuType<MachineMenu>> GRINDER = menu(MachineType.GRINDER);
+    public static final Reg<MenuType<MachineMenu>> EXTRACTOR = menu(MachineType.EXTRACTOR);
+    public static final Reg<MenuType<MachineMenu>> LAB_STATION = menu(MachineType.LAB);
+    public static final Reg<MenuType<MachineMenu>> PRESS = menu(MachineType.PRESS);
+    public static final Reg<MenuType<MachineMenu>> GROW_TENT = menu(MachineType.GROW_TENT);
+    public static final Reg<MenuType<MachineMenu>> CHEMICAL_REACTOR = menu(MachineType.REACTOR);
+    public static final Reg<MenuType<MachineMenu>> CRYSTALLIZER = menu(MachineType.CRYSTALLIZER);
+    public static final Reg<MenuType<MachineMenu>> PILL_PRESS = menu(MachineType.PILL_PRESS);
+
+    private static Reg<MenuType<MachineMenu>> menu(MachineType type) {
+        return MENUS.register(type.id, () -> new MenuType<>((id, inv) -> MachineMenu.client(type, id, inv), FeatureFlags.VANILLA_SET));
+    }
+
+    public static MenuType<MachineMenu> get(MachineType type) {
+        return holder(type).get();
+    }
+
+    public static Reg<MenuType<MachineMenu>> holder(MachineType type) {
+        return switch (type) {
+            case GRINDER -> GRINDER;
+            case EXTRACTOR -> EXTRACTOR;
+            case LAB -> LAB_STATION;
+            case PRESS -> PRESS;
+            case GROW_TENT -> GROW_TENT;
+            case REACTOR -> CHEMICAL_REACTOR;
+            case CRYSTALLIZER -> CRYSTALLIZER;
+            case PILL_PRESS -> PILL_PRESS;
+        };
+    }
+
+    public static Block blockFor(MachineType type) {
+        return switch (type) {
+            case GRINDER -> ModBlocks.GRINDER.get();
+            case EXTRACTOR -> ModBlocks.EXTRACTOR.get();
+            case LAB -> ModBlocks.LAB_STATION.get();
+            case PRESS -> ModBlocks.PRESS.get();
+            case GROW_TENT -> ModBlocks.GROW_TENT.get();
+            case REACTOR -> ModBlocks.CHEMICAL_REACTOR.get();
+            case CRYSTALLIZER -> ModBlocks.CRYSTALLIZER.get();
+            case PILL_PRESS -> ModBlocks.PILL_PRESS.get();
+        };
+    }
+
+    private ModMenus() {}
+}

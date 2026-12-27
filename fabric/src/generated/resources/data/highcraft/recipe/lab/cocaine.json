@@ -1,0 +1,22 @@
+{
+  "type": "highcraft:lab",
+  "ingredients": [
+    {
+      "ingredient": "highcraft:coca_paste",
+      "count": 1
+    },
+    {
+      "ingredient": "highcraft:reagent",
+      "count": 1
+    },
+    {
+      "ingredient": "highcraft:solvent",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "highcraft:cocaine",
+    "count": 2
+  },
+  "processing_time": 400
+}

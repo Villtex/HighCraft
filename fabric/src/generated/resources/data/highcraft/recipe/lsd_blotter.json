@@ -1,0 +1,12 @@
+{
+  "type": "highcraft:quality_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "highcraft:lsd_solution",
+    "minecraft:paper"
+  ],
+  "result": {
+    "id": "highcraft:lsd_blotter",
+    "count": 6
+  }
+}

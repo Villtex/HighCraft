@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "T  ",
+    "TT ",
+    "TTT"
+  ],
+  "key": {
+    "T": "highcraft:lab_tiles"
+  },
+  "result": {
+    "id": "highcraft:lab_tile_stairs",
+    "count": 4
+  }
+}

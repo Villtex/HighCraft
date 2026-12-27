@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NNN",
+    "GGG"
+  ],
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "G": "minecraft:glowstone_dust"
+  },
+  "result": {
+    "id": "highcraft:lab_light",
+    "count": 3
+  }
+}

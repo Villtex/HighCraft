@@ -1,0 +1,142 @@
+package de.highcraft.registry;
+
+import de.highcraft.block.*;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+
+public final class ModBlocks {
+    public static final Registrar.Blocks BLOCKS = new Registrar.Blocks();
+
+    private static BlockBehaviour.Properties crop() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak()
+                .sound(BlockSoundSets.CROP).pushReaction(PushReaction.POPPED);
+    }
+
+    private static BlockBehaviour.Properties wild() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak()
+                .sound(BlockSoundSets.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED);
+    }
+
+    private static BlockBehaviour.Properties machine(MapColor color) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(3.0f, 6.0f).requiresCorrectToolForDrops()
+                .sound(BlockSoundSets.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE)
+                .lightLevel(s -> s.getValue(MachineBlock.LIT) ? 7 : 0);
+    }
+
+    // ---------------- Plants ----------------
+    public static final Reg<CannabisCropBlock> CANNABIS_CROP = BLOCKS.registerBlock("cannabis_crop", CannabisCropBlock::new,
+            crop());
+    public static final Reg<TobaccoCropBlock> TOBACCO_CROP = BLOCKS.registerBlock("tobacco_crop", TobaccoCropBlock::new,
+            crop());
+    public static final Reg<PoppyCropBlock> POPPY_CROP = BLOCKS.registerBlock("poppy_crop", PoppyCropBlock::new,
+            crop());
+    public static final Reg<CocaBushBlock> COCA_BUSH = BLOCKS.registerBlock("coca_bush", CocaBushBlock::new,
+            crop().sound(BlockSoundSets.SWEET_BERRY_BUSH));
+    public static final Reg<MagicMushroomBlock> MAGIC_MUSHROOM = BLOCKS.registerBlock("magic_mushroom", MagicMushroomBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).noCollision().randomTicks().instabreak()
+                    .sound(BlockSoundSets.FUNGUS).lightLevel(s -> s.getValue(MagicMushroomBlock.AGE) == 2 ? 3 : 1).pushReaction(PushReaction.POPPED));
+
+    public static final Reg<WildPlantBlock> WILD_CANNABIS = BLOCKS.registerBlock("wild_cannabis", WildPlantBlock::new,
+            wild());
+    public static final Reg<WildPlantBlock> WILD_TOBACCO = BLOCKS.registerBlock("wild_tobacco", WildPlantBlock::new,
+            wild());
+    public static final Reg<WildPlantBlock> WILD_COCA = BLOCKS.registerBlock("wild_coca", WildPlantBlock::new,
+            wild());
+    public static final Reg<WildPlantBlock> WILD_POPPY = BLOCKS.registerBlock("wild_poppy", WildPlantBlock::new,
+            wild());
+
+    // ---------------- Machines & equipment ----------------
+    public static final Reg<DryingRackBlock> DRYING_RACK = BLOCKS.registerBlock("drying_rack", DryingRackBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5f).sound(BlockSoundSets.WOOD).noOcclusion().ignitedByLava());
+    public static final Reg<MachineBlock> GRINDER = BLOCKS.registerBlock("grinder", p -> new MachineBlock(p, MachineType.GRINDER),
+            machine(MapColor.STONE).sound(BlockSoundSets.STONE).noOcclusion());
+    public static final Reg<MachineBlock> EXTRACTOR = BLOCKS.registerBlock("extractor", p -> new MachineBlock(p, MachineType.EXTRACTOR),
+            machine(MapColor.METAL).noOcclusion());
+    public static final Reg<MachineBlock> LAB_STATION = BLOCKS.registerBlock("lab_station", p -> new MachineBlock(p, MachineType.LAB),
+            machine(MapColor.COLOR_LIGHT_GRAY).noOcclusion());
+    public static final Reg<MachineBlock> PRESS = BLOCKS.registerBlock("press", p -> new MachineBlock(p, MachineType.PRESS),
+            machine(MapColor.METAL).noOcclusion());
+    /** Two blocks tall (lower half: block entity, upper half: roof + lamp). */
+    public static final Reg<GrowTentBlock> GROW_TENT = BLOCKS.registerBlock("grow_tent", GrowTentBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.0f).pushReaction(PushReaction.IMMOVEABLE)
+                    .sound(BlockSoundSets.WOOL).noOcclusion().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 10 : 0));
+    public static final Reg<GrowLampBlock> GROW_LAMP = BLOCKS.registerBlock("grow_lamp", GrowLampBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.0f)
+                    .sound(BlockSoundSets.LANTERN).lightLevel(s -> 15).noOcclusion());
+    public static final Reg<BongBlock> BONG = BLOCKS.registerBlock("bong", BongBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(0.3f)
+                    .sound(BlockSoundSets.GLASS).noOcclusion().pushReaction(PushReaction.POPPED));
+    public static final Reg<ScaleBlock> PRECISION_SCALE = BLOCKS.registerBlock("precision_scale", ScaleBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.0f).sound(BlockSoundSets.METAL).noOcclusion());
+
+    // ---------------- Drug lab ----------------
+    private static BlockBehaviour.Properties labMetal() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5f, 6.0f).requiresCorrectToolForDrops()
+                .sound(BlockSoundSets.METAL).noOcclusion();
+    }
+
+    private static double[] b(double x1, double y1, double z1, double x2, double y2, double z2) {
+        return new double[]{x1, y1, z1, x2, y2, z2};
+    }
+
+    public static final Reg<MachineBlock> CHEMICAL_REACTOR =
+            BLOCKS.registerBlock("chemical_reactor", p -> new MachineBlock(p, MachineType.REACTOR),
+            machine(MapColor.COLOR_LIGHT_GRAY).noOcclusion());
+    public static final Reg<MachineBlock> CRYSTALLIZER =
+            BLOCKS.registerBlock("crystallizer", p -> new MachineBlock(p, MachineType.CRYSTALLIZER),
+            machine(MapColor.COLOR_LIGHT_BLUE).noOcclusion());
+    public static final Reg<MachineBlock> PILL_PRESS = BLOCKS.registerBlock("pill_press", p -> new MachineBlock(p, MachineType.PILL_PRESS),
+            machine(MapColor.COLOR_GRAY).noOcclusion());
+
+    public static final Reg<LabDeviceBlock> FUME_HOOD =
+            BLOCKS.registerBlock("fume_hood", p -> new LabDeviceBlock(p, false, b(0, 0, 0, 16, 16, 16)),
+            labMetal());
+    public static final Reg<LabDeviceBlock> EXHAUST_FAN =
+            BLOCKS.registerBlock("exhaust_fan", p -> new LabDeviceBlock(p, true, b(0, 0, 12, 16, 16, 16)),
+            labMetal());
+    public static final Reg<Block> LAB_TILES = BLOCKS.registerBlock("lab_tiles", Block::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(1.5f, 6.0f).requiresCorrectToolForDrops()
+                    .sound(BlockSoundSets.STONE));
+    public static final Reg<SlabBlock> LAB_TILE_SLAB = BLOCKS.registerBlock("lab_tile_slab", SlabBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(LAB_TILES.get()));
+    public static final Reg<StairBlock> LAB_TILE_STAIRS =
+            BLOCKS.registerBlock("lab_tile_stairs", p -> new StairBlock(LAB_TILES.get().defaultBlockState(), p),
+            BlockBehaviour.Properties.ofFullCopy(LAB_TILES.get()));
+    public static final Reg<Block> HAZARD_STRIPES = BLOCKS.registerBlock("hazard_stripes", Block::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(1.5f, 6.0f).requiresCorrectToolForDrops()
+                    .sound(BlockSoundSets.STONE));
+    public static final Reg<LabDecorBlock> LAB_COUNTER =
+            BLOCKS.registerBlock("lab_counter", p -> new LabDecorBlock(p, false, b(0, 0, 0, 16, 16, 16)),
+            labMetal().noOcclusion());
+    public static final Reg<ShapedDecorBlock> CHEMICAL_BARREL =
+            BLOCKS.registerBlock("chemical_barrel", p -> new ShapedDecorBlock(p, b(1.5, 0, 1.5, 14.5, 16, 14.5)),
+            labMetal());
+    public static final Reg<ShapedDecorBlock> HAZARD_BARREL =
+            BLOCKS.registerBlock("hazard_barrel", p -> new ShapedDecorBlock(p, b(1.5, 0, 1.5, 14.5, 16, 14.5)),
+            labMetal());
+    public static final Reg<ShapedDecorBlock> GAS_CYLINDER =
+            BLOCKS.registerBlock("gas_cylinder", p -> new ShapedDecorBlock(p, b(4.5, 0, 4.5, 11.5, 15, 11.5), b(6.5, 15, 6.5, 9.5, 17, 9.5)),
+            labMetal());
+    public static final Reg<LabDecorBlock> GLASSWARE_SHELF =
+            BLOCKS.registerBlock("glassware_shelf", p -> new LabDecorBlock(p, true, b(0, 2, 8, 16, 15, 16)),
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5f).sound(BlockSoundSets.WOOD).noOcclusion());
+    public static final Reg<IronBarsBlock> PLASTIC_SHEETING = BLOCKS.registerBlock("plastic_sheeting", IronBarsBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(0.4f).sound(BlockSoundSets.WOOL).noOcclusion().ignitedByLava());
+    public static final Reg<LabDecorBlock> HAZARD_SIGN =
+            BLOCKS.registerBlock("hazard_sign", p -> new LabDecorBlock(p, true, b(1, 1, 15, 15, 15, 16)),
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(1.0f)
+                    .sound(BlockSoundSets.METAL).noOcclusion().noCollision());
+    public static final Reg<ShapedDecorBlock> LAB_LIGHT =
+            BLOCKS.registerBlock("lab_light", p -> new ShapedDecorBlock(p, b(1, 14, 3, 15, 16, 13)),
+            BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(0.6f)
+                    .sound(BlockSoundSets.GLASS).lightLevel(s -> 15).noOcclusion());
+
+    private ModBlocks() {}
+}

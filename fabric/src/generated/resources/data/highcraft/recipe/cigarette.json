@@ -1,0 +1,13 @@
+{
+  "type": "highcraft:quality_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "highcraft:rolling_paper",
+    "highcraft:rolling_paper",
+    "highcraft:cut_tobacco"
+  ],
+  "result": {
+    "id": "highcraft:cigarette",
+    "count": 2
+  }
+}

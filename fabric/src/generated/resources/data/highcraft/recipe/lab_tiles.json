@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CC",
+    "CC"
+  ],
+  "key": {
+    "C": "minecraft:white_concrete"
+  },
+  "result": {
+    "id": "highcraft:lab_tiles",
+    "count": 4
+  }
+}

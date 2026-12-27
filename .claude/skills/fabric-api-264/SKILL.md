@@ -14,8 +14,14 @@ Compiled and tried sample code for all of it: `references/VerifiedApis.java.txt`
   `MobEffectInstance` wants, no more `getDelegate()`).
 - The id has to be in the properties before the object is built (`setId`), so a block registers before its item and its block
   entity type. Fabric sorts nothing: the order is the order in which the classes initialise.
-- HighCraft calls `ModItems.X.get()` in 287 places. Keep them: a small own `Registrar`/`Reg<T>` (`Supplier<T>` with `holder()`
-  and `id()`) with the method names of `DeferredRegister` instead of editing every call.
+- HighCraft's own `Registrar`/`Reg<T>` (package `registry`) have the method names of `DeferredRegister`/`DeferredHolder`: `X.get()`,
+  `X.getDelegate()` (the `Holder`, for effects), `X.getId()`, `BLOCKS.registerBlock(name, factory, props)`, `ITEMS.registerItem(name, p -> ..)`,
+  `registerSimpleBlockItem(ModBlocks.X)`. They set the id in the properties. A new `ModXyz` class needs its `init()` line in `HighCraft`.
+- **Registration happens at once, not later as with NeoForge.** A static list in an item or block class that names `ModItems.Y` reads `null`
+  without an error when `Y` stands further down in `ModItems`: use `() -> ModItems.Y.get()`. The same goes for blocks that name an item in their
+  constructor (seeds of the crops): even `ModItems.Y` as a supplier argument would load `ModItems` before the blocks exist.
+- `Holder.value()` of an own object throws until the registries freeze (after all mods have loaded); `Reg` therefore keeps the value itself.
+- A registered particle type without a client provider stops the client at start ("missing corresponding provider registration").
 - Private in vanilla, opened by Fabric API: `PoiTypes.register`, `BlockEntityRenderers.register`, `MenuScreens.register`.
 - `SimpleParticleType`: `FabricParticleTypes.simple()`. Creative tab: `FabricCreativeModeTab.builder()`.
 - Data registries of our own: `F.event.registry.DynamicRegistries.registerSynced(key, codec)`.
@@ -25,10 +31,11 @@ Compiled and tried sample code for all of it: `references/VerifiedApis.java.txt`
 | NeoForge | Fabric |
 |---|---|
 | `PlayerTickEvent.Post` (server) | `ServerTickEvents.END_LEVEL_TICK`, loop over `level.players()` |
-| `MobEffectEvent.Expired`, `.Remove` | `ServerMobEffectEvents.AFTER_REMOVE` / `ALLOW_EARLY_REMOVE` (milk etc.; replaces `EffectCure`) |
+| `MobEffectEvent.Expired`, `.Remove` | `ServerMobEffectEvents.AFTER_REMOVE` runs for every removal: `effect.getDuration() == 0` means it ran out, otherwise a command, milk or death removed it. **Do not veto with `ALLOW_EARLY_REMOVE`**: with `removeAllEffects` (milk) the kept effect loses its attribute modifiers and the client is told it is gone |
+| `EffectCure`, `EffectCures.MILK` | none: own mixin `ClearAllStatusEffectsMixin` adds the hangover effects again (game test `milkDoesNotCureHangover`) |
 | `LivingIncomingDamageEvent` | `ServerLivingEntityEvents.ALLOW_DAMAGE` (false = cancel) |
-| `CanPlayerSleepEvent` | `EntitySleepEvents.ALLOW_SLEEPING` (return a `Player.BedSleepingProblem`, null = allow) |
-| `PlayerEvent.PlayerRespawnEvent` | `ServerPlayerEvents.AFTER_RESPAWN` (old, new, alive = came back from the End) |
+| `CanPlayerSleepEvent` | `EntitySleepEvents.ALLOW_SLEEPING` (null = allow, else `new Player.BedSleepingProblem(message)`, vanilla shows the message). Runs after the vanilla checks, the spawn point is already set |
+| `PlayerEvent.PlayerRespawnEvent` | `ServerPlayerEvents.AFTER_RESPAWN` (old, new, alive = came back from the End). **Attachments are copied by a listener of the same event**: register in a phase after `Event.DEFAULT_PHASE` (`CommonEvents`), or changes are overwritten in about every second start |
 | `PlayerInteractEvent.EntityInteract` | `UseEntityCallback.EVENT` (runs on both sides, before the villager opens its menu) |
 | `ServerAboutToStartEvent` | `ServerLifecycleEvents.SERVER_STARTING` (registries are loaded, levels are not) |
 | `ChunkEvent.Load` | `ServerChunkEvents.CHUNK_LOAD` |
@@ -43,10 +50,21 @@ Compiled and tried sample code for all of it: `references/VerifiedApis.java.txt`
 | `RegisterMenuScreensEvent`, `EntityRenderersEvent.RegisterRenderers` | client registries, see `VerifiedClientApis` (since 26.4 with a cast to `WritableRegistry`) |
 | `ComputeFovModifierEvent`, `ViewportEvent.ComputeCameraAngles` | no event: mixins (`Camera`), skill `client-render-264` |
 
-An event callback on both sides (`UseEntityCallback`) needs its own `level.isClientSide()` check.
+`event/CommonEvents` holds the ones from the table that are in use; `DrugTests` covers them.
+
+The order of mods, and with it of listeners in the same phase, changes from start to start. An event callback on both sides (`UseEntityCallback`) needs its own `level.isClientSide()` check.
 
 ## Items, fluids, energy
 
+Tried in part 3 (`ModCapabilities`, `block/entity`, tests in `MachineTests`):
+
+- **Vanilla hoppers use `ItemStorage.SIDED`** when the block entity itself is no `Container`: one rule set for hoppers and pipes, also at the upper half
+  of the tent. So our block entities do not implement `Container`, they only own one.
+- `MachineInventory` = `SimpleContainer` + `WorldlyContainer`: `canPlaceItem` for everybody (the menu asks it as well),
+  `canPlaceItemThroughFace`/`canTakeItemThroughFace` for automation. `ContainerStorage.of(inv, null)` ignores the face rules, always pass a side.
+- `SimpleContainer.setChanged()` has no slot and is held back by Fabric until a transaction commits: refresh caches and comparators there. It is not
+  called when the item list is filled directly while loading.
+- One `registerForBlocks` provider with `basePos(state, pos)` serves both halves of the tent.
 - Offer: `ItemStorage.SIDED` / `FluidStorage.SIDED` / `EnergyStorage.SIDED` `.registerForBlockEntity((be, side) -> storage, TYPE)`.
   The upper half of the grow tent has no block entity: `registerForBlocks((level, pos, state, be, side) -> .., block)` and forward
   to `pos.below()`. No `invalidateCapabilities` needed, `find` asks every time.
@@ -64,8 +82,9 @@ An event callback on both sides (`UseEntityCallback`) needs its own `level.isCli
 - `AttachmentRegistry.create(id, b -> b.persistent(codec).initializer(..).copyOnDeath().syncWith(streamCodec, AttachmentSyncPredicate.targetOnly()))`;
   `player.getAttachedOrCreate(TYPE)`, `setAttached`. `setAttached` with the same, changed object does nothing (`equals`): make
   `PlayerDrugData` immutable or `removeAttached` first.
-- Recipes on the client (JEI, menu): `RecipeSynchronization.synchronizeRecipeSerializer(serializer)` on both sides at start, client
-  `ClientRecipeSynchronizedEvent` with `recipes.getAllOfType(TYPE)`. (Signatures checked, not run yet.)
+- Recipes on the client: `RecipeSynchronization.synchronizeRecipeSerializer(serializer)` in common code (`ModRecipes`), then anywhere
+  `level.recipeAccess().getSynchronizedRecipes().getAllOfType(TYPE)` / `getFirstMatch(..)` (tried in the client test). JEI: `ClientRecipeSynchronizedEvent`.
+- Server: `serverLevel.recipeAccess()`; `/reload` creates a new `RecipeManager`, comparing the instance is enough to drop caches (tried).
 - Menu with a block position: read data through `ContainerData` where possible and use the plain `MenuType` as in the sample;
   otherwise `ExtendedMenuType` + `ExtendedMenuProvider`. `ContainerData` has 16 bits per value: split energy into two.
 - Packets: `PayloadTypeRegistry.clientboundPlay()/serverboundPlay().register(type, codec)`, `ServerPlayNetworking.send(player, payload)`,
@@ -75,8 +94,14 @@ An event callback on both sides (`UseEntityCallback`) needs its own `level.isCli
 
 Forge Config API Port 26.4.4 (`maven.modrinth:forge-config-api-port:m3XFVcWH`, MPL-2.0) brings the original class
 `net.neoforged.neoforge.common.ModConfigSpec` and a config screen for Mod Menu; `HighCraftConfig` stays almost as it is and the
-file names stay the same. Register with `fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry`. Decided by the user:
-it is bundled with `include(implementation(..))`, so players install nothing extra. (Classes checked, not run yet.)
+file names stay the same. Decided by the user: bundled with `include(implementation(..))`, players install nothing extra. Tried on 26.4.1:
+
+- `ConfigRegistry.INSTANCE.register(modid, type, spec[, fileName])` (`fuzs.forgeconfigapiport.fabric.api.v6`), `ModConfig` is in
+  `fuzs.forgeconfigapiport.fabric.fml.config`. **v6 renamed the types**: `COMMON` -> `LOCAL`, `SERVER` -> `SYNCED`, and the default file names with
+  them (`-local.toml`). So pass `"highcraft-common.toml"` explicitly.
+- `CLIENT` is registered in `HighCraftClient`: otherwise a dedicated server writes `highcraft-client.toml`. So common code may read client
+  options only where it runs on the client.
+- Config screen (part 7): `ConfigScreenFactoryRegistry.INSTANCE.register(modid)` in `fabric.api.v6.client`.
 
 ## Access
 

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NBN",
+    "BRB",
+    "NBN"
+  ],
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "B": "minecraft:iron_bars",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "highcraft:exhaust_fan",
+    "count": 1
+  }
+}

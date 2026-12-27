@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/template_glass_pane_noside_alt",
+  "textures": {
+    "pane": {
+      "sprite": "highcraft:block/plastic_sheeting",
+      "force_translucent": true
+    },
+    "edge": {
+      "sprite": "highcraft:block/plastic_sheeting_top",
+      "force_translucent": true
+    }
+  }
+}

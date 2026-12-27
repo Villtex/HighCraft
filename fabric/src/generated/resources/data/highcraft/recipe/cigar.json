@@ -1,0 +1,14 @@
+{
+  "type": "highcraft:quality_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "highcraft:dried_tobacco",
+    "highcraft:dried_tobacco",
+    "highcraft:dried_tobacco",
+    "highcraft:tobacco_leaf"
+  ],
+  "result": {
+    "id": "highcraft:cigar",
+    "count": 1
+  }
+}

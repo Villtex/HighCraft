@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "weight": 3,
+        "data": {
+          "id": "highcraft:magic_mushroom",
+          "properties": {
+            "age": "2"
+          }
+        }
+      },
+      {
+        "weight": 1,
+        "data": {
+          "id": "highcraft:magic_mushroom",
+          "properties": {
+            "age": "1"
+          }
+        }
+      }
+    ]
+  }
+}

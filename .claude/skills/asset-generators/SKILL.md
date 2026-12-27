@@ -10,7 +10,7 @@ NumPy (`tools/setup_container.sh`).
 
 ```bash
 python3 tools/gen_assets.py && python3 tools/gen_lang.py && python3 tools/gen_data.py && python3 tools/gen_addon.py
-python3 tools/port/convert_data.py          # Fabric version, as soon as fabric/src/generated is committed (docs/PLAN.md, part 4)
+python3 tools/port/convert_data.py          # Fabric version: always run it afterwards and commit fabric/src/generated
 ```
 
 | File | Makes |

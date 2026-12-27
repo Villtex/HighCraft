@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bone_meal",
+    "highcraft:cannabis_leaf",
+    "highcraft:cannabis_leaf"
+  ],
+  "result": {
+    "id": "highcraft:fertilizer",
+    "count": 2
+  }
+}

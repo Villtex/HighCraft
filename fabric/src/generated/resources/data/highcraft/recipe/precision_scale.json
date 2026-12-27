@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "HRH",
+    "III"
+  ],
+  "key": {
+    "H": "minecraft:heavy_weighted_pressure_plate",
+    "R": "minecraft:redstone",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "highcraft:precision_scale",
+    "count": 1
+  }
+}

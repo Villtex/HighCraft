@@ -1,0 +1,298 @@
+package de.highcraft.gametest;
+
+import com.mojang.authlib.GameProfile;
+import de.highcraft.drug.DrugDoses;
+import de.highcraft.drug.DrugHandler;
+import de.highcraft.drug.DrugType;
+import de.highcraft.drug.PlayerDrugData;
+import de.highcraft.lab.LabSafety;
+import de.highcraft.registry.ModAttachments;
+import de.highcraft.registry.ModBlocks;
+import de.highcraft.registry.ModEffects;
+import de.highcraft.registry.ModItems;
+import io.netty.channel.embedded.EmbeddedChannel;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.attribute.BedRule;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.AbstractBedBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Consumer;
+
+/** Addiction, withdrawal, overdose and what the events do. Expected values come from the 1.21.1 sources. */
+public class DrugTests {
+    private static final BlockPos FLOOR = new BlockPos(3, 1, 3);
+
+    /** Runs the test with a player who is really on the server (ticks, has a connection), and removes them afterwards. */
+    private static void withPlayer(GameTestHelper helper, String name, Consumer<ServerPlayer> test) {
+        ServerPlayer player = join(helper, name);
+        try {
+            test.accept(player);
+        } finally {
+            leave(helper, name);
+        }
+        helper.succeed();
+    }
+
+    private static ServerPlayer join(GameTestHelper helper, String name) {
+        MinecraftServer server = helper.getLevel().getServer();
+        CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), name), false);
+        ServerPlayer player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(connection);
+        server.getPlayerList().placeNewPlayer(connection, player, cookie);
+        player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket()); // before that nothing can hurt them
+        player.setGameMode(GameType.SURVIVAL);
+        helper.setBlock(FLOOR, Blocks.STONE);
+        Vec3 pos = helper.absoluteVec(Vec3.atBottomCenterOf(FLOOR.above()));
+        player.snapTo(pos.x, pos.y, pos.z);
+        return player;
+    }
+
+    private static void leave(GameTestHelper helper, String name) {
+        var list = helper.getLevel().getServer().getPlayerList();
+        list.remove(list.getPlayerByName(name)); // a respawn replaces the object
+    }
+
+    private static PlayerDrugData data(Player player) { return player.getAttachedOrCreate(ModAttachments.DRUG_DATA); }
+
+    private static void near(GameTestHelper helper, float value, float expected, String name) {
+        helper.assertTrue(Math.abs(value - expected) < 0.001f, name + " is " + value + " instead of " + expected);
+    }
+
+    private static void amplifier(GameTestHelper helper, LivingEntity entity, Holder<MobEffect> effect, int expected) {
+        MobEffectInstance instance = entity.getEffect(effect);
+        helper.assertTrue(instance != null, "no effect " + effect.getRegisteredName());
+        helper.assertValueEqual(instance.getAmplifier(), expected, "amplifier of " + effect.getRegisteredName());
+    }
+
+    /** Once a second everything decays, called by the event and not by the test. */
+    @GameTest(maxTicks = 80)
+    public void playersTickOnceASecond(GameTestHelper helper) {
+        PlayerDrugData data = data(join(helper, "hc_tick"));
+        data.setIntoxication(50);
+        data.setTolerance(DrugType.LSD, 0.5f);
+        data.setAddiction(DrugType.METH, 10);
+        helper.runAfterDelay(60, () -> {
+            leave(helper, "hc_tick");
+            near(helper, data.intoxication(), 50 - 3 * 0.5f, "intoxication after 3 seconds");
+            near(helper, data.tolerance(DrugType.LSD), 0.5f - 3 * 0.0005f, "tolerance after 3 seconds");
+            near(helper, data.addiction(DrugType.METH), 10 - 3 * 0.01f, "addiction after 3 seconds");
+            helper.succeed();
+        });
+    }
+
+    @GameTest
+    public void withdrawal(GameTestHelper helper) {
+        withPlayer(helper, "hc_withdrawal", player -> {
+            PlayerDrugData data = data(player);
+            long now = player.level().getGameTime();
+            data.setAddiction(DrugType.NICOTINE, 60);
+            data.setLastUse(DrugType.NICOTINE, now - DrugType.NICOTINE.cravingDelay());
+            DrugHandler.tickPlayer(player);
+            helper.assertTrue(!player.hasEffect(ModEffects.WITHDRAWAL.getDelegate()), "withdrawal too early");
+            data.setLastUse(DrugType.NICOTINE, now - DrugType.NICOTINE.cravingDelay() - 1);
+            DrugHandler.tickPlayer(player);
+            amplifier(helper, player, ModEffects.WITHDRAWAL.getDelegate(), 1);
+            data.setAddiction(DrugType.NICOTINE, 80);
+            DrugHandler.tickPlayer(player);
+            amplifier(helper, player, ModEffects.WITHDRAWAL.getDelegate(), 2);
+            // a new dose helps, LSD never causes withdrawal
+            data.setAddiction(DrugType.LSD, 100);
+            data.setLastUse(DrugType.LSD, now - 10_000_000);
+            DrugHandler.consume(player, DrugDoses.CIGARETTE.get(), 1f);
+            helper.assertTrue(!player.hasEffect(ModEffects.WITHDRAWAL.getDelegate()), "withdrawal after a cigarette");
+        });
+    }
+
+    @GameTest
+    public void overdose(GameTestHelper helper) {
+        withPlayer(helper, "hc_overdose", player -> {
+            PlayerDrugData data = data(player);
+            data.setIntoxication(100);
+            DrugHandler.tickPlayer(player); // 99.5 after the decay
+            helper.assertTrue(!player.hasEffect(ModEffects.OVERDOSE.getDelegate()), "overdose below 100");
+            data.setIntoxication(101);
+            DrugHandler.tickPlayer(player);
+            amplifier(helper, player, ModEffects.OVERDOSE.getDelegate(), 0);
+            data.setIntoxication(145);
+            DrugHandler.tickPlayer(player);
+            amplifier(helper, player, ModEffects.OVERDOSE.getDelegate(), 2);
+            float health = player.getHealth();
+            ModEffects.OVERDOSE.get().applyEffectTick(player.level(), player, 2);
+            helper.assertValueEqual(player.getHealth(), health - 3, "health after one hit of the overdose");
+            data.setIntoxication(171);
+            DrugHandler.tickPlayer(player);
+            helper.assertTrue(player.isDeadOrDying(), "survived a lethal dose");
+        });
+    }
+
+    /** The crash comes when the high runs out or milk ends it, not when a command removes it. */
+    @GameTest
+    public void hangoverAfterTheHigh(GameTestHelper helper) {
+        withPlayer(helper, "hc_hangover", player -> {
+            PlayerDrugData data = data(player);
+            player.addEffect(new MobEffectInstance(ModEffects.RUSH.getDelegate(), 1000, 1));
+            player.addEffect(new MobEffectInstance(ModEffects.EUPHORIA.getDelegate(), 1000, 0));
+            player.removeAllEffects();
+            helper.assertValueEqual(data.pendingCrash(), 0, "pending crash after removing the effects");
+
+            player.addEffect(new MobEffectInstance(ModEffects.RUSH.getDelegate(), 2, 1));
+            player.addEffect(new MobEffectInstance(ModEffects.METH_HIGH.getDelegate(), 2, 0));
+            for (int i = 0; i < 3; i++) player.doTick();
+            helper.assertTrue(!player.hasEffect(ModEffects.RUSH.getDelegate()), "the rush did not run out");
+            helper.assertValueEqual(data.pendingCrash(), 2, "pending crash");
+            helper.assertValueEqual(data.pendingComedown(), 1, "pending comedown");
+            DrugHandler.tickPlayer(player);
+            amplifier(helper, player, ModEffects.CRASH.getDelegate(), 1);
+            amplifier(helper, player, ModEffects.COMEDOWN.getDelegate(), 0);
+            helper.assertValueEqual(data.pendingCrash(), 0, "pending crash after it came");
+
+            player.addEffect(new MobEffectInstance(ModEffects.EUPHORIA.getDelegate(), 1000, 2));
+            ServerTests.drink(player, new ItemStack(Items.MILK_BUCKET));
+            helper.assertTrue(!player.hasEffect(ModEffects.EUPHORIA.getDelegate()), "milk did not end the euphoria");
+            helper.assertValueEqual(data.pendingComedown(), 3, "pending comedown after milk");
+        });
+    }
+
+    @GameTest
+    public void noSleepOnMeth(GameTestHelper helper) {
+        withPlayer(helper, "hc_sleep", player -> {
+            BlockPos bed = FLOOR.above();
+            helper.setBlock(bed.relative(Direction.SOUTH), Blocks.STONE);
+            helper.setBlock(bed, Blocks.BED.white());
+            BlockState state = helper.getBlockState(bed);
+            BedRule always = new BedRule(BedRule.Rule.ALWAYS, BedRule.Rule.ALWAYS, false, false, Optional.empty());
+            player.addEffect(new MobEffectInstance(ModEffects.METH_HIGH.getDelegate(), 1000));
+            var result = player.startSleepInBed((AbstractBedBlock) state.getBlock(), state, always, helper.absolutePos(bed));
+            helper.assertTrue(result.left().isPresent() && result.left().get().message() != null
+                    && result.left().get().message().toString().contains("too_wired"), "slept on meth: " + result);
+            helper.assertTrue(player.getRespawnConfig() != null, "the bed did not set the spawn point");
+            player.removeEffect(ModEffects.METH_HIGH.getDelegate());
+            result = player.startSleepInBed((AbstractBedBlock) state.getBlock(), state, always, helper.absolutePos(bed));
+            helper.assertTrue(result.right().isPresent(), "cannot sleep without meth: " + result);
+            player.stopSleepInBed(true, true);
+        });
+    }
+
+    /** Death clears the intoxication, but not the addiction. Coming back from the End changes nothing. */
+    @GameTest
+    public void respawn(GameTestHelper helper) {
+        withPlayer(helper, "hc_respawn", player -> {
+            PlayerDrugData data = data(player);
+            data.setAddiction(DrugType.OPIATES, 33);
+            data.setTolerance(DrugType.OPIATES, 0.4f);
+            data.setIntoxication(90);
+            data.setPendingCrash(1);
+            data.setPendingComedown(1);
+            var list = helper.getLevel().getServer().getPlayerList();
+            player = list.respawn(player, true, Entity.RemovalReason.CHANGED_DIMENSION);
+            near(helper, data(player).intoxication(), 90, "intoxication after the End");
+            helper.assertValueEqual(data(player).pendingCrash(), 1, "pending crash after the End");
+            player = list.respawn(player, false, Entity.RemovalReason.KILLED);
+            near(helper, data(player).intoxication(), 0, "intoxication after death");
+            helper.assertValueEqual(data(player).pendingCrash() + data(player).pendingComedown(), 0, "pending effects after death");
+            near(helper, data(player).addiction(DrugType.OPIATES), 33, "addiction after death");
+            near(helper, data(player).tolerance(DrugType.OPIATES), 0.4f, "tolerance after death");
+        });
+    }
+
+    @GameTest
+    public void commands(GameTestHelper helper) {
+        withPlayer(helper, "hc_command", player -> {
+            MinecraftServer server = helper.getLevel().getServer();
+            run(server, "highcraft addiction hc_command meth 42.5");
+            near(helper, data(player).addiction(DrugType.METH), 42.5f, "addiction set by the command");
+            run(server, "highcraft addiction hc_command nonsense 50");
+            run(server, "highcraft addiction hc_command meth 101");
+            near(helper, data(player).addiction(DrugType.METH), 42.5f, "addiction after wrong commands");
+            // a player without rights may look at their own status, but change nothing
+            for (String command : new String[] {"highcraft status", "highcraft reset", "highcraft reset hc_command", "highcraft addiction hc_command meth 1"}) {
+                server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), command);
+            }
+            near(helper, data(player).addiction(DrugType.METH), 42.5f, "addiction after commands without rights");
+            run(server, "highcraft reset hc_command");
+            near(helper, data(player).addiction(DrugType.METH), 0, "addiction after the reset");
+        });
+    }
+
+    private static void run(MinecraftServer server, String command) {
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
+    }
+
+    // ---------------- Lab ----------------
+
+    private static void wear(LivingEntity entity, boolean suit) {
+        entity.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.GAS_MASK.get()));
+        if (!suit) return;
+        entity.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.HAZMAT_SUIT.get()));
+        entity.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.HAZMAT_PANTS.get()));
+        entity.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.HAZMAT_BOOTS.get()));
+    }
+
+    @GameTest
+    public void fumesAndProtection(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        LivingEntity bare = helper.spawn(EntityTypes.ZOMBIE, 2, 2, 2), mask = helper.spawn(EntityTypes.ZOMBIE, 4, 2, 4), suit = helper.spawn(EntityTypes.ZOMBIE, 5, 2, 5);
+        for (LivingEntity zombie : new LivingEntity[] {bare, mask, suit}) for (EquipmentSlot slot : EquipmentSlot.values()) zombie.setItemSlot(slot, ItemStack.EMPTY);
+        wear(mask, false);
+        wear(suit, true);
+        BlockPos reactor = helper.absolutePos(new BlockPos(3, 2, 3));
+        LabSafety.emitFumes(level, reactor);
+        amplifier(helper, bare, ModEffects.TOXIC_FUMES.getDelegate(), 0);
+        helper.assertTrue(!mask.hasEffect(ModEffects.TOXIC_FUMES.getDelegate()), "fumes through the gas mask");
+        helper.assertTrue(!suit.hasEffect(ModEffects.TOXIC_FUMES.getDelegate()), "fumes through the suit");
+        // a mask protects from fumes, only the full suit from an accident
+        float health = bare.getHealth();
+        ModEffects.TOXIC_FUMES.get().applyEffectTick(level, bare, 0);
+        helper.assertTrue(bare.getHealth() < health, "fumes do not hurt");
+        helper.assertTrue(mask.hurtServer(level, LabSafety.accidentSource(level), 2), "the mask protects from an accident");
+        helper.assertTrue(!suit.hurtServer(level, LabSafety.accidentSource(level), 2), "the suit does not protect from an accident");
+        helper.assertTrue(suit.hurtServer(level, level.damageSources().generic(), 2), "the suit protects from everything");
+        // the explosion breaks no blocks
+        helper.setBlock(3, 3, 4, Blocks.GLASS);
+        LabSafety.accident(level, reactor);
+        helper.assertBlockPresent(Blocks.GLASS, 3, 3, 4);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void ventilationAndCooling(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos rel = new BlockPos(3, 2, 3), pos = helper.absolutePos(rel);
+        helper.assertTrue(!LabSafety.isVentilated(level, pos), "ventilated without a fan");
+        helper.setBlock(rel.offset(4, 3, 4), ModBlocks.EXHAUST_FAN.get());
+        helper.assertTrue(LabSafety.isVentilated(level, pos), "the fan does not count");
+        int warm = LabSafety.passiveCooling(level, pos);
+        helper.assertValueEqual(warm, 0, "cooling without ice");
+        helper.setBlock(rel.north(), Blocks.SNOW_BLOCK);
+        helper.assertValueEqual(LabSafety.passiveCooling(level, pos), 1, "cooling with snow");
+        helper.setBlock(rel.above(), Blocks.PACKED_ICE);
+        helper.assertValueEqual(LabSafety.passiveCooling(level, pos), 2, "cooling with packed ice");
+        helper.succeed();
+    }
+}

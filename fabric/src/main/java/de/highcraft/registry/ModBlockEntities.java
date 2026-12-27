@@ -1,0 +1,57 @@
+package de.highcraft.registry;
+
+import de.highcraft.block.GrowLampBlock;
+import de.highcraft.block.MachineType;
+import de.highcraft.block.entity.DryingRackBlockEntity;
+import de.highcraft.block.entity.GrowTentBlockEntity;
+import de.highcraft.block.entity.LabDeviceBlockEntity;
+import de.highcraft.block.entity.ProcessingMachineBlockEntity;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+
+import java.util.Set;
+
+public final class ModBlockEntities {
+    public static final Registrar<BlockEntityType<?>> BLOCK_ENTITIES = new Registrar<>(BuiltInRegistries.BLOCK_ENTITY_TYPE);
+
+    public static final Reg<BlockEntityType<DryingRackBlockEntity>> DRYING_RACK = BLOCK_ENTITIES.register("drying_rack",
+            () -> new BlockEntityType<>(DryingRackBlockEntity::new, Set.of(ModBlocks.DRYING_RACK.get())));
+
+    public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> GRINDER = processing("grinder", MachineType.GRINDER);
+    public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> EXTRACTOR = processing("extractor", MachineType.EXTRACTOR);
+    public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> LAB_STATION = processing("lab_station", MachineType.LAB);
+    public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> PRESS = processing("press", MachineType.PRESS);
+    public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> CHEMICAL_REACTOR = processing("chemical_reactor", MachineType.REACTOR);
+    public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> CRYSTALLIZER = processing("crystallizer", MachineType.CRYSTALLIZER);
+    public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> PILL_PRESS = processing("pill_press", MachineType.PILL_PRESS);
+
+    public static final Reg<BlockEntityType<GrowTentBlockEntity>> GROW_TENT = BLOCK_ENTITIES.register("grow_tent",
+            () -> new BlockEntityType<>(GrowTentBlockEntity::new, Set.of(ModBlocks.GROW_TENT.get())));
+
+    public static final Reg<BlockEntityType<GrowLampBlock.GrowLampBlockEntity>> GROW_LAMP = BLOCK_ENTITIES.register("grow_lamp",
+            () -> new BlockEntityType<>(GrowLampBlock.GrowLampBlockEntity::new, Set.of(ModBlocks.GROW_LAMP.get())));
+
+    private static Reg<BlockEntityType<ProcessingMachineBlockEntity>> processing(String name, MachineType type) {
+        // The type is only needed after registration - holder reference via array trick
+        @SuppressWarnings("unchecked")
+        final Reg<BlockEntityType<ProcessingMachineBlockEntity>>[] self = new Reg[1];
+        self[0] = BLOCK_ENTITIES.register(name, () -> new BlockEntityType<ProcessingMachineBlockEntity>(
+                (pos, state) -> new ProcessingMachineBlockEntity(self[0].get(), pos, state, type),
+                Set.of(switch (type) {
+                    case GRINDER -> ModBlocks.GRINDER.get();
+                    case EXTRACTOR -> ModBlocks.EXTRACTOR.get();
+                    case LAB -> ModBlocks.LAB_STATION.get();
+                    case REACTOR -> ModBlocks.CHEMICAL_REACTOR.get();
+                    case CRYSTALLIZER -> ModBlocks.CRYSTALLIZER.get();
+                    case PILL_PRESS -> ModBlocks.PILL_PRESS.get();
+                    default -> ModBlocks.PRESS.get();
+                })));
+        return self[0];
+    }
+
+    /** Exhaust fan and fume hood (animated model only). */
+    public static final Reg<BlockEntityType<LabDeviceBlockEntity>> LAB_DEVICE = BLOCK_ENTITIES.register("lab_device",
+            () -> new BlockEntityType<>(LabDeviceBlockEntity::new, Set.of(ModBlocks.EXHAUST_FAN.get(), ModBlocks.FUME_HOOD.get())));
+
+    private ModBlockEntities() {}
+}
