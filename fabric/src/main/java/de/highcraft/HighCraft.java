@@ -8,6 +8,7 @@ import de.highcraft.phone.Phone;
 import de.highcraft.power.HangingCableItem;
 import de.highcraft.power.PowerGrid;
 import de.highcraft.registry.*;
+import de.highcraft.update.VersionPayload;
 import de.highcraft.villager.ArmedNpcs;
 import de.highcraft.villager.QualityOffers;
 import de.highcraft.world.LootInjection;
@@ -55,6 +56,7 @@ public class HighCraft implements ModInitializer {
         ReloadPayload.register();
         DrugPayloads.register();
         Phone.register();
+        VersionPayload.register();
 
         // LOCAL is NeoForge's COMMON; the file name keeps the old one
         ConfigRegistry.INSTANCE.register(MODID, ModConfig.Type.LOCAL, HighCraftConfig.COMMON_SPEC, MODID + "-common.toml");

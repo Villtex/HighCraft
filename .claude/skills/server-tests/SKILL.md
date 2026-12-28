@@ -125,3 +125,8 @@ level-type=minecraft\:flat
 3. Teleport them over land and wait before `fill`: chunks that are not loaded refuse it and the players fall.
 4. Tick time: `tick sprint 1000` with a field of machines made by `clone` (it copies the contents), compare with 1.21.1 (`docs/NOTES.md`). A 1.21.1 server: `./gradlew runServer` in the
    root folder, game folder `run-server`, not in `.gitignore`: delete it afterwards.
+5. Self-update: a second jar with `./gradlew assemble -Pmod_version=<higher>` for the server, put it into `<folder>/v<version>/`, `python3 -m http.server 8099 -d <folder>`, and start the client with the
+   old jar and `JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -Dhighcraft.releases=http://localhost:8099"`. Without the property it asks GitHub. `fresh_client.py` needs `./gradlew downloadAssets` once.
+
+Publishing: raise `mod_version` (three numbers, `1.6.0`; the client ignores anything else), GitHub release with the tag `v1.6.0` and the unrenamed jar from `build/libs`
+(`highcraft-fabric-26.4.1-1.6.0.jar`) as asset, **then** update the server. The other way round players get "there is no release".

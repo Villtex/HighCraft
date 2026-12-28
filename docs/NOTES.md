@@ -65,6 +65,9 @@ Tasks belong into `docs/TODO.md`.
 - **Junkie's Handbook** (user, 2026-12-28: a reference for the whole mod, sometimes found in structures): `tools/junkie_book.py` writes `assets/highcraft/junkie_handbook.json` from its texts
   and our recipe files, `JunkieHandbookScreen` lays it out. The user wants it clear and pretty: one topic = one look at two pages (the client test checks it), no page that
   tells where the book is found. It shows the recipes the mod comes with, not what a data pack makes of them. Chests: `LootInjection.STASHES`.
+- **Self-update** (user, 2026-12-28): `update/ModUpdate`, `VersionPayload`, `UpdateClient`, `UpdateScreen`, test `UpdateTests`. The server only names its version, the client loads the
+  release `v<version>` from GitHub: a jar sent by the server would let every server run programs on the computers of its players. Only upwards, only numbers in the version, and only if
+  the installed Fabric API, GeckoLib and loader are enough for it. The new jar lies next to the old one until the restart, Fabric loads the newer one (tried with loader 0.20.1).
 - An automatic harvester that sets a young plant into the upper half gets the harvest, but the plant falls back to stage 3 instead of 5 (it was like that before the strains).
   No mod for 26.4 is known that does this.
 - **Addiction** (user, 2026-12-28: more realistic, other display): `Withdrawal` (course), `PlayerDrugData`, `DrugHandler`, `CravingHud`, `DrugReportScreen`. Other than in 1.21.1: a dose

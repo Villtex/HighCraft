@@ -61,6 +61,11 @@ The 1.21.1 version: `./gradlew build` in the root folder. The two builds have th
 - "Start part N": read "Rules for every part" and part N in `docs/PLAN.md`, do exactly this part, update the status there and in
   `README.md`, commit, push.
 - `docs/TODO.md` holds only real tasks and questions; delete what is done. Remarks and limits go to `docs/NOTES.md`.
+- **Every new version of the Fabric mod, without being asked** (user, 2026-12-28), or players cannot update themselves when they join a server:
+  1. in the pull request: raise `mod_version` in `fabric/gradle.properties` (three numbers, higher than the last release) and write the changelog in `README.md`;
+  2. after the user has merged it: build from `main`, create the GitHub release `v<version>` with the unrenamed jar from `fabric/build/libs` and check that it can be downloaded;
+  3. only then tell the user to update the server. If the release cannot be created from the session, send the user the jar and say so.
+  Details: skill `server-tests`, "Publishing".
 - **End of every task, without being asked:** put the important things learned into the matching skill or a new one (rules: `docs/WORKFLOW.md`),
   checked, not assumed; correct what turned out to be wrong there.
 
