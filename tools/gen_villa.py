@@ -849,7 +849,8 @@ def vault(low):
 
 
 def tunnel(low):
-    """from the vault, hidden behind two barrels, below the east wing to a hatch in the bushes outside of the wall. Its rails are for the goods."""
+    """from the vault, hidden behind two barrels, below the east wing to a hatch in the bushes outside of the wall. A minecart on powered rails:
+    redstone in the floor drives it, the rail at each end has no power and stops it until somebody presses the button above."""
     x0, rnd = 39, random.Random(111)
     way = [(x0, z) for z in range(VAULT[1], 5, -1)] + [(x, 6) for x in range(x0 + 1, 43)]
     earth = lambda: rnd.choice(('packed_mud', 'packed_mud', 'coarse_dirt', 'rooted_dirt', 'mud_bricks'))
@@ -864,8 +865,13 @@ def tunnel(low):
         shape = 'south_east' if (x, z) == (x0, 6) else 'north_south' if x == x0 else 'east_west'
         for y in (-7, -6):
             low.set(x, y, z, AIR)
-        if z < VAULT[1] and x < 42:
-            low.set(x, -7, z, S('rail', shape=shape, waterlogged=False))
+        if x < 42:
+            if (x, z) in ((x0, 6), (x0 + 1, 6), (x0, VAULT[1] - 1)):                # plain rails also keep the power away from the brakes
+                low.set(x, -7, z, S('rail', shape=shape, waterlogged=False))
+            else:
+                low.set(x, -7, z, S('powered_rail', shape=shape, powered=x == x0 and z < VAULT[1], waterlogged=False))
+        if x == x0 and z in (9, 16):                                                # power reaches 8 rails further
+            low.set(x, -8, z, 'redstone_block')
         if i % 4 == 2 and x == x0:                                                  # props in the walls, a light set into each, left and right in turn
             for dx in (-1, 1):
                 for y in (-7, -6):
@@ -875,6 +881,9 @@ def tunnel(low):
             if (dx or dz) and (42 + dx, 6 + dz) not in way:
                 low.set(42 + dx, y, 6 + dz, 'packed_mud')
         low.set(42, y, 6, S('ladder', facing='west', waterlogged=False))
+    low.set(41, -6, 6, S('oak_button', face='wall', facing='south', powered=False))
+    low.set(x0, -6, VAULT[1], S('oak_button', face='wall', facing='east', powered=False))
+    low.t.entity(x0, DEEP - 7, VAULT[1], {'id': 'minecraft:minecart'})
     for y in (-7, -6):
         low.set(39, y, 20, BARREL)
 

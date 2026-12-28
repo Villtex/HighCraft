@@ -81,5 +81,7 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). A ruin made
 - Village labs with things only Fabric has: `furniture.labs()` adds them to the template of `gen_structures.py`.
 - **Pillagers and other mobs in a template** (`gen_villa.py`): worldgen calls `finalizeSpawn` for them, which overwrites what they hold (`place template` does not, a test needs `setFinalizeEntities(true)`). What must stay goes into `Tags`,
   code reads it at `ENTITY_LOAD` (`ArmedNpcs.GUARD`). `PersistenceRequired`, or they despawn. More of them later: `spawn_overrides` of the structure as in `pillager_outpost.json`.
+- **Powered rails** need real power in the template (redstone block in the floor, reaches 8 rails further), or the first change beside them switches them off. End of the line: plain rail, then an unpowered powered rail as a brake with a button
+  above it. A test must place with `UPDATE_SKIP_ON_PLACE` like worldgen, or rails lose their power while the template is being placed. A full block behind the brake pushes the cart off by itself (`tunnel()` in `gen_villa.py`).
 - Doors: nothing in front and behind, not even a carpet, the template test checks it.
 - Entities of our own in a template: positions inside the entity must be relative, turn them in `rotate` and `mirror`. The game mirrors before it turns the blocks, but calls `rotate` first (`HangingCable`).

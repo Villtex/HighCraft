@@ -270,7 +270,7 @@ Very rarely a white villa with a tower stands in the savanna or in a sparse jung
 * **nine pillagers** guard it, three of them with a **Glock** (none with `npcGlockChance` 0). New ones come up now and then, as at an outpost
 * in the cellar, down the stairs in the salon, the **lab**: its window looks into the pool
 * next to it the **vault** behind a steel door with a lever: gold and three chests with cocaine, meth, emeralds, gold, diamonds and rounds, each with one special piece, for example a Glock, a switch or a phone
-* the boss has a **second way out** of the vault. Whoever finds its other end gets in without meeting the guards
+* the boss has a **second way out** of the vault, with a minecart on powered rails. Whoever finds its other end gets in without meeting the guards
 
 ### Homes of growers (Fabric only)
 Rarely, a single **Grower** lives out in the country in a cosy little house with a chimney, a porch with a drying rack and a garden with a few plants

@@ -39,8 +39,10 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.entity.monster.illager.Pillager;
+import net.minecraft.world.entity.vehicle.minecart.Minecart;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.PoweredRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -169,10 +171,10 @@ public class PlantationTests {
         ServerLevel level = helper.getLevel();
         BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
         StructureTemplate template = level.getServer().getStructureTemplateManager().get(HighCraft.id(folder + "/" + name)).orElseThrow();
-        template.placeInWorld(level, origin, origin, new StructurePlaceSettings().setKnownShape(true).setFinalizeEntities(folder.equals("cartel_villa")), level.getRandom(), Block.UPDATE_CLIENTS);
+        template.placeInWorld(level, origin, origin, new StructurePlaceSettings().setKnownShape(true).setFinalizeEntities(folder.equals("cartel_villa")), level.getRandom(), Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ON_PLACE);      // as in a new chunk
         BlockPos end = origin.offset(template.getSize()).offset(-1, -1, -1);
         List<Villager> people = level.getEntitiesOfClass(Villager.class, AABB.encapsulatingFullBlocks(origin, end));
-        int racks = 0, crops = 0, bedHalves = 0, chests = 0, benches = 0;
+        int rails = 0, racks = 0, crops = 0, bedHalves = 0, chests = 0, benches = 0;
         for (BlockPos pos : BlockPos.betweenClosed(origin, end)) {
             BlockState state = level.getBlockState(pos);
             if (state.getBlock() instanceof BedBlock) bedHalves++;
@@ -190,6 +192,11 @@ public class PlantationTests {
                 helper.assertValueEqual(other, state.setValue(SeatBlock.Bench.SHAPE, left ? SeatShape.RIGHT : SeatShape.LEFT), "other half of the bench");
                 helper.assertTrue(level.getBlockState(pos.relative(front)).getCollisionShape(level, pos.relative(front)).isEmpty(), "no room in front of a bench");
                 helper.assertTrue(level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP), "a bench floats");
+            }
+            if (state.is(Blocks.POWERED_RAIL)) {                     // a change beside it must not take the power away; the two brakes have none
+                state.handleNeighborChanged(level, pos, Blocks.STONE, null, false);
+                helper.assertValueEqual(level.getBlockState(pos), state, "powered rail at " + pos.subtract(origin) + " in " + name);
+                if (state.getValue(PoweredRailBlock.POWERED)) rails++;
             }
             if (state.getBlock() instanceof CropBlock) {
                 crops++;
@@ -215,6 +222,8 @@ public class PlantationTests {
         Piece found = new Piece(racks, bedHalves / 2, Math.min(crops, expected.minCrops), count(people, ModVillagers.GROWER), count(people, ModVillagers.DEALER),
                 chests, people.stream().map(v -> v.getOffers().size()).sorted().toList());
         people.forEach(Villager::discard);
+        helper.assertValueEqual(rails, name.equals("cellar") ? 11 : 0, "rails with power in " + name);
+        level.getEntitiesOfClass(Minecart.class, AABB.encapsulatingFullBlocks(origin, end)).forEach(Minecart::discard);
         checkGuards(helper, level.getEntitiesOfClass(Pillager.class, AABB.encapsulatingFullBlocks(origin, end)), name);
         for (BlockPos pos : BlockPos.betweenClosed(origin, end)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
         helper.assertValueEqual(found, expected, name);
