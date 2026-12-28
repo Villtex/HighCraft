@@ -368,7 +368,7 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 ## Changelog
 
 ### 1.5.0 for Fabric (Minecraft 26.4.1)
-* **Power supply**: generator, biogas tank, solar panel, wind turbine, exercise bike, lightning catcher, two batteries, fuse box, cables that lie and cables that hang. The grow lamp needs power now.
+* New: **power supply**: generator, biogas tank, solar panel, wind turbine, exercise bike, lightning catcher, two batteries, fuse box, cables that lie and cables that hang. The grow lamp needs power now.
 * New: **fanny pack, dealer phone (prices, contacts and chats between players, meetings with dealers, junkies and unemployed villagers) and eye drops**.
 * New: **crack** for the glass pipe, **mushroom chocolate**, and **nicotine pouches** with a **Garant Extreme can** for 27 of them and a **roll** of ten cans; both can be put down in the world.
 * New: the first drug unlocks all recipes of the mod in the recipe book, and the book has a tab for the machines.

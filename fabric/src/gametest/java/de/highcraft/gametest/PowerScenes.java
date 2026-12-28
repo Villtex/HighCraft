@@ -27,7 +27,7 @@ import static de.highcraft.gametest.ClientTests.wanted;
 /** Sources, cables, batteries and their screens. */
 @SuppressWarnings("UnstableApiUsage")
 final class PowerScenes {
-    private static final int X = 400, Y = -60, Z = 400;
+    private static final int X = -400, Y = -60, Z = -400;
     private static final String TURBINE = "highcraft:wind_turbine[facing=north,half=", CATCHER = "highcraft:lightning_catcher[facing=north,half=";
 
     private PowerScenes() {}
@@ -135,10 +135,10 @@ final class PowerScenes {
             context.runOnClient(mc -> mc.player.closeContainer());
             context.waitTicks(3);
         }
-        scene(context, game, "power_lab", "gamemode spectator @a", look(40, 3, 40, 0, 20));
+        for (String command : List.of("gamemode spectator @a", look(40, 3, 40, 0, 20))) game.getServer().runCommand(command);
         context.waitTicks(40);
         scene(context, game, "power_lab", "place template highcraft:village/plains/drug_lab " + (X + 40) + " " + (Y - 1) + " " + (Z + 40), look(42.6, 1.6, 45.2, -75, 25));
-        scene(context, game, "power_greenhouse", look(70, 3, 40, 0, 20));
+        game.getServer().runCommand(look(70, 3, 40, 0, 20));
         context.waitTicks(40);
         scene(context, game, "power_greenhouse", "place template highcraft:grower_house/forest " + (X + 60) + " " + (Y - 1) + " " + (Z + 40), look(75, 9, 38, 0, 40));
         game.getServer().runCommand("gamemode creative @a");
