@@ -25,20 +25,23 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-/** Two blocks of mast, the lower one holds the block entity. The rotor turns in front of the upper one. */
-public class WindTurbineBlock extends PowerBlock {
+/** Wind turbine and lightning catcher: two blocks high, the lower half holds the block entity. */
+public class TallPowerBlock extends PowerBlock {
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
-    private static final VoxelShape UPPER = Block.box(5.5, 0, 4, 10.5, 15, 13);
 
-    public WindTurbineBlock(Properties properties) {
-        super(properties, PowerType.WIND_TURBINE, new double[]{3, 0, 3, 13, 3, 13}, new double[]{6.5, 3, 6.5, 9.5, 16, 9.5});
+    private final VoxelShape upper;
+
+    /** upper: size of the upper half, the same from all sides. */
+    public TallPowerBlock(Properties properties, PowerType type, VoxelShape upper, double[]... lowerBoxes) {
+        super(properties, type, lowerBoxes);
+        this.upper = upper;
         registerDefaultState(defaultBlockState().setValue(HALF, DoubleBlockHalf.LOWER));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING, LIT, HALF); }
 
-    private static boolean isUpper(BlockState state) { return state.getValue(HALF) == DoubleBlockHalf.UPPER; }
+    public static boolean isUpper(BlockState state) { return state.getValue(HALF) == DoubleBlockHalf.UPPER; }
 
     @Nullable
     @Override
@@ -78,8 +81,8 @@ public class WindTurbineBlock extends PowerBlock {
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) { return isUpper(state) ? UPPER : super.getShape(state, level, pos, ctx); }
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) { return isUpper(state) ? upper : super.getShape(state, level, pos, ctx); }
 
     @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {}
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) { if (!isUpper(state)) super.animateTick(state, level, pos, random); }
 }

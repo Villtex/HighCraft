@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "HHH",
+    "CCC",
+    "HHH"
+  ],
+  "key": {
+    "H": "highcraft:hemp_fiber",
+    "C": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "highcraft:power_cable",
+    "count": 12
+  }
+}

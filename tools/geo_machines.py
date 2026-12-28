@@ -575,8 +575,156 @@ def grow_lamp():
     return m
 
 
+def generator():
+    """Fabric only: portable generator, tank above the engine, exhaust at the back right."""
+    m = Model('generator')
+    red, dark, tube_c = 'c0392b', '2b2f35', '3b4148'
+    pipe = lambda ax, c: tube(ax, c, tube_c)
+    # frame of bent tubes on rubber feet
+    for z in (2.5, 13.5):
+        for x in (1.25, 14.75):
+            m.round('base', 'y', (x, z), 1.5, 0.75, 12, pipe('y', (x, z)))
+            m.box('base', (x - 0.75, 0, z - 1), (x + 0.75, 0.75, z + 1), solid('17191c'))
+        m.round('base', 'x', (12.25, z), 1.5, 1.25, 14.75, pipe('x', (12.25, z)))
+        m.round('base', 'x', (1.75, z), 1.5, 1.25, 14.75, pipe('x', (1.75, z)))
+    # tank with cap and fuel gauge
+    m.box('base', (2.5, 9.25, 3.5), (13.5, 12.5, 12.5), plate(red, hi='e2685b', lo='7d1f16', rivets=False), detail={'north south': seam(('h', 3))})
+    m.box('base', (3.25, 12.5, 4.25), (12.75, 13, 11.75), plate(red, hi='e2685b', lo='7d1f16', rivets=False))
+    m.round('base', 'y', (5.5, 8), 3, 13, 13.75, tube('y', (5.5, 8), '26292e'))
+    m.box('base', (9, 13, 7), (11, 13.2, 9), solid('e8e4d6'))
+    # alternator on the left, engine with cooling fins on the right: they shake while it runs
+    m.bone('engine', (9, 3, 8), moving=True)
+    m.round('engine', 'x', (5.5, 8), 6, 2.25, 7.5, tube('x', (5.5, 8), '8d959f', bands=((3, 3.5, '5f6770'), (6.5, 7, '5f6770'))))
+    m.box('engine', (7.5, 2.75, 4.5), (13.25, 5.25, 11.5), plate('4a5058', rivets=False))
+    for k in range(4): m.box('engine', (8, 5.4 + k, 4.75), (12.75, 5.9 + k, 11.25), solid('a7afb8', 0.03))
+    m.box('engine', (8.75, 5.25, 5.5), (12, 9, 10.5), solid('565d66'))
+    # recoil starter with its handle, muffler and exhaust
+    m.round('base', 'x', (5.5, 8), 5, 13.25, 14.25, tube('x', (5.5, 8), dark, cap='3a4047'))
+    m.box('base', (14.25, 6.5, 6.75), (14.75, 7.25, 9.25), solid('e0a92e'))
+    m.round('base', 'x', (7.5, 12.75), 2.5, 8, 13, tube('x', (7.5, 12.75), '6d6459'))
+    m.round('base', 'y', (13.5, 12), 1.5, 7.5, 17, tube('y', (13.5, 12), '6d6459', bands=((16.25, 17, '2a2622'),)))
+    # panel on the front: sockets, display, lamps
+    m.box('base', (2, 2.5, 1.75), (8.5, 8.5, 2.75), plate('343a42', rivets=False), detail={'north': both(
+        at(1, 1, 8, 5, screen, '43e88d', seed=3), leds((10, 2, '43e88d'), (10, 4, 'ffb03a')),
+        lambda p: [p.rect(x, 7, x + 3, 10, 'd8dbde').px(x + 1, 8, '1a1c20').px(x + 2, 8, '1a1c20') for x in (1, 7)])})
+    shake = lambda f, a: (lambda t: (a * math.sin(t * f * 2 * math.pi), a * abs(math.sin(t * f * 2 * math.pi + 1)), 0))
+    m.anim('run', 0.5, {'engine': {'position': shake(6, 0.12), 'rotation': lambda t: (0, 0, 0.6 * math.sin(t * 16 * math.pi))}})
+    return m
+
+
+def biogas_tank():
+    """Fabric only: green drum, the slurry bubbles behind the window."""
+    m = Model('biogas_tank')
+    green, c = '4d7a3a', (8, 8)
+    m.box('base', (1, 0, 1), (15, 1, 15), plate('3a4047', rivets=False))
+    body = tube('y', c, green, bands=((1.5, 2, '33542a'), (12.5, 13, '33542a')))
+    m.round('base', 'y', c, 13, 1, 3.5, body).round('base', 'y', c, 13, 11.5, 13.5, body).round('base', 'y', c, 11, 13.5, 14.5, body)
+    m.box('base', (2, 3.5, 6), (4.5, 11.5, 10.5), body).box('base', (11.5, 3.5, 6), (14, 11.5, 10.5), body)
+    m.box('base', (3.25, 3.5, 10.5), (12.75, 11.5, 12.75), body).box('base', (5.5, 3.5, 12.75), (10.5, 11.5, 14.25), body)
+    m.box('base', (3, 3.5, 3.5), (4.5, 11.5, 6), body).box('base', (11.5, 3.5, 3.5), (13, 11.5, 6), body)
+    # window: slurry, bubbles, glass with a steel rim
+    m.box('base', (4.5, 3.5, 4), (11.5, 9.25, 11), liquid('6b7a24', top='9fb03a'))
+    m.box('base', (4.5, 3.5, 2.25), (11.5, 11.5, 2.75), glass('dfeedd', 34), solid=False)
+    rim = plate('8f98a1', rivets=False)
+    for b in (((4, 3, 1.75), (12, 3.75, 3.5)), ((4, 11.25, 1.75), (12, 12, 3.5)), ((4, 3.75, 1.75), (4.75, 11.25, 3.5)), ((11.25, 3.75, 1.75), (12, 11.25, 3.5))): m.box('base', *b, rim)
+    m.bone('bubbles', (8, 3.5, 3.6), moving=True)
+    for x, y, s in ((5.6, 3.9, 0.7), (7.4, 5.2, 0.5), (9.2, 4.3, 0.8), (10.3, 6.1, 0.5), (6.5, 7.0, 0.6), (8.6, 7.4, 0.4)):
+        m.box('bubbles', (x, y, 3.4), (x + s, y + s, 3.9), solid('c8d870', 0))
+    # hatch, gas dome with pipe down the side, gauge
+    m.round('base', 'y', (5.5, 9.5), 4, 14.5, 15.25, tube('y', (5.5, 9.5), '6b747d')).box('base', (5.1, 15.25, 8), (5.9, 15.75, 11), solid('c9a23a'))
+    m.round('base', 'y', (11, 9), 2, 14.5, 16, tube('y', (11, 9), BRASS))
+    m.box('base', (11.5, 15, 8.6), (15, 15.8, 9.4), tube('x', (15.4, 9), COPPER)).box('base', (14.2, 1, 8.6), (15, 15, 9.4), tube('y', (14.6, 9), COPPER))
+    m.box('base', (12, 4.5, 2.6), (14, 6.5, 4.6), plate('343a42', rivets=False), detail={'north': leds((1, 1, '43e88d'), (2, 1, 'ffb03a'))})
+    m.anim('run', 1.6, {'bubbles': {'position': lambda t: (0.15 * math.sin(t * 2.5 * math.pi), 1.9 * (t / 1.6), 0)}})
+    return m
+
+
+def wind_turbine():
+    """Fabric only: two blocks of mast, three blades that reach half a block to each side."""
+    m = Model('wind_turbine')
+    white, hub = 'e6e9ec', (8, 27)
+    m.box('base', (3, 0, 3), (13, 1, 13), plate('8b9299'))
+    m.round('base', 'y', (8, 8), 6, 1, 3, tube('y', (8, 8), '9aa3ad'))
+    m.round('base', 'y', (8, 8), 4, 3, 13, tube('y', (8, 8), white)).round('base', 'y', (8, 8), 3, 13, 25.5, tube('y', (8, 8), white))
+    m.box('base', (6.6, 4, 5.4), (9.4, 8.5, 6.2), plate('343a42', rivets=False), detail={'north': both(at(1, 1, 4, 4, screen, '7bd4ff', seed=2), leds((1, 6, '43e88d'), (3, 6, 'ffb03a')))})
+    m.box('base', (6, 25.25, 4.5), (10, 28.75, 12), plate(white, rivets=False), detail={'east west': both(at(3, 2, -4, 3, vents))})
+    m.box('base', (6.6, 25.75, 12), (9.4, 28.25, 13), plate('c22b22', rivets=False))
+    m.box('base', (7.75, 28.75, 10), (8.25, 30.5, 10.5), solid('30343a')).box('base', (7.6, 30.5, 9.85), (8.4, 31.2, 10.65), solid('d8322a'), detail={'north south east west': leds((0, 0, 'ff4a3a'))})
+    m.bone('rotor', (8, 27, 3.5), moving=True)
+    m.round('rotor', 'z', hub, 3, 2.25, 4.5, tube('z', hub, 'c9ced4', cap='d8322a'))
+    for k in range(3):
+        b = m.bone(f'wing{k}', (8, 27, 3.5), parent='rotor', rot=(0, 0, 120 * k))
+        m.box(b, (7.3, 28, 3.2), (8.7, 30, 3.8), solid('aab2ba'))
+        m.box(b, (6.9, 30, 3.3), (9.3, 35.5, 3.7), plate(white, rivets=False), rot=(0, 16, 0), pivot=(8, 32, 3.5))
+        m.box(b, (7.2, 35.5, 3.3), (8.8, 40, 3.7), {'*': plate(white, rivets=False)}, detail={'north south': lambda p: p.rect(0, 1, -1, 3, 'd8322a')}, rot=(0, 16, 0), pivot=(8, 32, 3.5))
+    m.anim('run', 3.0, {'rotor': {'rotation': {0: (0, 0, 0), 3.0: (0, 0, -360)}}})
+    return m
+
+
+def exercise_bike():
+    """Fabric only: flywheel with a dynamo in front, display on the handlebar. The saddle is 11 high."""
+    m = Model('exercise_bike')
+    frame, black = plate('d9dde1', rivets=False), solid('1d2024')
+    for z in (1.5, 13): m.box('base', (4, 0, z), (12, 1, z + 1.5), plate('343a42', rivets=False)).box('base', (3.5, 0, z), (4, 1.2, z + 1.5), black).box('base', (12, 0, z), (12.5, 1.2, z + 1.5), black)
+    m.box('base', (7.25, 1, 2), (8.75, 2, 14), frame)
+    m.box('base', (7.25, 1.5, 9.3), (8.75, 9.5, 10.8), frame, rot=(8, 0, 0), pivot=(8, 2, 10))
+    m.box('base', (7.25, 2, 3.4), (8.75, 14.5, 4.9), frame, rot=(-6, 0, 0), pivot=(8, 2, 4))
+    m.box('base', (7.3, 5.6, 4), (8.7, 6.9, 10.5), plate('c0392b', hi='e2685b', rivets=False))
+    # saddle
+    m.box('base', (5.6, 10, 8), (10.4, 11, 12), solid('24272b', 0.06)).box('base', (6.9, 10, 5.2), (9.1, 10.9, 8), solid('24272b', 0.06))
+    # handlebar and display
+    m.box('base', (3.2, 14, 3.4), (12.8, 14.8, 4.2), tube('x', (14.4, 3.8), CHROME))
+    for x in (3, 11): m.box('base', (x, 13.8, 3.2), (x + 2, 15, 6.6), black)
+    m.box('base', (6, 14.4, 2.2), (10, 17, 3.2), plate('343a42', rivets=False), detail={'south': at(1, 1, -2, -2, screen, '43e88d', seed=5)}, rot=(-20, 0, 0), pivot=(8, 14.5, 3))
+    # flywheel, dynamo with a cable
+    m.bone('wheel', (8, 5, 3.6), moving=True)
+    m.round('wheel', 'x', (5, 3.6), 7, 6.2, 7, tube('x', (5, 3.6), '3a4047', cap='59626b'))
+    m.round('wheel', 'x', (5, 3.6), 7, 9, 9.8, tube('x', (5, 3.6), '3a4047', cap='59626b'))
+    for a, b in ((6.1, 6.2), (9.8, 9.9)): m.box('wheel', (a, 6.6, 3.1), (b, 8, 4.1), solid('d8322a'))
+    m.box('base', (9.9, 2, 5.6), (12, 5, 8), plate('c9a23a', rivets=False), detail={'east north': leds((1, 1, '43e88d'))})
+    m.box('base', (11, 0.4, 8), (11.5, 0.9, 14.5), black).box('base', (11, 0.4, 7.4), (11.5, 2, 8), black)
+    # cranks and pedals
+    m.bone('crank', (8, 4, 8), moving=True)
+    m.box('crank', (5.6, 3.6, 7.6), (10.4, 4.4, 8.4), tube('x', (4, 8), CHROME))
+    m.box('crank', (5.2, 3.6, 7.6), (5.8, 6.8, 8.4), solid('8d959f')).box('crank', (10.2, 1.2, 7.6), (10.8, 4.4, 8.4), solid('8d959f'))
+    m.bone('pedal_l', (4.4, 6.4, 8), parent='crank', moving=True)
+    m.bone('pedal_r', (11.6, 1.6, 8), parent='crank', moving=True)
+    m.box('pedal_l', (3.4, 6.1, 6.9), (5.2, 6.7, 9.1), black).box('pedal_r', (10.8, 1.3, 6.9), (12.6, 1.9, 9.1), black)
+    m.anim('run', 1.0, {'crank': {'rotation': {0: (0, 0, 0), 1: (-360, 0, 0)}}, 'pedal_l': {'rotation': {0: (0, 0, 0), 1: (360, 0, 0)}},
+                        'pedal_r': {'rotation': {0: (0, 0, 0), 1: (360, 0, 0)}}, 'wheel': {'rotation': {0: (0, 0, 0), 1: (-720, 0, 0)}}})
+    return m
+
+
+def lightning_catcher():
+    """Fabric only: a slender mast of two blocks that ends in a copper tip; the coil sits in a glass tube halfway up."""
+    m = Model('lightning_catcher')
+    c = (8, 8)
+    mast = lambda k: tube('y', c, k)
+    m.box('base', (4, 0, 4), (12, 1, 12), plate('4a5058', rivets=False))
+    for x, z in CORNERS(4.75, 11.25): m.box('base', (x - 0.4, 1, z - 0.4), (x + 0.4, 1.4, z + 0.4), solid(CHROME))
+    m.box('base', (6, 1, 6), (10, 6, 10), plate('343a42', rivets=False), detail={'north': both(at(1, 1, 6, 5, screen, '7bd4ff', seed=8), leds((2, 7, '43e88d'), (5, 7, 'ffb03a')))})
+    m.round('base', 'y', c, 3, 6, 9, mast('8d959f'))
+    # coil between two brass rings, glass around it
+    m.round('base', 'y', c, 5, 9, 10, mast(BRASS)).round('base', 'y', c, 5, 19, 20, mast(BRASS))
+    m.box('base', (7.5, 10, 7.5), (8.5, 19, 8.5), solid('5a6169'))
+    for k in range(6): m.round('base', 'y', c, 3, 10.5 + k * 1.4, 11.3 + k * 1.4, mast(COPPER))
+    m.round('base', 'y', c, 5, 10, 19, glass('d5ecff', 40), solid=False)
+    # ceramic insulators, then the rod with its tip
+    for k, d in enumerate((4, 3, 4, 3, 4)): m.round('base', 'y', c, d, 20 + k * 0.8, 20.8 + k * 0.8, mast('ece7dc'))
+    m.round('base', 'y', c, 2, 24, 30, mast(COPPER))
+    m.box('base', (6.6, 27, 6.6), (9.4, 27.8, 9.4), plate(BRASS, rivets=False)).box('base', (7.5, 30, 7.5), (8.5, 32, 8.5), solid('d98a55'))
+    # after a strike: sparks climb the coil
+    def bolt(p): p.light(0, 0, -1, -1, 'bfe6ff')
+    for i, turn in enumerate((0, 120, 240)):
+        arc = m.bone(f'lit_arc{i}', (8, 14.5, 8), rot=(0, turn, 0), moving=True)
+        for k, dx in enumerate((-0.4, 0.3, -0.2, 0.4, -0.35, 0.2)): m.box(arc, (7.8 + dx, 10.2 + k * 1.45, 5.95), (8.2 + dx, 11.65 + k * 1.45, 6.3), solid('bfe6ff', 0), detail={'*': bolt}, solid=False)
+    m.anim('run', 1.2, {f'lit_arc{i}': {'rotation': (lambda i: lambda t: (0, 40 * math.floor(t * 10 + i), 0))(i),
+                                       'scale': (lambda i: lambda t: (1, 1, 1) if (math.floor(t * 10) + i) % 3 else (0.7, 0.5, 0.7))(i)} for i in range(3)})
+    return m
+
+
 MODELS = (grinder, extractor, lab_station, press, grow_tent, chemical_reactor, crystallizer, pill_press, exhaust_fan, fume_hood, grow_lamp)
-FABRIC = (rosin_press,)           # only the Fabric version has them, fabric_items.py fetches the files
+FABRIC = (rosin_press, generator, biogas_tank, wind_turbine, exercise_bike, lightning_catcher)           # only the Fabric version has them, fabric_items.py fetches the files
 
 
 def _write(job):
@@ -587,7 +735,7 @@ def _preview(job):
     f, out = (MODELS + FABRIC)[job[0]], job[1]
     m = f().bake()
     views = ((-32, 24), (32, 24), (148, 24), (0, 8)) if f.__name__ != 'grow_lamp' else ((-32, 24), (32, -30), (148, 24), (0, -60))
-    tall = dict(focus=(8, 16, 8), zoom=0.62) if f.__name__ == 'grow_tent' else {}
+    tall = dict(focus=(8, 16, 8), zoom=0.62) if f.__name__ == 'grow_tent' else dict(focus=(8, 20, 8), zoom=0.5) if f.__name__ in ('wind_turbine', 'lightning_catcher') else {}
     m.preview(views, time=job[2], **tall).save(os.path.join(out, f.__name__ + '.png'))
     return f'{f.__name__}: {len(m.boxes)} boxes, {len(m.patches)} quads, {m.separated} flush faces separated, atlas {m.tw}x{m.th}, glow {m.has(1)}, glass {m.has(2)}'
 

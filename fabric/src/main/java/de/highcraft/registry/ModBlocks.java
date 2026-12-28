@@ -175,13 +175,14 @@ public final class ModBlocks {
     public static final Reg<PowerBlock> BIOGAS_TANK = BLOCKS.registerBlock("biogas_tank", p -> new PowerBlock(p, PowerType.BIOGAS_TANK, b(1, 0, 1, 15, 16, 15)),
             power(MapColor.COLOR_GREEN, 3).requiresCorrectToolForDrops());
     public static final Reg<PowerBlock.Solar> SOLAR_PANEL = BLOCKS.registerBlock("solar_panel", PowerBlock.Solar::new, power(MapColor.COLOR_BLUE, 1.5f));
-    public static final Reg<WindTurbineBlock> WIND_TURBINE = BLOCKS.registerBlock("wind_turbine", WindTurbineBlock::new,
+    public static final Reg<TallPowerBlock> WIND_TURBINE = BLOCKS.registerBlock("wind_turbine",
+            p -> new TallPowerBlock(p, PowerType.WIND_TURBINE, Block.box(5.5, 0, 4, 10.5, 15, 12), b(3, 0, 3, 13, 3, 13), b(6, 3, 6, 10, 16, 10)),
             power(MapColor.SNOW, 2).pushReaction(PushReaction.IMMOVEABLE));
     public static final Reg<BikeBlock> EXERCISE_BIKE = BLOCKS.registerBlock("exercise_bike",
             p -> new BikeBlock(p, 11, b(5, 0, 1, 11, 9, 15), b(5.5, 9, 9, 10.5, 12, 14.5), b(3, 9, 1.5, 13, 16, 5)), power(MapColor.COLOR_BLACK, 1.5f));
-    public static final Reg<PowerBlock> LIGHTNING_CATCHER = BLOCKS.registerBlock("lightning_catcher",
-            p -> new PowerBlock(p, PowerType.LIGHTNING_CATCHER, b(1, 0, 1, 15, 4, 15), b(3, 4, 3, 13, 13, 13), b(5, 13, 5, 11, 16, 11)),
-            power(MapColor.COLOR_ORANGE, 3).requiresCorrectToolForDrops().lightLevel(s -> s.getValue(PowerBlock.LIT) ? 12 : 0));
+    public static final Reg<TallPowerBlock> LIGHTNING_CATCHER = BLOCKS.registerBlock("lightning_catcher",
+            p -> new TallPowerBlock(p, PowerType.LIGHTNING_CATCHER, Block.box(6, 0, 6, 10, 16, 10), b(4, 0, 4, 12, 1, 12), b(5.5, 1, 5.5, 10.5, 16, 10.5)),
+            power(MapColor.COLOR_ORANGE, 3).requiresCorrectToolForDrops().pushReaction(PushReaction.IMMOVEABLE).lightLevel(s -> s.getValue(PowerBlock.LIT) ? 12 : 0));
     public static final Reg<BatteryBlock> BATTERY = BLOCKS.registerBlock("battery", p -> new BatteryBlock(p, PowerType.BATTERY, b(1, 0, 1, 15, 16, 15)),
             power(MapColor.COLOR_GRAY, 3).requiresCorrectToolForDrops());
     public static final Reg<BatteryBlock> CAR_BATTERY = BLOCKS.registerBlock("car_battery", p -> new BatteryBlock(p, PowerType.CAR_BATTERY, b(3, 0, 4.5, 13, 8, 11.5)),

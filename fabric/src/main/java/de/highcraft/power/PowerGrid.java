@@ -44,6 +44,7 @@ public final class PowerGrid {
     public static PowerGrid of(ServerLevel level) { return GRIDS.computeIfAbsent(level, PowerGrid::new); }
 
     public static void register() {
+        LightningCatcherBlockEntity.drawLightning();
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             if (entity instanceof HangingCable cable) of(level).link(cable);
             else if (entity instanceof LightningBolt bolt) LightningCatcherBlockEntity.onLightning(bolt, level);

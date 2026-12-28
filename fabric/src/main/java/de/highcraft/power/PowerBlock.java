@@ -88,7 +88,7 @@ public class PowerBlock extends LabDecorBlock implements EntityBlock {
             }
             case LIGHTNING_CATCHER -> {
                 if (random.nextInt(2) == 0) {
-                    level.addParticle(ParticleTypes.ELECTRIC_SPARK, pos.getX() + random.nextDouble(), pos.getY() + 0.3 + random.nextDouble() * 0.7, pos.getZ() + random.nextDouble(), 0, 0.02, 0);
+                    level.addParticle(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.3 + random.nextDouble() * 0.4, pos.getY() + 0.6 + random.nextDouble() * 1.4, pos.getZ() + 0.3 + random.nextDouble() * 0.4, 0, 0.02, 0);
                 }
             }
             default -> { }

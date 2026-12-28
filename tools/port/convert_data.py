@@ -33,6 +33,7 @@ import glock  # noqa: E402  (tools/glock.py)
 import junkie_book
 import fabric_items
 import furniture
+import power
 import plants3d
 import strains
 import smokables
@@ -286,6 +287,7 @@ def convert():
     lang.update(strains.lang())
     glock.merge(out)
     furniture.merge(out)
+    power.merge(out)
     out.update(gen_plantation.files())
     out.update(junkie_book.files(out))      # last: it knows all recipes and items
     lang = out[f'assets/{NS}/lang/en_us.json']

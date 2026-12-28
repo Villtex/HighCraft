@@ -1,0 +1,68 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "highcraft:block/power_frame",
+    "frame": "highcraft:block/power_frame"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        2.6,
+        0
+      ],
+      "to": [
+        16,
+        3.1,
+        0.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            12.9,
+            16,
+            13.4
+          ],
+          "texture": "#frame"
+        },
+        "south": {
+          "uv": [
+            0,
+            12.9,
+            16,
+            13.4
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            0,
+            12.9,
+            0.8,
+            13.4
+          ],
+          "texture": "#frame"
+        },
+        "east": {
+          "uv": [
+            15.2,
+            12.9,
+            16,
+            13.4
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            0.8
+          ],
+          "texture": "#frame"
+        }
+      }
+    }
+  ]
+}

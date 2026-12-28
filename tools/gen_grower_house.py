@@ -17,7 +17,7 @@ import random
 import nbt
 from gen_plantation import (AIR, NS, OPPOSITE, SIDES, blob, clear, connect, connect_fences, level_ground, loot_item, noise, overgrow, pool, rack, rect, ring, roof, swell,
                             trail, villager)
-from gen_structures import CHAIN, S, Template, door, hc, lantern, log, pane, slab, stairs, trapdoor
+from gen_structures import CHAIN, S, Template, door, hc, lantern, log, pane, slab, stairs, trapdoor, wire
 
 NAME = 'grower_house'
 FL = 1                                                                              # floor, people stand at FL + 1
@@ -728,9 +728,15 @@ def glass(t, p, way, seed):
         else:
             t.set(x, top, z, 'glass')
     lane(t, rect(mid, z0 + 1, mid, z1 - 1), p, seed)
-    beds(t, {(x, z): 'cannabis_crop' for x, z in rect(x0 + 1, z0 + 1, x1 - 1, z1 - 1) if x != mid}, seed, gaps=0.12)
+    beds(t, {(x, z): 'cannabis_crop' for x, z in rect(x0 + 1, z0 + 1, x1 - 1, z1 - 1) if x != mid and (x, z) != (mid + 1, z1 - 1)}, seed, gaps=0.12)
     t.set(mid, 0, z0 + 1, S('water', level=0))
-    t.set(mid, 6, 6, hc('grow_lamp'))
+    # three solar panels in the ridge, a battery at the door for the night, and the lamp between them
+    t.set(mid, 6, 6, hc('grow_lamp', lit=True), {'id': f'{NS}:grow_lamp', 'Energy': 1000})
+    for z in (5, 6, 7):
+        t.set(mid, 7, z, S(f'{NS}:solar_panel', facing='north', north=z != 5, south=z != 7, west=False, east=False))
+    t.set(mid + 1, 0, z1 - 1, p['stones'][0])
+    t.set(mid + 1, 1, z1 - 1, S(f'{NS}:battery', facing='north', charge=3), {'id': f'{NS}:battery', 'Energy': 120000})
+    wire(t, {(mid, 6, 7): 'up', (mid, 6, 8): 'up', (mid, 5, 8): 'south', **{(mid + 1, y, 8): 'south' for y in range(2, 6)}}, {(mid, 6, 6), (mid + 1, 1, 8)})
     t.set(mid, 0, z1, p['stones'][0])
     t.set(mid, 1, z1, door(f'{wood}_door', 'north', 'lower'))
     t.set(mid, 2, z1, door(f'{wood}_door', 'north', 'upper'))
@@ -914,6 +920,8 @@ def mirror(t):
         name, props = s[:-1].split('[', 1)
         props = dict(q.split('=') for q in props.split(','))
         out = {swap.get(k, k): swap.get(v, v) for k, v in props.items()}
+        if name == f'{NS}:power_cable' and out['facing'] not in ('west', 'east'):       # arms c and d are west and east
+            out['arm_c'], out['arm_d'] = out['arm_d'], out['arm_c']
         if 'hinge' in out:
             out['hinge'] = 'right' if out['hinge'] == 'left' else 'left'
         return S(name, **out)

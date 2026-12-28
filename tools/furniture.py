@@ -267,11 +267,15 @@ def models():
 # Files
 # =====================================================================
 def labs():
-    """The village labs with two stools at the bench in the middle; 1.21.1 does not have them. The aisles beside them stay free."""
+    """The village labs with two stools at the bench in the middle and a generator; 1.21.1 does not have them. The aisles beside the stools stay free."""
     for vtype, style in gen_structures.STYLES.items():
         t = gen_structures.drug_lab(vtype, style)
         for x, z, facing in ((4, 4, 'north'), (5, 6, 'south')):
             t.set(x, 2, z, gen_structures.hc('lab_stool', facing))
+        # power for the machines at the back and the lab station, over the floor
+        gen_structures.generator(t, 7, 2, 2, 'west')
+        gen_structures.wire(t, {**{(7, 2, z): 'down' for z in range(3, 8)}, **{(x, 2, 7): 'down' for x in range(3, 7)}},
+                            {(7, 2, 2), (8, 2, 2), (8, 2, 4), (8, 2, 7), (3, 2, 8)})
         yield f'data/{NS}/structure/village/{vtype}/drug_lab.nbt', nbt.dumps(t.root())
 
 

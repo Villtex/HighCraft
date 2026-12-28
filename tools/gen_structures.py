@@ -69,6 +69,25 @@ def hc(name, facing=None, lit=None):
         props['lit'] = lit
     return S('highcraft:' + name, **props)
 
+DIRECTIONS = {'down': (0, -1, 0), 'up': (0, 1, 0), 'north': (0, 0, -1), 'south': (0, 0, 1), 'west': (-1, 0, 0), 'east': (1, 0, 0)}
+
+def wire(t, cells, devices=()):
+    """Power cables (Fabric only): {(x, y, z): face it lies on}. Works out the arms like PowerCableBlock.look, because templates get no updates.
+    devices: places of the machines they are plugged into."""
+    add = lambda p, d: tuple(a + b for a, b in zip(p, DIRECTIONS[d]))
+    back = lambda d: next(k for k, v in DIRECTIONS.items() if v == tuple(-c for c in DIRECTIONS[d]))
+    for p, face in cells.items():
+        along = [d for d in DIRECTIONS if d not in (face, back(face))]
+        arms = {}
+        for name, d in zip('abcd', along):
+            n = add(p, d)
+            joined = cells.get(n) in (face, d) or n in devices or cells.get(add(n, face)) == back(d)
+            arms[f'arm_{name}'] = 'up' if cells.get(add(p, back(face))) == d else 'side' if joined else 'none'
+        t.set(*p, S('highcraft:power_cable', facing=face, **arms))
+
+def generator(t, x, y, z, facing, coal=4):
+    t.set(x, y, z, hc('generator', facing, False), {'id': 'highcraft:generator', 'Items': [{'Slot': nbt.Tag(nbt.BYTE, 0), 'id': 'minecraft:coal', 'count': coal}]})
+
 # ---------------------------------------------------------------- styles (match the vanilla village palettes)
 STYLES = {
     'plains': dict(

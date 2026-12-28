@@ -1,0 +1,484 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "down"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/down"
+      }
+    },
+    {
+      "when": {
+        "facing": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/up"
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/north"
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/south"
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/west"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/east"
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "arm_a": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/down_a_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "arm_a": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/down_a_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "arm_b": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/down_b_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "arm_b": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/down_b_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "arm_c": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/down_c_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "arm_c": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/down_c_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "arm_d": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/down_d_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "arm_d": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/down_d_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "arm_a": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/up_a_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "arm_a": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/up_a_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "arm_b": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/up_b_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "arm_b": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/up_b_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "arm_c": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/up_c_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "arm_c": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/up_c_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "arm_d": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/up_d_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "arm_d": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/up_d_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "arm_a": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/north_a_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "arm_a": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/north_a_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "arm_b": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/north_b_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "arm_b": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/north_b_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "arm_c": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/north_c_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "arm_c": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/north_c_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "arm_d": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/north_d_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "arm_d": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/north_d_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "arm_a": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/south_a_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "arm_a": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/south_a_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "arm_b": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/south_b_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "arm_b": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/south_b_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "arm_c": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/south_c_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "arm_c": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/south_c_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "arm_d": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/south_d_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "arm_d": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/south_d_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "arm_a": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/west_a_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "arm_a": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/west_a_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "arm_b": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/west_b_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "arm_b": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/west_b_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "arm_c": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/west_c_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "arm_c": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/west_c_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "arm_d": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/west_d_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "arm_d": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/west_d_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "arm_a": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/east_a_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "arm_a": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/east_a_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "arm_b": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/east_b_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "arm_b": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/east_b_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "arm_c": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/east_c_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "arm_c": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/east_c_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "arm_d": "side"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/east_d_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "arm_d": "up"
+      },
+      "apply": {
+        "model": "highcraft:block/power_cable/east_d_up"
+      }
+    }
+  ]
+}

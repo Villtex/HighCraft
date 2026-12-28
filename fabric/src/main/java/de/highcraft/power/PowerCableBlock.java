@@ -194,7 +194,7 @@ public class PowerCableBlock extends Block {
             for (int i = 0; i < 4; i++) {
                 Arm arm = state.getValue(ARMS.get(i));
                 if (arm != Arm.NONE) shape = Shapes.or(shape, strip(face, arm(face, i), 1.5, 2));
-                if (arm == Arm.UP) shape = Shapes.or(shape, strip(arm(face, i), face.getOpposite(), 1.5, 2));
+                if (arm == Arm.UP) shape = Shapes.or(shape, strip(arm(face, i), face, 1.5, 2), strip(arm(face, i), face.getOpposite(), 1.5, 2));
             }
             shapes[index] = shape;
         }
