@@ -238,7 +238,7 @@
   "jei.highcraft.chance": "Chance: %s%%",
   "jei.highcraft.drying_time": "approx. %s s (depends on climate)",
   "jei.highcraft.grow_time": "%s s",
-  "jei.highcraft.info.addiction": "Addiction & tolerance: each dose increases tolerance (shorter effects) and addiction. With high addiction, withdrawal sets in after a while without use. Intoxication above 100 causes an overdose – above 170 is lethal. Detox tea helps.",
+  "jei.highcraft.info.addiction": "Addiction & tolerance: each dose increases tolerance (shorter effects, and up to twice as much until an overdose) and addiction. With high addiction, withdrawal sets in after a while without use. Intoxication above 100 causes an overdose – above 170 is lethal. Detox tea helps.",
   "jei.highcraft.info.bong": "Fill with water, pack with cannabis, tobacco, opium or rosin and take a hit with an empty hand (lighter in inventory). The quality of the packed bowl counts.",
   "jei.highcraft.info.cannabis": "Cannabis grows on farmland and becomes two blocks tall from stage 4. Right-click mature plants to harvest – they regrow. Seeds drop from grass and wild cannabis (plains, savanna) or can be bought from the Grower.",
   "jei.highcraft.info.chemical_reactor": "Heats three reagents (fuel or FE). Needs a fume hood or exhaust fan within 4 blocks: without ventilation it releases toxic fumes (poisoning everyone nearby without a gas mask), batches can explode and the quality drops. With ventilation the quality rises. Job site of the Chemist.",

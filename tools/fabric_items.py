@@ -32,6 +32,7 @@ LANG = {
     'block.highcraft.rosin_press': 'Rosin Press',
     'item.highcraft.rosin': 'Rosin',
     'item.highcraft.rosin_joint': 'Rosin Joint',
+    'jei.highcraft.info.addiction': 'Addiction & tolerance: each dose increases tolerance (shorter effects, and up to twice as much until an overdose) and addiction. With high addiction, withdrawal sets in after a while without use. Intoxication above 100 causes an overdose – above 170 is lethal. Detox tea helps.',
     # rosin goes into them as well, 1.21.1 has other texts
     'tooltip.highcraft.pipe': 'Smokes cannabis, tobacco, opium or rosin from your inventory, what is in your other hand first',
     'tooltip.highcraft.glass_pipe': 'Smokes crystal meth or rosin from your inventory, what is in your other hand first (needs a lighter)',

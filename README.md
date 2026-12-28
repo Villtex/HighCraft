@@ -167,6 +167,7 @@ All GUI machines run on **fuel** (like a furnace) or **power** (FE, on Fabric Te
   result to see the machine, the time and the ingredients. White frame = you have everything with you.
 * Effects: *Stoned, Munchies, Cocaine Rush -> Crash, Sedated, Psychedelic Trip, Acid Trip, Nicotine Buzz, Meth High, Euphoria -> Comedown, Toxic Fumes, Withdrawal, Overdose*
 * Every substance has its own addiction, tolerance and craving values. Tolerance shortens the effect, addiction leads to withdrawal.
+  Tolerance also protects: on Fabric it takes twice as much of that substance for an overdose when it is at its highest (85 %), on NeoForge a third more.
 * An intoxication level above 100 means overdose, above 170 it is lethal. Antidote: detox tea (milk doesn't help against crash and comedown).
 * Smokables need a **lighter** (or flint and steel).
 * Visuals: full-screen shaders (waves, colour shifts, blur, chromatic aberration, vignettes), camera sway,
@@ -260,6 +261,7 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 * New: some dealers, growers and chemists carry a Glock and defend themselves, and very rarely a junkie robs you at a meeting.
 * New: **rosin press** and **rosin**: buds or hashish between two hot plates, sold to dealers and over the phone. Pure, in a **rosin joint**, in the pipe, in the glass pipe or in the bong.
 * The pipes smoke first what you hold in your other hand.
+* Tolerance protects better from an overdose: up to twice the amount instead of a third more.
 
 ### 1.4.0 for Fabric (Minecraft 26.4.1)
 * First version for Fabric: the complete content of 1.4.0 on Minecraft 26.4.1, without the Create add-on.

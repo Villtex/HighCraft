@@ -90,7 +90,7 @@ public class ServerTests {
         float quality = Quality.multiplier(5);
         near(helper, quality, 1.6f, "multiplier of quality 5");
         DrugHandler.consume(player, DrugDoses.JOINT.get(), quality);
-        near(helper, data.intoxication(), 18f + 18f * 1.6f * (1 - 0.06f * 0.3f), "intoxication after two joints");
+        near(helper, data.intoxication(), 18f + 18f * 1.6f * (1 - 0.06f * 0.6f), "intoxication after two joints");
         near(helper, data.addiction(DrugType.CANNABIS), 1.8f + 1.8f * 1.018f, "addiction after two joints");
         near(helper, data.tolerance(DrugType.CANNABIS), 0.12f, "tolerance after two joints");
         int duration = Math.round(3000 * 1.6f * (1 - 0.06f * 0.6f));
@@ -102,6 +102,25 @@ public class ServerTests {
         near(helper, data.tolerance(DrugType.CANNABIS), 0.85f, "highest tolerance");
         near(helper, data.addiction(DrugType.CANNABIS), 100f, "highest addiction");
         near(helper, data.intoxication(), 0f, "lowest intoxication");
+        helper.succeed();
+    }
+
+    /** Only in the Fabric version: with the highest tolerance it takes twice as much for an overdose. */
+    @GameTest
+    public void toleranceProtectsFromOverdose(GameTestHelper helper) {
+        int[] needed = new int[2];
+        for (int i = 0; i < 2; i++) {
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            PlayerDrugData data = player.getAttachedOrCreate(ModAttachments.DRUG_DATA);
+            while (data.intoxication() < DrugHandler.OVERDOSE_THRESHOLD) {
+                data.setTolerance(DrugType.CANNABIS, i); // none, and as high as it gets
+                data.setTolerance(DrugType.METH, 1f);    // another substance does not help
+                DrugHandler.consume(player, DrugDoses.JOINT.get(), 1f);
+                needed[i]++;
+            }
+        }
+        helper.assertValueEqual(needed[0], 6, "joints for an overdose without tolerance");
+        helper.assertValueEqual(needed[1], 12, "joints for an overdose with the highest tolerance");
         helper.succeed();
     }
 
