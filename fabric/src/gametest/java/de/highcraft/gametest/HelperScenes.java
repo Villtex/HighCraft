@@ -61,6 +61,8 @@ final class HelperScenes {
     /** The first dose: message of the recipe book, and the book itself. */
     private static void recipes(ClientGameTestContext context, TestSingleplayerContext game) {
         game.getServer().runCommand("gamemode survival @a");
+        game.getServer().runCommand("give @a highcraft:cannabis_resin 16");
+        game.getServer().runCommand("give @a highcraft:cannabis_bud 4");
         game.getServer().runOnServer(server -> {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
             new ItemStack(ModItems.SPACE_COOKIE.get()).finishUsingItem(player.level(), player);
@@ -68,18 +70,39 @@ final class HelperScenes {
         context.waitTicks(20);
         ClientTests.scene(context, game, "recipes_unlocked");
         context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
-        double[] book = context.computeOnClient(mc -> {
-            var w = mc.getWindow();
-            return new double[]{((w.getGuiScaledWidth() - 176) / 2 + 114) * w.getGuiScale(), (w.getGuiScaledHeight() / 2 - 13) * w.getGuiScale()};
-        });
-        context.getInput().setCursorPos(book[0], book[1]);
-        context.waitTick();
+        point(context, 26, -13);            // button of the book
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(3);
         ClientTests.scene(context, game, "recipes_book");
+        point(context, -173, 41);           // last tab: machines
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(3);
+        point(context, -136 + 25, -40);
+        ClientTests.scene(context, game, "recipes_machines");
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT); // must do nothing
+        context.waitTicks(3);
+        point(context, -100, -64);          // search field
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.getInput().typeChars("hash");
+        context.waitTicks(3);
+        point(context, -173, -67);          // first tab: everything
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(3);
+        point(context, -136, -40);
+        ClientTests.scene(context, game, "recipes_search");
         context.setScreen(() -> null);
         game.getServer().runCommand("gamemode creative @a");
         game.getServer().runCommand("effect clear @a");
+    }
+
+    /** Mouse to a place as seen from the middle of the screen, in GUI pixels. */
+    private static void point(ClientGameTestContext context, int x, int y) {
+        double[] at = context.computeOnClient(mc -> {
+            var w = mc.getWindow();
+            return new double[]{(w.getGuiScaledWidth() / 2 + x) * w.getGuiScale(), (w.getGuiScaledHeight() / 2 + y) * w.getGuiScale()};
+        });
+        context.getInput().setCursorPos(at[0], at[1]);
+        context.waitTicks(2);
     }
 
     private static void use(ClientGameTestContext context, int slot) {
