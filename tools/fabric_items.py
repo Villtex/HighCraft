@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""Things that only the Fabric version has: fanny pack, dealer phone, eye drops, the strangers who write. Icons, item models, recipes and texts.
+"""Things that only the Fabric version has: fanny pack, dealer phone, eye drops, the strangers who write, rosin press and rosin.
+Icons, item models, recipes and texts.
 
-convert_data.py adds files() to the converted 1.21.1 resources and merges LANG into en_us.json.
+convert_data.py adds files() to the converted 1.21.1 resources (add: tags are extended) and merges LANG into en_us.json.
 Look at the pictures: python3 tools/fabric_items.py preview <file.png>
 """
 import io
+import json
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import geo_machines
 from hd import Icon, Mat, capsule, circle, ellipse, hx, rbox, smooth, stripes, sub
 from px import Canvas, hexc
-from tex_blocks import box_uv, effect_icon, gui_panel, noisy, slot
+from tex_blocks import box_uv, effect_icon, gui_panel, gui_texture, noisy, slot
 
 NS = 'highcraft'
 
@@ -24,6 +28,11 @@ LANG = {
     'tooltip.highcraft.eye_drops': 'Clears your view for a minute. The high stays',
     'effect.highcraft.clear_eyes': 'Clear Eyes',
     'message.highcraft.eye_drops': "I'm completely sober, officer.",
+    'block.highcraft.rosin_press': 'Rosin Press',
+    'item.highcraft.rosin': 'Rosin',
+    'jei.highcraft.category.rosin_pressing': 'Rosin Press',
+    'jei.highcraft.info.rosin_press': 'Squeezes the gold out of dried buds or hashish between two hot plates, on a sheet of rolling paper and without any solvent. '
+                                      'Rosin is the strongest thing to smoke that a hemp plant gives; the quality of the buds carries over.',
     'phone.highcraft.title': 'Dealer Phone',
     'phone.highcraft.tab.market': 'Prices',
     'phone.highcraft.tab.chats': 'Chats',
@@ -134,6 +143,19 @@ def eye_drops():
     return ic
 
 
+def rosin():
+    """An open glass jar with a honey-coloured heap and a dab tool stuck in it."""
+    ic = Icon()
+    gold, glass = Mat('#f0a21a', shift=0.08, light=0.7), Mat('#cfe6ee', light=0.7)
+    ic.shape(rbox(16, 22, 10.6, 7.2, 3.0), glass, r=3, spec=0.6, alpha=150)
+    ic.shape(rbox(16, 23, 9.0, 5.0, 2.4), gold, r=4, spec=0.5, outline=False)
+    ic.shape(smooth(2.5, ellipse(15, 15.5, 8.4, 4.2), circle(12, 12.6, 3.0), circle(18.6, 13.4, 2.6)), gold, r=4, spec=0.3, gloss=14, tone=-0.08)
+    ic.shape(capsule(19.5, 13.5, 27, 3.5, 1.0, 1.3), Mat('#aab4be'), r=1, spec=0.5)
+    ic.glint(12, 12, '#fff6d8', 2); ic.px(18, 13, '#ffe8b0')
+    for y in range(18, 27): ic.px(7, y, hx('#ffffff'))
+    return ic
+
+
 def clear_eyes():
     return effect_icon([
         "................", "................", "......ssssss....", "....sswwwwwwss..", "...swwwiiiwwwws.", "..swwwiipiiwwwws",
@@ -190,7 +212,52 @@ def png(picture):
     return out.getvalue()
 
 
-ICONS = {'fanny_pack': fanny_pack, 'dealer_phone': dealer_phone, 'eye_drops': eye_drops}
+# same as minecraft:block/block
+BLOCK_DISPLAY = json.loads((Path(__file__).resolve().parents[1] / 'src/main/resources/assets/highcraft/models/item/press.json').read_text())['display']
+ICONS = {'fanny_pack': fanny_pack, 'dealer_phone': dealer_phone, 'eye_drops': eye_drops, 'rosin': rosin}
+
+
+def rosin_press():
+    """The machine: model of tools/geo_machines.py, screen, recipes, drop and the tags of machine and product."""
+    name, out = f'{NS}:rosin_press', {}
+    with tempfile.TemporaryDirectory() as folder:
+        geo_machines.build_fabric(folder)
+        for p in sorted(q for q in Path(folder).rglob('*') if q.is_file()):
+            rel = p.relative_to(folder).as_posix()
+            out[f'assets/{NS}/' + (rel if rel.startswith('textures/') else 'geckolib/' + rel.replace('geo/', 'models/', 1))] = \
+                json.loads(p.read_text(encoding='utf-8')) if p.suffix == '.json' else p.read_bytes()
+    particle = {'textures': {'particle': 'minecraft:block/iron_block'}}
+    out[f'assets/{NS}/textures/gui/rosin_press.png'] = png(gui_texture('extractor'))         # same slots
+    out[f'assets/{NS}/models/block/rosin_press.json'] = particle
+    out[f'assets/{NS}/blockstates/rosin_press.json'] = {'variants': {'': {'model': f'{NS}:block/rosin_press'}}}
+    out[f'assets/{NS}/models/item/rosin_press.json'] = {**particle, 'display': BLOCK_DISPLAY}
+    out[f'assets/{NS}/items/rosin_press.json'] = {'model': {'type': 'minecraft:special', 'base': f'{NS}:item/rosin_press', 'model': {'type': 'geckolib:geckolib'}}}
+    out[f'data/{NS}/loot_table/blocks/rosin_press.json'] = {
+        'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': name}], 'condition': {'type': 'minecraft:survives_explosion'}}],
+        'random_sequence': f'{NS}:blocks/rosin_press'}
+    out[f'data/{NS}/recipe/rosin_press.json'] = {
+        'type': 'minecraft:crafting_shaped', 'category': 'building', 'pattern': ['ILI', 'CPC', 'SRS'],
+        'key': {'I': 'minecraft:iron_ingot', 'L': 'minecraft:lever', 'C': 'minecraft:copper_ingot', 'P': 'minecraft:piston', 'S': 'minecraft:smooth_stone',
+                'R': 'minecraft:redstone'}, 'result': {'id': name, 'count': 1}}
+    for source, count in (('dried_cannabis_bud', 4), ('hashish', 2)):
+        out[f'data/{NS}/recipe/rosin_pressing/rosin_from_{source}.json'] = {
+            'type': f'{NS}:rosin_pressing', 'ingredients': [{'ingredient': f'{NS}:{source}', 'count': count}, {'ingredient': f'{NS}:rolling_paper', 'count': 1}],
+            'result': {'id': f'{NS}:rosin', 'count': 1}, 'processing_time': 240}
+    out[f'data/{NS}/villager_trade/dealer/3/rosin_emerald.json'] = {
+        'wants': {'count': 1, 'id': f'{NS}:rosin'}, 'gives': {'count': 5, 'id': 'minecraft:emerald'}, 'max_uses': 10, 'xp': 12, 'reputation_discount': 0.05}
+    out[f'data/{NS}/tags/villager_trade/dealer/level_3.json'] = {'values': [f'{NS}:dealer/3/rosin_emerald']}
+    out[f'data/{NS}/tags/item/quality_goods.json'] = {'values': [f'{NS}:rosin']}
+    out['data/minecraft/tags/block/mineable/pickaxe.json'] = {'values': [name]}
+    return out
+
+
+def add(out, new):
+    """Adds new files to the converted ones; the values of a tag that is there already are appended."""
+    for path, j in new.items():
+        if '/tags/' in path and path in out:
+            j = {**out[path], 'values': out[path]['values'] + j['values']}
+        assert path not in out or '/tags/' in path, path
+        out[path] = j
 
 
 def files():
@@ -202,6 +269,8 @@ def files():
         out[f'assets/{NS}/textures/item/{name}.png'] = png(icon())
         out[f'assets/{NS}/items/{name}.json'] = {'model': {'type': 'minecraft:model', 'model': f'{NS}:item/{name}'}}
         out[f'assets/{NS}/models/item/{name}.json'] = {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/{name}'}}
+
+    out.update(rosin_press())
 
     def shaped(name, pattern, key):
         out[f'data/{NS}/recipe/{name}.json'] = {'type': 'minecraft:crafting_shaped', 'category': 'equipment', 'pattern': pattern, 'key': key,
@@ -217,7 +286,7 @@ def files():
 if __name__ == '__main__':
     if sys.argv[1:2] != ['preview'] or len(sys.argv) != 3: sys.exit(__doc__)
     from PIL import Image
-    sheet = Image.new('RGBA', (4 * 264, 264 + 320), (139, 139, 139, 255))
+    sheet = Image.new('RGBA', (5 * 264, 264 + 320), (139, 139, 139, 255))
     for i, im in enumerate([f().image() for f in ICONS.values()] + [clear_eyes().image()]):
         sheet.alpha_composite(im.convert('RGBA').resize((256, 256), Image.NEAREST), (i * 264 + 4, 4))
     sheet.alpha_composite(pack_gui().image().crop((0, 0, 176, 150)).resize((352, 300), Image.NEAREST), (4, 270))

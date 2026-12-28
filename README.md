@@ -14,7 +14,7 @@ Supports JEI and is compatible with Sodium and Iris.
 | Optional | JEI (tested: 32.5), Mod Menu for the config screen (22.0), Sodium (0.9.4), Iris (1.12.5 + MakeUp Ultra Fast 9.6b) | JEI 19.x, Sodium (tested: 0.6.13 and 0.8.x), Iris (tested: 1.8.12 + Complementary Reimagined r5.9.3) |
 | Add-on | none, Create has no version for 26.x | **HighCraft: Create** (separate jar) - requires Create 6.0.x (tested: 6.0.10) |
 
-Fabric is at 1.5.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops and the coca plantation; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
+Fabric is at 1.5.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, the rosin press and the coca plantation; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
 Server and client both need the mod. Settings: `config/highcraft-common.toml` and `config/highcraft-client.toml`.
 
 ## Building
@@ -150,6 +150,7 @@ tablet press, flames, bubbles and pressure gauges. Screens, LEDs and burners glo
 | **Extractor** | with solvent: resin, coca paste, raw opium |
 | **Chemistry lab** | 3 inputs: cocaine, morphine, LSD |
 | **Hydraulic press** | resin -> hashish, hemp fiber -> paper |
+| **Rosin press** (Fabric only) | 4 dried buds or 2 hashish + rolling paper -> **rosin**, stronger and longer than hashish; needs no solvent. Dealers pay 5 emeralds. Recipe: 2 iron ingots, lever, 2 copper ingots, piston, 2 smooth stone, redstone |
 | **Grow tent** | two blocks tall; weather-independent growing with water, fertilizer and light (power, lamp or sun); the plant visibly grows inside (cannabis to full height). Hoppers, cables and water pipes work on both halves |
 | **Grow lamp** | light level 15, speeds up crops up to 5 blocks below |
 | **Bong** | fill with water, pack, smoke |
@@ -257,6 +258,7 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 * New: **Glock 17** with a detailed animated model, 9mm rounds and a **switch** that makes it fully automatic; Ctrl+F inspects it.
 * New: Ctrl+F also inspects **swords**.
 * New: some dealers, growers and chemists carry a Glock and defend themselves, and very rarely a junkie robs you at a meeting.
+* New: **rosin press** and **rosin**: buds or hashish between two hot plates, sold to dealers and over the phone.
 
 ### 1.4.0 for Fabric (Minecraft 26.4.1)
 * First version for Fabric: the complete content of 1.4.0 on Minecraft 26.4.1, without the Create add-on.

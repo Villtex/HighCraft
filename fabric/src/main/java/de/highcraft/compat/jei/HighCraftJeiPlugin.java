@@ -40,6 +40,7 @@ public class HighCraftJeiPlugin implements IModPlugin {
     public static final IRecipeType<RecipeHolder<MachineRecipe>> REACTING = IRecipeType.create(ModRecipes.REACTING.get());
     public static final IRecipeType<RecipeHolder<MachineRecipe>> CRYSTALLIZING = IRecipeType.create(ModRecipes.CRYSTALLIZING.get());
     public static final IRecipeType<RecipeHolder<MachineRecipe>> PILL_PRESSING = IRecipeType.create(ModRecipes.PILL_PRESSING.get());
+    public static final IRecipeType<RecipeHolder<MachineRecipe>> ROSIN_PRESSING = IRecipeType.create(ModRecipes.ROSIN_PRESSING.get());
 
     /** Runtime reference (e.g. for tests or to open recipes from our own GUIs). */
     public static mezz.jei.api.runtime.IJeiRuntime runtime;
@@ -64,6 +65,7 @@ public class HighCraftJeiPlugin implements IModPlugin {
             case REACTOR -> REACTING;
             case CRYSTALLIZER -> CRYSTALLIZING;
             case PILL_PRESS -> PILL_PRESSING;
+            case ROSIN_PRESS -> ROSIN_PRESSING;
         };
     }
 
@@ -79,7 +81,8 @@ public class HighCraftJeiPlugin implements IModPlugin {
                 new GrowingRecipeCategory(gui, GROWING),
                 new MachineRecipeCategory(gui, REACTING, MachineRecipe.Kind.REACTING, ModItems.CHEMICAL_REACTOR.get(), true),
                 new MachineRecipeCategory(gui, CRYSTALLIZING, MachineRecipe.Kind.CRYSTALLIZING, ModItems.CRYSTALLIZER.get(), false),
-                new MachineRecipeCategory(gui, PILL_PRESSING, MachineRecipe.Kind.PILL_PRESSING, ModItems.PILL_PRESS.get(), true));
+                new MachineRecipeCategory(gui, PILL_PRESSING, MachineRecipe.Kind.PILL_PRESSING, ModItems.PILL_PRESS.get(), true),
+                new MachineRecipeCategory(gui, ROSIN_PRESSING, MachineRecipe.Kind.ROSIN_PRESSING, ModItems.ROSIN_PRESS.get(), true));
     }
 
     @Override
@@ -95,6 +98,7 @@ public class HighCraftJeiPlugin implements IModPlugin {
         reg.addRecipes(REACTING, List.copyOf(recipes.getAllOfType(ModRecipes.REACTING.get())));
         reg.addRecipes(CRYSTALLIZING, List.copyOf(recipes.getAllOfType(ModRecipes.CRYSTALLIZING.get())));
         reg.addRecipes(PILL_PRESSING, List.copyOf(recipes.getAllOfType(ModRecipes.PILL_PRESSING.get())));
+        reg.addRecipes(ROSIN_PRESSING, List.copyOf(recipes.getAllOfType(ModRecipes.ROSIN_PRESSING.get())));
 
         // Info pages
         info(reg, ModItems.CANNABIS_SEEDS.get(), "cannabis");
@@ -119,6 +123,8 @@ public class HighCraftJeiPlugin implements IModPlugin {
         info(reg, ModItems.CHEMICAL_REACTOR.get(), "chemical_reactor");
         info(reg, ModItems.CRYSTALLIZER.get(), "crystallizer");
         info(reg, ModItems.PILL_PRESS.get(), "pill_press");
+        info(reg, ModItems.ROSIN_PRESS.get(), "rosin_press");
+        info(reg, ModItems.ROSIN.get(), "rosin_press");
         info(reg, ModItems.FUME_HOOD.get(), "ventilation");
         info(reg, ModItems.EXHAUST_FAN.get(), "ventilation");
         info(reg, ModItems.GAS_MASK.get(), "gas_mask");
@@ -148,6 +154,7 @@ public class HighCraftJeiPlugin implements IModPlugin {
         reg.addCraftingStation(REACTING, ModItems.FUME_HOOD.get());
         reg.addCraftingStation(CRYSTALLIZING, ModItems.CRYSTALLIZER.get());
         reg.addCraftingStation(PILL_PRESSING, ModItems.PILL_PRESS.get());
+        reg.addCraftingStation(ROSIN_PRESSING, ModItems.ROSIN_PRESS.get());
     }
 
     @Override
@@ -170,6 +177,7 @@ public class HighCraftJeiPlugin implements IModPlugin {
         transfer(reg, MachineType.REACTOR, REACTING);
         transfer(reg, MachineType.CRYSTALLIZER, CRYSTALLIZING);
         transfer(reg, MachineType.PILL_PRESS, PILL_PRESSING);
+        transfer(reg, MachineType.ROSIN_PRESS, ROSIN_PRESSING);
         reg.addRecipeTransferHandler(MachineMenu.class, ModMenus.get(MachineType.GROW_TENT), GROWING,
                 0, 1, MachineType.GROW_TENT.slotCount(), 36);
     }

@@ -184,6 +184,7 @@ public class ClientTests implements FabricClientGameTest {
     /** All pages of our creative tab, by scrolling. */
     private static void creativeTab(ClientGameTestContext context) {
         if (!wanted("tab")) return;
+        context.waitFor(mc -> mc.player.hasInfiniteMaterials()); // or the inventory of survival mode opens
         context.setScreen(() -> {
             Minecraft mc = Minecraft.getInstance();
             return new CreativeModeInventoryScreen(mc.player, mc.level.enabledFeatures(), false);

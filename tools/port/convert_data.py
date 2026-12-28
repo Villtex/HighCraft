@@ -269,7 +269,7 @@ def convert():
     out.update(trades.files())
     out = {rel: j for rel, j in out.items() if not OLD_PLANTS.fullmatch(rel)}
     out.update(plants3d.files())
-    out.update(fabric_items.files())
+    fabric_items.add(out, fabric_items.files())
     lang = out[f'assets/{NS}/lang/en_us.json']
     lang.update(fabric_items.LANG)
     out[f'assets/{NS}/lang/en_us.json'] = dict(sorted(lang.items()))

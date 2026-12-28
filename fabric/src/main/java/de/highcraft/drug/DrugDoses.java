@@ -28,6 +28,12 @@ public final class DrugDoses {
             .effect(ModEffects.STONED.getDelegate(), 240, 1)
             .effect(ModEffects.MUNCHIES.getDelegate(), 160, 1)
             .build());
+    /** Only in the Fabric version: the strongest thing to smoke that cannabis gives. */
+    public static final Supplier<DrugDose> ROSIN = memo(() -> DrugDose.builder(DrugType.CANNABIS)
+            .intoxication(38).addiction(8)
+            .effect(ModEffects.STONED.getDelegate(), 330, 2)
+            .effect(ModEffects.MUNCHIES.getDelegate(), 220, 1)
+            .build());
     public static final Supplier<DrugDose> SPACE_COOKIE = memo(() -> DrugDose.builder(DrugType.CANNABIS)
             .intoxication(30).addiction(3)
             .effect(ModEffects.STONED.getDelegate(), 420, 1)

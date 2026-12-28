@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "highcraft:item/rosin_press",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

@@ -9,6 +9,7 @@ import de.highcraft.block.entity.GrowTentBlockEntity;
 import de.highcraft.drug.Quality;
 import de.highcraft.menu.MachineMenu;
 import de.highcraft.recipe.MachineRecipe;
+import de.highcraft.villager.QualityOffers;
 import de.highcraft.registry.ModBlocks;
 import de.highcraft.registry.ModEffects;
 import de.highcraft.registry.ModItems;
@@ -109,7 +110,8 @@ public class MachineTests {
     public void allRecipesAreLoaded(GameTestHelper helper) {
         var recipes = helper.getLevel().recipeAccess();
         Map<RecipeType<MachineRecipe>, Integer> expected = Map.of(ModRecipes.CRYSTALLIZING.get(), 2, ModRecipes.DRYING.get(), 5, ModRecipes.EXTRACTING.get(), 5,
-                ModRecipes.GRINDING.get(), 6, ModRecipes.LAB.get(), 4, ModRecipes.PILL_PRESSING.get(), 4, ModRecipes.PRESSING.get(), 2, ModRecipes.REACTING.get(), 2);
+                ModRecipes.GRINDING.get(), 6, ModRecipes.LAB.get(), 4, ModRecipes.PILL_PRESSING.get(), 4, ModRecipes.PRESSING.get(), 2, ModRecipes.REACTING.get(), 2,
+                ModRecipes.ROSIN_PRESSING.get(), 2);
         expected.forEach((type, n) -> helper.assertValueEqual(recipes.getAllOfType(type).size(), n, "recipes of " + type));
         helper.assertValueEqual(recipes.getAllOfType(ModRecipes.GROWING.get()).size(), 5, "growing recipes");
         long shapeless = recipes.getRecipes().stream().filter(r -> r.value().getSerializer() == ModRecipes.QUALITY_SHAPELESS.get()).count();
@@ -148,6 +150,26 @@ public class MachineTests {
                 helper.assertValueEqual(be.energyStorage().getAmount(), 20000L - recipe.processingTime() * ENERGY, name + ": energy left");
             }
         }
+        helper.succeed();
+    }
+
+    /** Only in the Fabric version. The paper has no stars and does not count, the press drops itself. */
+    @GameTest
+    public void rosinPress(GameTestHelper helper) {
+        AbstractMachineBlockEntity be = machine(helper, MachineType.ROSIN_PRESS);
+        be.energyStorage().setStored(20000);
+        be.inventory().setItem(0, stack(ModItems.DRIED_CANNABIS_BUD.get(), 4, 5));
+        tick(be, 20);
+        helper.assertValueEqual(progress(helper, be), 0, "progress without paper");
+        be.inventory().setItem(1, new ItemStack(ModItems.ROLLING_PAPER.get()));
+        tick(be, 240);
+        ItemStack out = be.inventory().getItem(be.machine().firstOutputSlot());
+        helper.assertTrue(out.is(ModItems.ROSIN.get()) && Quality.get(out) == 5, "made " + out + " with quality " + Quality.get(out));
+        helper.assertTrue(out.is(QualityOffers.QUALITY_GOODS), "no premium prices for rosin");
+        ItemStack pickaxe = new ItemStack(Items.IRON_PICKAXE);
+        helper.assertTrue(pickaxe.isCorrectToolForDrops(helper.getBlockState(POS)), "a pickaxe is the wrong tool");
+        var drops = Block.getDrops(helper.getBlockState(POS), helper.getLevel(), helper.absolutePos(POS), be, null, pickaxe);
+        helper.assertTrue(drops.size() == 1 && drops.getFirst().is(ModItems.ROSIN_PRESS.get()), "drops " + drops);
         helper.succeed();
     }
 
