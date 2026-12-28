@@ -54,6 +54,8 @@ public class JunkieHandbookScreen extends BookScreen {
     /** Where an item is explained: page number. */
     private final Map<Item, Integer> where = new LinkedHashMap<>();
     private EditBox search;
+    /** Of the tiles on the first pages; more topics make them smaller. */
+    private int tileHeight;
     private String query = "";
     private int fill, accent;
     /** While laying out a topic: its first page, and how many page breaks there were in its text. */
@@ -113,9 +115,11 @@ public class JunkieHandbookScreen extends BookScreen {
         topics.clear();
         where.clear();
         newPage();
-        add(new Tiles(book.sections().subList(0, 3), true));
+        List<JunkieBook.Section> first = book.sections().subList(0, 3), others = book.sections().subList(3, book.sections().size());
+        tileHeight = Math.min(Tiles.row(first, true), Tiles.row(others, false));
+        add(new Tiles(first, true, tileHeight));
         newPage();
-        add(new Tiles(book.sections().subList(3, book.sections().size()), false));
+        add(new Tiles(others, false, tileHeight));
         for (JunkieBook.Section section : book.sections()) {
             for (JunkieBook.Chapter chapter : section.chapters()) {
                 newSpread();
@@ -161,6 +165,9 @@ public class JunkieHandbookScreen extends BookScreen {
         pages.getLast().add(new Placed(fill, piece));
         fill += piece.height();
     }
+
+    /** Height of the tiles on the first pages, to keep an eye on it. */
+    public int tileHeight() { return tileHeight; }
 
     /** How many spreads each topic takes, to keep an eye on it. */
     public Map<String, Integer> lengths() {
@@ -403,11 +410,18 @@ public class JunkieHandbookScreen extends BookScreen {
 
     /** Start: the topics of some sections as tiles. */
     private final class Tiles implements Piece {
-        private static final int TILE = 78, ROW = 16;
+        private static final int TILE = 78, TITLE = 31, SECTION = 10;
         private final List<JunkieBook.Section> sections;
         private final boolean title;
+        private final int row;
 
-        Tiles(List<JunkieBook.Section> sections, boolean title) { this.sections = sections; this.title = title; }
+        Tiles(List<JunkieBook.Section> sections, boolean title, int row) { this.sections = sections; this.title = title; this.row = row; }
+
+        /** Height of the tiles with which these sections fill a page, a slot at most. */
+        static int row(List<JunkieBook.Section> sections, boolean title) {
+            int rows = sections.stream().mapToInt(section -> (section.chapters().size() + 1) / 2).sum();
+            return Math.min(16, (PAGE_H - (title ? TITLE : 0) - sections.size() * SECTION) / rows);
+        }
 
         @Override public int height() { return PAGE_H; }
 
@@ -416,22 +430,27 @@ public class JunkieHandbookScreen extends BookScreen {
             if (title) {
                 text(g, JunkieHandbookScreen.this.title, x, y + 1, HOME_COLOR, 1.5f);
                 g.text(font, Component.translatable("junkie.highcraft.by"), x, y + 17, FAINT, false);
-                y += 31;
+                y += TITLE;
             }
             for (JunkieBook.Section section : sections) {
                 g.text(font, Component.translatable(section.title()), x, y, section.color(), false);
-                g.fill(x, y + 9, x + PAGE_W, y + 10, section.color());
-                y += 11;
+                g.fill(x, y + 8, x + PAGE_W, y + 9, section.color());
+                y += SECTION;
+                float small = row / 16f;
                 for (int i = 0; i < section.chapters().size(); i++) {
                     JunkieBook.Chapter chapter = section.chapters().get(i);
-                    int tx = x + i % 2 * (PAGE_W - TILE), ty = y + i / 2 * ROW;
-                    boolean over = button(tx, ty, TILE, ROW - 1, () -> open(start(chapter)));
-                    g.fill(tx, ty, tx + TILE, ty + ROW - 1, over ? OVER : FIELD);
-                    g.fill(tx, ty, tx + 2, ty + ROW - 1, section.color());
-                    g.fakeItem(chapter.icon(), tx + 3, ty);
-                    fitted(g, Component.translatable(chapter.title()), tx + 21, ty, TILE - 22, ROW - 1);
+                    int tx = x + i % 2 * (PAGE_W - TILE), ty = y + i / 2 * row;
+                    boolean over = button(tx, ty, TILE, row - 1, () -> open(start(chapter)));
+                    g.fill(tx, ty, tx + TILE, ty + row - 1, over ? OVER : FIELD);
+                    g.fill(tx, ty, tx + 2, ty + row - 1, section.color());
+                    g.pose().pushMatrix();
+                    g.pose().translate(tx + 3, ty).scale(small);
+                    g.fakeItem(chapter.icon(), 0, 0);
+                    g.pose().popMatrix();
+                    int text = Math.round(16 * small) + 5;
+                    fitted(g, Component.translatable(chapter.title()), tx + text, ty, TILE - text - 1, row - 1);
                 }
-                y += (section.chapters().size() + 1) / 2 * ROW + 1;
+                y += (section.chapters().size() + 1) / 2 * row;
             }
         }
     }

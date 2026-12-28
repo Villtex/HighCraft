@@ -21,7 +21,7 @@ import random
 
 import nbt
 from gen_grower_house import connect_walls
-from gen_plantation import (AIR, EMERALD, NS, SIDES, blob, connect, connect_fences, loot_item, noise, offer, rack, rect, ring, roof, trail, villager)
+from gen_plantation import (AIR, EMERALD, NS, SIDES, blob, connect, connect_fences, loot_item, no_magma, noise, offer, rack, rect, ring, roof, trail, villager)
 from gen_structures import CHAIN, S, Template, door, hc, lantern, log, slab, stairs, trapdoor
 
 NAME = 'poppy_terraces'
@@ -78,6 +78,7 @@ def leave(t, x, z, side, to):
 
 
 def finish(t):
+    no_magma(t)
     connect_fences(t)
     connect_walls(t)
     return t

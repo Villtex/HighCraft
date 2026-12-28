@@ -568,6 +568,7 @@ public class ClientTests implements FabricClientGameTest {
             var screen = (JunkieHandbookScreen) mc.gui.screen();
             for (var item : ModItems.ITEMS.getEntries()) if (!screen.find(item.get())) throw new AssertionError("not in the handbook: " + item.getId());
             spreads[0] = screen.spreads();
+            if (screen.tileHeight() < 11) throw new AssertionError("too many topics for the first two pages, tiles only " + screen.tileHeight() + " high");
             // a topic is one look at two pages; only these need more
             screen.lengths().forEach((topic, n) -> {
                 if (n > (Set.of("Weed", "Machines", "Lab design").contains(topic) ? 2 : 1)) throw new AssertionError(topic + " takes " + n + " spreads");

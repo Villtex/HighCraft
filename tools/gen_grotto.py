@@ -15,7 +15,7 @@ import random
 from collections import deque
 
 import nbt
-from gen_plantation import AIR, EMERALD, NS, SIDES, blob, connect_fences, loot_item, noise, offer, pool, rack, rect, ring, villager
+from gen_plantation import AIR, EMERALD, NS, SIDES, blob, connect_fences, loot_item, no_magma, noise, offer, pool, rack, rect, ring, villager
 from gen_structures import CHAIN, S, Template, lantern, log, slab, stairs
 
 NAME = 'mushroom_grotto'
@@ -512,6 +512,7 @@ def grotto(biome):
     balcony(t, p)
     shell(t, p)                                                                     # once more, the hut reaches into the wall
     plants(t, p, floor, pond)
+    no_magma(t)
     p['lichen'] = light(t)
     villager(t, HX - 1, L + 1, HZ + 2, 'grower', HERMIT, p['kind'])
     connect_fences(t)

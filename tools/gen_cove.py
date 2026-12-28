@@ -13,7 +13,7 @@ import math
 import random
 
 import nbt
-from gen_plantation import (AIR, EMERALD, NS, SIDES, blob, clear, connect, connect_fences, loot_item, noise, offer, rect, ring, roof, trail, villager)
+from gen_plantation import (AIR, EMERALD, NS, SIDES, blob, clear, connect, connect_fences, loot_item, no_magma, noise, offer, rect, ring, roof, trail, villager)
 from gen_structures import CHAIN, S, Template, door, hc, lantern, log, slab, stairs, trapdoor
 
 NAME = 'smugglers_cove'
@@ -451,6 +451,7 @@ def sea():
     connect(t, 0, MID, 'west', name=NAME, final='cobblestone')
     state, data = t.blocks.pop((0, 0, MID))
     t.set(0, W, MID, state, data)
+    no_magma(t)
     villager(t, 13, DECK + 1, MID + 7, 'dealer', BOATMAN, 'plains')
     villager(t, 8, DECK + 1, MID + 7, 'dealer', FENCE, 'plains')
     connect_fences(t)

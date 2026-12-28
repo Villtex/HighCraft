@@ -149,6 +149,18 @@ def clear(t, cells, height):
                 t.set(x, y, z, AIR)
 
 
+def no_magma(t):
+    """Below the ground the game puts magma into the beds of ponds and channels after the structures (feature underwater_magma), it hurts and pulls people down.
+    It needs a full block below it: half a block under the bed keeps it away."""
+    for x, y, z in [c for c, (state, _) in t.blocks.items() if state.startswith('minecraft:water')]:
+        bed, low = t.get(x, y - 1, z), (x, y - 2, z)
+        if bed and bed != AIR and not bed.startswith('minecraft:water') and low[1] >= 0 and (t.get(*low) or 'minecraft:stone').split('[')[0] in SOLID:
+            t.set(*low, slab('cobblestone_slab'))
+
+
+SOLID = {f'minecraft:{name}' for name in ('stone', 'dirt', 'cobblestone', 'mossy_cobblestone', 'andesite', 'tuff', 'mud', 'clay', 'moss_block', 'packed_mud', 'rooted_dirt', 'sand', 'sandstone')}
+
+
 # ---------------------------------------------------------------- roofs
 THATCH = ('spruce', 'spruce', 'spruce', 'dark_oak')
 
