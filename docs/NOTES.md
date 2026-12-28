@@ -81,6 +81,9 @@ Tasks belong into `docs/TODO.md`.
   all alive, with bed and job, back on land after 700 to 2400 ticks. They do go for a swim now and then.
 - **Lab in a caravan** (user, 2026-12-28; `tools/gen_caravan.py`): two templates in one structure, 3 : 1, in one test world 39 caravans and 13 wrecks, 10 of the 52 in badlands. 1000 to 6700 blocks to the
   next one from eight positions. Six chemists (three per biome) checked for 1.5 to 3 days each: all alive, with bed and job.
+- **Mushroom grotto** (user, 2026-12-28; `tools/gen_grotto.py`): one template with the tree and the cave below it, one structure per biome. 840 to 6250 blocks to the next one from eight positions
+  in a test world. Five hermits checked for 1 to 3 days each: all alive, with bed and job; from a remote corner of the cave the way home is sometimes too long for them for one evening.
+  The Junkie's Handbook is always in its chest (accepted draft), so the table is not in `LootInjection.STASHES`.
 - **Furniture and machines block the way finding** (`isPathfindable` in `LabDecorBlock`, `ShapedDecorBlock`, `MachineBlock`), other than in 1.21.1: there villagers plan their way through a
   barrel and stand in front of it for days. Drying rack and precision scale are left as they were, nobody got stuck at them.
 

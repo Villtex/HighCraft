@@ -55,6 +55,10 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). A ruin made
 - **At the water** (`tools/gen_cove.py`): the start piece is turned at random and only tried once, so it has a way out on all four sides and asks for two corners in the sea and two on
   land; the jetty hangs on it and only fits where its corners are in the water. `overworld/depth` x 128 = height of the land above the tested y, `padding` also moves that y down.
   Without `project_start_to_heightmap` the height is absolute (sea: y 62), so piles, hull and deck always fit. `terrain_adaptation` `none`, or `beard_thin` fills up the sea.
+- **Below the ground** (`tools/gen_grotto.py`): one template with the entrance on top, `start_height` minus the depth of the ground layer, `terrain_adaptation` `none`. `overworld/depth` at the bottom corners
+  keeps the cave below the land. Every open cell gets a shell of two blocks. `liquid_settings` `ignore_waterlogging`, or fences, slabs and roots that replace ground water become springs.
+  Springs of water and **lava** are set after the structures, into open stone, granite, diorite, andesite, tuff, deepslate, calcite or dirt: use moss, mud, rooted dirt, cobblestone for what is seen.
+  Light at least 1 on every spot to stand on (`light()` works it out and adds glow lichen), or monsters come up. `shell()` twice when something is built into the wall.
 - **No rivers**: `level_ground()` only looks at the corners, a river ran right through a camp. `overworld/ridges` at the four corners (`padding` 8) below -0.07: rivers run where it changes its sign.
   Above 0 the same land is `eroded_badlands` instead of `badlands`.
 - Several templates in the start pool: count what really stands there at 50 places (`locate` from a grid, `forceload`, `locate poi` or a block); a constraint can sort one biome out unnoticed.
@@ -89,6 +93,8 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). A ruin made
 | in the sea below a jetty, for good | a board of half a block (top slab) leaves a gap, swimming pushes them up into it | whole blocks for decks over water |
 | in the sea beside the jetty | from the water they climb only onto a block level with the surface; a slab on the surface counts as two blocks | steps `stage()`: block at the surface, stair one higher, deck |
 | in the water below their house, or behind its back wall | right below the bed is the nearest spot, and the way round is too long to be found | no water below the floor (quay of stone), a door on every side they come from |
+| in a cave below his house | the way finding gives up after 768 cells, a cave or open land uses them up | short stairs near the house, no corner behind or below the bed, a fence gate (they cannot open it) where he must not go |
+| at an azalea | smaller than a block, same as the barrels | none where they walk |
 | in a pit with water | they jump down 3 blocks but climb only 1 | `corner_constraint` |
 
 - A fence does not hold them: leaves that grow over it are a staircase. Let them walk like in a village.
@@ -109,7 +115,7 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). A ruin made
 
 - After a change of worldgen the dev server needs a new world, old chunks stay: other `level-name` in `server.properties` (or another `level-seed` for new places). Environment of the client tests and the server: skill `server-tests`.
 - **Bed and job after some days, not only "STUCK?"**: whoever cannot reach his bed forgets it and then wanders off for good; `people` does not show that. At the water also `tp` them into it at several
-  spots and see whether they come out. Three of four places were fine for a long time, only the one with water all around the house showed the faults.
+  spots and see whether they come out, in a cave to spots all over the floor in the evening: do they get to bed? (`x + 0.5`, not `{x}.5`: below 0 that is the next block, he suffocates.) Three of four places were fine for a long time, only the one with water all around the house showed the faults.
 - Someone who sleeps, waits at the rack or cannot reach the last ripe bush also stays at one place: look at where it is before repairing anything.
 - "STUCK?" in a village is often old behaviour (same spots without the change): run the same seed with and without it. The world is made new for that, `gamerule spawn_mobs false`,
   `villageLabWeight = 50` in `run/server/config/highcraft-common.toml` for villages with labs. Then compare how long somebody stays in one cell next to the new blocks.

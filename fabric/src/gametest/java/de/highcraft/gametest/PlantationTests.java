@@ -28,6 +28,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
@@ -90,6 +91,35 @@ public class PlantationTests {
     @GameTest(structure = "highcraft_gametest:empty_plantation", maxTicks = 400)
     public void caravanTemplates(GameTestHelper helper) {
         checkTemplates(helper, "caravan_lab", Map.of("caravan", new Piece(0, 1, 0, 0, 0, 1, List.of(3)), "wreck", new Piece(0, 0, 0, 0, 0, 1, List.of())));
+    }
+
+    @GameTest(structure = "highcraft_gametest:empty_grotto", maxTicks = 400)
+    public void mushroomGrottoTemplates(GameTestHelper helper) {
+        Piece grotto = new Piece(1, 1, 0, 1, 0, 1, List.of(4));
+        checkTemplates(helper, "mushroom_grotto", Map.of("dark_forest", grotto, "swamp", grotto));
+    }
+
+    /** Every spot to stand on in the caves has light of its own, or monsters come up there. The ground of the world is 25 above the bottom of the template. */
+    @GameTest(structure = "highcraft_gametest:empty_grotto", maxTicks = 400)
+    public void mushroomGrottoIsLit(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
+        StructureTemplate template = level.getServer().getStructureTemplateManager().get(HighCraft.id("mushroom_grotto/dark_forest")).orElseThrow();
+        template.placeInWorld(level, origin, origin, new StructurePlaceSettings().setKnownShape(true), level.getRandom(), Block.UPDATE_CLIENTS);
+        helper.runAfterDelay(100, () -> {
+            int spots = 0;
+            for (var air : template.filterBlocks(origin, new StructurePlaceSettings(), Blocks.AIR)) {
+                BlockPos pos = air.pos();
+                if (pos.getY() - origin.getY() > 22 || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) continue;
+                spots++;
+                helper.assertTrue(level.getBrightness(LightLayer.BLOCK, pos) > 0, "dark at " + pos.subtract(origin));
+            }
+            helper.assertTrue(spots > 400, "only " + spots + " spots");
+            var rock = template.filterBlocks(origin, new StructurePlaceSettings(), Blocks.STONE).getFirst().pos();
+            helper.assertValueEqual(level.getBrightness(LightLayer.BLOCK, rock), 0, "light inside of the rock");       // the measuring itself
+            level.getEntitiesOfClass(Villager.class, AABB.encapsulatingFullBlocks(origin, origin.offset(template.getSize()))).forEach(Villager::discard);
+            helper.succeed();
+        });
     }
 
     /** Villagers must not plan their way through furniture and machines that are smaller than a block; a sign on the wall is no obstacle. */

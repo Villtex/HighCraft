@@ -87,6 +87,7 @@ public class ClientTests implements FabricClientGameTest {
             plantation(context, game);
             growerHouses(context, game);
             caravans(context, game);
+            grottos(context, game);
             MachineScenes.run(context, game);
             EffectScenes.run(context, game);
             if (wanted("mods_jei") && FabricLoader.getInstance().isModLoaded("jei")) JeiScenes.run(context, game);
@@ -209,6 +210,23 @@ public class ClientTests implements FabricClientGameTest {
         scene(context, game, "plantation_field", "place template highcraft:coca_plantation/field_a 60 -61 100", "tp @a 73 -50 95 0 45");
         scene(context, game, "plantation_path", "place template highcraft:coca_plantation/path_a 60 -61 80", "tp @a 58 -56 84.5 -90 25");
         for (String command : List.of("kill @e[type=villager]", "gamemode creative @a")) game.getServer().runCommand(command);
+    }
+
+    /** The mushroom grottos hang in the air here, the flat world is not deep enough: ground at y 45, the cave from 25 on. */
+    private static void grottos(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (!wanted("grotto")) return;
+        game.getServer().runCommand("gamemode spectator @a");
+        game.getServer().runCommand("tp @a 650 60 620");
+        context.waitTicks(60);
+        for (String command : List.of("gamerule send_command_feedback false", "place template highcraft:mushroom_grotto/dark_forest 600 20 600",
+                "place template highcraft:mushroom_grotto/swamp 660 20 600")) game.getServer().runCommand(command);
+        context.waitTicks(40);
+        context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
+        String[][] views = {{"tree", "632 53 638 612 49 618"}, {"bridge", "618.5 31.3 620.5 636 31 620"}, {"hut", "619.5 32 614 634 31.5 621"}, {"altar", "624 28.5 624.5 624 26 632"},
+                {"beds", "629 30 618 624 26 608"}, {"inside", "629.5 31 620.5 637 30.6 620"}, {"shaft", "615 46 617.5 612.5 38 622"}, {"west", "605 29 612 620 30 624"},
+                {"swamp", "692 53 602 672 49 621"}, {"swamp_cave", "676 26 612 690 27 622"}};
+        for (String[] view : views) scene(context, game, "grotto_" + view[0], "tp @a " + view[1].replaceFirst("^(\\S+ \\S+ \\S+) ", "$1 facing "));
+        game.getServer().runCommand("gamemode creative @a");
     }
 
     /** The lab in a caravan and the one that blew up, on sand. */

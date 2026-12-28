@@ -5265,16 +5265,47 @@
               "fact": "junkie.highcraft.places.16"
             },
             {
-              "heading": "junkie.highcraft.places.17"
+              "note": "junkie.highcraft.places.17"
+            }
+          ]
+        },
+        {
+          "title": "junkie.highcraft.hideouts",
+          "line": "junkie.highcraft.hideouts.line",
+          "icon": "highcraft:magic_mushroom",
+          "blocks": [
+            {
+              "heading": "junkie.highcraft.hideouts.0"
             },
             {
-              "fact": "junkie.highcraft.places.18"
+              "fact": "junkie.highcraft.hideouts.1"
             },
             {
-              "fact": "junkie.highcraft.places.19"
+              "fact": "junkie.highcraft.hideouts.2"
             },
             {
-              "note": "junkie.highcraft.places.20"
+              "fact": "junkie.highcraft.hideouts.3"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.4"
+            },
+            {
+              "next": true
+            },
+            {
+              "heading": "junkie.highcraft.hideouts.6"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.7"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.8"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.9"
+            },
+            {
+              "note": "junkie.highcraft.hideouts.10"
             }
           ]
         }
