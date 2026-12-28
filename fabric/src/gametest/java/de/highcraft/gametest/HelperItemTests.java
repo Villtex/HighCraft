@@ -13,6 +13,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import de.highcraft.drug.DrugType;
 import de.highcraft.drug.Quality;
+import de.highcraft.item.CaseContents;
+import de.highcraft.item.CigarettePackItem;
 import de.highcraft.item.EyeDropsItem;
 import de.highcraft.menu.FannyPackMenu;
 import de.highcraft.phone.Buyer;
@@ -39,6 +41,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -65,7 +68,7 @@ public class HelperItemTests {
 
     @GameTest
     public void recipesExist(GameTestHelper helper) {
-        for (String name : List.of("fanny_pack", "dealer_phone", "eye_drops", "strain_handbook", "mushroom_chocolate", "nicotine_pouch", "snus_can", "shrink_wrap", "lab/crack", "extracting/nicotine_extract")) {
+        for (String name : List.of("fanny_pack", "dealer_phone", "eye_drops", "strain_handbook", "mushroom_chocolate", "nicotine_pouch", "snus_can", "shrink_wrap", "cigarette_pack", "lab/crack", "extracting/nicotine_extract")) {
             var key = ResourceKey.create(Registries.RECIPE, de.highcraft.HighCraft.id(name));
             helper.assertTrue(helper.getLevel().getServer().getRecipeManager().byKey(key).isPresent(), "no recipe " + name);
         }
@@ -116,6 +119,34 @@ public class HelperItemTests {
             ServerTests.drink(player, pouches(2, 0));
             helper.assertValueEqual(player.getMainHandItem().getCount(), 1, "loose pouches left");
             helper.assertValueEqual(data.doses(DrugType.NICOTINE), 28, "doses with the loose one");
+        });
+    }
+
+    /** Twenty fit in; a right-click takes one into the other hand, the next one smokes it. */
+    @GameTest
+    public void cigarettePackHoldsTwenty(GameTestHelper helper) {
+        DrugTests.withPlayer(helper, "hc_pack", player -> {
+            ItemStack pack = new ItemStack(ModItems.CIGARETTE_PACK.get());
+            player.setItemInHand(InteractionHand.MAIN_HAND, pack);
+            helper.assertFalse(pack.use(player.level(), player, InteractionHand.MAIN_HAND).consumesAction(), "something came out of an empty pack");
+            helper.assertTrue(click(player, pack, new ItemStack(ModItems.CIGARETTE.get(), 15)).isEmpty(), "fifteen do not fit");
+            helper.assertValueEqual(click(player, pack, Quality.set(new ItemStack(ModItems.CIGARETTE.get(), 8), 5)).getCount(), 3, "left on the cursor, the pack is full");
+            helper.assertValueEqual(CaseContents.count(pack), 20, "cigarettes in the pack");
+            helper.assertValueEqual(click(player, pack, new ItemStack(ModItems.CIGAR.get())).getItem(), ModItems.CIGARETTE_PACK.get(), "a cigar is no cigarette: both change places");
+            player.inventoryMenu.setCarried(ItemStack.EMPTY);
+            player.setItemInHand(InteractionHand.MAIN_HAND, pack);
+            use(player);
+            helper.assertTrue(player.getOffhandItem().is(ModItems.CIGARETTE.get()) && Quality.get(player.getOffhandItem()) == 5, "in the other hand: " + player.getOffhandItem());
+            helper.assertValueEqual(pack.use(player.level(), player, InteractionHand.MAIN_HAND), InteractionResult.PASS, "with a cigarette in the other hand");
+            helper.assertValueEqual(CaseContents.count(pack), 19, "cigarettes after one was taken");
+            // the other hand is not free: into the inventory
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.LIGHTER.get()));
+            use(player);
+            helper.assertValueEqual(player.getInventory().countItem(ModItems.CIGARETTE.get()), 1, "cigarettes in the inventory");
+            for (int i = 0; i < 30; i++) use(player);
+            helper.assertValueEqual(player.getInventory().countItem(ModItems.CIGARETTE.get()), 19, "all of the pack");
+            helper.assertTrue(player.getMainHandItem() == pack && CaseContents.count(pack) == 0, "the empty pack stays");
+            helper.assertValueEqual(CaseContents.count(CigarettePackItem.full()), 20, "cigarettes in a full pack");
         });
     }
 

@@ -59,6 +59,8 @@ public final class ModItems {
     public static final Reg<Item> CUT_TOBACCO = tip("cut_tobacco");
     public static final Reg<Item> CIGARETTE = ITEMS.registerItem("cigarette", p -> new DrugItem(p.stacksTo(20), DrugDoses.CIGARETTE, Style.SMOKE));
     public static final Reg<Item> CIGAR = ITEMS.registerItem("cigar", p -> new DrugItem(p.stacksTo(16).rarity(Rarity.UNCOMMON), DrugDoses.CIGAR, Style.SMOKE));
+    /** Only in the Fabric version (tools/cigarette_pack.py). */
+    public static final Reg<Item> CIGARETTE_PACK = ITEMS.registerItem("cigarette_pack", p -> new CigarettePackItem(p.stacksTo(1).component(DataComponents.TOOLTIP_DISPLAY, OWN_CONTENTS)));
     /** From the extractor, goes into the pouches. */
     public static final Reg<Item> NICOTINE_EXTRACT = ITEMS.registerItem("nicotine_extract", p -> new TooltipItem(p.stacksTo(16), "nicotine_extract"));
     /** Loose pouches take a lot of room, the can holds 27 (tools/snus.py). */

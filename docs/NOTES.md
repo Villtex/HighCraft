@@ -36,6 +36,9 @@ Tasks belong into `docs/TODO.md`.
 - **Crack, mushroom chocolate, nicotine pouches and their can** (user, 2026-12-28): `tools/fabric_items.py`, the can `tools/snus.py`, `SnusCanItem`. The can shows the real brand
   Garant Extreme because the user asked for it, drawn by the generator, no picture of the maker is used. Ten cans become a roll by using shrink wrap, because a
   crafting grid has nine slots and cans with contents do not stack (`SnusRollItem`). Villages do not trade these goods, only the strangers on the phone.
+- **Pack of cigarettes** (user, 2026-12-28: high detail, Marlboro Red, holds as many as a real one): `tools/cigarette_pack.py`, `CigarettePackItem`, 20 pieces. The real brand because the user
+  asked for it, drawn by the generator, no picture of the maker is used. It takes one out instead of smoking from the pack, so the animation is the one of the cigarette. What can and pack share: `CaseContents`.
+  Crafted empty; the creative tab has an empty and a full one.
 - **Placed cans and rolls** (user, 2026-12-28): one block without an item (`SnusCansBlock`), its block entity holds the stacks with position and angle, the shape is made of them
   (`dynamicShape`). Sneaking is needed, because a normal right-click on the ground has to take a pouch.
 - The pipes look into the off hand first (1.21.1 ignores it), because the glass pipe has two fillings now.

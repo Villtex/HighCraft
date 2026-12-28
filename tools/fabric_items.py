@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Things that only the Fabric version has: fanny pack, dealer phone, eye drops, mushroom chocolate, crack, snus (can: snus.py), the strangers who write, rosin press and rosin. Icons, item models, recipes and texts.
+"""Things that only the Fabric version has: fanny pack, dealer phone, eye drops, mushroom chocolate, crack, snus (can: snus.py), the pack of cigarettes (cigarette_pack.py), the strangers who write, rosin press and rosin. Icons, item models, recipes and texts.
 
 convert_data.py adds files() to the converted 1.21.1 resources (add: tags are extended) and merges LANG into en_us.json.
 Look at the pictures: python3 tools/fabric_items.py preview <file.png>
@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cigarette_pack
 import snus
 from hd import Icon, Mat, capsule, circle, ellipse, grain, hx, inter, poly, rbox, smooth, stripes, sub
 import geo_machines
@@ -46,6 +47,11 @@ LANG = {
     'tooltip.highcraft.snus_roll': 'Right-click to tear it open',
     'tooltip.highcraft.snus_place': 'Sneak + right-click to put it down, an empty hand picks it up',
     'block.highcraft.snus_cans': 'Snus Cans',
+    'item.highcraft.cigarette_pack': 'Marlboro Red',
+    'tooltip.highcraft.cigarette_pack.cigarettes': 'Cigarettes: %s of %s',
+    'tooltip.highcraft.cigarette_pack.take': 'Right-click: takes one into your other hand, again to smoke it',
+    'tooltip.highcraft.cigarette_pack': 'Right-click in the inventory: put cigarettes in, take them out',
+    'message.highcraft.cigarette_pack_empty': 'The pack is empty. Put cigarettes in.',
     'message.highcraft.shrink_wrap': 'Only %s of %s cans in your inventory.',
     'message.highcraft.snus_can_empty': 'The can is empty. Put nicotine pouches in.',
     'block.highcraft.rosin_press': 'Rosin Press',
@@ -377,7 +383,7 @@ def png(picture):
 
 # same as minecraft:block/block
 BLOCK_DISPLAY = json.loads((Path(__file__).resolve().parents[1] / 'src/main/resources/assets/highcraft/models/item/press.json').read_text())['display']
-ICONS = {'fanny_pack': fanny_pack, 'dealer_phone': dealer_phone, 'eye_drops': eye_drops, 'mushroom_chocolate': mushroom_chocolate, 'crack': crack, 'nicotine_extract': nicotine_extract, 'nicotine_pouch': nicotine_pouch, 'snus_can': snus.icon, 'shrink_wrap': snus.wrap_icon, 'snus_roll': snus.roll_icon, 'rosin': rosin, 'rosin_joint': rosin_joint}
+ICONS = {'fanny_pack': fanny_pack, 'dealer_phone': dealer_phone, 'eye_drops': eye_drops, 'mushroom_chocolate': mushroom_chocolate, 'crack': crack, 'nicotine_extract': nicotine_extract, 'nicotine_pouch': nicotine_pouch, 'snus_can': snus.icon, 'shrink_wrap': snus.wrap_icon, 'snus_roll': snus.roll_icon, 'cigarette_pack': cigarette_pack.icon, 'rosin': rosin, 'rosin_joint': rosin_joint}
 
 
 def rosin_press():
@@ -445,6 +451,7 @@ def files():
         model = {'type': 'minecraft:model', 'model': f'{NS}:item/{name}'}
         out[f'assets/{NS}/items/{name}.json'] = {'model': {'type': 'minecraft:select', 'property': 'minecraft:display_context', 'cases': [{'when': ['gui'], 'model': model}],
                                                            'fallback': {'type': 'minecraft:model', 'model': f'{NS}:item/3d/{name}'}}}
+    out.update(cigarette_pack.files())
     out.update(rosin_press())
 
     def shaped(name, pattern, key):
@@ -461,6 +468,7 @@ def files():
     quality('mushroom_chocolate', [f'{NS}:dried_magic_mushroom'] * 2 + ['minecraft:cocoa_beans'] * 2 + ['minecraft:sugar'], 3)
     quality('nicotine_pouch', [f'{NS}:nicotine_extract', f'{NS}:hemp_fiber', 'minecraft:paper'], 9)
     shaped('snus_can', ['KGK', ' K '], {'K': 'minecraft:dried_kelp', 'G': 'minecraft:gold_nugget'})
+    shaped('cigarette_pack', ['PRP', 'PGP'], {'P': 'minecraft:paper', 'R': 'minecraft:red_dye', 'G': 'minecraft:gold_nugget'})
     out[f'data/{NS}/recipe/shrink_wrap.json'] = {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['PPP'], 'key': {'P': f'{NS}:plastic_sheeting'},
                                                 'result': {'id': f'{NS}:shrink_wrap', 'count': 2}}
 
