@@ -10,3 +10,6 @@ None open.
 
 - Publish the Fabric jar 1.5.0 (Modrinth, CurseForge): needs the accounts of the user.
 - Listen to the sounds (also the four of the Glock) once in a real client: the cloud has no sound device. The files themselves are fine (mono, no clipping, similar loudness).
+- New structures (user, 2026-12-28), all very rare like the smugglers' cove (`docs/NOTES.md`), one after the other, Fabric only. First the overall shape with pictures, details after the answer of the user. In the
+  Junkie's Handbook they belong to the topic "Hideouts":
+  1. **Cartel villa**, savanna and sparse jungle: white villa with pool, lab in the cellar, vault with the best loot, pillagers as guards, no villagers.

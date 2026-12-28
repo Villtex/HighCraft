@@ -5,7 +5,7 @@ description: "Design, build and check generated structures (jigsaw, NBT template
 
 # Structures for 26.4.1
 
-Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Many small variants from few parts: the homes of growers,
+Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). A ruin made from the whole thing (distance to the blast, then drop what hangs in the air): `wreck()` in `tools/gen_caravan.py`. Many small variants from few parts: the homes of growers,
 `tools/gen_grower_house.py` (house shape x garden x style of the biome, `mirror`). Village labs: `tools/gen_structures.py` (both versions). No Java is needed for a structure.
 
 ## Order of work
@@ -52,6 +52,25 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Many small 
   `/locate structure #..` find any of them. `exclusion_zone` keeps a set away from **one** other set (villages).
 - **Farmland needs water within 4 blocks**, dry farmland turns to dirt and our crops drop off (`maintains_farmland` does not hold them). In frozen biomes water
   stays water only below a roof (`well()`, greenhouse). Sand and gravel in y 0 may fall into a cave: sandstone below fences.
+- **On a slope** (`tools/gen_terraces.py`): nothing levels the land; ways are `terrain_matching`, everything rigid hangs on them and gets the height of the ground at its entrance, stands on walls (`footing()`)
+  and digs into the hill. Several shapes of a piece (up, down, level), each with a `corner_constraint` on `overworld/depth` at the bottom corners: 2 of 4 corners higher or lower than the entrance.
+  The odd case goes into the `fallback` pool, it is tried last.
+- **Names of the jigsaws**: ways in and ways out need different names. With one name for all (as in the plantation) a path is also hung on by its side, and what belongs beside it has no room.
+- A piece inside of the box of another one must fit into it completely, in height as well: no tower on a flat start piece.
+- What was really placed: `structures.starts` in the chunk file lists every piece with box and rotation, faster than looking for it.
+- **At the water** (`tools/gen_cove.py`): the start piece is turned at random and only tried once, so it has a way out on all four sides and asks for two corners in the sea and two on
+  land; the jetty hangs on it and only fits where its corners are in the water. `overworld/depth` x 128 = height of the land above the tested y, `padding` also moves that y down.
+  Without `project_start_to_heightmap` the height is absolute (sea: y 62), so piles, hull and deck always fit. `terrain_adaptation` `none`, or `beard_thin` fills up the sea.
+- **Below the ground** (`tools/gen_grotto.py`): one template with the entrance on top, `start_height` minus the depth of the ground layer, `terrain_adaptation` `none`. `overworld/depth` at the bottom corners
+  keeps the cave below the land. Every open cell gets a shell of two blocks. `liquid_settings` `ignore_waterlogging`, or fences, slabs and roots that replace ground water become springs.
+  Springs of water and **lava** are set after the structures, into open stone, granite, diorite, andesite, tuff, deepslate, calcite or dirt: use moss, mud, rooted dirt, cobblestone for what is seen.
+  Light at least 1 on every spot to stand on (`light()` works it out and adds glow lichen), or monsters come up. `shell()` twice when something is built into the wall.
+- **No rivers**: `level_ground()` only looks at the corners, a river ran right through a camp. `overworld/ridges` at the four corners (`padding` 8) below -0.07: rivers run where it changes its sign.
+  Above 0 the same land is `eroded_badlands` instead of `badlands`.
+- Several templates in the start pool: count what really stands there at 50 places (`locate` from a grid, `forceload`, `locate poi` or a block); a constraint can sort one biome out unnoticed.
+  `execute if biome` fails in chunks that are not loaded, `locate biome` does not.
+- A `rigid` element with the processor `minecraft:gravity` (`WORLD_SURFACE_WG`, offset -1 minus the layers below the ground) follows the ground and still keeps an absolute height for its jigsaws.
+  Two layers of sand on sandstone below it make a bank where the beach is flooded.
 - An unknown block in a template silently becomes air. `convert_data.py --check` compares the names with the block states of the game; newer woods (`pale_oak`, `poplar`) work
   although the templates carry the data version of 1.21.1.
 - Fixed seeds (`random.Random(n)`, `nbt.dumps` without a time stamp), so that a file only changes when the design does.
@@ -61,7 +80,7 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Many small 
 - In the template: `Xp: 1` keeps the profession until they have found the job site, `Offers` gives them trades of their own (levels above come from the profession).
   Offers must cost more than other villagers pay for the same goods.
 - They claim job site, bed and bell on their own. The job site has to be within 1.73 blocks of the centre of the block to their feet: nothing on a table without a step in front.
-- Work of their own: a `Behavior` added to the work package (`VillagerGoalPackagesMixin`, `CocaHarvest`). A running behaviour goes on when the activity changes or a
+- Work of their own: a `Behavior` added to the work package (`VillagerGoalPackagesMixin`, `GrowerHarvest`). A running behaviour goes on when the activity changes or a
   player trades, so ask for both in `canStillUse`. Set `WALK_TARGET` again every tick, others overwrite it. Remember all targets without a way
   (`CANT_REACH_WALK_TARGET_SINCE`), not only the last, or they walk to and fro between two.
 - What they got stuck on:
@@ -76,7 +95,13 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Many small 
 | on a shelf at the wall | wants to the job site behind that wall | something on top of it (pot) |
 | beside the house, no job | a post in front of the rack | rack: one side free at the height of the floor |
 | on the rack below low eaves | on the rack the head is half a block higher | eaves at least 5 above the ground of the piece |
-| beside a stool in the lab, for hours | blocks that are not full count as free: the way leads through them | `isPathfindable` returns false (`SeatBlock`), as for vanilla slabs and stairs |
+| beside a stool or barrel, for hours | blocks that are not full count as free: the way leads through them | `isPathfindable` returns false (`LabDecorBlock`, `ShapedDecorBlock`, `MachineBlock`); every new block smaller than a cube needs it |
+| in the sea below a jetty, for good | a board of half a block (top slab) leaves a gap, swimming pushes them up into it | whole blocks for decks over water |
+| in the sea beside the jetty | from the water they climb only onto a block level with the surface; a slab on the surface counts as two blocks | steps `stage()`: block at the surface, stair one higher, deck |
+| in the water below their house, or behind its back wall | right below the bed is the nearest spot, and the way round is too long to be found | no water below the floor (quay of stone), a door on every side they come from |
+| in a cave below his house | the way finding gives up after 768 cells, a cave or open land uses them up | short stairs near the house, no corner behind or below the bed, a fence gate (they cannot open it) where he must not go |
+| at the wall of a house | window sill of a closed trapdoor counts as a way | none |
+| at an azalea | smaller than a block, same as the barrels | none where they walk |
 | in a pit with water | they jump down 3 blocks but climb only 1 | `corner_constraint` |
 
 - A fence does not hold them: leaves that grow over it are a staircase. Let them walk like in a village.
@@ -96,6 +121,8 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Many small 
 | Templates | `PlantationTests.plantationTemplates`: `growerHouseTemplates`: counts racks, beds, people, offers, crops on the right soil, water near farmland, free doors, chest loot. One template per few ticks: the light of the last one is still there in the same tick, and crops in the dark disappear |
 
 - After a change of worldgen the dev server needs a new world, old chunks stay: other `level-name` in `server.properties` (or another `level-seed` for new places). Environment of the client tests and the server: skill `server-tests`.
+- **Bed and job after some days, not only "STUCK?"**: whoever cannot reach his bed forgets it and then wanders off for good; `people` does not show that. At the water also `tp` them into it at several
+  spots and see whether they come out, in a cave to spots all over the floor in the evening: do they get to bed? (`x + 0.5`, not `{x}.5`: below 0 that is the next block, he suffocates.) Three of four places were fine for a long time, only the one with water all around the house showed the faults.
 - Someone who sleeps, waits at the rack or cannot reach the last ripe bush also stays at one place: look at where it is before repairing anything.
 - "STUCK?" in a village is often old behaviour (same spots without the change): run the same seed with and without it. The world is made new for that, `gamerule spawn_mobs false`,
   `villageLabWeight = 50` in `run/server/config/highcraft-common.toml` for villages with labs. Then compare how long somebody stays in one cell next to the new blocks.

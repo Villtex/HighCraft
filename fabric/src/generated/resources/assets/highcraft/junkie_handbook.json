@@ -5229,10 +5229,10 @@
               "fact": "junkie.highcraft.places.4"
             },
             {
-              "next": true
+              "heading": "junkie.highcraft.places.5"
             },
             {
-              "heading": "junkie.highcraft.places.6"
+              "fact": "junkie.highcraft.places.6"
             },
             {
               "fact": "junkie.highcraft.places.7"
@@ -5241,19 +5241,80 @@
               "fact": "junkie.highcraft.places.8"
             },
             {
-              "fact": "junkie.highcraft.places.9"
+              "next": true
             },
             {
-              "fact": "junkie.highcraft.places.10"
+              "heading": "junkie.highcraft.places.10"
             },
             {
-              "heading": "junkie.highcraft.places.11"
+              "fact": "junkie.highcraft.places.11"
             },
             {
               "fact": "junkie.highcraft.places.12"
             },
             {
-              "note": "junkie.highcraft.places.13"
+              "fact": "junkie.highcraft.places.13"
+            },
+            {
+              "fact": "junkie.highcraft.places.14"
+            },
+            {
+              "heading": "junkie.highcraft.places.15"
+            },
+            {
+              "fact": "junkie.highcraft.places.16"
+            },
+            {
+              "note": "junkie.highcraft.places.17"
+            }
+          ]
+        },
+        {
+          "title": "junkie.highcraft.hideouts",
+          "line": "junkie.highcraft.hideouts.line",
+          "icon": "highcraft:magic_mushroom",
+          "blocks": [
+            {
+              "heading": "junkie.highcraft.hideouts.0"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.1"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.2"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.3"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.4"
+            },
+            {
+              "next": true
+            },
+            {
+              "heading": "junkie.highcraft.hideouts.6"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.7"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.8"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.9"
+            },
+            {
+              "heading": "junkie.highcraft.hideouts.10"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.11"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.12"
+            },
+            {
+              "note": "junkie.highcraft.hideouts.13"
             }
           ]
         }

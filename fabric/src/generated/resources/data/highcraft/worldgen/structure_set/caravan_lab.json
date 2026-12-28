@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 264140030,
+    "separation": 6,
+    "spacing": 18,
+    "exclusion_zone": {
+      "chunk_count": 7,
+      "other_set": "minecraft:villages"
+    }
+  },
+  "structures": [
+    {
+      "structure": "highcraft:caravan_lab",
+      "weight": 1
+    }
+  ]
+}

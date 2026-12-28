@@ -44,6 +44,8 @@ grow tent halves. The behaviour checks of the old `DevTest` mode `fixes` are the
   16 s each) and find the cause. In part 2 one of three was a real mistake in the mod (order of listeners). Random tests need so many tries that
   a failure by chance is out of the question.
 - Finish using an item: `setItemInHand`, `startUsingItem`, `stack.finishUsingItem(level, player)`, `stopUsingItem` (`drink` in `ServerTests`).
+- **The clock of a test environment runs on** while the server waits for the chunks of a batch, now and then for thousands of ticks: set it again when the test starts (`PlantationTests.morning`).
+  Two growers in one batch try to get to the field of the other: a batch (environment) each.
 - Villagers live by the clock and look for job sites, beds and crops in other tests too: `environment = "highcraft_gametest:work_time"` (morning, own batch). A villager
   without `setVillagerXp(1)` changes its profession for the next workstation; `getOffers()` before `setTradingPlayer`, or the trade ends at once.
 - Coordinates are relative to the structure. A mock player starts at 0/0/0 outside of it: `setPos(helper.absoluteVec(..))` first.

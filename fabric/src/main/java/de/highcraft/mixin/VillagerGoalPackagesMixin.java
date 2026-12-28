@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.datafixers.util.Pair;
 import de.highcraft.registry.ModVillagers;
-import de.highcraft.villager.CocaHarvest;
+import de.highcraft.villager.GrowerHarvest;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 import net.minecraft.world.entity.ai.behavior.VillagerGoalPackages;
@@ -20,6 +20,6 @@ abstract class VillagerGoalPackagesMixin {
     private static ImmutableList<Pair<Integer, ? extends BehaviorControl<? super Villager>>> highcraft$pickCoca(
             ImmutableList<Pair<Integer, ? extends BehaviorControl<? super Villager>>> original, Holder<VillagerProfession> profession, float speed) {
         if (!profession.is(ModVillagers.GROWER.getId())) return original;
-        return ImmutableList.<Pair<Integer, ? extends BehaviorControl<? super Villager>>>builder().addAll(original).add(Pair.of(4, new CocaHarvest(speed))).build();
+        return ImmutableList.<Pair<Integer, ? extends BehaviorControl<? super Villager>>>builder().addAll(original).add(Pair.of(4, new GrowerHarvest(speed))).build();
     }
 }

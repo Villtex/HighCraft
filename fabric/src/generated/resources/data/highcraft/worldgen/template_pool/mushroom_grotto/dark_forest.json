@@ -1,0 +1,29 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "highcraft:mushroom_grotto/dark_forest",
+        "processors": "minecraft:empty",
+        "projection": "rigid",
+        "corner_constraint": [
+          {
+            "density_function": "minecraft:overworld/depth",
+            "acceptable_density": {
+              "min_inclusive": 0.1640625,
+              "max_inclusive": 0.2421875
+            },
+            "corners": "bottom",
+            "padding": 0,
+            "required_corners": {
+              "min_inclusive": 4,
+              "max_inclusive": 4
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

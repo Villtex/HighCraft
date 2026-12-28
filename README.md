@@ -14,7 +14,7 @@ Supports JEI and is compatible with Sodium and Iris.
 | Optional | JEI (tested: 32.5), Mod Menu for the config screen (22.0), Sodium (0.9.4), Iris (1.12.5 + MakeUp Ultra Fast 9.6b) | JEI 19.x, Sodium (tested: 0.6.13 and 0.8.x), Iris (tested: 1.8.12 + Complementary Reimagined r5.9.3) |
 | Add-on | none, Create has no version for 26.x | **HighCraft: Create** (separate jar) - requires Create 6.0.x (tested: 6.0.10) |
 
-Fabric is at 1.5.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, crack, mushroom chocolate, nicotine pouches, the rosin press, the strains, the handbooks, the furniture, the coca plantation and the homes of growers; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
+Fabric is at 1.5.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, crack, mushroom chocolate, nicotine pouches, the rosin press, the strains, the handbooks, the furniture, the coca plantation, the smugglers' cove, the lab in a caravan, the mushroom grotto, the poppy terraces and the homes of growers; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
 Server and client both need the mod. Settings: `config/highcraft-common.toml` and `config/highcraft-client.toml`.
 
 ## Building
@@ -126,7 +126,7 @@ A worn book by somebody who has tried everything. It explains the whole mod: eve
 The first pages show all topics as tiles, bookmarks lead to the five sections and their topics, and nearly every topic fits on two pages: facts, recipes with machine and time, the effects as symbols.
 A click on any item opens the page that tells where it comes from; the last pages show everything there is, with a search field. Arrow keys and the mouse wheel turn the pages.
 It cannot be crafted, only **found**: with 15 % chance (config `junkieHandbookChance`) in the chests of mineshafts, dungeons, abandoned camps, shipwrecks, desert and jungle temples, igloos, pillager
-outposts, woodland mansions, strongholds, village labs and the coca plantation.
+outposts, woodland mansions, strongholds, village labs, the coca plantation, the smugglers' cove, the lab in a caravan and the poppy terraces. One always lies on the altar of the mushroom grotto.
 
 ### LSD
 * **Ergot** sometimes infests mature wheat (about 5 % when harvesting) and is rarely sold by the wandering trader and the dealer.
@@ -194,6 +194,36 @@ so that every one looks different and follows the land:
 * The Growers really work: by day they pick the ripe bushes, hang the leaves on their drying rack and put the rest into the barrel beside it;
   a hopper below the rack collects what is dry. Every Grower with a drying rack does this, on your own coca field as well (needs the game rule `mob_griefing`,
   like the harvest of the vanilla farmer)
+
+### Smugglers' cove (Fabric only)
+Very rarely a crooked jetty leads from a beach out into the sea (`/locate structure highcraft:smugglers_cove`):
+* a **cutter**, half unloaded, one barrel still on the hook over the jetty. The chest with the goods is deep in its hold, below the hatch
+* a **boathouse** with a dock inside, where two **Dealers** live, with first offers of their own: cocaine, cigars and solvent; they buy cocaine, coca paste and cooked cod
+* an old **lighthouse** on a rock with a ladder up to the gallery: that is how you find the place
+* on the beach a camp with a fire, crates, nets and a rowing boat
+
+### Lab in a caravan (Fabric only)
+Very rarely an old caravan stands in the desert or in the badlands, its smoke can be seen from afar (`/locate structure highcraft:caravan_lab`):
+* three out of four are **in use**: a round caravan of the sixties, white and turquoise with rust, with a striped awning, a camp fire, a rusty pickup and leaking barrels. Inside are
+  the chemical reactor below its hood, a crystallizer on ice and a bed, and a **Chemist** who sells crystal meth and gas masks and buys gunpowder
+* the others **blew up**: torn open, burnt, broken in two. Nobody is there any more, but the chest was thrown out in one piece
+* the chest always holds meth, chemicals and a piece of the protective gear
+
+### Mushroom grotto (Fabric only)
+Very rarely a huge hollow tree stands in a swamp or a dark forest (`/locate structure #highcraft:mushroom_grotto`). Behind the gate at its foot a spiral way leads down
+through the roots into a cave full of glowing mushrooms, berries and spore blossoms:
+* halfway down a balcony and a **hanging bridge** over a pond to a **house in the cap of a giant mushroom**, further down the floor of the cave with magic mushrooms everywhere
+* a **Grower** lives there as a hermit and sells dried mushrooms, mushroom tea and spores
+* an **altar** behind the pond with a chest: always a Junkie's Handbook and dried magic mushrooms, with luck spores, chocolate and amethyst
+* the cave is lit everywhere, no monsters come up in it
+
+### Poppy terraces (Fabric only)
+Very rarely a hamlet lies on the slopes of a meadow or a cherry grove (`/locate structure highcraft:poppy_terraces`), put together from pieces that follow the land:
+* red **poppy fields** in steps, up or down the slope, with dry stone walls, channels and water that falls from step to step
+* houses of field stone, an open drying shelter, a spring, and a **watchtower**: the chest with raw opium stands on its platform, a ladder leads up
+* **three to five Growers** and a **Dealer** who lives in the tower, with first offers of their own: pods, seeds, raw opium and opium; the Dealer buys opium
+* The Growers work: by day they cut the ripe poppies, sow them again and put the pods into the barrel beside their rack. They do that on every poppy field nearby, on yours as well
+  (needs the game rule `mob_griefing`). Scoring the pods for opium is left to you: be there first with the knife
 
 ### Homes of growers (Fabric only)
 Rarely, a single **Grower** lives out in the country in a cosy little house with a chimney, a porch with a drying rack and a garden with a few plants
@@ -356,6 +386,11 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 * New: **Breeder's Handbook** with all strains; exotic strains **sell for up to four times** the price.
 * New: **Junkie's Handbook**, a reference for the whole mod that you find in chests of structures.
 * New: a **coca plantation** in the jungle with growers who really harvest.
+* New: a very rare **smugglers' cove** on the beach with a cutter, a boathouse and a lighthouse.
+* New: a very rare **lab in a caravan** in desert and badlands, some of them blown up.
+* New: a very rare **mushroom grotto** below swamps and dark forests with a hermit and an altar.
+* New: very rare **poppy terraces** in meadows and cherry groves with a watchtower; growers now also harvest poppies.
+* Fix: villagers no longer walk against barrels, gas cylinders, counters and machines for hours.
 * Fix: growers sometimes gave up on their drying rack at once and kept the harvest for minutes.
 * New: rare **homes of single growers** with a garden, a different one in every biome.
 * New: **Glock 17** with a detailed animated model, 9mm rounds and a **switch** that makes it fully automatic; Ctrl+F inspects it.

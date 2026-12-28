@@ -1,0 +1,22 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 264140031,
+    "separation": 8,
+    "spacing": 24,
+    "exclusion_zone": {
+      "chunk_count": 6,
+      "other_set": "minecraft:woodland_mansions"
+    }
+  },
+  "structures": [
+    {
+      "structure": "highcraft:mushroom_grotto/dark_forest",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:mushroom_grotto/swamp",
+      "weight": 1
+    }
+  ]
+}

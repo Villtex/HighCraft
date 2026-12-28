@@ -86,6 +86,9 @@ public class ClientTests implements FabricClientGameTest {
             SmokeScenes.run(context, game);
             plantation(context, game);
             growerHouses(context, game);
+            caravans(context, game);
+            grottos(context, game);
+            terraces(context, game);
             MachineScenes.run(context, game);
             EffectScenes.run(context, game);
             if (wanted("mods_jei") && FabricLoader.getInstance().isModLoaded("jei")) JeiScenes.run(context, game);
@@ -208,6 +211,56 @@ public class ClientTests implements FabricClientGameTest {
         scene(context, game, "plantation_field", "place template highcraft:coca_plantation/field_a 60 -61 100", "tp @a 73 -50 95 0 45");
         scene(context, game, "plantation_path", "place template highcraft:coca_plantation/path_a 60 -61 80", "tp @a 58 -56 84.5 -90 25");
         for (String command : List.of("kill @e[type=villager]", "gamemode creative @a")) game.getServer().runCommand(command);
+    }
+
+    /** The pieces of the poppy terraces in the air: their walls reach 7 blocks below the ground. */
+    private static void terraces(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (!wanted("terraces")) return;
+        game.getServer().runCommand("gamemode spectator @a");
+        game.getServer().runCommand("tp @a 740 40 620");
+        context.waitTicks(60);
+        String[] pieces = {"up_a 700", "down_a 725", "level 750", "house_a 775", "house_b 797", "tower 819", "shelter 836", "spring 853"};
+        game.getServer().runCommand("gamerule send_command_feedback false");
+        for (String piece : pieces) game.getServer().runCommand("place template highcraft:poppy_terraces/" + piece + " 20 600");
+        context.waitTicks(40);
+        context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
+        String[][] views = {{"up", "692 38 600 709 29 609"}, {"down", "718 40 594 734 28 608"}, {"up_close", "701 30 608.5 712 30 607"}, {"house_a", "769 33 599 784 30 607"}, {"house_b", "791 33 599 806 31 607"},
+                {"inside", "783 27.5 607 787 27.5 607"}, {"tower", "812 34 596 825 32 605"}, {"tower_room", "823 27.3 605 827 27 606"}, {"shelter", "831 31 598 842 29 605"}, {"spring", "850 31 601 860 28 605"}};
+        for (String[] view : views) scene(context, game, "terraces_" + view[0], "tp @a " + view[1].replaceFirst("^(\\S+ \\S+ \\S+) ", "$1 facing "));
+        game.getServer().runCommand("gamemode creative @a");
+    }
+
+    /** The mushroom grottos hang in the air here, the flat world is not deep enough: ground at y 45, the cave from 25 on. */
+    private static void grottos(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (!wanted("grotto")) return;
+        game.getServer().runCommand("gamemode spectator @a");
+        game.getServer().runCommand("tp @a 650 60 620");
+        context.waitTicks(60);
+        for (String command : List.of("gamerule send_command_feedback false", "place template highcraft:mushroom_grotto/dark_forest 600 20 600",
+                "place template highcraft:mushroom_grotto/swamp 660 20 600")) game.getServer().runCommand(command);
+        context.waitTicks(40);
+        context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
+        String[][] views = {{"tree", "632 53 638 612 49 618"}, {"bridge", "618.5 31.3 620.5 636 31 620"}, {"hut", "619.5 32 614 634 31.5 621"}, {"altar", "624 28.5 624.5 624 26 632"},
+                {"beds", "629 30 618 624 26 608"}, {"inside", "629.5 31 620.5 637 30.6 620"}, {"shaft", "615 46 617.5 612.5 38 622"}, {"west", "605 29 612 620 30 624"},
+                {"swamp", "692 53 602 672 49 621"}, {"swamp_cave", "676 26 612 690 27 622"}};
+        for (String[] view : views) scene(context, game, "grotto_" + view[0], "tp @a " + view[1].replaceFirst("^(\\S+ \\S+ \\S+) ", "$1 facing "));
+        game.getServer().runCommand("gamemode creative @a");
+    }
+
+    /** The lab in a caravan and the one that blew up, on sand. */
+    private static void caravans(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (!wanted("caravan")) return;
+        game.getServer().runCommand("tp @a 512 -50 512");
+        context.waitTicks(60);
+        for (String command : List.of("gamerule send_command_feedback false", "fill 490 -61 490 575 -61 535 sand", "place template highcraft:caravan_lab/caravan 500 -61 500",
+                "place template highcraft:caravan_lab/wreck 540 -61 500")) game.getServer().runCommand(command);
+        String[][] views = {{"camp", "499 -52 526 512 -58 508"}, {"back", "501 -54 494 512 -58 508"}, {"front", "530 -53 503 514 -58 508"}, {"inside", "515.5 -58 508 507 -57.6 506.5"},
+                {"fire", "517 -58.6 518.5 510 -58 510"}, {"wreck", "541 -52 525 552 -59 508"}, {"wreck_back", "562 -53 497 551 -59 508"}, {"wreck_close", "553 -57.5 515 551 -58 506"}};
+        game.getServer().runCommand("gamemode spectator @a");
+        context.waitTicks(5);
+        context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
+        for (String[] view : views) scene(context, game, "caravan_" + view[0], "tp @a " + view[1].replaceFirst("^(\\S+ \\S+ \\S+) ", "$1 facing "));
+        game.getServer().runCommand("gamemode creative @a");
     }
 
     /** The houses of single growers on flat ground, one per biome: from the front, close to the porch and from behind. */
