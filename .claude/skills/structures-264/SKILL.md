@@ -100,5 +100,6 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Many small 
 - "STUCK?" in a village is often old behaviour (same spots without the change): run the same seed with and without it. The world is made new for that, `gamerule spawn_mobs false`,
   `villageLabWeight = 50` in `run/server/config/highcraft-common.toml` for villages with labs. Then compare how long somebody stays in one cell next to the new blocks.
 - Village labs with things only Fabric has: `furniture.labs()` adds them to the template of `gen_structures.py`.
+- A template of a lab alone shows "no home" and a chemist standing far outside, also without any change: put the old template beside it under another name in the same folder and compare.
 - One place proves nothing: the first one was fairly flat, the next a slope 38 blocks high, the fault with the doors only showed at the seventh.
 - Follow villagers by UUID (the script does). By their place in the list they get mixed up from call to call, and somebody who is stuck disappears in the average.

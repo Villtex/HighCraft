@@ -40,13 +40,14 @@ public class HangingCable extends Entity {
         return cable;
     }
 
-    /** Where the cable is plugged in: on top of the block, below it when something stands on top (a lamp at the ceiling). */
+    /** Where the cable is plugged in: on top of the block or halfway up a tall one, below it when something else is above (a lamp at the ceiling). */
     public static Vec3 anchor(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         var shape = state.getShape(level, pos);
         AABB box = shape.isEmpty() ? new AABB(0, 0, 0, 1, 1, 1) : shape.bounds();
         Vec3 middle = box.getCenter();
-        double y = state.getBlock() instanceof PowerCableBlock ? middle.y : level.getBlockState(pos.above()).isAir() ? box.maxY - 0.03 : box.minY + 0.03;
+        BlockState above = level.getBlockState(pos.above());
+        double y = state.getBlock() instanceof PowerCableBlock ? middle.y : above.isAir() || above.is(state.getBlock()) ? box.maxY - 0.03 : box.minY + 0.03;
         return new Vec3(pos.getX() + middle.x, pos.getY() + y, pos.getZ() + middle.z);
     }
 

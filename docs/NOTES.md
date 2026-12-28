@@ -65,6 +65,13 @@ Tasks belong into `docs/TODO.md`.
   (the 420 on its display is a joke). It uses the slots of the extractor and the sound of the hydraulic press. The Dealer buys rosin at level 3, so that level has one offer more to draw from than in 1.21.1.
   Rosin joint, both pipes and the bong (new value `rosin` of `load`) take it, each step stronger (user, 2026-12-28). So that it can be chosen over weed or meth, the pipes look into the other hand first.
 - **Tolerance and overdose** (user, 2026-12-28): the intoxication of a dose falls with 0.6 x tolerance (as its duration), 0.3 in 1.21.1. Highest tolerance = twice as much until an overdose.
+- **Power** (user, 2026-12-28: picked from a list of drafts; stealing power from villages was left out): package `power`, `tools/power.py`, test `PowerTests`, scene `power`.
+  `PowerGrid` searches a grid again every second and after every change of a cable, nothing of it is saved. Per tick: sources feed the machines, batteries fill the gap or take the rest.
+  Ours get at most a quarter more than they use (25 FE/t), machines of other mods 100. Machines do not pass power on, only cables, sources, batteries and fuse boxes do; hanging cables do at every plug.
+  Generators of other mods do not feed our cables (nothing there accepts energy), they need one of our batteries next to them. Unloaded chunks are not part of a grid.
+  The fuse box is optional; without one there is no overload. `HangingCable` is an entity at the first plug and does not turn with a structure, so structures use cable blocks.
+- **Grow lamp** (user, 2026-12-28): needs 5 FE/t, other than in 1.21.1, also where it already stood. Dark lamps count neither for quality nor for tents.
+- **Lightning catcher** (user, 2026-12-28: tall and slender): its upper half is registered as `minecraft:lightning_rod` point of interest, vanilla does the rest.
 - **Plant models**: Fabric has its own ones (`tools/plants3d.py`, curved leaves, free angles, turned at random per block), 1.21.1 cannot display
   such models and keeps the old ones. Growth, shapes and drops are the same.
 - **Coca plantation** (`tools/gen_plantation.py`) and the coca harvest of the Growers (`villager/CocaHarvest`). No new ids: professions, blocks and items are the

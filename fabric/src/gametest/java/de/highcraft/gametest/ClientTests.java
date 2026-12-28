@@ -87,6 +87,7 @@ public class ClientTests implements FabricClientGameTest {
             plantation(context, game);
             growerHouses(context, game);
             MachineScenes.run(context, game);
+            PowerScenes.run(context, game);
             EffectScenes.run(context, game);
             if (wanted("mods_jei") && FabricLoader.getInstance().isModLoaded("jei")) JeiScenes.run(context, game);
             if (wanted("mods_modmenu") && FabricLoader.getInstance().isModLoaded("modmenu")) modMenu(context);
