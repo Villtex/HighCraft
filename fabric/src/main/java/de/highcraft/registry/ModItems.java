@@ -45,6 +45,9 @@ public final class ModItems {
     public static final Reg<Item> CUT_TOBACCO = tip("cut_tobacco");
     public static final Reg<Item> CIGARETTE = ITEMS.registerItem("cigarette", p -> new DrugItem(p.stacksTo(20), DrugDoses.CIGARETTE, Style.SMOKE));
     public static final Reg<Item> CIGAR = ITEMS.registerItem("cigar", p -> new DrugItem(p.stacksTo(16).rarity(Rarity.UNCOMMON), DrugDoses.CIGAR, Style.SMOKE));
+    /** Loose pouches take a lot of room, the can holds 27 (tools/snus.py). */
+    public static final Reg<Item> NICOTINE_POUCH = ITEMS.registerItem("nicotine_pouch", p -> new DrugItem(p.stacksTo(9), DrugDoses.NICOTINE_POUCH, Style.TAB));
+    public static final Reg<Item> SNUS_CAN = ITEMS.registerItem("snus_can", p -> new SnusCanItem(p.stacksTo(1)));
 
     // ---------------- Coca ----------------
     public static final Reg<Item> COCA_SEEDS = ITEMS.registerItem("coca_seeds", p -> new BlockItem(ModBlocks.COCA_BUSH.get(), p));
@@ -53,6 +56,7 @@ public final class ModItems {
     public static final Reg<Item> COCA_PASTE = tip("coca_paste");
     public static final Reg<Item> COCAINE = ITEMS.registerItem("cocaine", p -> new DrugItem(p.rarity(Rarity.UNCOMMON), DrugDoses.COCAINE, Style.SNORT));
     public static final Reg<Item> COCA_TEA = ITEMS.registerItem("coca_tea", p -> new DrugItem(p.stacksTo(16), DrugDoses.COCA_TEA, Style.DRINK, () -> Items.GLASS_BOTTLE));
+    public static final Reg<Item> CRACK = ITEMS.registerItem("crack", p -> new TooltipItem(p.rarity(Rarity.UNCOMMON), "crack"));
 
     // ---------------- Poppy ----------------
     public static final Reg<Item> POPPY_SEEDS = ITEMS.registerItem("poppy_seeds", p -> new BlockItem(ModBlocks.POPPY_CROP.get(), p));
@@ -70,6 +74,8 @@ public final class ModItems {
     public static final Reg<Item> DRIED_MAGIC_MUSHROOM = ITEMS.registerItem("dried_magic_mushroom", p -> new DrugItem(p.food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.1f).alwaysEdible().build(), Consumables.defaultFood().consumeSeconds(0.8f).build()),
                     DrugDoses.DRIED_MAGIC_MUSHROOM, Style.EAT));
     public static final Reg<Item> MUSHROOM_TEA = ITEMS.registerItem("mushroom_tea", p -> new DrugItem(p.stacksTo(16).rarity(Rarity.UNCOMMON), DrugDoses.MUSHROOM_TEA, Style.DRINK, () -> Items.GLASS_BOTTLE));
+    public static final Reg<Item> MUSHROOM_CHOCOLATE = ITEMS.registerItem("mushroom_chocolate", p -> new DrugItem(p.food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.3f).alwaysEdible().build()),
+                    DrugDoses.MUSHROOM_CHOCOLATE, Style.EAT));
 
     // ---------------- LSD ----------------
     public static final Reg<Item> ERGOT = tip("ergot");

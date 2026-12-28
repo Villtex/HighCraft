@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Pipe - automatically smokes weed, tobacco or opium from the inventory (in that order).
+ * Pipe - automatically smokes weed, tobacco or opium from the inventory (in that order). What lies in the off hand comes first.
  */
 public class SmokingPipeItem extends Item {
     public record Fill(Supplier<? extends Item> item, Supplier<DrugDose> dose) {}
@@ -40,8 +40,10 @@ public class SmokingPipeItem extends Item {
             new Fill(() -> ModItems.GROUND_CANNABIS.get(), DrugDoses.PIPE_CANNABIS),
             new Fill(() -> ModItems.CUT_TOBACCO.get(), DrugDoses.PIPE_TOBACCO),
             new Fill(() -> ModItems.OPIUM.get(), DrugDoses.PIPE_OPIUM));
-    /** Glass pipe: crystal meth only. */
-    public static final List<Fill> GLASS_PIPE_FILLS = List.of(new Fill(() -> ModItems.CRYSTAL_METH.get(), DrugDoses.GLASS_PIPE_METH));
+    /** Glass pipe: crystal meth or crack. */
+    public static final List<Fill> GLASS_PIPE_FILLS = List.of(
+            new Fill(() -> ModItems.CRYSTAL_METH.get(), DrugDoses.GLASS_PIPE_METH),
+            new Fill(() -> ModItems.CRACK.get(), DrugDoses.GLASS_PIPE_CRACK));
 
     private final List<Fill> fills;
     private final String key;
@@ -57,6 +59,13 @@ public class SmokingPipeItem extends Item {
     }
 
     private ItemStack findFill(Player player, Fill[] out) {
+        ItemStack offhand = player.getOffhandItem();
+        for (Fill f : fills) {
+            if (offhand.is(f.item().get())) {
+                out[0] = f;
+                return offhand;
+            }
+        }
         for (Fill f : fills) {
             for (ItemStack s : player.getInventory().getNonEquipmentItems()) {
                 if (s.is(f.item().get())) {

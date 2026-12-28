@@ -1,0 +1,13 @@
+{
+  "type": "highcraft:quality_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "highcraft:cut_tobacco",
+    "highcraft:cut_tobacco",
+    "minecraft:paper"
+  ],
+  "result": {
+    "id": "highcraft:nicotine_pouch",
+    "count": 9
+  }
+}

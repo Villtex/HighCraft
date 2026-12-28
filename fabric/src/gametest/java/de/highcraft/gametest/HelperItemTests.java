@@ -1,5 +1,6 @@
 package de.highcraft.gametest;
 
+import de.highcraft.drug.DrugType;
 import de.highcraft.drug.Quality;
 import de.highcraft.item.EyeDropsItem;
 import de.highcraft.menu.FannyPackMenu;
@@ -12,6 +13,8 @@ import de.highcraft.phone.Deals;
 import de.highcraft.phone.MeetingVillager;
 import de.highcraft.phone.PhonePayloads.Action;
 import de.highcraft.phone.Stranger;
+import de.highcraft.item.SnusCanItem;
+import de.highcraft.registry.ModAttachments;
 import de.highcraft.registry.ModEffects;
 import de.highcraft.registry.ModItems;
 import de.highcraft.registry.ModVillagers;
@@ -44,17 +47,99 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Fanny pack, dealer phone and eye drops: only the Fabric version has them. */
+/** Fanny pack, dealer phone, eye drops, mushroom chocolate, crack and snus: only the Fabric version has them. */
 public class HelperItemTests {
     private static final int HOTBAR = FannyPackMenu.SIZE + 27;
 
     @GameTest
     public void recipesExist(GameTestHelper helper) {
-        for (String name : List.of("fanny_pack", "dealer_phone", "eye_drops")) {
+        for (String name : List.of("fanny_pack", "dealer_phone", "eye_drops", "mushroom_chocolate", "nicotine_pouch", "snus_can", "lab/crack")) {
             var key = ResourceKey.create(Registries.RECIPE, de.highcraft.HighCraft.id(name));
             helper.assertTrue(helper.getLevel().getServer().getRecipeManager().byKey(key).isPresent(), "no recipe " + name);
         }
         helper.succeed();
+    }
+
+    // ---------------- Mushroom chocolate, crack, snus ----------------
+
+    /** A right-click with other on the can in the first slot; returns what is on the cursor then. */
+    private static ItemStack click(ServerPlayer player, ItemStack can, ItemStack other) {
+        player.getInventory().setItem(0, can);
+        player.inventoryMenu.setCarried(other);
+        player.inventoryMenu.clicked(36, 1, ContainerInput.PICKUP, player);
+        return player.inventoryMenu.getCarried();
+    }
+
+    private static ItemStack pouches(int count, int quality) { return Quality.set(new ItemStack(ModItems.NICOTINE_POUCH.get(), count), quality); }
+
+    @GameTest
+    public void snusCanHoldsPouches(GameTestHelper helper) {
+        DrugTests.withPlayer(helper, "hc_snus", player -> {
+            ItemStack can = new ItemStack(ModItems.SNUS_CAN.get());
+            var data = player.getAttachedOrCreate(ModAttachments.DRUG_DATA);
+            player.setItemInHand(InteractionHand.MAIN_HAND, can);
+            helper.assertFalse(can.use(player.level(), player, InteractionHand.MAIN_HAND).consumesAction(), "an empty can can be used");
+            for (int i = 0; i < 3; i++) helper.assertTrue(click(player, can, pouches(8, i == 2 ? 5 : 3)).isEmpty(), "eight do not fit");
+            helper.assertValueEqual(click(player, can, pouches(8, 5)).getCount(), 5, "left on the cursor, the can is full");
+            helper.assertValueEqual(SnusCanItem.count(can), 27, "pouches in the can");
+            helper.assertValueEqual(click(player, can, new ItemStack(ModItems.JOINT.get())).getItem(), ModItems.SNUS_CAN.get(), "a joint is not a pouch: both change places");
+            ItemStack out = click(player, can, ItemStack.EMPTY);
+            helper.assertValueEqual(Quality.get(out), 5, "stars of the ones put in last");
+            helper.assertValueEqual(SnusCanItem.count(can) + out.getCount(), 27, "pouches altogether");
+            click(player, can, out);
+            // the can on the cursor collects from a slot
+            click(player, can, ItemStack.EMPTY);
+            player.getInventory().setItem(1, player.inventoryMenu.getCarried());
+            player.inventoryMenu.setCarried(can);
+            player.inventoryMenu.clicked(37, 1, ContainerInput.PICKUP, player);
+            helper.assertTrue(player.getInventory().getItem(1).isEmpty() && SnusCanItem.count(can) == 27, "not collected: " + player.getInventory().getItem(1));
+            player.inventoryMenu.setCarried(ItemStack.EMPTY);
+            ServerTests.drink(player, can);
+            helper.assertValueEqual(data.doses(DrugType.NICOTINE), 1, "doses of nicotine");
+            helper.assertTrue(Math.abs(data.intoxication() - 7 * 1.6f) < 0.01f, "five stars: " + data.intoxication());
+            helper.assertValueEqual(player.getEffect(ModEffects.NICOTINE_BUZZ.getDelegate()).getAmplifier(), 1, "strength of the buzz");
+            for (int i = 0; i < 26; i++) ServerTests.drink(player, can);
+            helper.assertTrue(player.getMainHandItem() == can && SnusCanItem.count(can) == 0, "the empty can stays");
+            helper.assertValueEqual(data.doses(DrugType.NICOTINE), 27, "doses from a can");
+            ServerTests.drink(player, pouches(2, 0));
+            helper.assertValueEqual(player.getMainHandItem().getCount(), 1, "loose pouches left");
+            helper.assertValueEqual(data.doses(DrugType.NICOTINE), 28, "doses with the loose one");
+        });
+    }
+
+    /** The glass pipe takes meth first as ever, unless the crack lies in the off hand. */
+    @GameTest
+    public void crackInTheGlassPipe(GameTestHelper helper) {
+        DrugTests.withPlayer(helper, "hc_crack", player -> {
+            var data = player.getAttachedOrCreate(ModAttachments.DRUG_DATA);
+            player.getInventory().setItem(5, new ItemStack(ModItems.CRYSTAL_METH.get()));
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.CRACK.get(), 2));
+            ItemStack pipe = new ItemStack(ModItems.GLASS_PIPE.get());
+            ServerTests.drink(player, pipe);
+            helper.assertValueEqual(data.doses(DrugType.COCAINE), 1, "doses of crack");
+            helper.assertValueEqual(player.getOffhandItem().getCount(), 1, "crack left");
+            var rush = player.getEffect(ModEffects.RUSH.getDelegate());
+            helper.assertTrue(rush != null && rush.getAmplifier() == 2 && rush.getDuration() <= 40 * 20, "rush " + rush);
+            player.getInventory().setItem(6, player.getOffhandItem().copy());
+            player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            ServerTests.drink(player, pipe);
+            helper.assertValueEqual(data.doses(DrugType.METH), 1, "doses of meth");
+            ServerTests.drink(player, pipe);
+            helper.assertValueEqual(data.doses(DrugType.COCAINE), 2, "crack from the inventory");
+            helper.assertTrue(player.getInventory().getItem(6).isEmpty(), "crack left in the inventory");
+        });
+    }
+
+    @GameTest
+    public void chocolateFeedsAndTrips(GameTestHelper helper) {
+        DrugTests.withPlayer(helper, "hc_choc", player -> {
+            player.getFoodData().setFoodLevel(10);
+            ServerTests.drink(player, new ItemStack(ModItems.MUSHROOM_CHOCOLATE.get(), 2));
+            helper.assertValueEqual(player.getFoodData().getFoodLevel(), 14, "food level");
+            helper.assertValueEqual(player.getMainHandItem().getCount(), 1, "bars left");
+            helper.assertTrue(player.hasEffect(ModEffects.TRIP.getDelegate()), "no trip");
+            helper.assertValueEqual(player.getAttachedOrCreate(ModAttachments.DRUG_DATA).doses(DrugType.PSILOCYBIN), 1, "doses");
+        });
     }
 
     // ---------------- Fanny pack ----------------

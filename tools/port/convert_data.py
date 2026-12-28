@@ -270,6 +270,7 @@ def convert():
     out = {rel: j for rel, j in out.items() if not OLD_PLANTS.fullmatch(rel)}
     out.update(plants3d.files())
     out.update(fabric_items.files())
+    out[f'data/{NS}/tags/item/quality_goods.json']['values'] += [f'{NS}:{name}' for name in fabric_items.QUALITY_GOODS]
     lang = out[f'assets/{NS}/lang/en_us.json']
     lang.update(fabric_items.LANG)
     out[f'assets/{NS}/lang/en_us.json'] = dict(sorted(lang.items()))

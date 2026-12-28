@@ -63,6 +63,12 @@ public final class DrugDoses {
             .effect(ModEffects.NICOTINE_BUZZ.getDelegate(), 120, 1)
             .build());
 
+    /** Only Fabric. */
+    public static final Supplier<DrugDose> NICOTINE_POUCH = memo(() -> DrugDose.builder(DrugType.NICOTINE)
+            .intoxication(7).addiction(8)
+            .effect(ModEffects.NICOTINE_BUZZ.getDelegate(), 200, 1)
+            .build());
+
     // ---------- Coca ----------
     public static final Supplier<DrugDose> COCA_TEA = memo(() -> DrugDose.builder(DrugType.COCAINE)
             .intoxication(4).addiction(1)
@@ -72,6 +78,12 @@ public final class DrugDoses {
     public static final Supplier<DrugDose> COCAINE = memo(() -> DrugDose.builder(DrugType.COCAINE)
             .intoxication(35).addiction(9)
             .effect(ModEffects.RUSH.getDelegate(), 90, 1)
+            .build());
+
+    /** Hits harder than cocaine, is over in no time and asks for the next one. Only Fabric. */
+    public static final Supplier<DrugDose> GLASS_PIPE_CRACK = memo(() -> DrugDose.builder(DrugType.COCAINE)
+            .intoxication(42).addiction(16)
+            .effect(ModEffects.RUSH.getDelegate(), 40, 2)
             .build());
 
     // ---------- Poppy ----------
@@ -106,6 +118,13 @@ public final class DrugDoses {
             .intoxication(40).addiction(0.5f)
             .effect(ModEffects.TRIP.getDelegate(), 480, 1)
             .effect(MobEffects.NIGHT_VISION, 480, 0)
+            .build());
+
+    /** Milder than the dried mushroom, but lasts longer. Only Fabric. */
+    public static final Supplier<DrugDose> MUSHROOM_CHOCOLATE = memo(() -> DrugDose.builder(DrugType.PSILOCYBIN)
+            .intoxication(28).addiction(0.5f)
+            .effect(ModEffects.TRIP.getDelegate(), 420, 0)
+            .effect(MobEffects.NIGHT_VISION, 420, 0)
             .build());
 
     // ---------- LSD ----------
