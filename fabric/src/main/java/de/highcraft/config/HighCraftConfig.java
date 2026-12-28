@@ -19,6 +19,11 @@ public final class HighCraftConfig {
     public static final ModConfigSpec.BooleanValue LAB_ACCIDENTS;
     public static final ModConfigSpec.IntValue VILLAGE_LAB_WEIGHT;
     public static final ModConfigSpec.DoubleValue NPC_GLOCK_CHANCE;
+    public static final ModConfigSpec.DoubleValue JUNKIE_ROBBERY_CHANCE;
+
+    public static final ModConfigSpec.BooleanValue PHONE_MESSAGES;
+    public static final ModConfigSpec.BooleanValue DEALER_MESSAGES;
+    public static final ModConfigSpec.BooleanValue CUSTOMER_MESSAGES;
 
     // ---- Client ----
     public static final ModConfigSpec.BooleanValue ENABLE_SHADERS;
@@ -50,6 +55,13 @@ public final class HighCraftConfig {
         b.comment("Glock").push("glock");
         NPC_GLOCK_CHANCE = b.comment("Share of dealers, growers and chemists who carry a Glock and defend themselves with it (0 = none)")
                 .defineInRange("npcGlockChance", 0.25, 0.0, 1.0);
+        JUNKIE_ROBBERY_CHANCE = b.comment("Share of the meetings with a junkie (dealer phone) that are a robbery: he draws a Glock and shoots (0 = never)")
+                .defineInRange("junkieRobberyChance", 0.03, 0.0, 1.0);
+        b.pop();
+        b.comment("Dealer phone").push("phone");
+        PHONE_MESSAGES = b.comment("Players can add each other as contacts and write messages with the dealer phone").define("phoneMessages", true);
+        DEALER_MESSAGES = b.comment("Dealers write now and then: what those nearby want to buy, or what one sells at a meeting point").define("dealerMessages", true);
+        CUSTOMER_MESSAGES = b.comment("Junkies and unemployed villagers write now and then what they want to buy from you, at a meeting point").define("customerMessages", true);
         b.pop();
         COMMON_SPEC = b.build();
 

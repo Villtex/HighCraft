@@ -41,12 +41,6 @@ public class ServerTests {
         helper.succeed();
     }
 
-    /** What came after 1.4.0 and only exists in the Fabric version. */
-    private static final Set<String> NEW_IDS = Set.of("item highcraft:glock", "item highcraft:glock_switch", "item highcraft:pistol_ammo",
-            "data_component_type highcraft:ammo", "data_component_type highcraft:glock_switch", "data_component_type highcraft:last_shot",
-            "data_component_type highcraft:reload_start", "sound_event highcraft:glock.shot", "sound_event highcraft:glock.empty",
-            "sound_event highcraft:glock.reload", "sound_event highcraft:glock.attach");
-
     /** Same ids as in 1.21.1 (list: tools/port/ids_1211.py) plus the new ones, no others. */
     @GameTest
     public void allIdsExist(GameTestHelper helper) throws IOException {
@@ -54,7 +48,6 @@ public class ServerTests {
         try (var in = ServerTests.class.getResourceAsStream("/ids_1211.txt")) {
             expected = new TreeSet<>(new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().toList());
         }
-        expected.addAll(NEW_IDS);
         Set<String> found = new TreeSet<>();
         for (Registry<?> registry : BuiltInRegistries.REGISTRY) {
             for (Identifier id : registry.keySet()) {
@@ -64,9 +57,18 @@ public class ServerTests {
         Set<String> missing = new TreeSet<>(expected), extra = new TreeSet<>(found);
         missing.removeAll(found);
         extra.removeAll(expected);
+        extra.removeAll(FABRIC_ONLY);
         helper.assertTrue(missing.isEmpty() && extra.isEmpty(), "missing: " + missing + ", not expected: " + extra);
         helper.succeed();
     }
+
+    /** What the Fabric version has on top (tools/fabric_items.py, tools/glock.py). */
+    private static final Set<String> FABRIC_ONLY = Set.of("item highcraft:fanny_pack", "item highcraft:dealer_phone", "item highcraft:eye_drops",
+            "menu highcraft:fanny_pack", "mob_effect highcraft:clear_eyes", "entity_type highcraft:meeting_villager", "villager_profession highcraft:junkie",
+            "item highcraft:glock", "item highcraft:glock_switch", "item highcraft:pistol_ammo",
+            "data_component_type highcraft:ammo", "data_component_type highcraft:glock_switch", "data_component_type highcraft:last_shot",
+            "data_component_type highcraft:reload_start", "sound_event highcraft:glock.shot", "sound_event highcraft:glock.empty",
+            "sound_event highcraft:glock.reload", "sound_event highcraft:glock.attach");
 
     /** Expected values worked out by hand from DrugHandler, DrugType and DrugDoses of the 1.21.1 version. */
     @GameTest

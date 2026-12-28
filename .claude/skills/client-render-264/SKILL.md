@@ -28,6 +28,10 @@ Then *submit*: hand geometry to a collector, using only the state. No `MultiBuff
 - `g.pose()` is a 2D `Matrix3x2fStack` (`pushMatrix`, `translate(x, y)`, `popMatrix`). Overlapping things: `g.nextStratum()`.
 - HUD: `HudElementRegistry.addFirst(id, g -> ..)` (below everything) or `attachElementAfter(VanillaHudElements.HOTBAR, id, ..)`.
 - `mc.screen` -> `mc.gui.screen()`, `mc.setScreen` -> `mc.gui.setScreen(..)`, `options.hideGui` -> `mc.gui.hud.isHidden()`.
+- Own screen without a menu: `PhoneScreen` (drawn with `fill`/`text`, notes the tappable areas while drawing). Player heads: `PlayerFaceExtractor`. Text field: `setVisible`, the
+  field `visible` is protected. Notifications: `SystemToast.addOrUpdate(mc.gui.toastManager(), id, title, text)`, `forceHide`.
+- Something at a place in the world, visible through blocks: HUD element with `mc.gameRenderer.projectPointToScreen(pos)` (-1 to 1, y upwards; check with
+  `camera.forwardVector()` that it is not behind), see `MeetingMarker`.
 - Mouse buttons count from 1 (`InputConstants.MOUSE_BUTTON_LEFT`), key and mouse events are records.
 
 ## Particles (tried)
@@ -59,6 +63,7 @@ crumbling)` (call `super`/`BlockEntityRenderState.extractBase`, sets the light),
 - `extractArgument(stack)` only gets the stack: animations need a component (here the game time of the last shot). Icons in the GUI are cached by the argument, so nothing animated there.
 - Free geometry: `submitCustomGeometry` with quads, a triangle repeats its last corner. `RenderTypes.eyes` is **not** additive, black shows as black: for a flash use
   `entityTranslucentEmissive` and a texture with alpha.
+- Villagers draw what they hold with the display context `ground`; `HoldingEntityRenderStateMixin` gives the Glock `head` instead, so that it points forward.
 - Animation clock: client ticks + `getDeltaTracker().getGameTimeDeltaPartialTick(true)`, not milliseconds: client tests run faster than real time and the pause would go on.
 - Component changes let the hand go down: `allowComponentsUpdateAnimation` false. Every successful `use` does too, even `CONSUME` (`FirstPersonHandsAndItemsMixin`).
 - One key can have several mappings, all of them get the click: take it from vanilla in `START_CLIENT_TICK` with `consumeClick()` (`Inspect.tick`).

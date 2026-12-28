@@ -3,6 +3,7 @@ package de.highcraft;
 import de.highcraft.config.HighCraftConfig;
 import de.highcraft.event.CommonEvents;
 import de.highcraft.item.ReloadPayload;
+import de.highcraft.phone.Phone;
 import de.highcraft.registry.*;
 import de.highcraft.villager.ArmedNpcs;
 import de.highcraft.villager.QualityOffers;
@@ -39,6 +40,7 @@ public class HighCraft implements ModInitializer {
         ModLootFunctions.FUNCTIONS.init();
         ModLootConditions.CONDITIONS.init();
         ModVillagers.PROFESSIONS.init();
+        ModEntities.ENTITIES.init();
         ModCreativeTabs.TABS.init();
         CommonEvents.register();
         QualityOffers.register();
@@ -46,6 +48,7 @@ public class HighCraft implements ModInitializer {
         LootInjection.register();
         VillageLabs.register();
         ReloadPayload.register();
+        Phone.register();
 
         // LOCAL is NeoForge's COMMON; the file name keeps the old one
         ConfigRegistry.INSTANCE.register(MODID, ModConfig.Type.LOCAL, HighCraftConfig.COMMON_SPEC, MODID + "-common.toml");

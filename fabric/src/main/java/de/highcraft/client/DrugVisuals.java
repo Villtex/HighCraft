@@ -32,10 +32,11 @@ public final class DrugVisuals {
         prevTime = time;
         time += 0.05f;
         if (time > 3600f) { time -= 3600f; prevTime -= 3600f; }
+        boolean clear = player != null && player.hasEffect(ModEffects.CLEAR_EYES.getDelegate());
         boolean any = false;
         for (int i = 0; i < N; i++) {
-            float target = player == null ? 0 : target(player, effectFor(i));
-            float rate = target > current[i] ? 0.015f : 0.008f; // fade in slowly, fade out even more slowly
+            float target = player == null || clear ? 0 : target(player, effectFor(i));
+            float rate = target > current[i] ? 0.015f : clear ? 0.05f : 0.008f; // fade in slowly, fade out even more slowly, except with eye drops
             current[i] = Mth.approach(current[i], target, rate);
             if (current[i] > 0.001f || previous[i] > 0.001f) any = true;
         }

@@ -4,7 +4,7 @@ Drug-themed Minecraft mod. Mod id `highcraft`, package `de.highcraft`. Features 
 
 | | Folder | State |
 |---|---|---|
-| **Fabric, Minecraft 26.4.1** (Java 25, Loom) | `fabric/`, an own Gradle build | finished (1.4.0), further work happens here |
+| **Fabric, Minecraft 26.4.1** (Java 25, Loom) | `fabric/`, an own Gradle build | finished (1.5.0), further work happens here |
 | NeoForge 1.21.1 (Java 21) + Create add-on | root folder, `src/` | finished (1.4.0), reference, only fixes |
 
 `docs/PLAN.md` parts and status, `docs/TODO.md` open tasks and questions, `docs/NOTES.md` limits, decisions and measurements,

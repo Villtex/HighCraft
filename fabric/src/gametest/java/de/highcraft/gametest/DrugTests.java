@@ -48,7 +48,7 @@ public class DrugTests {
     private static final BlockPos FLOOR = new BlockPos(3, 1, 3);
 
     /** Runs the test with a player who is really on the server (ticks, has a connection), and removes them afterwards. */
-    private static void withPlayer(GameTestHelper helper, String name, Consumer<ServerPlayer> test) {
+    static void withPlayer(GameTestHelper helper, String name, Consumer<ServerPlayer> test) {
         ServerPlayer player = join(helper, name);
         try {
             test.accept(player);
@@ -58,7 +58,7 @@ public class DrugTests {
         helper.succeed();
     }
 
-    private static ServerPlayer join(GameTestHelper helper, String name) {
+    static ServerPlayer join(GameTestHelper helper, String name) {
         MinecraftServer server = helper.getLevel().getServer();
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), name), false);
         ServerPlayer player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
@@ -73,7 +73,7 @@ public class DrugTests {
         return player;
     }
 
-    private static void leave(GameTestHelper helper, String name) {
+    static void leave(GameTestHelper helper, String name) {
         var list = helper.getLevel().getServer().getPlayerList();
         list.remove(list.getPlayerByName(name)); // a respawn replaces the object
     }

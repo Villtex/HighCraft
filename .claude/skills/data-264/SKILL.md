@@ -33,6 +33,8 @@ machine types), loot, advancements, tags and worldgen; loot conditions and wild 
 | Item model | `models/item/x.json` only | also `items/x.json` (without it: purple) |
 | 2D icon + 3D in hand | `neoforge:separate_transforms` | `minecraft:select` on `minecraft:display_context` |
 | GeckoLib block item | `builtin/entity` | `{"type": "minecraft:special", "base": .., "model": {"type": "geckolib:geckolib"}}` |
+| Element rotation | `axis` + `angle` in steps of 22.5 up to 45 | any angle; or `x`, `y`, `z` together (applied in this order, no `axis`/`angle`), `from`/`to` still -16 to 32 |
+| `shade: false` | on the element | gone and silently ignored: `"shade_direction_override": "up"` (the converter does it) |
 | `render_type` | in the model | gone, follows the sprite; translucent: `{"sprite": .., "force_translucent": true}` |
 | Item model textures | any atlas | **one atlas per item model**: a 3D item model must not use `block/` textures ("Multiple atlases used"), a block model no `item/` textures ("Rejecting block model"). The converter copies them |
 | Armour | `textures/models/armor/x_layer_1.png` | `textures/entity/equipment/humanoid/x.png` + `equipment/x.json` |

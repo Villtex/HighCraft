@@ -25,7 +25,15 @@ Tasks belong into `docs/TODO.md`.
 - **Glock, switch, 9mm rounds** (user, 2026-12-27): `tools/glock.py` (mesh, texture, sounds, data), `GunItem`, `GunRenderer`, `GunClient`.
   Ctrl+F for the Glock and all swords (`#minecraft:swords`): `Inspect`. The user asked for a very realistic model,
   so it is a mesh with its own renderer and not a GeckoLib model made of boxes. Shots hit at once on the server without lag compensation.
-- The ids are listed in `ServerTests.NEW_IDS`, everything else still has to equal 1.21.1.
+- **Armed NPCs** (user, 2026-12-27): a quarter of the dealers, growers and chemists carries a Glock and defends himself (`ArmedNpcs`, config `npcGlockChance`); chosen by the
+  UUID, nothing is saved. Very few meetings with a junkie are a robbery (`junkieRobberyChance`, 3 %): `Talk.trap`, only known to the server, `MeetingVillager.rob`.
+- The ids are listed in `ServerTests.FABRIC_ONLY`, everything else still has to equal 1.21.1.
+- **Everyday helpers** (user, 2026-12-27): fanny pack, dealer phone and eye drops exist only on Fabric. The phone and the reload key need packets, the only ones of the mod.
+  Messages are not signed and not part of the chat report system; blocked players and accounts without chat are respected on the client.
+- **Meetings** (user, 2026-12-27): whoever waits at a meeting point is `highcraft:meeting_villager`, a villager of our own that is never saved. The deal is
+  saved with the messages and brings him back. A real villager would stay behind as a free one, or lose his village.
+- **Plant models**: Fabric has its own ones (`tools/plants3d.py`, curved leaves, free angles, turned at random per block), 1.21.1 cannot display
+  such models and keeps the old ones. Growth, shapes and drops are the same.
 
 ## Measurements
 

@@ -3,10 +3,22 @@ package de.highcraft.gametest;
 import com.mojang.blaze3d.platform.InputConstants;
 import de.highcraft.client.Inspect;
 import de.highcraft.item.GunItem;
+import de.highcraft.phone.Deal;
+import de.highcraft.phone.MeetingVillager;
+import de.highcraft.phone.Phone;
+import de.highcraft.phone.PhoneData;
+import de.highcraft.phone.PhonePayloads;
+import de.highcraft.phone.Stranger;
+import de.highcraft.registry.ModDataComponents;
+import de.highcraft.registry.ModItems;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.Optional;
 
 import static de.highcraft.gametest.ClientTests.scene;
 import static de.highcraft.gametest.ClientTests.wanted;
@@ -94,7 +106,9 @@ final class GunScenes {
         String npc = "summon villager %s -60 -26.5 {NoAI:1b,Rotation:[%sf,0f],VillagerData:{profession:\"highcraft:%s\",level:2,type:\"minecraft:plains\"},"
                 + "equipment:{mainhand:{id:\"highcraft:glock\",components:{\"highcraft:ammo\":17}}}}";
         scene(context, game, "glock_npcs", "kill @e[type=mannequin]", npc.formatted("-0.9", "0", "dealer"), npc.formatted("0.5", "35", "grower"), npc.formatted("1.9", "90", "chemist"));
-        scene(context, game, "glock_items", "kill @e[type=villager]", "tp @a 0.5 -60 -19.2 180 12", "fill -1 -59 -23 2 -58 -23 minecraft:smooth_quartz",
+        game.getServer().runCommand("kill @e[type=villager]");
+        robbery(context, game);
+        scene(context, game, "glock_items",  "tp @a 0.5 -60 -19.2 180 12", "fill -1 -59 -23 2 -58 -23 minecraft:smooth_quartz",
                 "summon item_frame 0 -58 -22 {Facing:3b,Item:{id:\"highcraft:glock\"}}", "summon item_frame 1 -58 -22 {Facing:3b,Item:{id:\"highcraft:glock_switch\"}}",
                 "summon item -0.2 -60 -21.5 {PickupDelay:32767,Item:{id:\"highcraft:glock\"}}", "summon item 0.6 -60 -21.5 {PickupDelay:32767,Item:{id:\"highcraft:glock_switch\"}}",
                 "summon item 1.3 -60 -21.5 {PickupDelay:32767,Item:{id:\"highcraft:pistol_ammo\"}}",
@@ -108,6 +122,34 @@ final class GunScenes {
         game.getServer().runCommand("clear @a");
         game.getServer().runCommand("kill @e[type=!player]");
         context.getInput().resizeWindow(854, 480);
+    }
+
+    /** A meeting with a junkie that is a trap: he comes, draws and shoots; dead he is gone. */
+    private static void robbery(ClientGameTestContext context, TestSingleplayerContext game) {
+        game.getServer().runCommand("tp @a 0.5 -60 -20 180 0");
+        game.getServer().runOnServer(server -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            PhoneData.Talk talk = PhoneData.get(server).talk(Stranger.STEVE, player.getUUID());
+            talk.deal = new Deal(new ItemStack(ModItems.COCAINE.get()), 9, false, Optional.of(new BlockPos(0, -60, -25)), player.level().getGameTime() + 2000);
+            talk.trap = true;
+        });
+        context.waitFor(mc -> robber(mc) != null, 100);
+        context.waitFor(mc -> robber(mc).getMainHandItem().has(ModDataComponents.LAST_SHOT.get()), 200);
+        context.takeScreenshot("hc_glock_robbery");
+        context.waitFor(mc -> mc.player.getHealth() < mc.player.getMaxHealth(), 300);
+        game.getServer().runCommand("kill @e[type=highcraft:meeting_villager]");
+        game.getServer().runCommand("effect give @a minecraft:instant_health 1 5");
+        // his message must not be in the way of the phone scenes; the server only listens to players with a phone
+        game.getServer().runOnServer(server -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            player.getInventory().add(new ItemStack(ModItems.DEALER_PHONE.get()));
+            Phone.handle(player, new PhonePayloads.Action(PhonePayloads.Action.Kind.REMOVE, Stranger.STEVE.id, ""));
+        });
+        context.waitTicks(25);
+    }
+
+    private static MeetingVillager robber(net.minecraft.client.Minecraft mc) {
+        return mc.level.getEntitiesOfClass(MeetingVillager.class, mc.player.getBoundingBox().inflate(16)).stream().findFirst().orElse(null);
     }
 
     /** Ctrl+F with a sword; a blow ends it. */

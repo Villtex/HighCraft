@@ -73,6 +73,9 @@ public final class ModEffects {
     /** Toxic lab fumes from an unventilated chemical reactor. A gas mask protects. */
     public static final Reg<MobEffect> TOXIC_FUMES = EFFECTS.register("toxic_fumes", ToxicFumesEffect::new);
 
+    /** Eye drops: no pictures of the high for a while (client.DrugVisuals), everything else goes on. Only in the Fabric version. */
+    public static final Reg<MobEffect> CLEAR_EYES = EFFECTS.register("clear_eyes", () -> new DrugEffect(MobEffectCategory.BENEFICIAL, 0x8FD8F0));
+
     // Note: always use getDelegate() for lookups/adding - the map keys of active effects are
     // the registry holders (Holder.Reference), whose hashCode differs from DeferredHolder.
 

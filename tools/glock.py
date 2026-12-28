@@ -358,6 +358,7 @@ LANG = {
     'death.attack.highcraft.gunshot': '%1$s was shot',
     'death.attack.highcraft.gunshot.player': '%1$s was shot by %2$s',
     'death.attack.highcraft.gunshot.item': '%1$s was shot by %2$s using %3$s',
+    'phone.highcraft.robbery': 'sorry bro. nothing personal, i need it more than u',
     **{f'subtitles.highcraft.glock.{k}': text for k, (_, text) in SOUNDS.items()},
 }
 
@@ -393,7 +394,7 @@ def files():
         models + 'glock.json': {'gui_light': 'side', 'textures': particle, 'display': {
             'gui': _pose([0, 90, 0], [0, 0, 0], 1.12), 'fixed': _pose([0, 90, 0], [0, 0, 0], 1.0), 'ground': _pose([0, 0, 90], [0, 1, 0], 0.55),
             'thirdperson_righthand': _pose([0, 0, 0], [0, 0, 0], 0.6),
-            'head': _pose([0, 0, 0], [0, 0, 0], 0.6),                                                   # in the arms of villagers
+            'head': _pose([0, 180, 0], [0, 1.5, 0], 0.6),                                                   # in the arms of villagers
             'firstperson_righthand': _pose([0, 5, 0], [-1.6, 3.4, -1.5], 0.62)}},
         models + 'glock_switch.json': {'gui_light': 'side', 'textures': particle, 'display': {'gui': _pose([20, 35, 0], [0, 0, 0], 1.1), **small}},
         models + 'pistol_ammo.json': {'gui_light': 'side', 'textures': particle, 'display': {'gui': _pose([18, 30, 0], [0, 0, 0], 1), **small}},
