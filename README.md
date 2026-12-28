@@ -120,6 +120,13 @@ effect on top of being stoned. The strain stays on seeds, buds, resin, hashish, 
   from the phone pay them as well. 2 hashish of Ice Cream Cake with 5 stars bring 32 emeralds instead of 4.
 * **Breeder's Handbook** (book + cannabis seeds): all strains with their parents and children, growth and price, and the effects of those you have had.
 
+### Junkie's Handbook (Fabric only)
+A worn book by somebody who has tried everything. It explains the whole mod: every plant, drug, machine, tool and place, all recipes, and what each drug does and how addictive it is.
+The first pages show all topics as tiles, bookmarks lead to the five sections and their topics, and nearly every topic fits on two pages: facts, recipes with machine and time, the effects as symbols.
+A click on any item opens the page that tells where it comes from; the last pages show everything there is, with a search field. Arrow keys and the mouse wheel turn the pages.
+It cannot be crafted, only **found**: with 15 % chance (config `junkieHandbookChance`) in the chests of mineshafts, dungeons, abandoned camps, shipwrecks, desert and jungle temples, igloos, pillager
+outposts, woodland mansions, strongholds, village labs and the coca plantation.
+
 ### LSD
 * **Ergot** sometimes infests mature wheat (about 5 % when harvesting) and is rarely sold by the wandering trader and the dealer.
 * Chemistry lab: 2x ergot + lab reagent + solvent -> **LSD solution**; with paper -> 6x **LSD blotter**
@@ -294,7 +301,9 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 * New models and textures for all five crops.
 * New: **24 cannabis strains** after real ones: six grow wild in their climate, 18 come from **crossing** over up to five generations. Each with its own plant, buds, effect and advancements.
 * New: **Breeder's Handbook** with all strains; exotic strains **sell for up to four times** the price.
+* New: **Junkie's Handbook**, a reference for the whole mod that you find in chests of structures.
 * New: a **coca plantation** in the jungle with growers who really harvest.
+* Fix: growers sometimes gave up on their drying rack at once and kept the harvest for minutes.
 * New: **Glock 17** with a detailed animated model, 9mm rounds and a **switch** that makes it fully automatic; Ctrl+F inspects it.
 * New: Ctrl+F also inspects **swords**.
 * New: some dealers, growers and chemists carry a Glock and defend themselves, and very rarely a junkie robs you at a meeting.

@@ -5,6 +5,12 @@ import de.highcraft.config.HighCraftConfig;
 import de.highcraft.drug.Quality;
 import de.highcraft.registry.ModBlocks;
 import de.highcraft.registry.ModItems;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.LootParams;
+import de.highcraft.world.LootInjection;
 import de.highcraft.registry.ModVillagers;
 import de.highcraft.registry.Reg;
 import de.highcraft.villager.QualityOffers;
@@ -215,6 +221,29 @@ public class WorldTests {
             HighCraftConfig.GRASS_DROPS_SEEDS.set(true);
         }
         helper.succeed();
+    }
+
+    /** In about every seventh chest of the right kind, never elsewhere, and there is no recipe for it. */
+    @GameTest
+    public void junkieHandbookInChests(GameTestHelper helper) {
+        var elsewhere = ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace("chests/village/village_plains_house"));
+        helper.assertValueEqual(handbooks(helper, elsewhere, 1000), 0, "books in village houses");
+        var registries = helper.getLevel().getServer().reloadableRegistries();
+        for (ResourceKey<LootTable> table : LootInjection.STASHES) {
+            helper.assertTrue(registries.getLootTable(table) != LootTable.EMPTY, "there is no " + table.identifier());
+            int n = handbooks(helper, table, 1000); // expected 150, deviation 11
+            helper.assertTrue(n > 90 && n < 210, n + " books in 1000 chests of " + table.identifier());
+        }
+        helper.assertTrue(helper.getLevel().getServer().getRecipeManager().getRecipes().stream().noneMatch(r -> r.id().identifier().getPath().contains("junkie")), "it can be crafted");
+        helper.succeed();
+    }
+
+    private static int handbooks(GameTestHelper helper, ResourceKey<LootTable> table, int times) {
+        LootParams params = new LootParams.Builder(helper.getLevel()).withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO)).create(LootContextParamSets.CHEST);
+        LootTable loot = helper.getLevel().getServer().reloadableRegistries().getLootTable(table);
+        int n = 0;
+        for (int i = 0; i < times; i++) n += (int) loot.getRandomItems(params).stream().filter(s -> s.is(ModItems.JUNKIE_HANDBOOK.get())).count();
+        return n;
     }
 
     @GameTest

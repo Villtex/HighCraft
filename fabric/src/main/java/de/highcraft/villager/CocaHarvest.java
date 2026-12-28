@@ -83,8 +83,8 @@ public class CocaHarvest extends Behavior<Villager> {
         Brain<Villager> brain = body.getBrain();
         brain.setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(target));
         if (!target.closerToCenterThan(body.position(), REACH)) {
-            // the walking itself notes since when there is no way to the target
-            boolean lost = brain.getMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE).filter(since -> time - since > LOST_TICKS).isPresent();
+            // the walking itself notes since when there is no way; what is older than this target belongs to another one
+            boolean lost = brain.getMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE).filter(since -> time - Math.max(since, giveUpAt - WALK_TICKS) > LOST_TICKS).isPresent();
             if (lost || time > giveUpAt) {
                 brain.eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
                 unreachable.add(target);

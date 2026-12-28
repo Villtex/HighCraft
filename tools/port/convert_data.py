@@ -12,7 +12,7 @@ fabric/src/main/resources and are not touched. Villager trades are read from Mod
 the coca plantation (Fabric version only) comes from tools/gen_plantation.py. Formats were read off the vanilla 26.4.1 files (skill data-264). 26.x ignores
 unknown JSON keys silently: after a change check the behaviour, not only that the server starts.
 
-Content that only the Fabric version has (the Glock) comes from tools/glock.py.
+Content that only the Fabric version has (the Glock) comes from tools/glock.py, the Junkie's Handbook about everything from tools/junkie_book.py.
 What this does not convert: loot_modifiers -> world/LootInjection.java, shaders/ -> post_effect.
 """
 import io
@@ -29,6 +29,7 @@ import trades
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import glock  # noqa: E402  (tools/glock.py)
+import junkie_book
 import fabric_items
 import plants3d
 import strains
@@ -277,9 +278,12 @@ def convert():
     lang = out[f'assets/{NS}/lang/en_us.json']
     lang.update(fabric_items.LANG)
     lang.update(strains.lang())
-    out[f'assets/{NS}/lang/en_us.json'] = dict(sorted(lang.items()))
     glock.merge(out)
     out.update(gen_plantation.files())
+    out.update(junkie_book.files(out))      # last: it knows all recipes and items
+    lang = out[f'assets/{NS}/lang/en_us.json']
+    lang.update(junkie_book.LANG)
+    out[f'assets/{NS}/lang/en_us.json'] = dict(sorted(lang.items()))
     return {rel: walk(j, lambda o: RENAMED.get(o, o) if isinstance(o, str) else o) if isinstance(j, dict) else j for rel, j in out.items()}
 
 

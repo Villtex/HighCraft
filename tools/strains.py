@@ -424,10 +424,10 @@ def handbook_icon():
 BOOK = (300, 190)
 
 
-def handbook_gui():
-    """Open book, 300x190 in a 320x200 picture."""
-    w, h = BOOK
-    im = Image.new('RGBA', (320, 200))
+def handbook_gui(size=BOOK, picture=(320, 200)):
+    """Open book in the corner of a picture."""
+    w, h = size
+    im = Image.new('RGBA', picture)
     a, rnd = np.array(im), random.Random(4)
     cover, page = hexc('#244f2e'), hexc('#efe4c6')
     for y in range(h):

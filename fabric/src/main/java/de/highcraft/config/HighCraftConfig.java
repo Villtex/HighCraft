@@ -17,6 +17,7 @@ public final class HighCraftConfig {
     public static final ModConfigSpec.BooleanValue GRASS_DROPS_SEEDS;
     public static final ModConfigSpec.DoubleValue WILD_STRAIN_CHANCE;
     public static final ModConfigSpec.DoubleValue STRAIN_CROSS_CHANCE;
+    public static final ModConfigSpec.DoubleValue JUNKIE_HANDBOOK_CHANCE;
     public static final ModConfigSpec.BooleanValue LAB_FUMES;
     public static final ModConfigSpec.BooleanValue LAB_ACCIDENTS;
     public static final ModConfigSpec.IntValue VILLAGE_LAB_WEIGHT;
@@ -51,6 +52,8 @@ public final class HighCraftConfig {
                 .defineInRange("wildStrainChance", 0.5, 0.0, 1.0);
         STRAIN_CROSS_CHANCE = b.comment("Chance that a seed from a ripe plant is a cross with a ripe plant of another strain next to it (0 = no crossing)")
                 .defineInRange("strainCrossChance", 0.15, 0.0, 1.0);
+        JUNKIE_HANDBOOK_CHANCE = b.comment("Chance to find the Junkie's Handbook in a chest of mineshafts, dungeons, camps, temples, village labs and other structures (0 = never)")
+                .defineInRange("junkieHandbookChance", 0.15, 0.0, 1.0);
         b.pop();
         b.comment("Drug labs (chemical reactor, crystallizer, pill press)").push("labs");
         LAB_FUMES = b.comment("An unventilated chemical reactor poisons nearby players and mobs without a gas mask (toxic fumes)").define("labFumes", true);

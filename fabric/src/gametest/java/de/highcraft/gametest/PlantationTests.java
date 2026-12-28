@@ -138,8 +138,14 @@ public class PlantationTests {
         villager.setVillagerXp(1);                              // or the dealer without a scale takes the rack and becomes a grower
         become(helper, villager, ModVillagers.DEALER.getDelegate());
         Player customer = helper.makeMockPlayer(GameType.SURVIVAL);
+        boolean[] misled = {false};
         helper.onEachTick(() -> {
             long tick = helper.getTick();
+            // an old memory of a place it could not get to must not keep it from the rack
+            if (!misled[0] && villager.getInventory().countItem(ModItems.COCA_LEAVES.get()) >= 16) {
+                misled[0] = true;
+                villager.getBrain().setMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, helper.getLevel().getGameTime() - 1000);
+            }
             if (tick == 200) {
                 become(helper, villager, ModVillagers.GROWER.getDelegate());
                 villager.getOffers();                           // without offers the villager ends the trade at once

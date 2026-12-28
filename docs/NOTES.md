@@ -40,6 +40,9 @@ Tasks belong into `docs/TODO.md`.
 - **Prices of strains** (user, 2026-12-28: the more exotic the cross, the more people pay): `Strain.PRICES` by generation. A trade can only ask for exact components, so
   `QualityOffers.addStrains` adds offers for what the customer carries and removes the unused ones of the last customer. Used ones stay until the villager restocks.
 - **Breeder's Handbook** (user, 2026-12-28): `StrainHandbookScreen`. What the player knows comes from the criteria of the advancement `strain/all`, no packet of our own.
+- **Junkie's Handbook** (user, 2026-12-28: a reference for the whole mod, sometimes found in structures): `tools/junkie_book.py` writes `assets/highcraft/junkie_handbook.json` from its texts
+  and our recipe files, `JunkieHandbookScreen` lays it out. The user wants it clear and pretty: one topic = one look at two pages (the client test checks it), no page that
+  tells where the book is found. It shows the recipes the mod comes with, not what a data pack makes of them. Chests: `LootInjection.STASHES`.
 - An automatic harvester that sets a young plant into the upper half gets the harvest, but the plant falls back to stage 3 instead of 5 (it was like that before the strains).
   No mod for 26.4 is known that does this.
 - **Plant models**: Fabric has its own ones (`tools/plants3d.py`, curved leaves, free angles, turned at random per block), 1.21.1 cannot display

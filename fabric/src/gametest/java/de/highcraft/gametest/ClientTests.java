@@ -4,6 +4,7 @@ import de.highcraft.drug.Quality;
 import de.highcraft.drug.Strain;
 import de.highcraft.registry.ModCreativeTabs;
 import de.highcraft.registry.ModItems;
+import de.highcraft.client.screen.JunkieHandbookScreen;
 import de.highcraft.client.screen.StrainHandbookScreen;
 import de.highcraft.registry.ModRecipes;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -21,6 +22,7 @@ import net.minecraft.world.item.TooltipFlag;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Scenes with screenshots (successor of the 1.21.1 DevTest). Pictures land in build/run/clientGameTest/screenshots.
@@ -62,6 +64,7 @@ public class ClientTests implements FabricClientGameTest {
             GunScenes.run(context, game);
             plants(context, game);
             strains(context, game);
+            junkieBook(context, game);
             HelperScenes.run(context, game);
             plantation(context, game);
             MachineScenes.run(context, game);
@@ -235,6 +238,36 @@ public class ClientTests implements FabricClientGameTest {
             context.takeScreenshot("hc_strains_book_" + s.getSerializedName());
         }
         context.setScreen(() -> null);
+    }
+
+    /** Every page of the junkie's handbook; a click leads to where an item comes from, and everything of the mod is in it. */
+    private static void junkieBook(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (!wanted("junkiebook")) return;
+        context.getInput().resizeWindow(1280, 720);
+        for (String c : List.of("clear @a", "tp @a 0.5 -60 300 0 0", "item replace entity @a weapon.mainhand with highcraft:junkie_handbook")) game.getServer().runCommand(c);
+        context.waitTicks(10);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitForScreen(JunkieHandbookScreen.class);
+        int[] spreads = {0};
+        context.runOnClient(mc -> {
+            var screen = (JunkieHandbookScreen) mc.gui.screen();
+            for (var item : ModItems.ITEMS.getEntries()) if (!screen.find(item.get())) throw new AssertionError("not in the handbook: " + item.getId());
+            spreads[0] = screen.spreads();
+            // a topic is one look at two pages; only these need more
+            screen.lengths().forEach((topic, n) -> {
+                if (n > (Set.of("Weed", "Machines", "Lab design").contains(topic) ? 2 : 1)) throw new AssertionError(topic + " takes " + n + " spreads");
+            });
+            if (screen.search("cocaine") != 1 || screen.search("wild") != 4 || screen.search("xyz") != 0) throw new AssertionError("the search finds something else");
+            screen.search("");
+        });
+        for (int i = 0; i < spreads[0]; i++) {
+            int n = i;
+            context.runOnClient(mc -> ((JunkieHandbookScreen) mc.gui.screen()).open(n));
+            context.waitTicks(2);
+            context.takeScreenshot("hc_junkiebook_%02d".formatted(i));
+        }
+        context.setScreen(() -> null);
+        context.getInput().resizeWindow(854, 480);
     }
 
     private static void strain(List<String> commands, Strain strain, int x, int z, int age) {

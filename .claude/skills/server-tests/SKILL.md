@@ -49,6 +49,8 @@ grow tent halves. The behaviour checks of the old `DevTest` mode `fixes` are the
 - Coordinates are relative to the structure. A mock player starts at 0/0/0 outside of it: `setPos(helper.absoluteVec(..))` first.
 - Offers of a villager are rolled, and only for its current level: a summoned dealer of level 3 may buy nothing. Tests that need a price clear `getOffers()` and add their own.
 - The config in `build/run/gameTest/config` stays between runs: after changing a default value delete it, or the old one is tested.
+- Tests that fail now and then: copy `fabric/` (without `build`, `run`) to the scratchpad, print the state in the message there and loop it in the background while working on.
+  Found that way: villagers keep `CANT_REACH_WALK_TARGET_SINCE` of an older target, compare it with the time the target was chosen.
 - No `ItemStack` in static fields of test classes.
 - Bigger room than 8x8x8: `@GameTest(structure = "highcraft_gametest:empty_16")`, files in `data/<ns>/gametest/structure/*.snbt`.
 - Villages by hand: `forceload add`, `place structure minecraft:village_<type> x -60 z` in the flat world, then look for

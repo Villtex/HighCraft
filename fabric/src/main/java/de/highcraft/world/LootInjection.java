@@ -21,9 +21,10 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 import java.util.List;
+import java.util.Set;
 
 /**
- * Seeds from grass and ergot from wheat, the loot modifiers of the NeoForge version: our tables {@code inject/*} are rolled on top of
+ * The Junkie's Handbook in chests, seeds from grass and ergot from wheat, the loot modifiers of the NeoForge version: our tables {@code inject/*} are rolled on top of
  * the finished drops, whatever a data pack made of the vanilla tables. Cannabis seeds found outdoors belong to the strain of the biome.
  */
 public final class LootInjection {
@@ -33,6 +34,11 @@ public final class LootInjection {
     private static final ResourceKey<LootTable> WILD_CANNABIS = table(HighCraft.id("blocks/wild_cannabis"));
     private static final ResourceKey<LootTable> GRASS_SEEDS = table(HighCraft.id("inject/grass_seeds"));
     private static final ResourceKey<LootTable> ERGOT = table(HighCraft.id("inject/ergot"));
+
+    /** Chests in which the Junkie's Handbook can lie. */
+    public static final Set<ResourceKey<LootTable>> STASHES = Set.of(chest("abandoned_mineshaft"), chest("simple_dungeon"), chest("abandoned_camp_common_chest"),
+            chest("shipwreck_supply"), chest("desert_pyramid"), chest("jungle_temple"), chest("igloo_chest"), chest("pillager_outpost"), chest("woodland_mansion"),
+            chest("stronghold_library"), chest("stronghold_corridor"), chest("stronghold_crossing"), table(HighCraft.id("chests/village_drug_lab")), table(HighCraft.id("chests/coca_plantation")));
 
     private LootInjection() {}
 
@@ -50,6 +56,8 @@ public final class LootInjection {
             }
         } else if (table.is(WILD_CANNABIS)) {
             wildStrain(ctx, drops);
+        } else if (table.unwrapKey().filter(STASHES::contains).isPresent()) {
+            if (ctx.getRandom().nextFloat() < HighCraftConfig.JUNKIE_HANDBOOK_CHANCE.get()) drops.add(new ItemStack(ModItems.JUNKIE_HANDBOOK.get()));
         } else if (table.is(WHEAT)) {
             BlockState state = ctx.getOptional(LootContextParams.BLOCK_STATE);
             boolean ripe = state != null && state.is(Blocks.WHEAT) && state.getValue(CropBlock.AGE) == CropBlock.MAX_AGE;
@@ -68,6 +76,8 @@ public final class LootInjection {
         ctx.getLevel().getServer().reloadableRegistries().getLootTable(table)
                 .getRandomItemsRaw(ctx, LootTable.createStackSplitter(ctx.getLevel(), drops::add));
     }
+
+    private static ResourceKey<LootTable> chest(String name) { return table(Identifier.withDefaultNamespace("chests/" + name)); }
 
     private static ResourceKey<LootTable> table(Identifier id) {
         return ResourceKey.create(Registries.LOOT_TABLE, id);
