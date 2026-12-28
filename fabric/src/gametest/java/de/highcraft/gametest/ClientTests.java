@@ -26,6 +26,10 @@ import java.util.List;
 public class ClientTests implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (System.getProperty("highcraft.world") != null) {
+            realWorld(context, System.getProperty("highcraft.world").split(" "), System.getProperty("highcraft.views", ""));
+            return;
+        }
         try (TestSingleplayerContext game = context.worldBuilder().create()) {
             game.getServer().runCommand("gamemode creative @a");
             scene(context, game, "start", "tp @a 0.5 -60 -4 0 15", "setblock 0 -60 0 minecraft:brewing_stand");
@@ -54,11 +58,55 @@ public class ClientTests implements FabricClientGameTest {
             GunScenes.run(context, game);
             plants(context, game);
             HelperScenes.run(context, game);
+            plantation(context, game);
             MachineScenes.run(context, game);
             EffectScenes.run(context, game);
             if (wanted("mods_jei") && FabricLoader.getInstance().isModLoaded("jei")) JeiScenes.run(context, game);
             if (wanted("mods_modmenu") && FabricLoader.getInstance().isModLoaded("modmenu")) modMenu(context);
         }
+    }
+
+    /** A place of a normally generated world (-Pworld), to look at structures: from above and four sides, or from the given views. */
+    private static void realWorld(ClientGameTestContext context, String[] place, String views) {
+        String x = place[1], z = place[2];
+        try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(c -> {
+            c.setSeed(place[0]);
+            c.setAllowCommands(true);
+        }).create()) {
+            for (String command : List.of("gamerule send_command_feedback false", "gamemode spectator @a", "time set 6000", "tick freeze", "tp @a " + x + " 120 " + z)) {
+                game.getServer().runCommand(command);
+            }
+            context.waitTicks(160);
+            if (views.isEmpty()) {
+                String[] cameras = {"~ ~60 ~20", "~ ~26 ~-38", "~38 ~26 ~", "~ ~26 ~38", "~-38 ~26 ~"};
+                for (int i = 0; i < cameras.length; i++) {
+                    scene(context, game, "world_" + i, "execute positioned " + x + " 0 " + z + " positioned over motion_blocking_no_leaves run tp @a " + cameras[i] + " facing ~ ~ ~");
+                }
+                return;
+            }
+            String[] list = views.split(";");
+            for (int i = 0; i < list.length; i++) scene(context, game, "world_" + i, "tp @a " + list[i].trim().replaceFirst("^(\\S+ \\S+ \\S+) ", "$1 facing "));
+        }
+    }
+
+    /** The pieces of the coca plantation, side by side on flat ground. */
+    private static void plantation(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (!wanted("plantation")) return;
+        for (String command : List.of("time set 6000", "gamemode spectator @a", "tp @a 111 -50 90")) game.getServer().runCommand(command);
+        context.waitTicks(40);
+        scene(context, game, "plantation_yard", "gamerule send_command_feedback false", "place template highcraft:coca_plantation/yard 100 -61 100", "tp @a 117.5 -42 88 0 42");
+        scene(context, game, "plantation_hall", "tp @a 112 -57.5 117 -50 8");
+        scene(context, game, "plantation_tree", "tp @a 122 -54 117 125 0");
+        scene(context, game, "plantation_huts", "place template highcraft:coca_plantation/hut_a 145 -61 100", "place template highcraft:coca_plantation/hut_b 145 -61 118",
+                "place template highcraft:coca_plantation/hut_c 145 -61 136", "tp @a 127 -52 125.5 -90 10");
+        scene(context, game, "plantation_hut_a", "tp @a 137 -54 99 -57 6");
+        scene(context, game, "plantation_hut_b", "tp @a 138 -54 117 -57 6");
+        scene(context, game, "plantation_hut_c", "tp @a 139 -53 151 -118 12");
+        scene(context, game, "plantation_room", "tp @a 152.9 -56.2 107.5 -90 20");
+        scene(context, game, "plantation_back", "tp @a 171 -51 132 65 14");
+        scene(context, game, "plantation_field", "place template highcraft:coca_plantation/field_a 60 -61 100", "tp @a 73 -50 95 0 45");
+        scene(context, game, "plantation_path", "place template highcraft:coca_plantation/path_a 60 -61 80", "tp @a 58 -56 84.5 -90 25");
+        for (String command : List.of("kill @e[type=villager]", "gamemode creative @a")) game.getServer().runCommand(command);
     }
 
     /** The config screen behind the button in Mod Menu. */

@@ -97,6 +97,9 @@ loom.runs {
     named('clientGameTest') {
         // -Pscene=<name> runs only one scene of ClientTests
         if (project.hasProperty('scene')) vmArg "-Dhighcraft.scene=${project.property('scene')}"
+        // -Pworld="<seed> <x> <z>" only takes pictures of that place in a normal world, -Pviews="<x y z of the camera> <x y z it looks at>;.." from there
+        if (project.hasProperty('world')) vmArg "-Dhighcraft.world=${project.property('world')}"
+        if (project.hasProperty('views')) vmArg "-Dhighcraft.views=${project.property('views')}"
         // -Pmods=<folder> adds the mods in it (Sodium, Iris, JEI ..), shader pack etc. go to build/run/clientGameTest
         if (project.hasProperty('mods')) vmArg "-Dfabric.addMods=${project.property('mods')}"
     }

@@ -76,6 +76,12 @@ def _write_payload(f, t, v, elem=None):
     else:
         raise ValueError(t)
 
+def dumps(root):
+    """gzipped bytes, the same for the same content (no timestamp)"""
+    buf = io.BytesIO()
+    _w(buf, 'b', COMPOUND); _write_payload(buf, STRING, ''); _write_payload(buf, COMPOUND, root)
+    return gzip.compress(buf.getvalue(), mtime=0)
+
 def write(path, root):
     buf = io.BytesIO()
     _w(buf, 'b', COMPOUND); _write_payload(buf, STRING, ''); _write_payload(buf, COMPOUND, root)

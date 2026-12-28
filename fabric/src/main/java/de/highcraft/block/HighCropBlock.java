@@ -136,14 +136,19 @@ public abstract class HighCropBlock extends CropBlock {
         BlockState baseState = level.getBlockState(base);
         if (!baseState.is(this) || getAge(baseState) < getHarvestAge()) return InteractionResult.PASS;
         if (level instanceof ServerLevel server) {
-            int quality = CropQuality.compute(server, base, baseState);
-            for (ItemStack drop : getHarvestDrops(baseState, level.getRandom())) {
-                Block.popResource(level, pos, Quality.set(drop, quality));
-            }
-            level.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.8F + level.getRandom().nextFloat() * 0.4F);
-            setAge(level, base, baseState.setValue(FERTILIZED, false), getRegrowAge());
+            for (ItemStack drop : harvest(server, base, baseState)) Block.popResource(level, pos, drop);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /** Picks the plant at its main block: returns the harvest with its quality, the plant falls back to {@link #getRegrowAge()}. */
+    public List<ItemStack> harvest(ServerLevel level, BlockPos base, BlockState state) {
+        int quality = CropQuality.compute(level, base, state);
+        List<ItemStack> drops = getHarvestDrops(state, level.getRandom());
+        drops.forEach(drop -> Quality.set(drop, quality));
+        level.playSound(null, base, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.8F + level.getRandom().nextFloat() * 0.4F);
+        setAge(level, base, state.setValue(FERTILIZED, false), getRegrowAge());
+        return drops;
     }
 
     /** Position of the "main" block (lower half for tall plants). */

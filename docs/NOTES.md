@@ -36,6 +36,11 @@ Tasks belong into `docs/TODO.md`.
   Machine recipes are only to look at there, a click does nothing. The grow tent shows its main harvest.
 - **Plant models**: Fabric has its own ones (`tools/plants3d.py`, curved leaves, free angles, turned at random per block), 1.21.1 cannot display
   such models and keeps the old ones. Growth, shapes and drops are the same.
+- **Coca plantation** (`tools/gen_plantation.py`) and the coca harvest of the Growers (`villager/CocaHarvest`). No new ids: professions, blocks and items are the
+  known ones. Not ported back to 1.21.1.
+- It needs fairly level ground (`corner_constraint`), so on steep land some pieces are missing or the whole plantation is. Distance to the next one in a
+  test world: 400 to 1900 blocks.
+- Villagers walk around freely as in a village. Checked with 25 people at five places (one in bamboo jungle) for 1 to 3 days each: all alive, nobody stuck.
 
 ## Measurements
 

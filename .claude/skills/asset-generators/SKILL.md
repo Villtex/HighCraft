@@ -20,6 +20,7 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 | `fabric_items.py` | everything of the items only Fabric has: icons, GUI, models, recipes, texts (called by `convert_data.py`; `preview <file.png>`). New ids also go into `FABRIC_ONLY` of `ServerTests` |
 | `gen_lang.py` | `en_us` |
 | `gen_data.py` | recipes, loot, tags, worldgen, advancements; calls `gen_structures.py` (village labs as NBT via `nbt.py`) |
+| `gen_plantation.py` | coca plantation (Fabric only, called by `convert_data.py`): skill `structures-264` |
 | `gen_addon.py` | Create add-on |
 | `glock.py` + `mesh.py` | the Glock, Fabric only: `model`, `sounds`, `preview <folder>`; its JSON files are merged by `convert_data.py` |
 | `gen_sounds.py` | .ogg files and `sounds.json`; needs ffmpeg, only to change a sound |
