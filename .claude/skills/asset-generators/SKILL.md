@@ -22,6 +22,7 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 | `junkie_book.py` | the Junkie's Handbook (Fabric only): chapters and texts, recipes from the recipe files, icon, GUI; runs last in `convert_data.py` |
 | `furniture.py` | furniture (Fabric only, called by `convert_data.py`): textures, models, blockstates, recipes, loot, tags, texts; `preview <file.png>`. The model for new blocks of the Fabric version |
 | `smokables.py` | joints, cigarettes, cigars, pipes, lighter, bong and smoke **of the Fabric version** (called by `convert_data.py`) |
+| `snus.py` | the round Garant Extreme can (Fabric only, called by `fabric_items.py`; `preview <file.png>`): how to make round JSON item models |
 | `gen_lang.py` | `en_us` |
 | `gen_data.py` | recipes, loot, tags, worldgen, advancements; calls `gen_structures.py` (village labs as NBT via `nbt.py`) |
 | `gen_plantation.py` | coca plantation (Fabric only, called by `convert_data.py`): skill `structures-264` |
@@ -93,6 +94,13 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 - A model with glass must be listed in `GeoLayers.GLASS`. The blockstate model only carries the particle texture.
 - The grow tent model is drawn by the lower half; a lower half without an upper one is legal (old worlds) and drawn half as high.
 - Look at it without the game: `python3 tools/geo_machines.py preview <folder> [name ..]` (four views per model).
+
+## Round item models from JSON (`snus.py`)
+
+- Side: 32 flat panels turned around y (`rotation` with `axis`/`angle`), each shows its strip of one picture. Rounded edges: panels tilted with `x` and turned with `y` together.
+- Lid and bottom: one square face with a round, cut-out picture; two on different heights make a sunken label. Item pictures up to 1024 wide work and get mipmaps.
+- The game has no gloss: paint sheen, rim shadow and seam into the picture, and black not below about 36.
+- Pose in the item frame for something lying flat (top = lid): `fixed` rotation `[-90, 180, 0]`, translation z about -8 times the scale; without it the thing hides in the wall.
 
 ## Detailed meshes (`mesh.py`, used by `glock.py`)
 

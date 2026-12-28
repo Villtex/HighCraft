@@ -1,0 +1,18 @@
+{
+  "type": "highcraft:extracting",
+  "processing_time": 280,
+  "result": {
+    "id": "highcraft:nicotine_extract",
+    "count": 2
+  },
+  "ingredients": [
+    {
+      "ingredient": "highcraft:cut_tobacco",
+      "count": 3
+    },
+    {
+      "ingredient": "highcraft:solvent",
+      "count": 1
+    }
+  ]
+}

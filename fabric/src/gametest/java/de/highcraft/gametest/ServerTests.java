@@ -64,6 +64,8 @@ public class ServerTests {
 
     /** What the Fabric version has on top (tools/fabric_items.py, tools/glock.py, tools/strains.py, tools/furniture.py). */
     private static final Set<String> FABRIC_ONLY = Set.of("item highcraft:fanny_pack", "item highcraft:dealer_phone", "item highcraft:eye_drops",
+            "item highcraft:mushroom_chocolate", "item highcraft:crack", "item highcraft:nicotine_extract", "item highcraft:nicotine_pouch", "item highcraft:snus_can", "item highcraft:shrink_wrap", "item highcraft:snus_roll",
+            "block highcraft:snus_cans", "block_entity_type highcraft:snus_cans",
             "menu highcraft:fanny_pack", "mob_effect highcraft:clear_eyes", "entity_type highcraft:meeting_villager", "villager_profession highcraft:junkie",
             "block highcraft:sofa", "block highcraft:bean_bag", "block highcraft:park_bench", "block highcraft:pallet_table", "block highcraft:lab_stool",
             "item highcraft:sofa", "item highcraft:bean_bag", "item highcraft:park_bench", "item highcraft:pallet_table", "item highcraft:lab_stool",

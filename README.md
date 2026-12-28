@@ -14,7 +14,7 @@ Supports JEI and is compatible with Sodium and Iris.
 | Optional | JEI (tested: 32.5), Mod Menu for the config screen (22.0), Sodium (0.9.4), Iris (1.12.5 + MakeUp Ultra Fast 9.6b) | JEI 19.x, Sodium (tested: 0.6.13 and 0.8.x), Iris (tested: 1.8.12 + Complementary Reimagined r5.9.3) |
 | Add-on | none, Create has no version for 26.x | **HighCraft: Create** (separate jar) - requires Create 6.0.x (tested: 6.0.10) |
 
-Fabric is at 1.5.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, the strains, the handbooks, the furniture, the coca plantation and the homes of growers; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
+Fabric is at 1.5.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, crack, mushroom chocolate, nicotine pouches, the strains, the handbooks, the furniture, the coca plantation and the homes of growers; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
 Server and client both need the mod. Settings: `config/highcraft-common.toml` and `config/highcraft-client.toml`.
 
 ## Building
@@ -166,6 +166,23 @@ All chemistry is fictional game chemistry with invented ingredients.
   packed ice, a loot chest, a precision scale (villagers can become dealers), a drying rack outside (growers) and its own
   chemist working at the chemical reactor.
   Frequency: config `villageLabWeight` (default 2; vanilla houses use 1-5, 0 turns village labs off).
+
+### Crack, mushroom chocolate and nicotine pouches (Fabric only)
+
+| Item | Recipe | |
+|---|---|---|
+| **Crack** | Chemistry lab: cocaine + catalyst + solvent -> 2 | smoked in the **glass pipe**: a stronger rush than cocaine, but only 40 seconds, a longer crash and very addictive. With meth and crack in the inventory the pipe takes what lies in the off hand first |
+| **Mushroom Chocolate** | 2 dried magic mushrooms, 2 cocoa beans, sugar -> 3 | a mild but long trip that also feeds |
+| **Nicotine Extract** | Extractor: 3 cut tobacco + solvent -> 2 | the substance the pouches are filled with |
+| **Nicotine Pouch** | nicotine extract, hemp fiber, paper -> 9 | strong nicotine buzz without lighter and smoke; loose ones stack only to 9 |
+| **Garant Extreme Can** | 3 dried kelp, gold nugget | carries 27 pouches. Right-click takes one; in the inventory a right-click puts pouches in or takes them out. Detailed 3D model |
+| **Shrink Wrap** | 3 plastic sheeting -> 2 | right-click with 10 cans in the inventory packs them into a roll |
+| **Garant Extreme Roll** | 10 cans + shrink wrap (see above) | 10 cans, up to 270 pouches, in one slot; right-click tears it open, the cans keep their contents |
+
+**Standing around:** sneak + right-click puts a can or a roll down exactly where you point, several per block and up to ten cans on top of each other. Only the cans themselves
+can be hit, not the whole block. An empty hand picks up the one it points at with everything in it, breaking drops all of them.
+
+Dealers, junkies and unemployed villagers also trade them over the dealer phone.
 
 ### Coca plantation in the jungle (Fabric only)
 A settlement in jungle, sparse jungle and bamboo jungle (`/locate structure highcraft:coca_plantation`), put together from pieces like a village,
@@ -330,6 +347,7 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 
 ### 1.5.0 for Fabric (Minecraft 26.4.1)
 * New: **fanny pack, dealer phone (prices, contacts and chats between players, meetings with dealers, junkies and unemployed villagers) and eye drops**.
+* New: **crack** for the glass pipe, **mushroom chocolate**, and **nicotine pouches** with a **Garant Extreme can** for 27 of them and a **roll** of ten cans; both can be put down in the world.
 * New: the first drug unlocks all recipes of the mod in the recipe book, and the book has a tab for the machines.
 * New models and textures for all five crops.
 * New: **24 cannabis strains** after real ones: six grow wild in their climate, 18 come from **crossing** over up to five generations. Each with its own plant, buds, effect and advancements.

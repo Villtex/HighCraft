@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Things that only the Fabric version has: fanny pack, dealer phone, eye drops, the strangers who write. Icons, item models, recipes and texts.
+"""Things that only the Fabric version has: fanny pack, dealer phone, eye drops, mushroom chocolate, crack, snus (can: snus.py), the strangers who write. Icons, item models, recipes and texts.
 
 convert_data.py adds files() to the converted 1.21.1 resources and merges LANG into en_us.json.
 Look at the pictures: python3 tools/fabric_items.py preview <file.png>
@@ -9,7 +9,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from hd import Icon, Mat, capsule, circle, ellipse, hx, rbox, smooth, stripes, sub
+import snus
+from hd import Icon, Mat, capsule, circle, ellipse, grain, hx, inter, poly, rbox, smooth, stripes, sub
 from px import Canvas, hexc
 from tex_blocks import box_uv, effect_icon, gui_panel, noisy, slot
 
@@ -24,6 +25,27 @@ LANG = {
     'tooltip.highcraft.eye_drops': 'Clears your view for a minute. The high stays',
     'effect.highcraft.clear_eyes': 'Clear Eyes',
     'message.highcraft.eye_drops': "I'm completely sober, officer.",
+    'item.highcraft.mushroom_chocolate': 'Mushroom Chocolate',
+    'item.highcraft.crack': 'Crack',
+    'item.highcraft.nicotine_extract': 'Nicotine Extract',
+    'item.highcraft.nicotine_pouch': 'Nicotine Pouch',
+    'tooltip.highcraft.nicotine_extract': 'Fill it into pouches with hemp fiber and paper',
+    'tooltip.highcraft.cut_tobacco': 'For cigarettes, spliffs, pipes and bongs, or the extractor (nicotine extract)',
+    'item.highcraft.snus_can': 'Garant Extreme Can',
+    'tooltip.highcraft.crack': 'Smoke it in a glass pipe. Short, violent, very addictive',
+    'tooltip.highcraft.snus_can.pouches': 'Pouches: %s of %s',
+    'tooltip.highcraft.snus_can': 'Right-click in the inventory: put pouches in, take them out',
+    'item.highcraft.shrink_wrap': 'Shrink Wrap',
+    'item.highcraft.snus_roll': 'Garant Extreme Roll',
+    'tooltip.highcraft.shrink_wrap': 'Right-click with 10 snus cans in the inventory: packs them into a roll',
+    'tooltip.highcraft.snus_roll.contents': '%s cans with %s pouches',
+    'tooltip.highcraft.snus_roll': 'Right-click to tear it open',
+    'tooltip.highcraft.snus_place': 'Sneak + right-click to put it down, an empty hand picks it up',
+    'block.highcraft.snus_cans': 'Snus Cans',
+    'message.highcraft.shrink_wrap': 'Only %s of %s cans in your inventory.',
+    'message.highcraft.snus_can_empty': 'The can is empty. Put nicotine pouches in.',
+    'tooltip.highcraft.glass_pipe': 'Smokes crystal meth or crack from your inventory, the off hand first (needs a lighter)',
+    'message.highcraft.glass_pipe_empty': 'No crystal meth or crack in your inventory.',
     'phone.highcraft.title': 'Dealer Phone',
     'phone.highcraft.tab.market': 'Prices',
     'phone.highcraft.tab.chats': 'Chats',
@@ -182,6 +204,86 @@ def eye_drops():
     return ic
 
 
+def mushroom_chocolate():
+    ic = Icon()
+    choc, foil, wrap = Mat('#6b3d22', dark=0.6), Mat('#d9b45a', shift=0.05), Mat('#7a3fb0', shift=0.06)
+    ic.shape(rbox(18.6, 11.4, 6.6, 9.6, 1.0, 30), choc, r=1.6, spec=0.25)
+    ca, sa = 0.866, 0.5
+    for i in (-1, 1):
+        for j in (-1, 0):                                                                     # pieces
+            x, y = i * 3.1, j * 5.4 - 1.4
+            ic.shape(rbox(18.6 + x * ca - y * sa, 11.4 + x * sa + y * ca, 2.5, 2.2, 0.5, 30), choc, r=1.4, spec=0.4, tone=0.1, outline=False)
+    ic.shape(rbox(14.6, 18.4, 7.4, 2.6, 0.4, 30), foil, r=1.2, spec=0.5, tex=stripes(30, 2.0), tex_amt=0.3)
+    ic.shape(rbox(12.2, 22.6, 7.4, 5.0, 0.8, 30), wrap, r=2, spec=0.2)
+    ic.shape(rbox(12.2, 23.4, 1.1, 2.2, 0.6, 30), Mat('#f0e6d2'), r=1, outline=False)         # mushroom on the wrapper
+    ic.shape(inter(ellipse(12.9, 21.6, 3.5, 2.7, 30), lambda x, y: (y - 22.4) * ca - (x - 12.9) * sa), Mat('#e0903a'), r=1.6, outline=False)
+    return ic
+
+
+def crack():
+    ic = Icon()
+    rock = Mat('#efe6cc', dark=0.5, light=0.8, shift=0.05)
+    for i, pts in enumerate(([(15, 5), (21, 7), (23, 13), (18, 17), (11, 15), (10, 9)], [(5, 17), (11, 15), (16, 19), (15, 26), (8, 27), (4, 23)],
+                             [(18, 17), (24, 15), (28, 20), (27, 26), (20, 27), (16, 23)], [(24, 8), (27, 8), (28, 11), (25, 12)], [(4, 10), (7, 9), (8, 12), (5, 13)])):
+        ic.shape(poly(pts), rock, r=3, spec=0.35, tex=grain(20 + i), tex_amt=0.22)
+    for x0, y0, x1, y1 in ((14, 7, 17, 12), (17, 12, 21, 12), (8, 18, 10, 22), (10, 22, 14, 22), (22, 18, 23, 22), (23, 22, 19, 25)): ic.line(x0, y0, x1, y1, rock[2])
+    for x, y in ((14, 8), (8, 19), (22, 18)): ic.px(x, y, '#ffffff')
+    return ic
+
+
+def nicotine_extract():
+    ic = Icon()
+    glass, leaf = Mat('#cfe6ee', dark=0.45, light=0.9), Mat('#7a9a3c', shift=0.06)
+    flask = smooth(1.5, poly([(13, 9), (19, 9), (27, 26), (25, 29), (7, 29), (5, 26)]), rbox(16, 7, 3.0, 4.0, 0.5))
+    ic.shape(flask, glass, r=2.5, alpha=140, out_alpha=255, amb=0.45)
+    ic.shape(inter(lambda x, y: flask(x, y) + 1.3, lambda x, y: 17.5 - y), Mat('#a8661e', shift=0.07, light=0.6), r=2.5, alpha=235, outline=False, spec=0.3)
+    ic.shape(ellipse(16, 23.6, 2.6, 4.6, 40), leaf, r=1.6, outline=False)                      # tobacco leaf
+    ic.line(13, 27, 19, 20.5, leaf[5])
+    for x, y in ((12, 19), (20, 20), (22, 24), (10, 25)): ic.px(x, y, hx('#e8b45c'))          # bubbles
+    ic.shape(rbox(16, 3.4, 3.4, 1.9, 0.6), Mat('#b98a58'), r=1.2)                              # cork
+    ic.line(13.5, 10.5, 9, 20, (255, 255, 255, 200))
+    return ic
+
+
+def nicotine_pouch():
+    ic = Icon()
+    pouch = Mat('#eceff4', dark=0.42, light=0.9)
+    for cx, cy, ang, tone in ((19.5, 11, -28, -0.04), (13, 20.5, -28, 0.0)):
+        ic.shape(rbox(cx, cy, 10.2, 4.6, 1.2, ang), pouch, r=1, tone=-0.12 + tone)              # welded edge
+        ic.shape(rbox(cx, cy, 8.0, 3.8, 2.4, ang), pouch, r=3.4, spec=0.2, tone=tone, tex=grain(8), tex_amt=0.08, outline=False)
+        for t in (-9.2, 9.2):
+            for s in (-3, -1, 1, 3):
+                ic.px(cx + t * 0.883 + s * 0.469, cy - t * 0.469 + s * 0.883, pouch[2])
+    return ic
+
+
+def chocolate_model():
+    """the bar standing upright, half unpacked"""
+    def box(frm, to, tex): return {'from': frm, 'to': to, 'faces': {d: {'uv': [0, 0, 16, 16], 'texture': '#' + tex} for d in ('north', 'south', 'east', 'west', 'up', 'down')}}
+    els = [box([4.6, 1.2, 7.3], [11.4, 14, 8.5], 'choc'), box([4.3, 1, 7], [11.7, 7, 8.8], 'wrap'), box([4.4, 7, 7.1], [11.6, 7.7, 8.7], 'foil')]
+    for x in (4.9, 8.2):
+        for y in (8.0, 11.1): els += [box([x, y, 6.9], [x + 2.9, y + 2.6, 7.3], 'choc'), box([x, y, 8.5], [x + 2.9, y + 2.6, 8.9], 'choc')]
+    third = {'rotation': [0, 0, 0], 'translation': [0, 3, 1], 'scale': [0.55, 0.55, 0.55]}
+    first = {'rotation': [0, -20, 10], 'translation': [0, 4.6, 0], 'scale': [0.5, 0.5, 0.5]}
+    return {'textures': {k: f'{NS}:item/3d/chocolate_{k}' for k in ('choc', 'wrap', 'foil')} | {'particle': f'{NS}:item/mushroom_chocolate'}, 'elements': els,
+            'display': {'thirdperson_righthand': third, 'thirdperson_lefthand': third, 'firstperson_righthand': first, 'firstperson_lefthand': first,
+                        'ground': {'translation': [0, 2, 0], 'scale': [0.5, 0.5, 0.5]}, 'fixed': {'rotation': [0, 180, 0], 'scale': [1.1, 1.1, 1.1]}}}
+
+
+def chocolate_textures():
+    choc, foil, wrap = Canvas(), Canvas(), Canvas()
+    for y in range(16):
+        for x in range(16):
+            edge = x in (0, 15) or y in (0, 15)
+            choc.set(x, y, hexc('#7d4a2b' if y == 0 or x == 0 else '#4a2814' if edge else '#6b3d22'))
+            foil.set(x, y, hexc('#f0d488' if (x + y) % 5 == 0 else '#b8913e' if (x + y) % 5 == 3 else '#d9b45a'))
+            wrap.set(x, y, hexc('#5c2c8a' if y in (0, 15) else '#7a3fb0'))
+    for y, row in enumerate(('..oooo..', '.owooow.', 'ooooowoo', 'oowooooo', '...cc...', '...cc...', '..cccc..')):
+        for x, c in enumerate(row):
+            if c != '.': wrap.set(4 + x, 4 + y, hexc({'o': '#e0903a', 'w': '#fff2d8', 'c': '#f0e6d2'}[c]))
+    return {'choc': choc, 'foil': foil, 'wrap': wrap}
+
+
 def clear_eyes():
     return effect_icon([
         "................", "................", "......ssssss....", "....sswwwwwwss..", "...swwwiiiwwwws.", "..swwwiipiiwwwws",
@@ -238,7 +340,7 @@ def png(picture):
     return out.getvalue()
 
 
-ICONS = {'fanny_pack': fanny_pack, 'dealer_phone': dealer_phone, 'eye_drops': eye_drops}
+ICONS = {'fanny_pack': fanny_pack, 'dealer_phone': dealer_phone, 'eye_drops': eye_drops, 'mushroom_chocolate': mushroom_chocolate, 'crack': crack, 'nicotine_extract': nicotine_extract, 'nicotine_pouch': nicotine_pouch, 'snus_can': snus.icon, 'shrink_wrap': snus.wrap_icon, 'snus_roll': snus.roll_icon}
 
 
 def files():
@@ -251,6 +353,16 @@ def files():
         out[f'assets/{NS}/items/{name}.json'] = {'model': {'type': 'minecraft:model', 'model': f'{NS}:item/{name}'}}
         out[f'assets/{NS}/models/item/{name}.json'] = {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/{name}'}}
 
+    out.update(snus.files())
+    out[f'assets/{NS}/blockstates/snus_cans.json'] = {'variants': {'': {'model': f'{NS}:block/snus_cans'}}}      # drawn by SnusCansRenderer, this is for the particles
+    out[f'assets/{NS}/models/block/snus_cans.json'] = {'textures': {'particle': 'minecraft:block/black_concrete'}}
+    out[f'assets/{NS}/models/item/3d/mushroom_chocolate.json'] = chocolate_model()
+    out.update({f'assets/{NS}/textures/item/3d/chocolate_{k}.png': png(cv) for k, cv in chocolate_textures().items()})
+    for name in ('mushroom_chocolate', 'snus_can', 'snus_roll'):                  # 2D icon in the inventory, 3D everywhere else
+        model = {'type': 'minecraft:model', 'model': f'{NS}:item/{name}'}
+        out[f'assets/{NS}/items/{name}.json'] = {'model': {'type': 'minecraft:select', 'property': 'minecraft:display_context', 'cases': [{'when': ['gui'], 'model': model}],
+                                                           'fallback': {'type': 'minecraft:model', 'model': f'{NS}:item/3d/{name}'}}}
+
     def shaped(name, pattern, key):
         out[f'data/{NS}/recipe/{name}.json'] = {'type': 'minecraft:crafting_shaped', 'category': 'equipment', 'pattern': pattern, 'key': key,
                                                'result': {'id': f'{NS}:{name}', 'count': 1}}
@@ -259,13 +371,30 @@ def files():
     out[f'data/{NS}/recipe/eye_drops.json'] = {'type': 'minecraft:crafting_shapeless', 'category': 'equipment',
                                               'ingredients': ['minecraft:glass_bottle', 'minecraft:cornflower', 'minecraft:snowball', 'minecraft:slime_ball'],
                                               'result': {'id': f'{NS}:eye_drops', 'count': 1}}
+
+    def quality(name, ingredients, count=1):
+        out[f'data/{NS}/recipe/{name}.json'] = {'type': f'{NS}:quality_shapeless', 'category': 'misc', 'ingredients': ingredients, 'result': {'id': f'{NS}:{name}', 'count': count}}
+    quality('mushroom_chocolate', [f'{NS}:dried_magic_mushroom'] * 2 + ['minecraft:cocoa_beans'] * 2 + ['minecraft:sugar'], 3)
+    quality('nicotine_pouch', [f'{NS}:nicotine_extract', f'{NS}:hemp_fiber', 'minecraft:paper'], 9)
+    shaped('snus_can', ['KGK', ' K '], {'K': 'minecraft:dried_kelp', 'G': 'minecraft:gold_nugget'})
+    out[f'data/{NS}/recipe/shrink_wrap.json'] = {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['PPP'], 'key': {'P': f'{NS}:plastic_sheeting'},
+                                                'result': {'id': f'{NS}:shrink_wrap', 'count': 2}}
+
+    def machine(kind, name, time, count, **ingredients):
+        out[f'data/{NS}/recipe/{kind}/{name}.json'] = {'type': f'{NS}:{kind}', 'processing_time': time, 'result': {'id': f'{NS}:{name}', 'count': count},
+                                                      'ingredients': [{'ingredient': f'{NS}:{item}', 'count': n} for item, n in ingredients.items()]}
+    machine('lab', 'crack', 240, 2, cocaine=1, catalyst=1, solvent=1)
+    machine('extracting', 'nicotine_extract', 280, 2, cut_tobacco=3, solvent=1)
     return out
+
+
+QUALITY_GOODS = ['crack', 'mushroom_chocolate', 'nicotine_pouch']     # villagers and customers pay more for four and five stars
 
 
 if __name__ == '__main__':
     if sys.argv[1:2] != ['preview'] or len(sys.argv) != 3: sys.exit(__doc__)
     from PIL import Image
-    sheet = Image.new('RGBA', (4 * 264, 264 + 320), (139, 139, 139, 255))
+    sheet = Image.new('RGBA', ((len(ICONS) + 1) * 264, 264 + 320), (139, 139, 139, 255))
     for i, im in enumerate([f().image() for f in ICONS.values()] + [clear_eyes().image()]):
         sheet.alpha_composite(im.convert('RGBA').resize((256, 256), Image.NEAREST), (i * 264 + 4, 4))
     sheet.alpha_composite(pack_gui().image().crop((0, 0, 176, 150)).resize((352, 300), Image.NEAREST), (4, 270))

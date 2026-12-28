@@ -1,0 +1,22 @@
+{
+  "type": "highcraft:lab",
+  "processing_time": 240,
+  "result": {
+    "id": "highcraft:crack",
+    "count": 2
+  },
+  "ingredients": [
+    {
+      "ingredient": "highcraft:cocaine",
+      "count": 1
+    },
+    {
+      "ingredient": "highcraft:catalyst",
+      "count": 1
+    },
+    {
+      "ingredient": "highcraft:solvent",
+      "count": 1
+    }
+  ]
+}

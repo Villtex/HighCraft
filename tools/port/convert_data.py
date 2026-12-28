@@ -280,6 +280,7 @@ def convert():
     out.update(smokables.files())
     out.update(fabric_items.files())
     out.update(strains.files(out))
+    out[f'data/{NS}/tags/item/quality_goods.json']['values'] += [f'{NS}:{name}' for name in fabric_items.QUALITY_GOODS]
     lang = out[f'assets/{NS}/lang/en_us.json']
     lang.update(fabric_items.LANG)
     lang.update(strains.lang())

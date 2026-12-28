@@ -424,14 +424,14 @@ public class JunkieHandbookScreen extends BookScreen {
                 y += 13;
                 for (int i = 0; i < section.chapters().size(); i++) {
                     JunkieBook.Chapter chapter = section.chapters().get(i);
-                    int tx = x + i % 2 * (PAGE_W - TILE), ty = y + i / 2 * 20;
-                    boolean over = button(tx, ty, TILE, 18, () -> open(start(chapter)));
-                    g.fill(tx, ty, tx + TILE, ty + 18, over ? OVER : FIELD);
-                    g.fill(tx, ty, tx + 2, ty + 18, section.color());
-                    g.fakeItem(chapter.icon(), tx + 3, ty + 1);
-                    fitted(g, Component.translatable(chapter.title()), tx + 21, ty, TILE - 22, 18);
+                    int tx = x + i % 2 * (PAGE_W - TILE), ty = y + i / 2 * 17;
+                    boolean over = button(tx, ty, TILE, 16, () -> open(start(chapter)));
+                    g.fill(tx, ty, tx + TILE, ty + 16, over ? OVER : FIELD);
+                    g.fill(tx, ty, tx + 2, ty + 16, section.color());
+                    g.fakeItem(chapter.icon(), tx + 3, ty);
+                    fitted(g, Component.translatable(chapter.title()), tx + 21, ty, TILE - 22, 16);
                 }
-                y += (section.chapters().size() + 1) / 2 * 20 + 3;
+                y += (section.chapters().size() + 1) / 2 * 17 + 3;
             }
         }
     }

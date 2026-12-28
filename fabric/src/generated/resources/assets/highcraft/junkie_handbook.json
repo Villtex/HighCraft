@@ -938,6 +938,165 @@
           ]
         },
         {
+          "title": "junkie.highcraft.pouches",
+          "line": "junkie.highcraft.pouches.line",
+          "icon": "highcraft:snus_can",
+          "blocks": [
+            {
+              "recipe": {
+                "station": "highcraft:extractor",
+                "time": 280,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:cut_tobacco"
+                    ],
+                    "count": 3
+                  },
+                  {
+                    "options": [
+                      "highcraft:solvent"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:nicotine_extract",
+                "count": 2
+              }
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:nicotine_extract"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:hemp_fiber"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:paper"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:nicotine_pouch",
+                "count": 9
+              }
+            },
+            {
+              "dose": "highcraft:nicotine_pouch"
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:dried_kelp"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:gold_nugget"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:dried_kelp"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:dried_kelp"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:snus_can",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:plastic_sheeting"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:plastic_sheeting"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:plastic_sheeting"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:shrink_wrap",
+                "count": 2
+              }
+            },
+            {
+              "next": true
+            },
+            {
+              "item": "highcraft:snus_roll",
+              "text": "junkie.highcraft.pouches.6"
+            },
+            {
+              "fact": "junkie.highcraft.pouches.7"
+            },
+            {
+              "fact": "junkie.highcraft.pouches.8"
+            },
+            {
+              "fact": "junkie.highcraft.pouches.9"
+            },
+            {
+              "fact": "junkie.highcraft.pouches.10"
+            },
+            {
+              "fact": "junkie.highcraft.pouches.11"
+            },
+            {
+              "note": "junkie.highcraft.pouches.12"
+            }
+          ]
+        },
+        {
           "title": "junkie.highcraft.coca",
           "line": "junkie.highcraft.coca.line",
           "icon": "highcraft:cocaine",
@@ -1494,7 +1653,51 @@
               }
             },
             {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:dried_magic_mushroom"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:dried_magic_mushroom"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:cocoa_beans"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:cocoa_beans"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:sugar"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:mushroom_chocolate",
+                "count": 3
+              }
+            },
+            {
               "dose": "highcraft:mushroom_tea"
+            },
+            {
+              "dose": "highcraft:mushroom_chocolate"
             }
           ]
         }
@@ -1589,6 +1792,70 @@
             },
             {
               "note": "junkie.highcraft.lsd.10"
+            }
+          ]
+        },
+        {
+          "title": "junkie.highcraft.crack",
+          "line": "junkie.highcraft.crack.line",
+          "icon": "highcraft:crack",
+          "blocks": [
+            {
+              "recipe": {
+                "station": "highcraft:lab_station",
+                "time": 240,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:cocaine"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:catalyst"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:solvent"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:crack",
+                "count": 2
+              }
+            },
+            {
+              "item": "highcraft:crack",
+              "text": "junkie.highcraft.crack.1"
+            },
+            {
+              "fact": "junkie.highcraft.crack.2"
+            },
+            {
+              "fact": "junkie.highcraft.crack.3"
+            },
+            {
+              "fact": "junkie.highcraft.crack.4"
+            },
+            {
+              "next": true
+            },
+            {
+              "heading": "junkie.highcraft.crack.6"
+            },
+            {
+              "fact": "junkie.highcraft.crack.7"
+            },
+            {
+              "fact": "junkie.highcraft.crack.8"
+            },
+            {
+              "note": "junkie.highcraft.crack.9"
             }
           ]
         },

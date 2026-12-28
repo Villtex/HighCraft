@@ -33,6 +33,12 @@ Tasks belong into `docs/TODO.md`.
   In the world only two benches in the yard of the plantation and two stools in every village lab (user, 2026-12-28); the labs of 1.21.1 stay without.
 - **Everyday helpers** (user, 2026-12-27): fanny pack, dealer phone and eye drops exist only on Fabric. The phone and the reload key need packets, besides them only the craving display and the drug report.
   Messages are not signed and not part of the chat report system; blocked players and accounts without chat are respected on the client.
+- **Crack, mushroom chocolate, nicotine pouches and their can** (user, 2026-12-28): `tools/fabric_items.py`, the can `tools/snus.py`, `SnusCanItem`. The can shows the real brand
+  Garant Extreme because the user asked for it, drawn by the generator, no picture of the maker is used. Ten cans become a roll by using shrink wrap, because a
+  crafting grid has nine slots and cans with contents do not stack (`SnusRollItem`). Villages do not trade these goods, only the strangers on the phone.
+- **Placed cans and rolls** (user, 2026-12-28): one block without an item (`SnusCansBlock`), its block entity holds the stacks with position and angle, the shape is made of them
+  (`dynamicShape`). Sneaking is needed, because a normal right-click on the ground has to take a pouch.
+- The pipes look into the off hand first (1.21.1 ignores it), because the glass pipe has two fillings now.
 - **Meetings** (user, 2026-12-27): whoever waits at a meeting point is `highcraft:meeting_villager`, a villager of our own that is never saved. The deal is
   saved with the messages and brings him back. A real villager would stay behind as a free one, or lose his village.
 - **Recipe book** (user, 2026-12-28): the first dose unlocks all recipes; in 1.21.1 a recipe only gets there once it was crafted, and those of the machines never.

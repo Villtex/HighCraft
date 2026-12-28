@@ -7,6 +7,7 @@ import de.highcraft.block.entity.DryingRackBlockEntity;
 import de.highcraft.block.entity.GrowTentBlockEntity;
 import de.highcraft.block.entity.LabDeviceBlockEntity;
 import de.highcraft.block.entity.ProcessingMachineBlockEntity;
+import de.highcraft.block.entity.SnusCansBlockEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
@@ -56,6 +57,9 @@ public final class ModBlockEntities {
     /** Exhaust fan and fume hood (animated model only). */
     public static final Reg<BlockEntityType<LabDeviceBlockEntity>> LAB_DEVICE = BLOCK_ENTITIES.register("lab_device",
             () -> new BlockEntityType<>(LabDeviceBlockEntity::new, Set.of(ModBlocks.EXHAUST_FAN.get(), ModBlocks.FUME_HOOD.get())));
+
+    public static final Reg<BlockEntityType<SnusCansBlockEntity>> SNUS_CANS = BLOCK_ENTITIES.register("snus_cans",
+            () -> new BlockEntityType<>(SnusCansBlockEntity::new, Set.of(ModBlocks.SNUS_CANS.get())));
 
     private ModBlockEntities() {}
 }
