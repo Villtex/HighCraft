@@ -421,15 +421,15 @@ def handbook_icon():
     return im
 
 
-BOOK = (300, 190)
+BOOK, SHEET = (376, 220), (512, 256)
 
 
-def handbook_gui(size=BOOK, picture=(320, 200)):
-    """Open book in the corner of a picture."""
-    w, h = size
-    im = Image.new('RGBA', picture)
+def open_book(cover='#244f2e', paper='#efe4c6'):
+    """Open book in the corner of a picture; also the base of the Junkie's Handbook."""
+    w, h = BOOK
+    im = Image.new('RGBA', SHEET)
     a, rnd = np.array(im), random.Random(4)
-    cover, page = hexc('#244f2e'), hexc('#efe4c6')
+    cover, page = hexc(cover), hexc(paper)
     for y in range(h):
         for x in range(w):
             corner = min(x, w - 1 - x) + min(y, h - 1 - y)
@@ -445,6 +445,34 @@ def handbook_gui(size=BOOK, picture=(320, 200)):
                 if d < 1: c = shade(c, 0.72)
             a[y, x] = c
     return Image.fromarray(a)
+
+
+def handbook_gui():
+    """The breeder keeps his book clean: brass corners, a thin frame on the pages, a pressed leaf as a watermark."""
+    im = open_book()
+    a, (w, h) = np.array(im), BOOK
+    brass, line = hexc('#d0a848'), hexc('#b9b27e')
+    for y in range(h):
+        for x in range(w):
+            if not a[y, x, 3]: continue
+            cx, cy = min(x, w - 1 - x), min(y, h - 1 - y)
+            if cx + cy < 24 and min(cx, cy) < 6: a[y, x] = shade(brass, 0.7 if cx + cy > 22 or min(cx, cy) in (0, 5) else 1.0 + 0.16 * (cx + cy < 10))
+            px = min(abs(x - 9), abs(x - (w // 2 - 6)), abs(x - (w // 2 + 5)), abs(x - (w - 10)))
+            inside = 9 <= x <= w // 2 - 6 or w // 2 + 5 <= x <= w - 10
+            if 9 <= y <= h - 10 and inside and (px == 0 or y in (9, h - 10)): a[y, x] = mix(tuple(int(v) for v in a[y, x]), line, 0.55)
+    im = Image.fromarray(a)
+    leaf = np.array(fan(STRAINS['skunk']).image().convert('RGBA').resize((96, 96), Image.NEAREST).rotate(24, Image.NEAREST))
+    leaf[..., 3] = (leaf[..., 3] > 0) * 20
+    im.alpha_composite(Image.fromarray(leaf), (268, 112))
+    return im
+
+
+def portrait(strain, st, shapes):
+    """The ripe plant for its page, 160x192, shown at half the size; 128 colours keep the 24 files small."""
+    own = stem_name(strain)
+    tex = {k: np.array(v) for k, v in textures(strain, st).items()}
+    parts = [(model(shapes[st.habit][part], 'x', {k: f'{own}_{k}' for k in TEXTURES}), (0, y, 0)) for part, y in (('stage6', 0), ('top_stage7', 16))]
+    return picture(parts, tex, (28, 14), 576, 0.485, (8, 15.2, 8), cut_out=True).resize((288, 288), Image.BOX).crop((64, 48, 224, 240)).quantize(128, Image.Quantize.FASTOCTREE)
 
 
 # =====================================================================
@@ -491,11 +519,15 @@ def lang():
            f'strain.{NS}.goods': '%s %s', f'tooltip.{NS}.strain': 'Strain: %s', f'tooltip.{NS}.strain.cross': 'Cross of %s and %s',
            f'item.{NS}.strain_handbook': "Breeder's Handbook", f'tooltip.{NS}.strain_handbook': 'All strains, how to cross them and what they sell for'}
     book = f'handbook.{NS}.'
-    out.update({book + 'title': "Breeder's Handbook", book + 'found': '%s of %s found', book + 'wild': 'Wild strains', book + 'crosses': 'Crosses',
-                book + 'kind.wild': '%s, wild', book + 'kind.cross': '%s, generation %s', book + 'effects': 'Effects', book + 'unknown': 'Own it once to learn what it does.',
-                book + 'plain': 'Just a good high', book + 'grows': 'Growth %s%%', book + 'warm': 'needs warmth', book + 'buds': '+%s buds', book + 'price': 'Sells for x%s',
-                book + 'parents': 'Crossed from', book + 'children': 'Crosses into',
-                book + 'help': 'Let both parents ripen side by side, some seeds will be their cross.'})
+    out.update({book + k: v for k, v in {
+        'title': "Breeder's Handbook", 'by': 'by a nerd with green fingers', 'home': 'Collection', 'tree': 'Family tree', 'found': '%s of %s strains found',
+        'how': 'How to cross', 'how.0': 'Plant a matching pair side by side', 'how.1': 'Let both get ripe', 'how.2': 'Harvest: some seeds are the cross',
+        'how.3': 'The grow tent multiplies a strain, but does not cross', 'how.4': 'Pale buds: not found yet', 'legends': 'Legends',
+        'gen.0': 'Wild', 'gen.1': '1st generation', 'gen.2': '2nd generation', 'gen.3': '3rd generation', 'gen.4': '4th generation', 'gen.5': '5th generation',
+        'short.0': 'Wild', 'short.1': '1st', 'short.2': '2nd', 'short.3': '3rd', 'short.4': '4th', 'short.5': '5th',
+        'line': '%s, %s', 'growth': 'Growth', 'yield': 'Buds', 'price': 'Price', 'climate': 'Climate', 'any': 'any', 'warm': 'warm', 'normal': 'normal',
+        'origin': 'Origin', 'parents': 'Crossed from', 'effects': 'What a joint does', 'unknown': 'Own it once to find out.', 'children': 'Cross it with',
+        'none': 'Nothing comes of this one.', 'last': 'The end of the line. There is nothing better.'}.items()})
     adv = f'advancements.{NS}.'
     for k, st in STRAINS.items():
         if k == 'hemp': continue
@@ -518,8 +550,9 @@ def textures(strain, st):
 def files(converted):
     """{path below resources: JSON object or bytes}; converted: what convert_data.py has so far"""
     out, block, item = {}, f'assets/{NS}/models/block', f'assets/{NS}/models/item'
+    shapes = {name: habit(name) for name in HABITS}
     for name in HABITS:
-        for part, plant in habit(name).items():
+        for part, plant in shapes[name].items():
             out[f'{block}/cannabis/{name}_{part}.json'] = {'ambientocclusion': False, 'elements': plant.els}
     look = {}
     held = converted[f'{item}/3d/cannabis_bud.json']['display']
@@ -533,6 +566,7 @@ def files(converted):
         for s in range(8):
             look[f'age={s},half=lower,strain={strain}'] = turned(f'{own}_stage{LOWER[s]}')
             look[f'age={s},half=upper,strain={strain}'] = turned(f'{own}_top_stage{s}') if s >= 4 else {'model': f'{NS}:block/empty'}
+        if strain != 'hemp': out[f'assets/{NS}/textures/gui/strain/{strain}.png'] = png(portrait(strain, st, shapes))
         for name, solid in BY_STRAIN.items():
             other = dried(st) if name.startswith('dried') else st
             icon = name if strain == 'hemp' else f'strain/{name}_{strain}'
@@ -605,8 +639,9 @@ def preview(folder, names):
             big.save(folder / f'{n}_big.png')
     sheet.save(folder / 'strain_textures.png')
     ripe.save(folder / 'strains.png')
-    book = Image.new('RGBA', (900, 400), (90, 90, 100, 255))
-    book.alpha_composite(handbook_gui().resize((640, 400), Image.NEAREST)); book.alpha_composite(handbook_icon().resize((256, 256), Image.NEAREST), (640, 20))
+    book = Image.new('RGBA', (1024 + 256 + 160 * min(5, len(names)), 512), (90, 90, 100, 255))
+    book.alpha_composite(handbook_gui().resize((1024, 512), Image.NEAREST)); book.alpha_composite(handbook_icon().resize((256, 256), Image.NEAREST), (1024, 20))
+    for i, n in enumerate(names[:5]): book.alpha_composite(portrait(n, STRAINS[n], shapes).convert('RGBA'), (1280 + i * 160, 20))
     book.save(folder / 'handbook.png')
 
 

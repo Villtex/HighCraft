@@ -227,17 +227,29 @@ public class ClientTests implements FabricClientGameTest {
         });
         context.waitTicks(3);
         context.takeScreenshot("hc_strains_book_new");
-        for (Strain s : List.of(Strain.CHERRY_PIE, Strain.COOKIES, Strain.HAZE, Strain.AFGHAN_KUSH, Strain.DURBAN_POISON, Strain.SUPER_SKUNK, Strain.ICE_CREAM_CAKE))
-            game.getServer().runCommand("give @a highcraft:cannabis_seeds[highcraft:strain=\"" + s.getSerializedName() + "\"]");
+        openBook(context, screen -> screen.choose(Strain.GELATO), "unknown");
+        for (Strain s : Strain.values()) {
+            if (s != Strain.HEMP && s != Strain.GELATO && s != Strain.WEDDING_CAKE && s != Strain.PURPLE_PUNCH)
+                game.getServer().runCommand("give @a highcraft:cannabis_seeds[highcraft:strain=\"" + s.getSerializedName() + "\"]");
+        }
         context.waitFor(mc -> ((StrainHandbookScreen) mc.gui.screen()).known(Strain.ICE_CREAM_CAKE));
         context.waitTicks(5);
         context.runOnClient(mc -> mc.gui.toastManager().clear());
-        for (Strain s : List.of(Strain.AFGHAN_KUSH, Strain.COOKIES, Strain.CHERRY_PIE, Strain.ICE_CREAM_CAKE, Strain.GELATO)) {
-            context.runOnClient(mc -> ((StrainHandbookScreen) mc.gui.screen()).choose(s));
-            context.waitTicks(3);
-            context.takeScreenshot("hc_strains_book_" + s.getSerializedName());
-        }
+        openBook(context, screen -> screen.open(0), "0");
+        openBook(context, screen -> screen.open(1), "1");
+        for (Strain s : List.of(Strain.BLUEBERRY, Strain.COOKIES, Strain.CHERRY_PIE, Strain.GRANDDADDY_PURPLE, Strain.SUPER_SILVER_HAZE, Strain.ICE_CREAM_CAKE))
+            openBook(context, screen -> screen.choose(s), s.getSerializedName());
+        // a line of ancestors lights up below the mouse
+        context.getInput().setCursorPos(1115, 375);
+        openBook(context, screen -> screen.open(1), "tree");
+        context.getInput().setCursorPos(0, 0);
         context.setScreen(() -> null);
+    }
+
+    private static void openBook(ClientGameTestContext context, java.util.function.Consumer<StrainHandbookScreen> action, String name) {
+        context.runOnClient(mc -> action.accept((StrainHandbookScreen) mc.gui.screen()));
+        context.waitTicks(3);
+        context.takeScreenshot("hc_strains_book_" + name);
     }
 
     /** Every page of the junkie's handbook; a click leads to where an item comes from, and everything of the mod is in it. */

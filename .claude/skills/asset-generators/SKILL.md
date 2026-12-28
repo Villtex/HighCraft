@@ -55,7 +55,8 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 - `python3 tools/strains.py preview <folder> [strain ..]` (5 s): `strains.png` all ripe plants, `strain_textures.png` textures and icons; with up to three names also stages and close-ups.
   In the game: `-Pscene=strains`.
 - One set of models per habit (`HABITS`: indica, hybrid, sativa) in `models/block/cannabis/`, the strains are children that only bring textures.
-- Handbook (icon, `textures/gui/strain_handbook.png`, recipe, texts) is in there too; the grid of its screen has room for 24 strains (6 per row), more need smaller cells.
+- Handbook (icon, `textures/gui/strain_handbook.png`, recipe, texts) is in there too, and a picture of each plant for its page (`portrait`, `textures/gui/strain/<id>.png`, 7 KB each).
+  The screen has room for 8 strains per generation (row of the collection, bookmarks) and for 5 crosses per strain.
 - New strain: an entry in `STRAINS` and one with the same id in `Strain.java`; `StrainTests.generatedFilesMatch` compares them. Everything else is generated.
 - Flowers (`flower`) are a thin dark core clad in cut-out sheets like the scales of a cone. A thick core shows as boxes; random light pixels all over turn the texture into noise,
   every calyx needs its dark edge.

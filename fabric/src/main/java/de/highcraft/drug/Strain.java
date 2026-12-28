@@ -151,6 +151,7 @@ public enum Strain implements StringRepresentable {
     public float growth() { return growth; }
     public boolean lovesWarmth() { return lovesWarmth; }
     public Kind kind() { return kind; }
+    public int color() { return 0xFF000000 | color; }
     public List<Extra> extras() { return extras; }
     public boolean isCross() { return mother != null; }
     public @Nullable Strain mother() { return mother; }

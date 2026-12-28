@@ -118,7 +118,8 @@ effect on top of being stoned. The strain stays on seeds, buds, resin, hashish, 
 * Strains that love warmth grow half as fast in cold biomes, in the grow tent the climate does not matter.
 * **Selling:** the more exotic, the more emeralds. The factor comes on top of the stars; villagers name these prices for the strains you carry, customers
   from the phone pay them as well. 2 hashish of Ice Cream Cake with 5 stars bring 32 emeralds instead of 4.
-* **Breeder's Handbook** (book + cannabis seeds): all strains with their parents and children, growth and price, and the effects of those you have had.
+* **Breeder's Handbook** (book + cannabis seeds): your collection, a family tree over two pages that lights up where a strain comes from, and two pages for every strain with a
+  picture of the plant, growth, price, parents and what to cross it with. Plant and effects show once you have had the strain.
 
 ### Junkie's Handbook (Fabric only)
 A worn book by somebody who has tried everything. It explains the whole mod: every plant, drug, machine, tool and place, all recipes, and what each drug does and how addictive it is.

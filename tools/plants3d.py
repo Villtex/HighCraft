@@ -614,8 +614,8 @@ CORNERS = {     # face -> corner with the smallest u and v, direction of u, dire
     'west': ((0, 1, 0), 2, 1), 'east': ((1, 1, 1), 2, 1)}
 
 
-def picture(models, tex, view, size, zoom=1.0, focus=(8, 7, 8)):
-    """models: list of (model JSON, offset). Light by direction as the game does it for blocks."""
+def picture(models, tex, view, size, zoom=1.0, focus=(8, 7, 8), cut_out=False):
+    """models: list of (model JSON, offset). cut_out: transparent background. Light by direction as the game does it for blocks."""
     yaw, pitch = (math.radians(a) for a in view)
     V = np.array([[1, 0, 0], [0, math.cos(pitch), math.sin(pitch)], [0, -math.sin(pitch), math.cos(pitch)]]) @ \
         np.array([[math.cos(yaw), 0, math.sin(yaw)], [0, 1, 0], [-math.sin(yaw), 0, math.cos(yaw)]])
@@ -661,6 +661,7 @@ def picture(models, tex, view, size, zoom=1.0, focus=(8, 7, 8)):
                 reg = (slice(y0, y1 + 1), slice(x0, x1 + 1))
                 vis = ok & (col[..., 3] > 25) & (z < depth[reg])
                 img[reg] = np.where(vis[..., None], col[..., :3] * light, img[reg]); depth[reg] = np.where(vis, z, depth[reg])
+    if cut_out: return Image.fromarray(np.dstack([np.clip(img, 0, 255), np.where(depth < np.inf, 255, 0)]).astype(np.uint8), 'RGBA')
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
 
 

@@ -39,7 +39,7 @@ Tasks belong into `docs/TODO.md`.
   Wild cannabis also grows in the biomes of the strains (jungles, taigas, swamps, mountains, snowy plains).
 - **Prices of strains** (user, 2026-12-28: the more exotic the cross, the more people pay): `Strain.PRICES` by generation. A trade can only ask for exact components, so
   `QualityOffers.addStrains` adds offers for what the customer carries and removes the unused ones of the last customer. Used ones stay until the villager restocks.
-- **Breeder's Handbook** (user, 2026-12-28): `StrainHandbookScreen`. What the player knows comes from the criteria of the advancement `strain/all`, no packet of our own.
+- **Breeder's Handbook** (user, 2026-12-28): `StrainHandbookScreen`; `BookScreen` is what both handbooks share (bookmarks, items, notes, turning pages). What the player knows comes from the criteria of the advancement `strain/all`, no packet of our own.
 - **Junkie's Handbook** (user, 2026-12-28: a reference for the whole mod, sometimes found in structures): `tools/junkie_book.py` writes `assets/highcraft/junkie_handbook.json` from its texts
   and our recipe files, `JunkieHandbookScreen` lays it out. The user wants it clear and pretty: one topic = one look at two pages (the client test checks it), no page that
   tells where the book is found. It shows the recipes the mod comes with, not what a data pack makes of them. Chests: `LootInjection.STASHES`.

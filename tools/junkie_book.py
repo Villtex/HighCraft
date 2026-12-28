@@ -17,7 +17,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hd import Icon, Mat, circle, rbox
 from px import hexc, mix, shade
-from strains import NS, handbook_gui, png
+from strains import BOOK, NS, open_book, png
 
 # A section is a bookmark, a chapter one topic: title (at most 13 letters), line below it, picture, blocks:
 # 'text' | '# heading' | '* fact' | '! what the junkie has to say' (yellow note) | ('item', text): found, not made | ['recipe', ..] | {'item'}: its effects | NEXT: the right page (nothing, if the text got there already)
@@ -413,13 +413,10 @@ def icon():
     return ic.image()
 
 
-SIZE = (376, 220)
-
-
 def gui():
-    """The breeder's book after some hard years: brown pages, rings of mugs, a burn, tape and a dark cover. 376x220 in a 512x256 picture."""
-    w, h = SIZE
-    im = handbook_gui(SIZE, (512, 256))
+    """A book after some hard years: brown pages, rings of mugs, a burn, tape and a dark cover."""
+    w, h = BOOK
+    im = open_book()
     a, rnd = np.array(im), random.Random(11)
     rings = [(38, 186, 17), (330, 178, 15), (352, 160, 12)]
     blots = [(rnd.uniform(8, w - 8), rnd.uniform(8, h - 8), rnd.uniform(3, 12)) for _ in range(20)]
