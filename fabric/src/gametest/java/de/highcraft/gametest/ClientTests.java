@@ -9,6 +9,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.world.item.Item;
@@ -59,6 +61,7 @@ public class ClientTests implements FabricClientGameTest {
             plants(context, game);
             HelperScenes.run(context, game);
             plantation(context, game);
+            growerHouses(context, game);
             MachineScenes.run(context, game);
             EffectScenes.run(context, game);
             if (wanted("mods_jei") && FabricLoader.getInstance().isModLoaded("jei")) JeiScenes.run(context, game);
@@ -106,6 +109,25 @@ public class ClientTests implements FabricClientGameTest {
         scene(context, game, "plantation_back", "tp @a 171 -51 132 65 14");
         scene(context, game, "plantation_field", "place template highcraft:coca_plantation/field_a 60 -61 100", "tp @a 73 -50 95 0 45");
         scene(context, game, "plantation_path", "place template highcraft:coca_plantation/path_a 60 -61 80", "tp @a 58 -56 84.5 -90 25");
+        for (String command : List.of("kill @e[type=villager]", "gamemode creative @a")) game.getServer().runCommand(command);
+    }
+
+    /** The houses of single growers on flat ground, one per biome: from the front, close to the porch and from behind. */
+    private static void growerHouses(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (!wanted("grower")) return;
+        for (String command : List.of("gamerule send_command_feedback false", "time set 6000", "gamemode spectator @a")) game.getServer().runCommand(command);
+        List<String> biomes = game.getServer().computeOnServer(server -> server.registryAccess().lookupOrThrow(Registries.STRUCTURE).keySet().stream()
+                .map(Identifier::getPath).filter(p -> p.startsWith("grower_house/")).map(p -> p.substring(13)).sorted().toList());
+        for (int i = 0; i < biomes.size(); i++) {
+            int x = 200 + i % 6 * 64, z = 200 + i / 6 * 64;
+            String name = "grower_" + biomes.get(i);
+            if (!wanted(name)) continue;
+            game.getServer().runCommand("tp @a " + (x + 15) + " -47 " + (z + 37) + " 180 27");
+            context.waitTicks(20);
+            scene(context, game, name, "place template highcraft:grower_house/" + biomes.get(i) + " " + x + " -61 " + z);
+            scene(context, game, name + "_porch", "tp @a " + (x + 15) + " -56.5 " + (z + 20) + " facing " + (x + 15) + " -57 " + (z + 6));
+            scene(context, game, name + "_back", "tp @a " + (x + 15) + " -49 " + (z - 12) + " 0 25");
+        }
         for (String command : List.of("kill @e[type=villager]", "gamemode creative @a")) game.getServer().runCommand(command);
     }
 

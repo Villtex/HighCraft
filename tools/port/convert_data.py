@@ -8,7 +8,7 @@ tools/gen_*.py stay the only source of assets and data for both versions; run th
 and textures of the crops (tools/plants3d.py, 1.21.1 cannot turn model elements freely) and items only Fabric has (tools/fabric_items.py).
 Hand-written files of the Fabric version (fabric.mod.json, class tweaker, post effect and its shader) live in
 fabric/src/main/resources and are not touched. Villager trades are read from ModTrades.java (trades.py),
-the coca plantation (Fabric version only) comes from tools/gen_plantation.py. Formats were read off the vanilla 26.4.1 files (skill data-264). 26.x ignores
+the coca plantation and the houses of growers (Fabric version only) come from tools/gen_plantation.py and tools/gen_grower_house.py. Formats were read off the vanilla 26.4.1 files (skill data-264). 26.x ignores
 unknown JSON keys silently: after a change check the behaviour, not only that the server starts.
 
 Content that only the Fabric version has (the Glock) comes from tools/glock.py.
@@ -33,6 +33,7 @@ import plants3d
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.append(str(ROOT / 'tools'))
+import gen_grower_house  # noqa: E402
 import gen_plantation  # noqa: E402
 SRC = ROOT / 'src/main/resources'
 OUT = ROOT / 'fabric/src/generated/resources'
@@ -275,6 +276,7 @@ def convert():
     out[f'assets/{NS}/lang/en_us.json'] = dict(sorted(lang.items()))
     glock.merge(out)
     out.update(gen_plantation.files())
+    out.update(gen_grower_house.files())
     return {rel: walk(j, lambda o: RENAMED.get(o, o) if isinstance(o, str) else o) if isinstance(j, dict) else j for rel, j in out.items()}
 
 
@@ -291,6 +293,12 @@ def check(files):
         types = b''.join(z.read(n) for n in names if n.endswith('.class') and n.startswith(code))
     ids = {n.split('/')[-1].rsplit('.', 1)[0] for n in names if n.startswith(('data/minecraft/', 'assets/minecraft/'))}
     missing = {}
+    renamed = {'chain': 'iron_chain'}                                               # the game converts the old templates; an unknown block silently becomes air
+    for piece, t in {**gen_plantation.pieces(), **gen_grower_house.pieces()}.items():
+        for name in {state.split('[')[0] for state, _ in t.blocks.values()}:
+            space, block = name.split(':')
+            if space == 'minecraft' and f'assets/minecraft/blockstates/{renamed.get(block, block)}.json' not in names:
+                missing.setdefault(f'block {name}', set()).add(f'template {piece}')
     for rel, j in files.items():
         if rel.startswith('data/minecraft/tags/') and rel not in names:
             print(f'vanilla has no such tag any more: {rel}')

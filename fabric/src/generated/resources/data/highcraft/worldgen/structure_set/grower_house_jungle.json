@@ -1,0 +1,26 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 264140028,
+    "separation": 16,
+    "spacing": 44,
+    "exclusion_zone": {
+      "chunk_count": 7,
+      "other_set": "highcraft:coca_plantation"
+    }
+  },
+  "structures": [
+    {
+      "structure": "highcraft:grower_house/jungle",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/sparse_jungle",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/bamboo_jungle",
+      "weight": 1
+    }
+  ]
+}

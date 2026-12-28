@@ -15,7 +15,9 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -26,6 +28,7 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
@@ -38,61 +41,89 @@ import net.minecraft.world.phys.AABB;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
-/** The coca plantation of the jungle and the growers who work there (Fabric version only). */
+/** The coca plantation of the jungle, the houses of single growers and how growers work (Fabric version only). */
 public class PlantationTests {
     /** What a template must hold. Offers: how many each of its people has, sorted. */
-    private record Piece(int racks, int beds, int minBushes, int growers, int dealers, int chests, List<Integer> offers) {}
+    private record Piece(int racks, int beds, int minCrops, int growers, int dealers, int chests, List<Integer> offers) {}
 
     private static final Piece FIELD = new Piece(0, 0, 120, 0, 0, 0, List.of()), HUT = new Piece(1, 2, 0, 1, 0, 0, List.of(3)),
             PATH = new Piece(0, 0, 0, 0, 0, 0, List.of());
     private static final Map<String, Piece> PIECES = Map.of("yard", new Piece(2, 0, 0, 2, 1, 1, List.of(3, 3, 4)), "hut_a", HUT, "hut_b", HUT, "hut_c", HUT,
             "field_a", FIELD, "field_b", FIELD, "field_c", FIELD, "path_a", PATH, "path_b", PATH, "path_c", PATH);
+    /** Its people have the normal offers of a new grower. */
+    private static final Piece HOUSE = new Piece(1, 1, 12, 1, 0, 1, List.of(2));
 
     /** Every template: nothing was lost in the conversion, its people have their profession and their own offers, the chest has loot. */
-    @GameTest(structure = "highcraft_gametest:empty_plantation")
+    @GameTest(structure = "highcraft_gametest:empty_plantation", maxTicks = 400)
     public void plantationTemplates(GameTestHelper helper) {
+        checkTemplates(helper, "coca_plantation", PIECES);
+    }
+
+    @GameTest(structure = "highcraft_gametest:empty_plantation", maxTicks = 400)
+    public void growerHouseTemplates(GameTestHelper helper) {
+        checkTemplates(helper, "grower_house", growerHouses(helper).collect(Collectors.toMap(Function.identity(), biome -> HOUSE)));
+    }
+
+    /** The biomes that have a house, by the names of the structures. */
+    private static Stream<String> growerHouses(GameTestHelper helper) {
+        return helper.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE).keySet().stream().map(Identifier::getPath)
+                .filter(path -> path.startsWith("grower_house/")).map(path -> path.substring("grower_house/".length()));
+    }
+
+    /** One after the other with a pause: in the same tick the light is still that of the last house, and crops in the dark disappear. */
+    private static void checkTemplates(GameTestHelper helper, String folder, Map<String, Piece> pieces) {
+        int[] delay = {1};
+        pieces.forEach((name, expected) -> helper.runAfterDelay(delay[0] += 5, () -> checkTemplate(helper, folder, name, expected)));
+        helper.runAfterDelay(delay[0] + 5, helper::succeed);
+    }
+
+    private static void checkTemplate(GameTestHelper helper, String folder, String name, Piece expected) {
         ServerLevel level = helper.getLevel();
         BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
-        PIECES.forEach((name, expected) -> {
-            StructureTemplate template = level.getServer().getStructureTemplateManager().get(HighCraft.id("coca_plantation/" + name)).orElseThrow();
-            template.placeInWorld(level, origin, origin, new StructurePlaceSettings().setKnownShape(true), level.getRandom(), Block.UPDATE_CLIENTS);
-            BlockPos end = origin.offset(template.getSize()).offset(-1, -1, -1);
-            List<Villager> people = level.getEntitiesOfClass(Villager.class, AABB.encapsulatingFullBlocks(origin, end));
-            int racks = 0, bushes = 0, bedHalves = 0, chests = 0;
-            for (BlockPos pos : BlockPos.betweenClosed(origin, end)) {
-                BlockState state = level.getBlockState(pos);
-                if (state.getBlock() instanceof BedBlock) bedHalves++;
-                if (state.getBlock() instanceof DoorBlock) {             // both halves: free in front and behind, or nobody gets to the beds
-                    for (Direction side : List.of(state.getValue(DoorBlock.FACING), state.getValue(DoorBlock.FACING).getOpposite())) {
-                        BlockState beside = level.getBlockState(pos.relative(side));
-                        helper.assertTrue(beside.getCollisionShape(level, pos.relative(side)).isEmpty(), beside + " blocks the door of " + name);
-                    }
-                }
-                if (state.is(ModBlocks.COCA_BUSH.get())) {
-                    bushes++;
-                    helper.assertTrue(state.canSurvive(level, pos), "coca on wrong soil at " + pos.subtract(origin) + " in " + name);
-                }
-                if (level.getBlockEntity(pos) instanceof DryingRackBlockEntity rack) {
-                    racks++;
-                    helper.assertFalse(rack.items().getFirst().isEmpty(), "empty rack in " + name);
-                    BlockState hopper = level.getBlockState(pos.below());
-                    helper.assertTrue(hopper.is(Blocks.HOPPER), "rack without hopper in " + name);
-                    helper.assertTrue(level.getBlockState(pos.below().relative(hopper.getValue(HopperBlock.FACING))).is(Blocks.BARREL), "hopper without barrel in " + name);
-                }
-                if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest) {
-                    chests++;
-                    chest.unpackLootTable(null);
-                    helper.assertFalse(chest.isEmpty(), "empty chest in " + name);
+        StructureTemplate template = level.getServer().getStructureTemplateManager().get(HighCraft.id(folder + "/" + name)).orElseThrow();
+        template.placeInWorld(level, origin, origin, new StructurePlaceSettings().setKnownShape(true), level.getRandom(), Block.UPDATE_CLIENTS);
+        BlockPos end = origin.offset(template.getSize()).offset(-1, -1, -1);
+        List<Villager> people = level.getEntitiesOfClass(Villager.class, AABB.encapsulatingFullBlocks(origin, end));
+        int racks = 0, crops = 0, bedHalves = 0, chests = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(origin, end)) {
+            BlockState state = level.getBlockState(pos);
+            if (state.getBlock() instanceof BedBlock) bedHalves++;
+            if (state.getBlock() instanceof DoorBlock) {             // both halves: free in front and behind, or nobody gets to the beds
+                for (Direction side : List.of(state.getValue(DoorBlock.FACING), state.getValue(DoorBlock.FACING).getOpposite())) {
+                    BlockState beside = level.getBlockState(pos.relative(side));
+                    helper.assertTrue(beside.getCollisionShape(level, pos.relative(side)).isEmpty(), beside + " blocks the door of " + name);
                 }
             }
-            Piece found = new Piece(racks, bedHalves / 2, Math.min(bushes, expected.minBushes), count(people, ModVillagers.GROWER), count(people, ModVillagers.DEALER),
-                    chests, people.stream().map(v -> v.getOffers().size()).sorted().toList());
-            people.forEach(Villager::discard);
-            for (BlockPos pos : BlockPos.betweenClosed(origin, end)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
-            helper.assertValueEqual(found, expected, name);
-        });
-        helper.succeed();
+            if (state.getBlock() instanceof CropBlock) {
+                crops++;
+                helper.assertTrue(state.canSurvive(level, pos), state + " cannot stay at " + pos.subtract(origin) + " in " + name);
+            }
+            if (state.is(Blocks.FARMLAND)) {                         // dry farmland turns to dirt and drops our crops
+                helper.assertTrue(BlockPos.betweenClosedStream(pos.offset(-4, 0, -4), pos.offset(4, 1, 4)).anyMatch(p -> level.getFluidState(p).is(FluidTags.WATER)),
+                        "no water near the farmland at " + pos.subtract(origin) + " in " + name);
+            }
+            if (level.getBlockEntity(pos) instanceof DryingRackBlockEntity rack) {
+                racks++;
+                helper.assertFalse(rack.items().getFirst().isEmpty(), "empty rack in " + name);
+                BlockState hopper = level.getBlockState(pos.below());
+                helper.assertTrue(hopper.is(Blocks.HOPPER), "rack without hopper in " + name);
+                helper.assertTrue(level.getBlockState(pos.below().relative(hopper.getValue(HopperBlock.FACING))).is(Blocks.BARREL), "hopper without barrel in " + name);
+            }
+            if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest) {
+                chests++;
+                chest.unpackLootTable(null);
+                helper.assertFalse(chest.isEmpty(), "empty chest in " + name);
+            }
+        }
+        Piece found = new Piece(racks, bedHalves / 2, Math.min(crops, expected.minCrops), count(people, ModVillagers.GROWER), count(people, ModVillagers.DEALER),
+                chests, people.stream().map(v -> v.getOffers().size()).sorted().toList());
+        people.forEach(Villager::discard);
+        for (BlockPos pos : BlockPos.betweenClosed(origin, end)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
+        helper.assertValueEqual(found, expected, name);
     }
 
     private static int count(List<Villager> people, Reg<VillagerProfession> profession) {
@@ -109,6 +140,23 @@ public class PlantationTests {
             helper.assertTrue(structure.biomes().contains(access.lookupOrThrow(Registries.BIOME).getOrThrow(biome)), "not in " + biome);
         }
         helper.assertTrue(access.lookupOrThrow(Registries.STRUCTURE_SET).containsKey(HighCraft.id("coca_plantation")), "no structure set");
+        helper.succeed();
+    }
+
+    /** Every house stands only in the biome it is named after, and each of them is in a structure set. */
+    @GameTest
+    public void growerHouseBiomes(GameTestHelper helper) {
+        var access = helper.getLevel().registryAccess();
+        var structures = access.lookupOrThrow(Registries.STRUCTURE);
+        List<String> biomes = growerHouses(helper).toList();
+        helper.assertValueEqual(biomes.size(), 34, "houses");
+        for (String biome : biomes) {
+            var found = structures.getValue(HighCraft.id("grower_house/" + biome)).biomes();
+            helper.assertTrue(found.size() == 1 && found.get(0).is(Identifier.withDefaultNamespace(biome)), "biomes of " + biome + ": " + found);
+        }
+        var sets = access.lookupOrThrow(Registries.STRUCTURE_SET);
+        int inSets = Stream.of("grower_house", "grower_house_jungle").mapToInt(set -> sets.getValue(HighCraft.id(set)).structures().size()).sum();
+        helper.assertValueEqual(inSets, 34, "houses in the sets");
         helper.succeed();
     }
 

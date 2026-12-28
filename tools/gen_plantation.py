@@ -167,14 +167,14 @@ def roof(t, heights, seed, moss=0.2, wood=THATCH, trim=None):
         for y in range(low // 2, (h - 1) // 2 + 1):
             lower, upper = low <= 2 * y < h, low <= 2 * y + 1 < h
             if lower and upper:
-                t.set(x, y, z, kind + '_planks')
+                t.set(x, y, z, kind if kind in ('cobbled_deepslate', 'bamboo_mosaic') else kind + '_planks')
             elif lower or upper:
                 t.set(x, y, z, slab(kind + '_slab', 'bottom' if lower else 'top'))
         if h % 2 == 0 and rnd.random() < moss:
             t.set(x, h // 2, z, 'moss_carpet')
 
 
-def overgrow(t, heights, spots, seed):
+def overgrow(t, heights, spots, seed, leaves=LEAVES):
     """clumps of leaves on a roof: spots are (x, z, radius)"""
     rnd = random.Random(seed)
     for cx, cz, r in spots:
@@ -184,10 +184,10 @@ def overgrow(t, heights, spots, seed):
                 y = round(h * 2) // 2
                 state = t.get(x, y, z)
                 if state and 'slab' in state:                                       # half a block would show below the leaves
-                    t.set(x, y, z, LEAVES)
+                    t.set(x, y, z, leaves)
                     y += 1
                 if d < r * 0.6 or not (state and 'slab' in state):
-                    t.set(x, y, z, LEAVES)
+                    t.set(x, y, z, leaves)
 
 
 # ---------------------------------------------------------------- people
@@ -214,17 +214,17 @@ FOREMAN = [offer(('coca_paste', 2), (EMERALD, 3), 12, 5), offer(('cocaine', 1), 
            offer((EMERALD, 3), ('solvent', 2), 12, 3), offer((EMERALD, 16), ('cocaine', 1), 4, 10, quality=3)]
 
 
-def villager(t, x, y, z, profession, offers):
-    """Xp 1 keeps the profession until the job site is claimed (see gen_structures.py)"""
-    t.entity(x, y, z, {'id': 'minecraft:villager', 'Xp': 1, 'Offers': {'Recipes': Tag(LIST, offers, elem=COMPOUND)},
-                       'VillagerData': {'profession': f'{NS}:{profession}', 'level': 1, 'type': 'minecraft:jungle'}})
+def villager(t, x, y, z, profession, offers=None, kind='jungle'):
+    """Xp 1 keeps the profession until the job site is claimed (see gen_structures.py); without offers it gets the normal ones"""
+    t.entity(x, y, z, {'id': 'minecraft:villager', 'Xp': 1, **({'Offers': {'Recipes': Tag(LIST, offers, elem=COMPOUND)}} if offers else {}),
+                       'VillagerData': {'profession': f'{NS}:{profession}', 'level': 1, 'type': f'minecraft:{kind}'}})
 
 
 # ---------------------------------------------------------------- jigsaws
-def connect(t, x, z, side, pool=None, final='dirt_path'):
+def connect(t, x, z, side, pool=None, final='dirt_path', name=NAME):
     """Way into the piece (no pool) or on to a piece of that pool. All of them stand in the ground and have the same name."""
     t.set(x, 0, z, S('jigsaw', orientation=f'{side}_up'), {
-        'id': 'minecraft:jigsaw', 'name': f'{NS}:way', 'target': f'{NS}:way', 'pool': f'{NS}:{NAME}/{pool}' if pool else 'minecraft:empty',
+        'id': 'minecraft:jigsaw', 'name': f'{NS}:way', 'target': f'{NS}:way', 'pool': f'{NS}:{name}/{pool}' if pool else 'minecraft:empty',
         'joint': 'aligned', 'final_state': f'minecraft:{final}', 'placement_priority': 0, 'selection_priority': 0})
 
 
@@ -244,12 +244,12 @@ FULL = ('_log', '_planks', 'mud_bricks', 'packed_mud', 'hay_block', 'barrel', 'c
 def connect_fences(t):
     for (x, y, z), (state, _) in list(t.blocks.items()):
         name = state.split('[')[0]
-        if name != 'minecraft:jungle_fence':
+        if not name.endswith('_fence'):
             continue
         def joins(dx, dz):
             other = (t.get(x + dx, y, z + dz) or AIR).split('[')[0]
             return other.endswith(('_fence', *FULL)) and other != f'{NS}:chemical_barrel'
-        t.set(x, y, z, S('jungle_fence', waterlogged=False, **{side: joins(*d) for side, d in SIDES.items()}))
+        t.set(x, y, z, S(name, waterlogged=False, **{side: joins(*d) for side, d in SIDES.items()}))
 
 
 # ---------------------------------------------------------------- yard
@@ -715,17 +715,20 @@ def level_ground(piece):
     return [corners('final_density', 0.0, 100.0, 'bottom', 4), corners('depth', -0.05, 0.05, 'bottom')]
 
 
-def pool(weights):
+def pool(weights, name=NAME):
     return {'fallback': 'minecraft:empty', 'elements': [{'weight': weight, 'element': {
-        'element_type': 'minecraft:single_pool_element', 'location': f'{NS}:{NAME}/{piece}', 'processors': 'minecraft:empty',
+        'element_type': 'minecraft:single_pool_element', 'location': f'{NS}:{name}/{piece}', 'processors': 'minecraft:empty',
         'projection': 'terrain_matching' if piece.startswith(('path', 'field')) else 'rigid', 'corner_constraint': level_ground(piece)}}
         for piece, weight in weights.items()]}
 
 
+def loot_item(name, lo, hi, weight):
+    return {'type': 'minecraft:item', 'name': name if ':' in name else f'{NS}:{name}', 'weight': weight,
+            'modifier': {'type': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': lo, 'max': hi}}}
+
+
 def loot():
-    def item(name, lo, hi, weight):
-        return {'type': 'minecraft:item', 'name': name if ':' in name else f'{NS}:{name}', 'weight': weight,
-                'modifier': {'type': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': lo, 'max': hi}}}
+    item = loot_item
     return {'type': 'minecraft:chest', 'random_sequence': f'{NS}:chests/{NAME}', 'pools': [
         {'rolls': {'type': 'minecraft:uniform', 'min': 4, 'max': 7}, 'entries': [
             item('coca_leaves', 3, 10, 10), item('dried_coca_leaves', 2, 8, 10), item('coca_seeds', 1, 3, 8), item('fertilizer', 2, 6, 8),

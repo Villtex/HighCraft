@@ -2,16 +2,21 @@
 """Checks a generated structure on the running dev server (skill structures-264, RCON as in server-tests).
 
   structure_check.py people <x> <z> [seconds=25]    loads the area, lets days pass and shows where every villager spends the working time
+  structure_check.py templates <folder> [seconds=45]  places all templates of a folder far apart in a flat world without villages
+                                                      (generate-structures=false) and lets days pass: does everybody
+                                                      find bed and job, does anybody get stuck, do crops drop off? (villagers of a template: one)
   structure_check.py blocks <x> <z> <y0> <y1> [r=5]  the blocks around a spot, one map per layer (rows = z, columns = x)
 
-"people" changes the time and the loaded chunks and lets days pass: only for a test world.
+"people" and "templates" change the time and the loaded chunks and let days pass: only for a test world.
 """
 import argparse
+import math
 import re
 import socket
 import time
 import uuid
 from collections import Counter
+from pathlib import Path
 
 import rcon
 
@@ -57,6 +62,46 @@ def people(run, x, z, seconds):
         print(f"{who[u]}: {len(spots)} spots, {n / len(work):.0%} of the working time at {spot}{'   <-- STUCK?' if n > len(work) / 2 else ''}{gone}")
 
 
+def unique_id(run, where):
+    ints = re.search(r'\[I; ([-\d, ]+)\]', run(f'execute {where} as @e[type=villager,distance=..30,limit=1] run data get entity @s UUID'))
+    return ints and str(uuid.UUID(''.join(f'{int(i) & 0xffffffff:08x}' for i in ints[1].split(','))))
+
+
+def templates(run, folder, seconds):
+    data = Path(__file__).resolve().parent.parent / 'fabric/src/generated/resources/data/highcraft/structure' / folder
+    names = sorted(f.stem for f in data.glob('*.nbt') if not f.stem.startswith('path'))
+    for command in ('gamerule spawn_mobs false', 'gamerule advance_weather false', 'kill @e[type=villager]', 'forceload remove all'):
+        run(command)
+    # growers look for a job within 48 blocks: far enough apart that nobody takes the one of a neighbour
+    place = {name: (4000 + i % 6 * 160, 4000 + i // 6 * 160) for i, name in enumerate(names)}
+    for x, z in place.values():
+        run(f'forceload add {x - 16} {z - 16} {x + 47} {z + 47}')
+    time.sleep(6)
+    for name, (x, z) in place.items():
+        run(f'place template highcraft:{folder}/{name} {x} -61 {z}')
+    run('time set 1500')
+    who = {name: unique_id(run, f'positioned {x + 15} -60 {z + 11}') for name, (x, z) in place.items()}
+    seen, start = {name: [] for name in names}, time.time()
+    while time.time() - start < seconds:
+        run('tick sprint 150')
+        day = int(re.search(r'at (\d+)', run('time query day'))[1])
+        for name, u in who.items():
+            if u and (pos := re.search(r'\[(-?[\d.]+)d, (-?[\d.]+)d, (-?[\d.]+)d\]', run(f'data get entity {u} Pos'))):
+                x, y, z = map(float, pos.groups())
+                seen[name].append((day, (math.floor(x) - place[name][0], round(y + 61, 1), math.floor(z) - place[name][1])))
+    for name, (x, z) in place.items():
+        work, faults = Counter(pos for day, pos in seen[name] if 2000 < day < 12000), []
+        spot, n = work.most_common(1)[0] if work else (None, 0)
+        for memory in ('home', 'job_site'):
+            if not re.search(r'\[I;', run(f'data get entity {who[name]} Brain.memories."minecraft:{memory}".value.pos')):
+                faults.append(f'no {memory}')
+        if n > work.total() * 2 / 3:                                                 # with one rack half of the time beside it is normal
+            faults.append('STUCK?')
+        if dropped := set(re.findall(r'"(\w+:\w+)"', run(f'execute positioned {x} -61 {z} as @e[type=item,dx=40,dy=20,dz=30] run data get entity @s Item.id'))):
+            faults.append(f'on the ground: {sorted(dropped)}')
+        print(f"{name:26} {len(work):3} spots, {n / max(1, work.total()):4.0%} of the working time at {spot} {'  <-- ' + ', '.join(faults) if faults else ''}")
+
+
 def blocks(run, x, z, y0, y1, r):
     for y in range(y0, y1 + 1):
         print(f'y {y}, x {x - r}..{x + r}')
@@ -67,10 +112,12 @@ def blocks(run, x, z, y0, y1, r):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('what', choices=('people', 'blocks'))
-    parser.add_argument('numbers', nargs='+', type=int)
+    parser.add_argument('what', choices=('people', 'templates', 'blocks'))
+    parser.add_argument('numbers', nargs='+')
     args = parser.parse_args()
-    n = args.numbers
+    if args.what == 'templates':
+        return templates(connect(), args.numbers[0], int(args.numbers[1]) if len(args.numbers) > 1 else 45)
+    n = [int(i) for i in args.numbers]
     if args.what == 'people':
         people(connect(), n[0], n[1], n[2] if len(n) > 2 else 25)
     else:
