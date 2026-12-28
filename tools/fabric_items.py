@@ -59,6 +59,9 @@ LANG = {
     'jei.highcraft.category.rosin_pressing': 'Rosin Press',
     'jei.highcraft.info.rosin_press': 'Squeezes the gold out of dried buds or hashish between two hot plates, on a sheet of rolling paper and without any solvent. '
                                       'Rosin is the strongest thing to smoke that a hemp plant gives; the quality of the buds carries over. It hits harder rolled into a joint, in a wooden or glass pipe, and hardest in a bong.',
+    # title in German on request of the user
+    'advancements.highcraft.first_high.title': 'Bist du schon high?',
+    'advancements.highcraft.first_high.description': 'Consume weed for the first time, no matter how',
     'phone.highcraft.title': 'Dealer Phone',
     'phone.highcraft.tab.market': 'Prices',
     'phone.highcraft.tab.chats': 'Chats',
@@ -455,6 +458,11 @@ def files():
         model = {'type': 'minecraft:model', 'model': f'{NS}:item/{name}'}
         out[f'assets/{NS}/items/{name}.json'] = {'model': {'type': 'minecraft:select', 'property': 'minecraft:display_context', 'cases': [{'when': ['gui'], 'model': model}],
                                                            'fallback': {'type': 'minecraft:model', 'model': f'{NS}:item/3d/{name}'}}}
+    out[f'data/{NS}/advancement/first_high.json'] = {
+        'display': {'icon': {'id': f'{NS}:bong'}, 'title': {'translate': f'advancements.{NS}.first_high.title'}, 'description': {'translate': f'advancements.{NS}.first_high.description'},
+                    'frame': 'task', 'show_toast': True, 'announce_to_chat': True, 'hidden': False},
+        'criteria': {'high': {'trigger': 'minecraft:effects_changed', 'conditions': {'effects': {f'{NS}:stoned': {}}}}},       # everything with cannabis in it does that
+        'parent': f'{NS}:root'}
     out.update(geo_models())
     out.update(rosin_press())
 
