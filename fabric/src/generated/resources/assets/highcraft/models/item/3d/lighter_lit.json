@@ -145,7 +145,7 @@
     "firstperson_righthand": {
       "rotation": [
         0,
-        35,
+        -14,
         0
       ],
       "translation": [
@@ -196,7 +196,7 @@
     "fixed": {
       "rotation": [
         0,
-        0,
+        180,
         0
       ],
       "translation": [

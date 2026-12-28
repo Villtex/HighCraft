@@ -17,6 +17,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bic_lighter
 from plants3d import Plant, frame, num, picture, unit, vec
 from px import Canvas, hexc, mix, shade
 
@@ -276,14 +277,6 @@ def leaf_logo():
     return cv
 
 
-def plastic():
-    """Clear red plastic, light on the left edge."""
-    cv = clear((204, 38, 42), 205, 18, 5)
-    for y in range(32):
-        cv.a[y, 0] = (232, 96, 92, 230); cv.a[y, 2] = (255, 176, 168, 235)
-    return cv
-
-
 def ring():
     """Smoke ring, seen from the front."""
     cv = Canvas(32, 32)
@@ -355,7 +348,6 @@ def textures():
         'smoke_glass_lid': clear((206, 232, 240), 92, 19, 6),
         'smoke_soot': clear((96, 66, 40), 120, 15),
         'smoke_haze': haze(150, 1),
-        'lighter_body': plastic(), 'lighter_gas': clear((236, 120, 110), 160, 16, 6),
         'lighter_flame': flame(),
     }
 
@@ -370,7 +362,7 @@ def bong_textures():
     }
 
 
-GLASS = {'smoke_glass', 'smoke_glass_lid', 'bong_accent_lid', 'smoke_soot', 'smoke_haze', 'lighter_body', 'lighter_gas', 'lighter_flame', 'bong_glass', 'bong_accent', 'bong_water', 'bong_haze_1', 'bong_haze_2',
+GLASS = {'smoke_glass', 'smoke_glass_lid', 'bong_accent_lid', 'smoke_soot', 'smoke_haze', 'lighter_flame', 'bong_glass', 'bong_accent', 'bong_water', 'bong_haze_1', 'bong_haze_2',
          'bong_haze_3', 'bong_soot'}
 
 
@@ -472,19 +464,7 @@ def glass_pipe(lit):
 UP3 = (0, 1, 0)
 
 
-def lighter():
-    p = Round(6)
-    for x0, x1, z0, z1 in ((6.2, 9.8, 7.1, 8.9), (6.5, 9.5, 6.8, 9.2)):      # rounded body
-        p.box((x0, 1.5, z0), (x1, 9.6, z1), 'lighter_body')
-    p.box((6.7, 1.9, 7.3), (9.3, 6.6, 8.7), 'lighter_gas')
-    p.box((6.1, 1.2, 6.7), (9.9, 1.7, 9.3), 'smoke_vulcanite')
-    p.box((6.3, 9.6, 6.9), (9.7, 10.3, 9.1), 'smoke_silver')
-    for z0, z1 in ((6.95, 7.15), (8.85, 9.05)): p.box((6.4, 10.3, z0), (9.0, 12.7, z1), 'smoke_silver')     # wind shield
-    p.box((6.35, 10.3, 7.15), (6.55, 12.7, 8.85), 'smoke_silver')
-    p.drum((8.55, 12.1, 7.2), (8.55, 12.1, 8.8), 0.85, 'smoke_vulcanite', start='smoke_silver', end='smoke_silver')
-    p.box((9.0, 10.3, 7.2), (10.3, 10.9, 8.8), 'lighter_button')
-    p.drum((7.3, 10.3, 8), (7.3, 11.6, 8), 0.3, 'smoke_silver', end='smoke_vulcanite', sides=8)
-    return p
+def lighter(): return bic_lighter.build(Round(6))
 
 
 def lighter_flame():
@@ -575,7 +555,7 @@ STICK_HAND = display(((42, 24, 0), (-0.6, 3.6, -1.5), 0.45), ((114.2, 12.8, -5.7
 STICK_MOUTH = display(((8, 0, 0), (0, 0, 0), 0.5), ((-2.7, -26.9, -3.5), (-2.24, 1.8, 1.56), 0.45))
 PIPE_HAND = display(((12, 40, 0), (-0.5, 3.4, -1), 0.5), ((101.3, 0, 0), (0, -1.33, 1.02), 0.55), fixed=((0, 90, 0), 1.3))
 PIPE_MOUTH = display(((10, 0, 0), (0, 0, 0), 0.5), ((-2.7, -26.9, -3.5), (-1.91, 0.99, 0.84), 0.55))
-LIGHTER_HAND = display(((0, 35, 0), (0, 3, -1), 0.45), ((90, 90, 0), (0, 0.2, 2), 0.5), fixed=((0, 0, 0), 1.2))
+LIGHTER_HAND = display(((0, -14, 0), (0, 3, -1), 0.45), ((90, 90, 0), (0, 0.2, 2), 0.5), fixed=((0, 180, 0), 1.2))
 
 
 def model(p, folder='item/3d', disp=None, particle=None, parent=None):
@@ -630,6 +610,7 @@ def files():
     out, A = {}, f'assets/{NS}'
     for name, cv in all_item_textures().items(): out[f'{A}/textures/item/3d/{name}.png'] = png(cv)
     for name, cv in bong_textures().items(): out[f'{A}/textures/block/{name}.png'] = png(cv)
+    out[f'{A}/textures/item/lighter.png'] = png(bic_lighter.icon())
     for i in range(4): out[f'{A}/textures/particle/smoke_puff_{i}.png'] = png(smoke(i))
     out[f'{A}/textures/particle/smoke_ring.png'] = png(ring())
     out[f'{A}/particles/smoke_ring.json'] = {'textures': [f'{NS}:smoke_ring']}
@@ -662,7 +643,7 @@ LOADS = ('cannabis', 'tobacco', 'opium', 'rosin')
 
 
 def all_item_textures():
-    return textures() | {'lighter_button': noise([hexc(c) for c in ('#8e1c20', '#a22428', '#7a161a')], 17)}
+    return textures() | bic_lighter.textures()
 
 
 def preview(folder):

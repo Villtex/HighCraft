@@ -78,7 +78,7 @@ public class ServerTests {
             "recipe_type highcraft:distilling", "recipe_type highcraft:aging", "recipe_serializer highcraft:brewing", "recipe_serializer highcraft:fermenting",
             "recipe_serializer highcraft:distilling", "recipe_serializer highcraft:aging", "mob_effect highcraft:drunk", "mob_effect highcraft:hangover",
             "item highcraft:fanny_pack", "item highcraft:dealer_phone", "item highcraft:eye_drops",
-            "item highcraft:mushroom_chocolate", "item highcraft:crack", "item highcraft:nicotine_extract", "item highcraft:nicotine_pouch", "item highcraft:snus_can", "item highcraft:shrink_wrap", "item highcraft:snus_roll",
+            "item highcraft:mushroom_chocolate", "item highcraft:crack", "item highcraft:nicotine_extract", "item highcraft:nicotine_pouch", "item highcraft:snus_can", "item highcraft:shrink_wrap", "item highcraft:snus_roll", "item highcraft:cigarette_pack",
             "block highcraft:snus_cans", "block_entity_type highcraft:snus_cans",
             "block highcraft:rosin_press", "item highcraft:rosin_press", "block_entity_type highcraft:rosin_press", "menu highcraft:rosin_press",
             "item highcraft:rosin", "item highcraft:rosin_joint", "recipe_type highcraft:rosin_pressing", "recipe_serializer highcraft:rosin_pressing",

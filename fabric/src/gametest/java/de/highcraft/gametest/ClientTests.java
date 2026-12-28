@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import de.highcraft.block.entity.SnusCansBlockEntity;
 import de.highcraft.drug.Quality;
 import de.highcraft.drug.Strain;
+import de.highcraft.item.CaseContents;
 import de.highcraft.registry.ModCreativeTabs;
 import de.highcraft.registry.ModItems;
 import de.highcraft.client.screen.JunkieHandbookScreen;
@@ -20,9 +21,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -76,6 +79,7 @@ public class ClientTests implements FabricClientGameTest {
                     "item replace entity @a weapon.mainhand with highcraft:joint");
             snacks(context, game);
             drinks(context, game);
+            pack(context, game);
             scene(context, game, "crops", crops());
             GunScenes.run(context, game);
             plants(context, game);
@@ -183,6 +187,41 @@ public class ClientTests implements FabricClientGameTest {
         scene(context, game, "drinks_wild", "fill 202 -60 -1 220 -50 4 air", "fill 202 -61 -2 220 -61 4 grass_block", "setblock 212 -60 0 highcraft:wild_hops", "setblock 214 -60 0 highcraft:wild_grapevine", "tp @a 213.5 -60 -2.6 0 20");
         game.getServer().runCommand("gamemode creative @a");
         context.getInput().resizeWindow(854, 480);
+    }
+
+    /** Pack of cigarettes: full, half empty and empty in the hand, played with real clicks, in the world and from outside. */
+    private static void pack(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (!wanted("pack")) return;
+        context.getInput().resizeWindow(1600, 900);
+        scene(context, game, "pack_hand", "clear @a", "tp @a 20.5 -60 -5 0 0", "item replace entity @a weapon.mainhand with " + pack(20));
+        scene(context, game, "pack_half", "item replace entity @a weapon.mainhand with " + pack(11), "item replace entity @a weapon.offhand with " + pack(0));
+        // like a player: the first click takes one out, holding the key smokes it
+        scene(context, game, "pack_ready", "gamemode survival @a", "clear @a", "give @a highcraft:lighter", "item replace entity @a hotbar.1 with highcraft:lighter", "item replace entity @a weapon.mainhand with " + pack(20));
+        context.getInput().pressKey(options -> options.keyUse);
+        context.waitFor(mc -> mc.player.getOffhandItem().is(ModItems.CIGARETTE.get()) && CaseContents.count(mc.player.getMainHandItem()) == 19, 40);
+        scene(context, game, "pack_taken");
+        context.getInput().holdKey(options -> options.keyUse);
+        context.waitFor(mc -> mc.player.isUsingItem() && mc.player.getUsedItemHand() == InteractionHand.OFF_HAND && mc.player.getTicksUsingItem() > 20, 60);
+        context.takeScreenshot("hc_pack_smoking");
+        context.waitFor(mc -> !mc.player.getOffhandItem().is(ModItems.CIGARETTE.get()), 80);
+        context.getInput().releaseKey(options -> options.keyUse);
+        game.getServer().runCommand("gamemode creative @a");
+        scene(context, game, "pack_world", "clear @a", "tp @a 20.5 -60 -2.3 0 14", "fill 18 -60 1 22 -58 1 minecraft:smooth_quartz", "kill @e[type=item]",
+                "summon item_frame 20 -59 0 {Facing:2b,Item:{id:\"highcraft:cigarette_pack\"}}", "summon item 21 -60 -0.6 {Item:{id:\"highcraft:cigarette_pack\"},PickupDelay:32767}");
+        scene(context, game, "pack_stand", "kill @e[type=!player]", "tp @a 20.9 -60 -6.9 180 36", "summon armor_stand 20.5 -60 -8.3 {ShowArms:1b,equipment:{mainhand:{id:\"highcraft:cigarette_pack\",components:{\"minecraft:container\":[{slot:0,item:{id:\"highcraft:cigarette\",count:16}}]}}}}");
+        game.getServer().runCommand("kill @e[type=!player]");
+        scene(context, game, "pack_inventory", "gamemode survival @a", "give @a " + pack(20), "give @a " + pack(7), "give @a " + pack(0), "give @a highcraft:cigarette 20");
+        context.runOnClient(mc -> mc.gui.setScreen(new InventoryScreen(mc.player)));
+        context.waitTicks(5);
+        context.takeScreenshot("hc_pack_inventory_open");
+        context.setScreen(() -> null);
+        game.getServer().runCommand("gamemode creative @a");
+        game.getServer().runCommand("clear @a");
+        context.getInput().resizeWindow(854, 480);
+    }
+
+    private static String pack(int cigarettes) {
+        return "highcraft:cigarette_pack" + (cigarettes == 0 ? "" : "[minecraft:container=[{slot:0,item:{id:\"highcraft:cigarette\",count:" + cigarettes + "}}]]");
     }
 
     private static int placedCans(Minecraft mc) {

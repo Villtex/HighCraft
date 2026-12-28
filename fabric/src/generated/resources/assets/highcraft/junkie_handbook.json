@@ -997,12 +997,6 @@
               }
             },
             {
-              "note": "junkie.highcraft.tobacco.4"
-            },
-            {
-              "next": true
-            },
-            {
               "recipe": {
                 "station": "highcraft:drying_rack",
                 "time": 1200,
@@ -1035,6 +1029,9 @@
                 "result": "highcraft:cut_tobacco",
                 "count": 2
               }
+            },
+            {
+              "next": true
             },
             {
               "recipe": {
@@ -1101,10 +1098,63 @@
               }
             },
             {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:paper"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:red_dye"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:paper"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:paper"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:gold_nugget"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:paper"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:cigarette_pack",
+                "count": 1
+              }
+            },
+            {
               "dose": "highcraft:cigarette"
             },
             {
               "dose": "highcraft:cigar"
+            },
+            {
+              "fact": "junkie.highcraft.tobacco.12"
+            },
+            {
+              "note": "junkie.highcraft.tobacco.13"
             }
           ]
         },
