@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import geo_machines
+import tex_items_hd
 from hd import Icon, Mat, capsule, circle, ellipse, hx, rbox, smooth, stripes, sub
 from px import Canvas, hexc
 from tex_blocks import box_uv, effect_icon, gui_panel, gui_texture, noisy, slot
@@ -30,6 +31,7 @@ LANG = {
     'message.highcraft.eye_drops': "I'm completely sober, officer.",
     'block.highcraft.rosin_press': 'Rosin Press',
     'item.highcraft.rosin': 'Rosin',
+    'item.highcraft.rosin_joint': 'Rosin Joint',
     # rosin goes into them as well, 1.21.1 has other texts
     'tooltip.highcraft.pipe': 'Smokes cannabis, tobacco, opium or rosin from your inventory, what is in your other hand first',
     'tooltip.highcraft.glass_pipe': 'Smokes crystal meth or rosin from your inventory, what is in your other hand first (needs a lighter)',
@@ -39,7 +41,7 @@ LANG = {
                                'The quality of the packed bowl counts.',
     'jei.highcraft.category.rosin_pressing': 'Rosin Press',
     'jei.highcraft.info.rosin_press': 'Squeezes the gold out of dried buds or hashish between two hot plates, on a sheet of rolling paper and without any solvent. '
-                                      'Rosin is the strongest thing to smoke that a hemp plant gives; the quality of the buds carries over. It hits harder in a wooden or glass pipe, and hardest in a bong.',
+                                      'Rosin is the strongest thing to smoke that a hemp plant gives; the quality of the buds carries over. It hits harder rolled into a joint, in a wooden or glass pipe, and hardest in a bong.',
     'phone.highcraft.title': 'Dealer Phone',
     'phone.highcraft.tab.market': 'Prices',
     'phone.highcraft.tab.chats': 'Chats',
@@ -163,6 +165,15 @@ def rosin():
     return ic
 
 
+def rosin_joint():
+    """The joint with three golden rings of rosin around it."""
+    ic = tex_items_hd.joint()
+    gold = Mat('#f0a21a', shift=0.08, light=0.7)
+    for x, y in ((14.0, 18.0), (17.8, 14.2), (21.6, 10.4)):                                  # three rings, the paper shows in between
+        ic.shape(capsule(x - 2.2, y - 2.2, x + 2.2, y + 2.2, 1.3), gold, r=1.4, spec=0.6, gloss=12)
+    return ic
+
+
 def clear_eyes():
     return effect_icon([
         "................", "................", "......ssssss....", "....sswwwwwwss..", "...swwwiiiwwwws.", "..swwwiipiiwwwws",
@@ -221,7 +232,7 @@ def png(picture):
 
 # same as minecraft:block/block
 BLOCK_DISPLAY = json.loads((Path(__file__).resolve().parents[1] / 'src/main/resources/assets/highcraft/models/item/press.json').read_text())['display']
-ICONS = {'fanny_pack': fanny_pack, 'dealer_phone': dealer_phone, 'eye_drops': eye_drops, 'rosin': rosin}
+ICONS = {'fanny_pack': fanny_pack, 'dealer_phone': dealer_phone, 'eye_drops': eye_drops, 'rosin': rosin, 'rosin_joint': rosin_joint}
 
 
 def rosin_press():
@@ -250,19 +261,26 @@ def rosin_press():
         out[f'data/{NS}/recipe/rosin_pressing/rosin_from_{source}.json'] = {
             'type': f'{NS}:rosin_pressing', 'ingredients': [{'ingredient': f'{NS}:{source}', 'count': count}, {'ingredient': f'{NS}:rolling_paper', 'count': 1}],
             'result': {'id': f'{NS}:rosin', 'count': 1}, 'processing_time': 240}
+    out[f'data/{NS}/recipe/rosin_joint.json'] = {
+        'type': f'{NS}:quality_shapeless', 'category': 'misc', 'ingredients': [f'{NS}:{i}' for i in ('rolling_paper', 'ground_cannabis', 'ground_cannabis', 'rosin')],
+        'result': {'id': f'{NS}:rosin_joint', 'count': 1}}
     out[f'data/{NS}/villager_trade/dealer/3/rosin_emerald.json'] = {
         'wants': {'count': 1, 'id': f'{NS}:rosin'}, 'gives': {'count': 5, 'id': 'minecraft:emerald'}, 'max_uses': 10, 'xp': 12, 'reputation_discount': 0.05}
     out[f'data/{NS}/tags/villager_trade/dealer/level_3.json'] = {'values': [f'{NS}:dealer/3/rosin_emerald']}
-    out[f'data/{NS}/tags/item/quality_goods.json'] = {'values': [f'{NS}:rosin']}
+    out[f'data/{NS}/tags/item/quality_goods.json'] = {'values': [f'{NS}:rosin', f'{NS}:rosin_joint']}
     out['data/minecraft/tags/block/mineable/pickaxe.json'] = {'values': [name]}
     return out
 
 
-def bong(out):
-    """Rosin in the bowl: one more model in the converted blockstate."""
+def variants(out):
+    """Rosin on models of 1.21.1: in the bowl of the bong (one more part in its blockstate) and on the head of the joint in the hand."""
     amber, name = Canvas(16, 16), f'{NS}:block/rosin'
     noisy('#f0a21a', 5, 0.25)(amber, 0, 0, 16, 16)
     out[f'assets/{NS}/textures/block/rosin.png'] = png(amber)
+    out[f'assets/{NS}/textures/item/3d/rosin.png'] = png(amber)
+    joint = out[f'assets/{NS}/models/item/3d/joint.json']
+    out[f'assets/{NS}/models/item/3d/rosin_joint.json'] = {**joint, 'textures': {**joint['textures'], 'tip': f'{NS}:item/3d/rosin', 'particle': f'{NS}:item/rosin_joint'}}
+    out[f'assets/{NS}/items/rosin_joint.json'] = json.loads(json.dumps(out[f'assets/{NS}/items/joint.json']).replace('/joint"', '/rosin_joint"'))
     path = f'assets/{NS}/models/block/bong_load_%s.json'
     out[path % 'rosin'] = {**out[path % 'opium'], 'textures': {'particle': name, 'fill': name}}
     parts = out[f'assets/{NS}/blockstates/bong.json']['multipart']
@@ -304,7 +322,7 @@ def files():
 if __name__ == '__main__':
     if sys.argv[1:2] != ['preview'] or len(sys.argv) != 3: sys.exit(__doc__)
     from PIL import Image
-    sheet = Image.new('RGBA', (5 * 264, 264 + 320), (139, 139, 139, 255))
+    sheet = Image.new('RGBA', (6 * 264, 264 + 320), (139, 139, 139, 255))
     for i, im in enumerate([f().image() for f in ICONS.values()] + [clear_eyes().image()]):
         sheet.alpha_composite(im.convert('RGBA').resize((256, 256), Image.NEAREST), (i * 264 + 4, 4))
     sheet.alpha_composite(pack_gui().image().crop((0, 0, 176, 150)).resize((352, 300), Image.NEAREST), (4, 270))

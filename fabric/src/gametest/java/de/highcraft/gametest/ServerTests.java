@@ -66,7 +66,7 @@ public class ServerTests {
     /** What the Fabric version has on top (tools/fabric_items.py, tools/glock.py). */
     private static final Set<String> FABRIC_ONLY = Set.of("item highcraft:fanny_pack", "item highcraft:dealer_phone", "item highcraft:eye_drops",
             "block highcraft:rosin_press", "item highcraft:rosin_press", "block_entity_type highcraft:rosin_press", "menu highcraft:rosin_press",
-            "item highcraft:rosin", "recipe_type highcraft:rosin_pressing", "recipe_serializer highcraft:rosin_pressing",
+            "item highcraft:rosin", "item highcraft:rosin_joint", "recipe_type highcraft:rosin_pressing", "recipe_serializer highcraft:rosin_pressing",
             "menu highcraft:fanny_pack", "mob_effect highcraft:clear_eyes", "entity_type highcraft:meeting_villager", "villager_profession highcraft:junkie",
             "item highcraft:glock", "item highcraft:glock_switch", "item highcraft:pistol_ammo",
             "data_component_type highcraft:ammo", "data_component_type highcraft:glock_switch", "data_component_type highcraft:last_shot",

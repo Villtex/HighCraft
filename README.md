@@ -150,7 +150,7 @@ tablet press, flames, bubbles and pressure gauges. Screens, LEDs and burners glo
 | **Extractor** | with solvent: resin, coca paste, raw opium |
 | **Chemistry lab** | 3 inputs: cocaine, morphine, LSD |
 | **Hydraulic press** | resin -> hashish, hemp fiber -> paper |
-| **Rosin press** (Fabric only) | 4 dried buds or 2 hashish + rolling paper -> **rosin**, stronger and longer than hashish; needs no solvent. Hits harder in a wooden or glass pipe and hardest in the bong. Dealers pay 5 emeralds. Recipe: 2 iron ingots, lever, 2 copper ingots, piston, 2 smooth stone, redstone |
+| **Rosin press** (Fabric only) | 4 dried buds or 2 hashish + rolling paper -> **rosin**, stronger and longer than hashish; needs no solvent. Also rolled into a **rosin joint** (rolling paper + 2 ground cannabis + rosin). Hits harder in a joint, even more in a wooden or glass pipe, and hardest in the bong. Dealers pay 5 emeralds. Recipe: 2 iron ingots, lever, 2 copper ingots, piston, 2 smooth stone, redstone |
 | **Grow tent** | two blocks tall; weather-independent growing with water, fertilizer and light (power, lamp or sun); the plant visibly grows inside (cannabis to full height). Hoppers, cables and water pipes work on both halves |
 | **Grow lamp** | light level 15, speeds up crops up to 5 blocks below |
 | **Bong** | fill with water, pack (cannabis, tobacco, opium, on Fabric also rosin), smoke |
@@ -258,7 +258,7 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 * New: **Glock 17** with a detailed animated model, 9mm rounds and a **switch** that makes it fully automatic; Ctrl+F inspects it.
 * New: Ctrl+F also inspects **swords**.
 * New: some dealers, growers and chemists carry a Glock and defend themselves, and very rarely a junkie robs you at a meeting.
-* New: **rosin press** and **rosin**: buds or hashish between two hot plates, sold to dealers and over the phone. Pure, in the pipe, in the glass pipe or in the bong.
+* New: **rosin press** and **rosin**: buds or hashish between two hot plates, sold to dealers and over the phone. Pure, in a **rosin joint**, in the pipe, in the glass pipe or in the bong.
 * The pipes smoke first what you hold in your other hand.
 
 ### 1.4.0 for Fabric (Minecraft 26.4.1)

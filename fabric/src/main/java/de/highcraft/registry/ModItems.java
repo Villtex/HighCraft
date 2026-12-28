@@ -35,6 +35,7 @@ public final class ModItems {
     public static final Reg<Item> HASHISH = ITEMS.registerItem("hashish", p -> new DrugItem(p, DrugDoses.HASHISH, Style.SMOKE));
     /** Only in the Fabric version, like the machine that makes it (tools/fabric_items.py). */
     public static final Reg<Item> ROSIN = ITEMS.registerItem("rosin", p -> new DrugItem(p.rarity(Rarity.UNCOMMON), DrugDoses.ROSIN, Style.SMOKE));
+    public static final Reg<Item> ROSIN_JOINT = ITEMS.registerItem("rosin_joint", p -> new DrugItem(p.stacksTo(16).rarity(Rarity.UNCOMMON), DrugDoses.ROSIN_JOINT, Style.SMOKE));
     public static final Reg<Item> JOINT = ITEMS.registerItem("joint", p -> new DrugItem(p.stacksTo(16), DrugDoses.JOINT, Style.SMOKE));
     public static final Reg<Item> SPLIFF = ITEMS.registerItem("spliff", p -> new DrugItem(p.stacksTo(16), DrugDoses.SPLIFF, Style.SMOKE));
     public static final Reg<Item> SPACE_COOKIE = ITEMS.registerItem("space_cookie", p -> new DrugItem(p.food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3f).alwaysEdible().build()),

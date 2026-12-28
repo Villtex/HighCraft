@@ -62,6 +62,7 @@ public final class Deals {
             new Good(ModItems.MORPHINE_SYRINGE, 1, 12, true), new Good(ModItems.ECSTASY_PILL_BLUE, 4, 4, true));
     private static final List<Good> JOBLESS_WANTS = List.of(
             new Good(ModItems.JOINT, 3, 4, true), new Good(ModItems.CIGARETTE, 6, 2, true), new Good(ModItems.HASHISH, 2, 5, true), new Good(ModItems.ROSIN, 1, 6, true),
+            new Good(ModItems.ROSIN_JOINT, 1, 7, true),
             new Good(ModItems.SPACE_COOKIE, 4, 4, false), new Good(ModItems.DRIED_CANNABIS_BUD, 6, 3, true));
 
     private Deals() {}

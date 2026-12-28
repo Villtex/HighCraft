@@ -36,7 +36,7 @@ Tasks belong into `docs/TODO.md`.
   Machine recipes are only to look at there, a click does nothing. The grow tent shows its main harvest.
 - **Rosin press and rosin** (user, 2026-12-28): `fabric_items.rosin_press`, model in `geo_machines.FABRIC`. Only the paper is an extra ingredient, no temperatures or pressures
   (the 420 on its display is a joke). It uses the slots of the extractor and the sound of the hydraulic press. The Dealer buys rosin at level 3, so that level has one offer more to draw from than in 1.21.1.
-  Bong (new value `rosin` of `load`) and both pipes take it, each step stronger (user, 2026-12-28). So that it can be chosen over weed or meth, the pipes look into the other hand first.
+  Rosin joint, both pipes and the bong (new value `rosin` of `load`) take it, each step stronger (user, 2026-12-28). So that it can be chosen over weed or meth, the pipes look into the other hand first.
 - **Plant models**: Fabric has its own ones (`tools/plants3d.py`, curved leaves, free angles, turned at random per block), 1.21.1 cannot display
   such models and keeps the old ones. Growth, shapes and drops are the same.
 - **Coca plantation** (`tools/gen_plantation.py`) and the coca harvest of the Growers (`villager/CocaHarvest`). No new ids: professions, blocks and items are the

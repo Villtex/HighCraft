@@ -115,7 +115,7 @@ public class MachineTests {
         expected.forEach((type, n) -> helper.assertValueEqual(recipes.getAllOfType(type).size(), n, "recipes of " + type));
         helper.assertValueEqual(recipes.getAllOfType(ModRecipes.GROWING.get()).size(), 5, "growing recipes");
         long shapeless = recipes.getRecipes().stream().filter(r -> r.value().getSerializer() == ModRecipes.QUALITY_SHAPELESS.get()).count();
-        helper.assertValueEqual(shapeless, 9L, "recipes that carry the quality over");
+        helper.assertValueEqual(shapeless, 10L, "recipes that carry the quality over");
         helper.succeed();
     }
 
@@ -184,6 +184,20 @@ public class MachineTests {
         ItemStack out = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel()).orElseThrow().value().assemble(input);
         helper.assertTrue(out.is(ModItems.JOINT.get()), "crafted " + out);
         helper.assertValueEqual(Quality.get(out), 4, "quality of the joint"); // 3.5 rounded
+        helper.succeed();
+    }
+
+    /** Only in the Fabric version: the joint with rosin is another recipe than the one without. */
+    @GameTest
+    public void rosinJoint(GameTestHelper helper) {
+        List<ItemStack> items = NonNullList.withSize(9, ItemStack.EMPTY);
+        items.set(0, new ItemStack(ModItems.ROLLING_PAPER.get()));
+        items.set(1, stack(ModItems.GROUND_CANNABIS.get(), 1, 5));
+        items.set(2, stack(ModItems.GROUND_CANNABIS.get(), 1, 5));
+        items.set(3, stack(ModItems.ROSIN.get(), 1, 5));
+        CraftingInput input = CraftingInput.of(3, 3, items);
+        ItemStack out = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel()).orElseThrow().value().assemble(input);
+        helper.assertTrue(out.is(ModItems.ROSIN_JOINT.get()) && Quality.get(out) == 5, "crafted " + out);
         helper.succeed();
     }
 
