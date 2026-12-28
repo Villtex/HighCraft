@@ -37,6 +37,8 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.entity.monster.illager.Pillager;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -93,6 +95,29 @@ public class PlantationTests {
     @GameTest(structure = "highcraft_gametest:empty_plantation", maxTicks = 400)
     public void caravanTemplates(GameTestHelper helper) {
         checkTemplates(helper, "caravan_lab", Map.of("caravan", new Piece(0, 1, 0, 0, 0, 1, List.of(3)), "wreck", new Piece(0, 0, 0, 0, 0, 1, List.of())));
+    }
+
+    @GameTest(structure = "highcraft_gametest:empty_villa", maxTicks = 400)
+    public void cartelVillaTemplates(GameTestHelper helper) {
+        checkTemplates(helper, "cartel_villa", Map.of("villa", PATH, "cellar", new Piece(0, 0, 0, 0, 0, 4, List.of()), "drive", PATH));
+    }
+
+    /** The guards are there with their crossbows and stay; the test removes them again. */
+    @GameTest(structure = "highcraft_gametest:empty_villa", maxTicks = 100)
+    public void cartelVillaGuards(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
+        Map.of("villa", 7, "cellar", 2).forEach((name, expected) -> {
+            StructureTemplate template = level.getServer().getStructureTemplateManager().get(HighCraft.id("cartel_villa/" + name)).orElseThrow();
+            template.placeInWorld(level, origin, origin, new StructurePlaceSettings().setKnownShape(true), level.getRandom(), Block.UPDATE_CLIENTS);
+            List<Pillager> guards = level.getEntitiesOfClass(Pillager.class, AABB.encapsulatingFullBlocks(origin, origin.offset(template.getSize())));
+            helper.assertValueEqual(guards.size(), expected, "guards in " + name);
+            for (Pillager guard : guards) {
+                helper.assertTrue(guard.isPersistenceRequired() && guard.getMainHandItem().is(Items.CROSSBOW), "unarmed or not persistent in " + name);
+                guard.discard();
+            }
+        });
+        helper.succeed();
     }
 
     @GameTest(structure = "highcraft_gametest:empty_grotto", maxTicks = 400)

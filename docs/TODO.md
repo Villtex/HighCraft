@@ -4,7 +4,7 @@ Only what really has to be done. Delete finished entries. Remarks and limits: `d
 
 ## Questions for the user
 
-None open.
+- Cartel villa: is the shape right, and which details (see below)?
 
 ## Tasks
 
@@ -15,3 +15,4 @@ None open.
 - New structures (user, 2026-12-28), all very rare like the smugglers' cove (`docs/NOTES.md`), one after the other, Fabric only. First the overall shape with pictures, details after the answer of the user. In the
   Junkie's Handbook they belong to the topic "Hideouts":
   1. **Cartel villa**, savanna and sparse jungle: white villa with pool, lab in the cellar, vault with the best loot, pillagers as guards, no villagers.
+     The shape stands (`tools/gen_villa.py`, `-Pscene=villa`), pictures shown on 2026-12-28. Open until the user has answered: furniture in the house, details; then README, NOTES, Junkie's Handbook, version.

@@ -5,7 +5,7 @@ description: "Fit generated structures into the real land of 26.4.1: slopes, bea
 
 # Structures and the land
 
-Tried with five structures (cove, caravan, grotto, terraces, plantation). The code is in `tools/gen_*.py`, each `files()` shows its constraints.
+Tried with six structures (cove, caravan, grotto, terraces, plantation, villa). The code is in `tools/gen_*.py`, each `files()` shows its constraints.
 
 ## Where it may stand
 
@@ -18,6 +18,9 @@ Tried with five structures (cove, caravan, grotto, terraces, plantation). The co
 - **At the water** (`tools/gen_cove.py`): the start piece is turned at random and only tried once, so it has a way out on all four sides and asks for two corners in the sea and two on
   land; the jetty hangs on it and only fits where its corners are in the water. `overworld/depth` x 128 = height of the land above the tested y, `padding` also moves that y down.
   Without `project_start_to_heightmap` the height is absolute (sea: y 62), so piles, hull and deck always fit. `terrain_adaptation` `none`, or `beard_thin` fills up the sea.
+- **A cellar below a house on levelled land** (`tools/gen_villa.py`): a second rigid piece, hung on with vertical jigsaws (`down_south` in the ground layer of the house, `up_south` in the top layer of the cellar,
+  `joint` `aligned`, so both are turned the same way). A rigid child takes over the ground level of its parent (`ground_level_delta` 9 in the chunk file), so `beard_thin` levels at the ground of the house and digs nothing around the cellar.
+  It also holds everything of the house that lies below its y 0, a deep pool for example. Same x and z in both pieces, the cellar must lie completely below the box of the house.
 - **Below the ground** (`tools/gen_grotto.py`): one template with the entrance on top, `start_height` minus the depth of the ground layer, `terrain_adaptation` `none`. `overworld/depth` at the bottom corners
   keeps the cave below the land. Every open cell gets a shell of two blocks. `liquid_settings` `ignore_waterlogging`, or fences, slabs and roots that replace ground water become springs.
   Springs of water and **lava** are set after the structures, into open stone, granite, diorite, andesite, tuff, deepslate, calcite or dirt: use moss, mud, rooted dirt, cobblestone for what is seen.
@@ -37,6 +40,7 @@ Tried with five structures (cove, caravan, grotto, terraces, plantation). The co
 | hills, a village | `beard_thin` | rigid yard and huts, `terrain_matching` paths and fields | plantation |
 | slope | `none` | `terrain_matching` ways, rigid pieces with walls of their own, several shapes | terraces |
 | beach and sea | `none` | absolute heights | cove |
+| house with a cellar | `beard_thin` | rigid house, rigid cellar below it | villa |
 | below the ground | `none` | one template, entrance and cave | grotto |
 
 `beard_thin` and a piece of several levels do not go together: the land is levelled to the lowest ground of the box, behind it a ditch stays.
