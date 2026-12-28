@@ -18,13 +18,15 @@ f=0; for i in $(seq 1 25); do CI=true ./gradlew runGameTest --rerun -Ptests='hig
 ```
 
    About 20 seconds each. Do not write `grep .. | cut .. && f=..`: `cut` always succeeds.
-3. After the repair as many runs as it took to fail, times three. 1 failure in 7 needs 20 clean runs.
+3. Prove the cause: force it (rain, evening, a neighbour) and see the **same** message, before repairing.
+4. After the repair as many runs as it took to fail, times three. 1 failure in 7 needs 20 clean runs.
 
 ## Causes found
 
 | Seen | Cause | Instead |
 |---|---|---|
 | villager does nothing, its activity is `idle` | **the clock runs on while the server waits for the chunks of a batch**, thousands of ticks; the `environment` sets it only before | set it in the test itself: `PlantationTests.morning(helper)` |
+| solar panel makes 4 instead of 10, a rack in the open does not dry | it began to rain in the test world, the weather goes on during the same waiting | `environment = "highcraft_gametest:clear_sky"`, 100 ticks more for a shower to pass |
 | grower does not bring the harvest home | wants to the field of the test next to it and cannot get there | one environment (batch) per test |
 | crops pop off in the dark | light of the last template is still there in the same tick, worked out later | pause of some ticks, wait for the condition |
 | old value of the config | `build/run/gameTest/config` stays | delete it after changing a default |

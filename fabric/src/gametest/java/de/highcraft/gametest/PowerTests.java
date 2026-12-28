@@ -255,7 +255,8 @@ public class PowerTests {
         helper.succeed();
     }
 
-    @GameTest(skyAccess = true, maxTicks = 100)
+    /** Clear sky as environment: it can rain in the test world, and a shower needs up to 100 ticks to pass. */
+    @GameTest(skyAccess = true, maxTicks = 300, environment = "highcraft_gametest:clear_sky")
     public void sunAndWind(GameTestHelper helper) {
         helper.setBlock(A, ModBlocks.SOLAR_PANEL.get());
         BlockPos at = helper.absolutePos(A);
