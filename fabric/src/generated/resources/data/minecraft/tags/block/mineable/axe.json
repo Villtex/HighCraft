@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "highcraft:drying_rack",
-    "highcraft:glassware_shelf"
+    "highcraft:glassware_shelf",
+    "highcraft:sofa",
+    "highcraft:park_bench",
+    "highcraft:pallet_table"
   ]
 }

@@ -20,6 +20,7 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 | `strains.py` | cannabis of the Fabric version: strains, plants, textures, icons, bud in the hand, tags, advancements, texts (called by `convert_data.py`) |
 | `fabric_items.py` | everything of the items only Fabric has: icons, GUI, models, recipes, texts (called by `convert_data.py`; `preview <file.png>`). New ids also go into `FABRIC_ONLY` of `ServerTests` |
 | `junkie_book.py` | the Junkie's Handbook (Fabric only): chapters and texts, recipes from the recipe files, icon, GUI; runs last in `convert_data.py` |
+| `furniture.py` | furniture (Fabric only, called by `convert_data.py`): textures, models, blockstates, recipes, loot, tags, texts; `preview <file.png>`. The model for new blocks of the Fabric version |
 | `gen_lang.py` | `en_us` |
 | `gen_data.py` | recipes, loot, tags, worldgen, advancements; calls `gen_structures.py` (village labs as NBT via `nbt.py`) |
 | `gen_plantation.py` | coca plantation (Fabric only, called by `convert_data.py`): skill `structures-264` |
@@ -62,6 +63,12 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 - Flowers (`flower`) are a thin dark core clad in cut-out sheets like the scales of a cone. A thick core shows as boxes; random light pixels all over turn the texture into noise,
   every calyx needs its dark edge.
 - Cannabis textures are 32x32 (narrow leaflets), the preview reads any size.
+
+## Furniture (`furniture.py`, Fabric only)
+
+- `box()` works out the uv from the place in the block, so a texture is a plain picture of the block from above, the front or the side. `mirrored()` for right ends, `drum()` for round parts.
+- Colours: one model per shape, a child model per colour that only changes the texture. `sofa_<shape>_<colour>` are 96 small files and need no client code.
+- Round things of a few flat layers look like a pile. A round bottom (`drum`) and a leaning back that gets narrower in five or more steps looked like a bean bag.
 
 ## GeckoLib machine models (`geo_machines.py`)
 

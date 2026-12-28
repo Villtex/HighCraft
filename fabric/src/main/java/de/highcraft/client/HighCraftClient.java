@@ -33,6 +33,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.core.WritableRegistry;
 
@@ -77,7 +78,9 @@ public class HighCraftClient implements ClientModInitializer {
 
     @SuppressWarnings("unchecked")
     private static void registerRenderers() {
-        EntityRenderers.register((WritableRegistry<EntityRendererProvider<?>>) BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.MEETING_VILLAGER.get(), VillagerRenderer::new);
+        var entities = (WritableRegistry<EntityRendererProvider<?>>) BuiltInClientRegistries.ENTITY_RENDERER;
+        EntityRenderers.register(entities, ModEntities.MEETING_VILLAGER.get(), VillagerRenderer::new);
+        EntityRenderers.register(entities, ModEntities.SEAT.get(), NoopRenderer::new);
         var renderers = (WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER;
         BlockEntityRenderers.register(renderers, ModBlockEntities.DRYING_RACK.get(), DryingRackRenderer::new);
         BlockEntityRenderers.register(renderers, ModBlockEntities.GROW_TENT.get(), GrowTentRenderer::new);

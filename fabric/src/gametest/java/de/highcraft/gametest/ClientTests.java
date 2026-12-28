@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -18,6 +19,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.network.chat.Component;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -68,6 +71,7 @@ public class ClientTests implements FabricClientGameTest {
             strains(context, game);
             junkieBook(context, game);
             HelperScenes.run(context, game);
+            furniture(context, game);
             plantation(context, game);
             growerHouses(context, game);
             MachineScenes.run(context, game);
@@ -107,6 +111,10 @@ public class ClientTests implements FabricClientGameTest {
         context.waitTicks(40);
         scene(context, game, "plantation_yard", "gamerule send_command_feedback false", "place template highcraft:coca_plantation/yard 100 -61 100", "tp @a 117.5 -42 88 0 42");
         scene(context, game, "plantation_hall", "tp @a 112 -57.5 117 -50 8");
+        scene(context, game, "plantation_benches", "tp @a 118.5 -56.5 119.5 160 18");
+        scene(context, game, "plantation_pond_bench", "tp @a 121 -57.5 116.5 -145 22");
+        scene(context, game, "plantation_lab", "place template highcraft:village/plains/drug_lab 100 -61 70", "place template highcraft:village/desert/drug_lab 118 -61 70",
+                "fill 100 -56 70 128 -50 80 air", "tp @a 102.7 -56 72.5 -60 48");
         scene(context, game, "plantation_tree", "tp @a 122 -54 117 125 0");
         scene(context, game, "plantation_huts", "place template highcraft:coca_plantation/hut_a 145 -61 100", "place template highcraft:coca_plantation/hut_b 145 -61 118",
                 "place template highcraft:coca_plantation/hut_c 145 -61 136", "tp @a 127 -52 125.5 -90 10");
@@ -137,6 +145,58 @@ public class ClientTests implements FabricClientGameTest {
             scene(context, game, name + "_back", "tp @a " + (x + 15) + " -49 " + (z - 12) + " 0 25");
         }
         for (String command : List.of("kill @e[type=villager]", "gamemode creative @a")) game.getServer().runCommand(command);
+    }
+
+    /** All pieces, then somebody sits down with a real click, smokes there and gets up again. */
+    private static void furniture(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (!wanted("furniture")) return;
+        context.getInput().resizeWindow(1280, 720);
+        game.getServer().runCommand("tp @a 300 -58 299"); // blocks can only be set where the land is loaded
+        context.waitTicks(40);
+        List<String> room = new ArrayList<>(List.of("time set 6000", "gamemode creative @a", "clear @a", "effect clear @a", "fill 290 -60 290 312 -55 312 air", "fill 290 -61 290 312 -61 312 spruce_planks"));
+        // living room: a sofa around the corner, table, bean bags
+        for (int x = 301; x <= 303; x++) room.add("setblock " + x + " -60 306 highcraft:sofa[facing=north,color=green]");
+        for (int z = 305; z >= 303; z--) room.add("setblock 304 -60 " + z + " highcraft:sofa[facing=west,color=green]");
+        room.addAll(List.of("setblock 304 -60 306 highcraft:sofa[facing=north,color=green]", "setblock 302 -60 304 highcraft:pallet_table[facing=north]",
+                "setblock 300 -60 303 highcraft:bean_bag[facing=east,color=purple]", "setblock 301 -60 301 highcraft:bean_bag[facing=south,color=orange]",
+                "tp @a 300.2 -58.2 299.8 -28 30"));
+        scene(context, game, "furniture_lounge", room.toArray(String[]::new));
+        scene(context, game, "furniture_lounge_back", "tp @a 307.5 -58 309 135 30");
+        List<String> street = new ArrayList<>();
+        for (int x = 293; x <= 295; x++) street.add("setblock " + x + " -60 296 highcraft:park_bench[facing=north]");
+        street.addAll(List.of("setblock 291 -60 296 highcraft:park_bench[facing=north]", "setblock 297 -60 296 highcraft:lab_stool[facing=north]",
+                "setblock 297 -60 297 highcraft:lab_counter[facing=north]", "tp @a 294.5 -58.6 292 0 25"));
+        scene(context, game, "furniture_bench", street.toArray(String[]::new));
+        List<String> colors = new ArrayList<>();
+        var dyes = DyeColor.VALUES;
+        for (int i = 0; i < 16; i++) {
+            colors.add("setblock " + (291 + i % 8 * 2) + " -60 " + (310 - i / 8 * 2) + " highcraft:sofa[facing=north,color=" + dyes.get(i).getName() + "]");
+        }
+        colors.addAll(List.of("fill 290 -60 296 312 -60 306 air", "tp @a 298.5 -56 302 0 32"));
+        scene(context, game, "furniture_colors", colors.toArray(String[]::new));
+
+        for (String command : List.of("fill 290 -60 290 312 -60 312 air", "setblock 301 -60 300 highcraft:sofa[facing=west]", "setblock 301 -60 301 highcraft:sofa[facing=west]",
+                "gamemode survival @a", "tp @a 299.5 -60 300.5 -90 35", "give @a highcraft:joint", "give @a highcraft:lighter")) game.getServer().runCommand(command);
+        context.waitTicks(10);
+        context.getInput().pressKey(options -> options.keyUse);
+        context.waitFor(mc -> mc.player.isPassenger(), 40);
+        context.waitTicks(5);
+        context.runOnClient(mc -> {
+            float yaw = Mth.wrapDegrees(mc.player.getYRot());
+            if (Math.abs(yaw - 90) > 1) throw new AssertionError("looks to " + yaw + " instead of away from the back");
+        });
+        context.takeScreenshot("hc_furniture_view");
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        scene(context, game, "furniture_sitting");
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        context.getInput().holdKeyFor(options -> options.keyShift, 5);
+        context.waitFor(mc -> !mc.player.isPassenger(), 40);
+        context.waitTicks(5);
+        context.runOnClient(mc -> {
+            if (mc.player.getX() > 301 || mc.player.getY() > -59.9) throw new AssertionError("got up to " + mc.player.position());
+        });
+        for (String command : List.of("gamemode creative @a", "clear @a")) game.getServer().runCommand(command);
+        context.getInput().resizeWindow(854, 480);
     }
 
     /** The config screen behind the button in Mod Menu. */

@@ -4174,6 +4174,337 @@
           ]
         },
         {
+          "title": "junkie.highcraft.furniture",
+          "line": "junkie.highcraft.furniture.line",
+          "icon": "highcraft:bean_bag",
+          "blocks": [
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "#minecraft:wool"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:wool"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:wool"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:hemp_fiber"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:wool"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:planks"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:planks"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:planks"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:sofa",
+                "count": 2
+              }
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:wool"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:wool"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:hemp_fiber"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:wool"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:wool"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:bean_bag",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "#minecraft:wooden_slabs"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:wooden_slabs"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:wooden_slabs"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:wooden_slabs"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:wooden_slabs"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:wooden_slabs"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_nugget"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_nugget"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:park_bench",
+                "count": 2
+              }
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "#minecraft:wooden_slabs"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:wooden_slabs"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:wooden_slabs"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:planks"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:planks"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:wooden_slabs"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:wooden_slabs"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:wooden_slabs"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:pallet_table",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:wool"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_nugget"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_nugget"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_nugget"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:lab_stool",
+                "count": 1
+              }
+            },
+            {
+              "next": true
+            },
+            {
+              "fact": "junkie.highcraft.furniture.6"
+            },
+            {
+              "fact": "junkie.highcraft.furniture.7"
+            },
+            {
+              "fact": "junkie.highcraft.furniture.8"
+            },
+            {
+              "fact": "junkie.highcraft.furniture.9"
+            },
+            {
+              "fact": "junkie.highcraft.furniture.10"
+            },
+            {
+              "note": "junkie.highcraft.furniture.11"
+            }
+          ]
+        },
+        {
           "title": "junkie.highcraft.gun",
           "line": "junkie.highcraft.gun.line",
           "icon": "highcraft:glock",
@@ -4484,7 +4815,13 @@
               "fact": "junkie.highcraft.places.10"
             },
             {
-              "note": "junkie.highcraft.places.11"
+              "heading": "junkie.highcraft.places.11"
+            },
+            {
+              "fact": "junkie.highcraft.places.12"
+            },
+            {
+              "note": "junkie.highcraft.places.13"
             }
           ]
         }

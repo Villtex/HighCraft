@@ -412,6 +412,10 @@ def yard():
     edge = {(x, z) for x, z in ring(ring(cells) | cells) | ring(cells) if 0 <= x < YARD and 0 <= z < YARD}
     shrubs(t, edge, 51, 0.42)
     vines(t, 52, 0.35, ymin=4, ymax=7, longest=3)
+    # benches (tools/furniture.py): one looks at the pond, one at the bell with the giant tree behind it
+    for x, z, facing, shape in ((23, 12, 'north', 'left'), (24, 12, 'north', 'right'), (13, 13, 'south', 'left'), (12, 13, 'south', 'right')):
+        t.set(x, 0, z, 'packed_mud')                                                # a path is a pixel lower
+        t.set(x, 1, z, S(f'{NS}:park_bench', facing=facing, shape=shape))
     clear(t, cells | roofed, 11)
     villager(t, 23, 1, 26, 'grower', DRYER)
     villager(t, 15, 1, 14, 'grower', PICKER)

@@ -64,6 +64,7 @@ A new area needs a scene that only teleports there first: `setblock` into chunks
 `creativeTab` opens the inventory on our tab (`setSelectedTab` of Fabric API) and scrolls through it; `-Pscene=tab`. Afterwards grep the log
 for `Rejecting|Missing|Unable`: broken models are only warnings there.
 `-Pworld="<seed> <x> <z>"` takes pictures of a place in a normal world instead (skill `structures-264`).
+A scene at a new place: `tp` first and `waitTicks(40)`, `setblock` does nothing where no chunk is loaded.
 A drug effect needs about 3 seconds to build up: `context.waitFor(mc -> DrugVisuals.get(..) > 0.75f, 400)`; `DrugVisuals.reset()` instead of waiting for it to fade.
 Compare with pictures of the 1.21.1 version (skill `neoforge-1211`).
 

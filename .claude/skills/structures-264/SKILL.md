@@ -76,6 +76,7 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Many small 
 | on a shelf at the wall | wants to the job site behind that wall | something on top of it (pot) |
 | beside the house, no job | a post in front of the rack | rack: one side free at the height of the floor |
 | on the rack below low eaves | on the rack the head is half a block higher | eaves at least 5 above the ground of the piece |
+| beside a stool in the lab, for hours | blocks that are not full count as free: the way leads through them | `isPathfindable` returns false (`SeatBlock`), as for vanilla slabs and stairs |
 | in a pit with water | they jump down 3 blocks but climb only 1 | `corner_constraint` |
 
 - A fence does not hold them: leaves that grow over it are a staircase. Let them walk like in a village.
@@ -96,5 +97,8 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Many small 
 
 - After a change of worldgen the dev server needs a new world, old chunks stay: other `level-name` in `server.properties` (or another `level-seed` for new places). Environment of the client tests and the server: skill `server-tests`.
 - Someone who sleeps, waits at the rack or cannot reach the last ripe bush also stays at one place: look at where it is before repairing anything.
+- "STUCK?" in a village is often old behaviour (same spots without the change): run the same seed with and without it. The world is made new for that, `gamerule spawn_mobs false`,
+  `villageLabWeight = 50` in `run/server/config/highcraft-common.toml` for villages with labs. Then compare how long somebody stays in one cell next to the new blocks.
+- Village labs with things only Fabric has: `furniture.labs()` adds them to the template of `gen_structures.py`.
 - One place proves nothing: the first one was fairly flat, the next a slope 38 blocks high, the fault with the doors only showed at the seventh.
 - Follow villagers by UUID (the script does). By their place in the list they get mixed up from call to call, and somebody who is stuck disappears in the average.

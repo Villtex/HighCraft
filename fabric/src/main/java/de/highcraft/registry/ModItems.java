@@ -1,7 +1,11 @@
 package de.highcraft.registry;
 
+import de.highcraft.block.SeatBlock;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.item.equipment.ArmorType;
 import de.highcraft.drug.DrugDoses;
@@ -10,10 +14,13 @@ import de.highcraft.item.*;
 import de.highcraft.item.DrugItem.Style;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
+
+import java.util.List;
 
 public final class ModItems {
     public static final Registrar.Items ITEMS = new Registrar.Items();
@@ -160,6 +167,18 @@ public final class ModItems {
     public static final Reg<BlockItem> PLASTIC_SHEETING = ITEMS.registerSimpleBlockItem(ModBlocks.PLASTIC_SHEETING);
     public static final Reg<BlockItem> HAZARD_SIGN = ITEMS.registerSimpleBlockItem(ModBlocks.HAZARD_SIGN);
     public static final Reg<BlockItem> LAB_LIGHT = ITEMS.registerSimpleBlockItem(ModBlocks.LAB_LIGHT);
+
+    // ---------------- Furniture (only in the Fabric version, tools/furniture.py) ----------------
+    private static Reg<BlockItem> dyeable(Reg<? extends Block> block) {
+        return ITEMS.registerBlockItem(block, p -> new BlockItem(block.get(), p.component(DataComponents.BLOCK_STATE, SeatBlock.itemColor(DyeColor.BROWN))
+                .component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("tooltip.highcraft.dyeable").withStyle(s -> s.withColor(ChatFormatting.GRAY).withItalic(false)))))));
+    }
+
+    public static final Reg<BlockItem> SOFA = dyeable(ModBlocks.SOFA);
+    public static final Reg<BlockItem> BEAN_BAG = dyeable(ModBlocks.BEAN_BAG);
+    public static final Reg<BlockItem> PARK_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.PARK_BENCH);
+    public static final Reg<BlockItem> PALLET_TABLE = ITEMS.registerSimpleBlockItem(ModBlocks.PALLET_TABLE);
+    public static final Reg<BlockItem> LAB_STOOL = ITEMS.registerSimpleBlockItem(ModBlocks.LAB_STOOL);
 
     private ModItems() {}
 }
