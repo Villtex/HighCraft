@@ -15,10 +15,12 @@ public enum DrugType {
     PSILOCYBIN("psilocybin", ChatFormatting.LIGHT_PURPLE, Family.PSYCHEDELIC, 0.05f, 0.25f, 20, 0, 0f),
     LSD("lsd", ChatFormatting.AQUA, Family.PSYCHEDELIC, 0.05f, 0.35f, 20, 0, 0f),
     METH("meth", ChatFormatting.DARK_AQUA, Family.STIMULANT, 2.40f, 0.14f, 5, 25, 0.9f),
-    MDMA("mdma", ChatFormatting.YELLOW, Family.STIMULANT, 0.60f, 0.30f, 20, 10, 0.5f);
+    MDMA("mdma", ChatFormatting.YELLOW, Family.STIMULANT, 0.60f, 0.30f, 20, 10, 0.5f),
+    /** Only in the Fabric version. */
+    ALCOHOL("alcohol", ChatFormatting.BLUE, Family.ALCOHOL, 0.90f, 0.05f, 10, 20, 0.9f);
 
     /** Substances of one family share a part of their tolerance. */
-    public enum Family { CANNABIS, NICOTINE, STIMULANT, OPIATE, PSYCHEDELIC }
+    public enum Family { CANNABIS, NICOTINE, STIMULANT, OPIATE, PSYCHEDELIC, ALCOHOL }
 
     private final String id;
     private final ChatFormatting color;

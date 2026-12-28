@@ -1,0 +1,15 @@
+{
+  "type": "highcraft:quality_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "highcraft:fruit_spirit",
+    "minecraft:water_bucket",
+    "minecraft:glass_bottle",
+    "minecraft:glass_bottle",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "highcraft:schnapps",
+    "count": 3
+  }
+}

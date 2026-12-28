@@ -1,0 +1,18 @@
+{
+  "type": "highcraft:fermenting",
+  "processing_time": 600,
+  "result": {
+    "id": "highcraft:green_malt",
+    "count": 4
+  },
+  "ingredients": [
+    {
+      "ingredient": "minecraft:wheat",
+      "count": 4
+    },
+    {
+      "ingredient": "minecraft:water_bucket",
+      "count": 1
+    }
+  ]
+}

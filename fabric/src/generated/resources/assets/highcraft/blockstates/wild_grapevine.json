@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "highcraft:block/wild_grapevine"
+      },
+      {
+        "model": "highcraft:block/wild_grapevine",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/wild_grapevine",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/wild_grapevine",
+        "y": 270
+      }
+    ]
+  }
+}

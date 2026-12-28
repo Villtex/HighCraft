@@ -60,11 +60,13 @@ public final class Deals {
     /** Better prices than in a village: the player has to go there. */
     private static final List<Good> JUNKIE_WANTS = List.of(
             new Good(ModItems.COCAINE, 1, 9, true), new Good(ModItems.CRYSTAL_METH, 1, 11, true), new Good(ModItems.OPIUM, 1, 7, true),
-            new Good(ModItems.CRACK, 2, 11, true), new Good(ModItems.MORPHINE_SYRINGE, 1, 12, true), new Good(ModItems.ECSTASY_PILL_BLUE, 4, 4, true));
+            new Good(ModItems.CRACK, 2, 11, true), new Good(ModItems.MORPHINE_SYRINGE, 1, 12, true), new Good(ModItems.ECSTASY_PILL_BLUE, 4, 4, true),
+            new Good(ModItems.VODKA, 2, 10, true));
     private static final List<Good> JOBLESS_WANTS = List.of(
             new Good(ModItems.JOINT, 3, 4, true), new Good(ModItems.CIGARETTE, 6, 2, true), new Good(ModItems.NICOTINE_POUCH, 4, 2, true), new Good(ModItems.HASHISH, 2, 5, true),
             new Good(ModItems.ROSIN, 1, 6, true), new Good(ModItems.ROSIN_JOINT, 1, 7, true),
-            new Good(ModItems.SPACE_COOKIE, 4, 4, false), new Good(ModItems.MUSHROOM_CHOCOLATE, 2, 4, true), new Good(ModItems.DRIED_CANNABIS_BUD, 6, 3, true));
+            new Good(ModItems.SPACE_COOKIE, 4, 4, false), new Good(ModItems.MUSHROOM_CHOCOLATE, 2, 4, true), new Good(ModItems.DRIED_CANNABIS_BUD, 6, 3, true),
+            new Good(ModItems.BEER, 6, 4, true), new Good(ModItems.WINE, 1, 3, true), new Good(ModItems.SCHNAPPS, 1, 4, true));
 
     private Deals() {}
 

@@ -470,7 +470,7 @@ def gui_texture(machine):
             snowflake(cv, L['flame'][0], L['flame'][1], hexc('#8b8b8b'))
         else:
             flame(cv, L['flame'][0], L['flame'][1], hexc('#8b8b8b'))
-    bar_frame(cv, 8, 17)
+    if not L.get('passive'): bar_frame(cv, 8, 17)
     if machine == 'grow_tent':
         bar_frame(cv, 24, 17)
         # icons next to the slots

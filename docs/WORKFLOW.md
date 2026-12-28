@@ -17,7 +17,8 @@ Short version: `CLAUDE.md`. Taken over from the author's repositories SpaceRS an
 
 If work produces knowledge that later sessions need, it becomes a skill in `.claude/skills/<name>/SKILL.md` without asking, in the same commit.
 
-- **Yes**: the same procedure is needed again, or a solution took long to find and the problem can come back.
+- **Yes, always**: it took long or was hard (user, 2026-12-28): more than two attempts, more than half an hour, or only trying showed it. Also when the same procedure is needed again.
+  One topic per skill; a skill that grows over 150 lines or 12 KB is split by the question somebody comes with.
 - **No**: one-off things, the status of a part (`docs/PLAN.md`), what already stands in `CLAUDE.md`.
 - First look for an existing skill to extend. At most about 150 lines, concrete steps, paths, commands.
 - `description`: one or two sentences, topic and when it applies. All descriptions are loaded at every start.

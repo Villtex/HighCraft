@@ -33,12 +33,25 @@ Tasks belong into `docs/TODO.md`.
   In the world only two benches in the yard of the plantation and two stools in every village lab (user, 2026-12-28); the labs of 1.21.1 stay without.
 - **Everyday helpers** (user, 2026-12-27): fanny pack, dealer phone and eye drops exist only on Fabric. The phone and the reload key need packets, besides them only the craving display and the drug report.
   Messages are not signed and not part of the chat report system; blocked players and accounts without chat are respected on the client.
+- **Advancement `first_high`** (user, 2026-12-28): the title "Bist du schon high?" is German because the user gave it word for word, everything else in the lang file stays English.
 - **Crack, mushroom chocolate, nicotine pouches and their can** (user, 2026-12-28): `tools/fabric_items.py`, the can `tools/snus.py`, `SnusCanItem`. The can shows the real brand
   Garant Extreme because the user asked for it, drawn by the generator, no picture of the maker is used. Ten cans become a roll by using shrink wrap, because a
   crafting grid has nine slots and cans with contents do not stack (`SnusRollItem`). Villages do not trade these goods, only the strangers on the phone.
+- **Pack of cigarettes** (user, 2026-12-28: high detail, Marlboro Red, holds as many as a real one): `tools/cigarette_pack.py`, `CigarettePackItem`, 20 pieces. The real brand because the user
+  asked for it, drawn by the generator, no picture of the maker is used. It takes one out instead of smoking from the pack, so the animation is the one of the cigarette. What can and pack share: `CaseContents`.
+  Crafted empty; the creative tab has an empty and a full one.
+- **BIC lighter** (user, 2026-12-28: a good black BIC): only looks and name of `highcraft:lighter` (`tools/bic_lighter.py`), recipe and use as in 1.21.1, which keeps its red one. Drawn by the generator.
 - **Placed cans and rolls** (user, 2026-12-28): one block without an item (`SnusCansBlock`), its block entity holds the stacks with position and angle, the shape is made of them
   (`dynamicShape`). Sneaking is needed, because a normal right-click on the ground has to take a pouch.
 - The pipes look into the off hand first (1.21.1 ignores it), because the glass pipe has two fillings now.
+- **Beer, wine, vodka, schnapps** (user, 2026-12-28: with realistic steps): `tools/alcohol.py` (everything), `tools/bottles.py` (bottles), plants in `tools/plants3d.py`, machines in
+  `geo_machines.FABRIC`, `BreweryTests`. Brewing is everyday kitchen knowledge, so unlike the drug chemistry it uses real ingredients, but amounts and times are those of a game. The malt is wheat malt: vanilla has no barley.
+  Vat and cask are `MachineType.isPassive`, what they think of their place is in `lab/Cellar`. A vat without any stars in it starts at 2; only recipes with yeast ask for the temperature.
+  Kettle and vat have a second output for the empty bucket, or it would block the slot for the next batch.
+- **Bayreuther Hell and Vodka Gorbatschow** (user, 2026-12-28) carry the names and the look of the real brands because the user asked for it; labels are drawn by the generator, no picture of the makers is used.
+  Bottles are placed with the block of the snus cans (`SnusCansBlock`, id `snus_cans`), at 0.8 of the size of the item model.
+- **Hop trellis** (user, 2026-12-28: hops several blocks high): `HopCropBlock.CLIMBING` = a block further up, its trellis is part of the state and drops with it. Soil, water and light quality count from the
+  foot (`HighCropBlock.rootPos`). Hops tick at random even when ripe, to notice a trellis that is added later.
 - **Meetings** (user, 2026-12-27): whoever waits at a meeting point is `highcraft:meeting_villager`, a villager of our own that is never saved. The deal is
   saved with the messages and brings him back. A real villager would stay behind as a free one, or lose his village.
 - **Recipe book** (user, 2026-12-28): the first dose unlocks all recipes; in 1.21.1 a recipe only gets there once it was crafted, and those of the machines never.
@@ -52,8 +65,15 @@ Tasks belong into `docs/TODO.md`.
 - **Junkie's Handbook** (user, 2026-12-28: a reference for the whole mod, sometimes found in structures): `tools/junkie_book.py` writes `assets/highcraft/junkie_handbook.json` from its texts
   and our recipe files, `JunkieHandbookScreen` lays it out. The user wants it clear and pretty: one topic = one look at two pages (the client test checks it), no page that
   tells where the book is found. It shows the recipes the mod comes with, not what a data pack makes of them. Chests: `LootInjection.STASHES`.
+- **Self-update** (user, 2026-12-28): `update/ModUpdate`, `VersionPayload`, `UpdateClient`, `UpdateScreen`, test `UpdateTests`. The server only names its version, the client loads the
+  release `v<version>` from GitHub: a jar sent by the server would let every server run programs on the computers of its players. Only upwards, only numbers in the version, and only if
+  the installed Fabric API, GeckoLib and loader are enough for it. The new jar lies next to the old one until the restart, Fabric loads the newer one (tried with loader 0.20.1).
 - An automatic harvester that sets a young plant into the upper half gets the harvest, but the plant falls back to stage 3 instead of 5 (it was like that before the strains).
   No mod for 26.4 is known that does this.
+- **Different trips** (user, 2026-12-28: not every LSD or mushroom trip shall look the same): `TripStyle` (one trip), `HighTint` (colour and mood of the other drugs),
+  `DrugVisuals.noticeDose` (a new dose = new, stronger or suddenly longer effect), shader `drugs.fsh`. Rolled on the client only: nothing is saved or sent, whoever joins again gets
+  another trip. A dose on top fades the old trip out before the new one is rolled, so no value ever jumps. LSD also gives the mushroom effect, which stays in the background.
+  A bad trip is only looks and sounds, the values of the effects are those of 1.21.1. 1.21.1 keeps the old shader.
 - **Addiction** (user, 2026-12-28: more realistic, other display): `Withdrawal` (course), `PlayerDrugData`, `DrugHandler`, `CravingHud`, `DrugReportScreen`. Other than in 1.21.1: a dose
   after a break counts half; nothing is lost while still using; the withdrawal has a length per substance (`DrugType`) and a curve instead of lasting until the
   addiction is below 25; former addicts gain double; related drugs share half of the tolerance; detox tea eases instead of halving; time counts only in the game
@@ -65,6 +85,14 @@ Tasks belong into `docs/TODO.md`.
   (the 420 on its display is a joke). It uses the slots of the extractor and the sound of the hydraulic press. The Dealer buys rosin at level 3, so that level has one offer more to draw from than in 1.21.1.
   Rosin joint, both pipes and the bong (new value `rosin` of `load`) take it, each step stronger (user, 2026-12-28). So that it can be chosen over weed or meth, the pipes look into the other hand first.
 - **Tolerance and overdose** (user, 2026-12-28): the intoxication of a dose falls with 0.6 x tolerance (as its duration), 0.3 in 1.21.1. Highest tolerance = twice as much until an overdose.
+- **Power** (user, 2026-12-28: picked from a list of drafts; stealing power from villages was left out): package `power`, `tools/power.py`, test `PowerTests`, scene `power`.
+  `PowerGrid` searches a grid again every second and after every change of a cable, nothing of it is saved. Per tick: sources feed the machines, batteries fill the gap or take the rest.
+  Ours get at most a quarter more than they use (25 FE/t), machines of other mods 100. Machines do not pass power on, only cables, sources, batteries and fuse boxes do; hanging cables do at every plug.
+  Generators of other mods do not feed our cables (nothing there accepts energy), they need one of our batteries next to them. Unloaded chunks are not part of a grid.
+  The fuse box is optional; without one there is no overload. `HangingCable` is an entity in the block of the first plug and turns with a structure.
+  Village labs use hanging cables from a fuse box high on the back wall (user, 2026-12-28: no cable blocks there), greenhouses one from the lamp to the battery.
+- **Grow lamp** (user, 2026-12-28): needs 5 FE/t, other than in 1.21.1, also where it already stood. Dark lamps count neither for quality nor for tents.
+- **Lightning catcher** (user, 2026-12-28: tall and slender): its upper half is registered as `minecraft:lightning_rod` point of interest, vanilla does the rest.
 - **Plant models**: Fabric has its own ones (`tools/plants3d.py`, curved leaves, free angles, turned at random per block), 1.21.1 cannot display
   such models and keeps the old ones. Growth, shapes and drops are the same.
 - **Coca plantation** (`tools/gen_plantation.py`) and the coca harvest of the Growers (`villager/GrowerHarvest`). No new ids: professions, blocks and items are the

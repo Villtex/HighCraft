@@ -77,7 +77,7 @@ public abstract class HighCropBlock extends CropBlock {
         if (level.getRawBrightness(pos, 0) < 9) return;
         int age = getAge(state);
         if (age >= getMaxAge()) return;
-        float speed = getGrowthSpeed(this, level, pos) * environmentFactor(state, level, pos);
+        float speed = getGrowthSpeed(this, level, rootPos(level, pos, state)) * environmentFactor(state, level, pos);
         if (state.getValue(FERTILIZED)) speed *= 1.5f;
         speed *= HighCraftConfig.CROP_GROWTH_MULTIPLIER.get().floatValue();
         speed = Math.max(0.05f, speed);
@@ -153,6 +153,11 @@ public abstract class HighCropBlock extends CropBlock {
 
     /** Position of the "main" block (lower half for tall plants). */
     public BlockPos getBasePos(BlockState state, BlockPos pos) {
+        return pos;
+    }
+
+    /** The block of the plant that stands on the soil. */
+    public BlockPos rootPos(BlockGetter level, BlockPos pos, BlockState state) {
         return pos;
     }
 

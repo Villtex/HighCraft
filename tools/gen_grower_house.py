@@ -17,7 +17,7 @@ import random
 import nbt
 from gen_plantation import (AIR, NS, OPPOSITE, SIDES, blob, clear, connect, connect_fences, level_ground, loot_item, noise, overgrow, pool, rack, rect, ring, roof, swell,
                             trail, villager)
-from gen_structures import CHAIN, S, Template, door, hc, lantern, log, pane, slab, stairs, trapdoor
+from gen_structures import CHAIN, S, Template, door, hang, hc, lantern, log, pane, slab, stairs, trapdoor
 
 NAME = 'grower_house'
 FL = 1                                                                              # floor, people stand at FL + 1
@@ -728,9 +728,16 @@ def glass(t, p, way, seed):
         else:
             t.set(x, top, z, 'glass')
     lane(t, rect(mid, z0 + 1, mid, z1 - 1), p, seed)
-    beds(t, {(x, z): 'cannabis_crop' for x, z in rect(x0 + 1, z0 + 1, x1 - 1, z1 - 1) if x != mid}, seed, gaps=0.12)
+    beds(t, {(x, z): 'cannabis_crop' for x, z in rect(x0 + 1, z0 + 1, x1 - 1, z1 - 1) if x != mid and (x, z) != (mid + 1, z1 - 1)}, seed, gaps=0.12)
     t.set(mid, 0, z0 + 1, S('water', level=0))
-    t.set(mid, 6, 6, hc('grow_lamp'))
+    # three solar panels in the ridge, a battery at the door for the night, and the lamp between them
+    t.set(mid, 6, 6, hc('grow_lamp', lit=True), {'id': f'{NS}:grow_lamp', 'Energy': 1000})
+    for z in (5, 6, 7):
+        t.set(mid, 7, z, S(f'{NS}:solar_panel', facing='north', north=z != 5, south=z != 7, west=False, east=False))
+    t.set(mid + 1, 0, z1 - 1, p['stones'][0])
+    t.set(mid + 1, 1, z1 - 1, S(f'{NS}:battery', facing='north', charge=3), {'id': f'{NS}:battery', 'Energy': 120000})
+    t.set(mid + 1, 2, z1 - 1, 'air')
+    hang(t, (mid, 6, 6), (mid + 1, 1, z1 - 1))
     t.set(mid, 0, z1, p['stones'][0])
     t.set(mid, 1, z1, door(f'{wood}_door', 'north', 'lower'))
     t.set(mid, 2, z1, door(f'{wood}_door', 'north', 'upper'))
@@ -921,6 +928,9 @@ def mirror(t):
     for e in t.entities:
         e['pos'][0] = W - e['pos'][0]
         e['blockPos'][0] = W - 1 - e['blockPos'][0]
+        if e['nbt']['id'] == f'{NS}:hanging_cable':
+            e['nbt']['distance'].v[0] *= -1
+            e['nbt']['end_x'].v *= -1
 
 
 def home(biome, seed):

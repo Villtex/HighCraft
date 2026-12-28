@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "highcraft:block/power_cable",
+    "cable": "highcraft:block/power_cable"
+  },
+  "elements": [
+    {
+      "from": [
+        14,
+        0.0,
+        7
+      ],
+      "to": [
+        16,
+        6.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            9.5,
+            2,
+            16
+          ],
+          "texture": "#cable"
+        },
+        "south": {
+          "uv": [
+            14,
+            9.5,
+            16,
+            16
+          ],
+          "texture": "#cable"
+        },
+        "west": {
+          "uv": [
+            7,
+            9.5,
+            9,
+            16
+          ],
+          "texture": "#cable"
+        },
+        "east": {
+          "uv": [
+            7,
+            9.5,
+            9,
+            16
+          ],
+          "texture": "#cable"
+        },
+        "up": {
+          "uv": [
+            14,
+            7,
+            16,
+            9
+          ],
+          "texture": "#cable"
+        },
+        "down": {
+          "uv": [
+            14,
+            7,
+            16,
+            9
+          ],
+          "texture": "#cable"
+        }
+      }
+    }
+  ]
+}

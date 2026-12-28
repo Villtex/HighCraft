@@ -267,11 +267,25 @@ def models():
 # Files
 # =====================================================================
 def labs():
-    """The village labs with two stools at the bench in the middle; 1.21.1 does not have them. The aisles beside them stay free."""
+    """The village labs with two stools at the bench in the middle and a generator; 1.21.1 does not have them. The aisles beside the stools stay free."""
     for vtype, style in gen_structures.STYLES.items():
         t = gen_structures.drug_lab(vtype, style)
         for x, z, facing in ((4, 4, 'north'), (5, 6, 'south')):
             t.set(x, 2, z, gen_structures.hc('lab_stool', facing))
+        # generator next to the pill press; from there up to the fuse box at the back wall (instead of the sign) and down to the other machines.
+        # What stands on the counters makes room for the cable to the reactor: shelf and scale change places, the brewing stand goes to the corner.
+        gen_structures.generator(t, 7, 2, 2, 'west')
+        fuse = (8, 4, 4)
+        t.set(*fuse, gen_structures.hc('fuse_box', 'west', True))
+        stand = t.blocks.pop((8, 3, 6))[0]
+        t.set(7, 3, 8, stand)
+        t.set(8, 3, 3, gen_structures.hc('glassware_shelf', 'west'))
+        t.set(8, 3, 5, gen_structures.hc('precision_scale', 'west'))
+        t.set(8, 3, 6, 'air')
+        for y in (2, 3):                                    # the lab station one further, or its cable goes through the counter
+            a, b = t.blocks.get((3, y, 8), ('minecraft:air', None)), t.blocks[(4, y, 8)]
+            t.blocks[(3, y, 8)], t.blocks[(4, y, 8)] = b, a
+        for machine in ((7, 2, 2), (8, 2, 4), (8, 2, 7), (4, 2, 8)): gen_structures.hang(t, fuse, machine)
         yield f'data/{NS}/structure/village/{vtype}/drug_lab.nbt', nbt.dumps(t.root())
 
 

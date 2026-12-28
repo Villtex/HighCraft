@@ -997,12 +997,6 @@
               }
             },
             {
-              "note": "junkie.highcraft.tobacco.4"
-            },
-            {
-              "next": true
-            },
-            {
               "recipe": {
                 "station": "highcraft:drying_rack",
                 "time": 1200,
@@ -1035,6 +1029,9 @@
                 "result": "highcraft:cut_tobacco",
                 "count": 2
               }
+            },
+            {
+              "next": true
             },
             {
               "recipe": {
@@ -1101,10 +1098,63 @@
               }
             },
             {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:paper"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:red_dye"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:paper"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:paper"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:gold_nugget"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:paper"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:cigarette_pack",
+                "count": 1
+              }
+            },
+            {
               "dose": "highcraft:cigarette"
             },
             {
               "dose": "highcraft:cigar"
+            },
+            {
+              "fact": "junkie.highcraft.tobacco.12"
+            },
+            {
+              "note": "junkie.highcraft.tobacco.13"
             }
           ]
         },
@@ -1869,6 +1919,184 @@
             },
             {
               "dose": "highcraft:mushroom_chocolate"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "junkie.highcraft.world",
+      "icon": "highcraft:coca_leaves",
+      "color": 9191262,
+      "chapters": [
+        {
+          "title": "junkie.highcraft.people",
+          "line": "junkie.highcraft.people.line",
+          "icon": "highcraft:joint",
+          "blocks": [
+            {
+              "heading": "junkie.highcraft.people.0"
+            },
+            {
+              "fact": "junkie.highcraft.people.1"
+            },
+            {
+              "fact": "junkie.highcraft.people.2"
+            },
+            {
+              "fact": "junkie.highcraft.people.3"
+            },
+            {
+              "heading": "junkie.highcraft.people.4"
+            },
+            {
+              "fact": "junkie.highcraft.people.5"
+            },
+            {
+              "fact": "junkie.highcraft.people.6"
+            },
+            {
+              "fact": "junkie.highcraft.people.7"
+            },
+            {
+              "next": true
+            },
+            {
+              "heading": "junkie.highcraft.people.9"
+            },
+            {
+              "fact": "junkie.highcraft.people.10"
+            },
+            {
+              "fact": "junkie.highcraft.people.11"
+            },
+            {
+              "heading": "junkie.highcraft.people.12"
+            },
+            {
+              "fact": "junkie.highcraft.people.13"
+            },
+            {
+              "fact": "junkie.highcraft.people.14"
+            },
+            {
+              "heading": "junkie.highcraft.people.15"
+            },
+            {
+              "fact": "junkie.highcraft.people.16"
+            },
+            {
+              "note": "junkie.highcraft.people.17"
+            }
+          ]
+        },
+        {
+          "title": "junkie.highcraft.places",
+          "line": "junkie.highcraft.places.line",
+          "icon": "highcraft:hazard_barrel",
+          "blocks": [
+            {
+              "heading": "junkie.highcraft.places.0"
+            },
+            {
+              "fact": "junkie.highcraft.places.1"
+            },
+            {
+              "fact": "junkie.highcraft.places.2"
+            },
+            {
+              "fact": "junkie.highcraft.places.3"
+            },
+            {
+              "fact": "junkie.highcraft.places.4"
+            },
+            {
+              "heading": "junkie.highcraft.places.5"
+            },
+            {
+              "fact": "junkie.highcraft.places.6"
+            },
+            {
+              "fact": "junkie.highcraft.places.7"
+            },
+            {
+              "fact": "junkie.highcraft.places.8"
+            },
+            {
+              "next": true
+            },
+            {
+              "heading": "junkie.highcraft.places.10"
+            },
+            {
+              "fact": "junkie.highcraft.places.11"
+            },
+            {
+              "fact": "junkie.highcraft.places.12"
+            },
+            {
+              "fact": "junkie.highcraft.places.13"
+            },
+            {
+              "fact": "junkie.highcraft.places.14"
+            },
+            {
+              "heading": "junkie.highcraft.places.15"
+            },
+            {
+              "fact": "junkie.highcraft.places.16"
+            },
+            {
+              "note": "junkie.highcraft.places.17"
+            }
+          ]
+        },
+        {
+          "title": "junkie.highcraft.hideouts",
+          "line": "junkie.highcraft.hideouts.line",
+          "icon": "highcraft:magic_mushroom",
+          "blocks": [
+            {
+              "heading": "junkie.highcraft.hideouts.0"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.1"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.2"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.3"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.4"
+            },
+            {
+              "next": true
+            },
+            {
+              "heading": "junkie.highcraft.hideouts.6"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.7"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.8"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.9"
+            },
+            {
+              "heading": "junkie.highcraft.hideouts.10"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.11"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.12"
+            },
+            {
+              "note": "junkie.highcraft.hideouts.13"
             }
           ]
         }
@@ -4024,6 +4252,941 @@
       ]
     },
     {
+      "title": "junkie.highcraft.booze",
+      "icon": "highcraft:beer",
+      "color": 11565598,
+      "chapters": [
+        {
+          "title": "junkie.highcraft.brewing",
+          "line": "junkie.highcraft.brewing.line",
+          "icon": "highcraft:fermentation_vat",
+          "blocks": [
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:furnace"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:brew_kettle",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:fermentation_vat",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass_bottle"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:furnace"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass_bottle"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:pot_still",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:oak_planks"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_nugget"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:oak_planks"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:oak_planks"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:barrel"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:oak_planks"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:oak_planks"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_nugget"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:oak_planks"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:oak_cask",
+                "count": 1
+              }
+            },
+            {
+              "next": true
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:wheat"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:sugar"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "water"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:yeast",
+                "count": 4
+              }
+            },
+            {
+              "fact": "junkie.highcraft.brewing.6"
+            },
+            {
+              "fact": "junkie.highcraft.brewing.7"
+            },
+            {
+              "fact": "junkie.highcraft.brewing.8"
+            },
+            {
+              "fact": "junkie.highcraft.brewing.9"
+            },
+            {
+              "fact": "junkie.highcraft.brewing.10"
+            },
+            {
+              "heading": "junkie.highcraft.brewing.11"
+            },
+            {
+              "fact": "junkie.highcraft.brewing.12"
+            },
+            {
+              "note": "junkie.highcraft.brewing.13"
+            }
+          ]
+        },
+        {
+          "title": "junkie.highcraft.beer",
+          "line": "junkie.highcraft.beer.line",
+          "icon": "highcraft:beer",
+          "blocks": [
+            {
+              "item": "highcraft:wild_hops",
+              "text": "junkie.highcraft.beer.0"
+            },
+            {
+              "item": "highcraft:hop_rhizome",
+              "text": "junkie.highcraft.beer.1"
+            },
+            {
+              "item": "highcraft:hops",
+              "text": "junkie.highcraft.beer.2"
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:stick"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:stick"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:string"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:hop_trellis",
+                "count": 2
+              }
+            },
+            {
+              "recipe": {
+                "station": "highcraft:grow_tent",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:hop_rhizome"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:water_bucket"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:hops",
+                "count": 4
+              }
+            },
+            {
+              "fact": "junkie.highcraft.beer.5"
+            },
+            {
+              "next": true
+            },
+            {
+              "recipe": {
+                "station": "highcraft:fermentation_vat",
+                "time": 600,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:wheat"
+                    ],
+                    "count": 4
+                  },
+                  {
+                    "options": [
+                      "minecraft:water_bucket"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:green_malt",
+                "count": 4
+              }
+            },
+            {
+              "recipe": {
+                "station": "minecraft:furnace",
+                "time": 200,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:green_malt"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:malt",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "highcraft:grinder",
+                "time": 120,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:malt"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:crushed_malt",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "highcraft:brew_kettle",
+                "time": 400,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:crushed_malt"
+                    ],
+                    "count": 3
+                  },
+                  {
+                    "options": [
+                      "minecraft:water_bucket"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:sweet_wort",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "highcraft:brew_kettle",
+                "time": 400,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:sweet_wort"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:hops"
+                    ],
+                    "count": 2
+                  }
+                ],
+                "result": "highcraft:hopped_wort",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "highcraft:fermentation_vat",
+                "time": 2400,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:hopped_wort"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:yeast"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:young_beer",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "highcraft:oak_cask",
+                "time": 2400,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:young_beer"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass_bottle"
+                    ],
+                    "count": 4
+                  }
+                ],
+                "result": "highcraft:beer",
+                "count": 4
+              }
+            },
+            {
+              "dose": "highcraft:beer"
+            }
+          ]
+        },
+        {
+          "title": "junkie.highcraft.wine",
+          "line": "junkie.highcraft.wine.line",
+          "icon": "highcraft:wine",
+          "blocks": [
+            {
+              "item": "highcraft:wild_grapevine",
+              "text": "junkie.highcraft.wine.0"
+            },
+            {
+              "item": "highcraft:vine_cutting",
+              "text": "junkie.highcraft.wine.1"
+            },
+            {
+              "item": "highcraft:grapes",
+              "text": "junkie.highcraft.wine.2"
+            },
+            {
+              "recipe": {
+                "station": "highcraft:grow_tent",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:vine_cutting"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:water_bucket"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:grapes",
+                "count": 5
+              }
+            },
+            {
+              "fact": "junkie.highcraft.wine.4"
+            },
+            {
+              "next": true
+            },
+            {
+              "recipe": {
+                "station": "highcraft:grinder",
+                "time": 160,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:grapes"
+                    ],
+                    "count": 6
+                  }
+                ],
+                "result": "highcraft:crushed_grapes",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "highcraft:fermentation_vat",
+                "time": 2400,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:crushed_grapes"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:yeast"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:fermented_grapes",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "highcraft:press",
+                "time": 200,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:fermented_grapes"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:young_wine",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "highcraft:oak_cask",
+                "time": 4800,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:young_wine"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass_bottle"
+                    ],
+                    "count": 3
+                  }
+                ],
+                "result": "highcraft:wine",
+                "count": 3
+              }
+            },
+            {
+              "dose": "highcraft:wine"
+            },
+            {
+              "fact": "junkie.highcraft.wine.11"
+            },
+            {
+              "note": "junkie.highcraft.wine.12"
+            }
+          ]
+        },
+        {
+          "title": "junkie.highcraft.spirits",
+          "line": "junkie.highcraft.spirits.line",
+          "icon": "highcraft:vodka",
+          "blocks": [
+            {
+              "recipe": {
+                "station": "highcraft:brew_kettle",
+                "time": 400,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:potato"
+                    ],
+                    "count": 5
+                  },
+                  {
+                    "options": [
+                      "highcraft:crushed_malt"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:water_bucket"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:potato_mash",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "highcraft:fermentation_vat",
+                "time": 2400,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:potato_mash"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:yeast"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:fermented_potato_mash",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "highcraft:pot_still",
+                "time": 400,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:fermented_potato_mash"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:raw_spirit",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "highcraft:pot_still",
+                "time": 400,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:raw_spirit"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:charcoal"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:pure_spirit",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:pure_spirit"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:water_bucket"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass_bottle"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass_bottle"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass_bottle"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:vodka",
+                "count": 3
+              }
+            },
+            {
+              "next": true
+            },
+            {
+              "recipe": {
+                "station": "highcraft:grinder",
+                "time": 160,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:apple"
+                    ],
+                    "count": 5
+                  }
+                ],
+                "result": "highcraft:apple_mash",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "highcraft:fermentation_vat",
+                "time": 2400,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:apple_mash"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:yeast"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:fermented_apple_mash",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "highcraft:pot_still",
+                "time": 400,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:fermented_apple_mash"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:fruit_spirit",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:fruit_spirit"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:water_bucket"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass_bottle"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass_bottle"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass_bottle"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:schnapps",
+                "count": 3
+              }
+            },
+            {
+              "dose": "highcraft:vodka"
+            },
+            {
+              "dose": "highcraft:schnapps"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "title": "junkie.highcraft.gear",
       "icon": "highcraft:bong",
       "color": 10839594,
@@ -5143,178 +6306,806 @@
       ]
     },
     {
-      "title": "junkie.highcraft.world",
-      "icon": "highcraft:coca_leaves",
-      "color": 9191262,
+      "title": "junkie.highcraft.power",
+      "icon": "highcraft:generator",
+      "color": 13081119,
       "chapters": [
         {
-          "title": "junkie.highcraft.people",
-          "line": "junkie.highcraft.people.line",
-          "icon": "highcraft:joint",
+          "title": "junkie.highcraft.cables",
+          "line": "junkie.highcraft.cables.line",
+          "icon": "highcraft:power_cable",
           "blocks": [
             {
-              "heading": "junkie.highcraft.people.0"
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:hemp_fiber"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:hemp_fiber"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:hemp_fiber"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:hemp_fiber"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:hemp_fiber"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:hemp_fiber"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:power_cable",
+                "count": 12
+              }
             },
             {
-              "fact": "junkie.highcraft.people.1"
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:power_cable"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:string"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:power_cable"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:hanging_cable",
+                "count": 2
+              }
             },
             {
-              "fact": "junkie.highcraft.people.2"
+              "fact": "junkie.highcraft.cables.2"
             },
             {
-              "fact": "junkie.highcraft.people.3"
-            },
-            {
-              "heading": "junkie.highcraft.people.4"
-            },
-            {
-              "fact": "junkie.highcraft.people.5"
-            },
-            {
-              "fact": "junkie.highcraft.people.6"
-            },
-            {
-              "fact": "junkie.highcraft.people.7"
+              "fact": "junkie.highcraft.cables.3"
             },
             {
               "next": true
             },
             {
-              "heading": "junkie.highcraft.people.9"
+              "fact": "junkie.highcraft.cables.5"
             },
             {
-              "fact": "junkie.highcraft.people.10"
+              "fact": "junkie.highcraft.cables.6"
             },
             {
-              "fact": "junkie.highcraft.people.11"
+              "fact": "junkie.highcraft.cables.7"
             },
             {
-              "heading": "junkie.highcraft.people.12"
-            },
-            {
-              "fact": "junkie.highcraft.people.13"
-            },
-            {
-              "fact": "junkie.highcraft.people.14"
-            },
-            {
-              "heading": "junkie.highcraft.people.15"
-            },
-            {
-              "fact": "junkie.highcraft.people.16"
-            },
-            {
-              "note": "junkie.highcraft.people.17"
+              "note": "junkie.highcraft.cables.8"
             }
           ]
         },
         {
-          "title": "junkie.highcraft.places",
-          "line": "junkie.highcraft.places.line",
-          "icon": "highcraft:hazard_barrel",
+          "title": "junkie.highcraft.fuel_power",
+          "line": "junkie.highcraft.fuel_power.line",
+          "icon": "highcraft:generator",
           "blocks": [
             {
-              "heading": "junkie.highcraft.places.0"
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:bucket"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:furnace"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:generator",
+                "count": 1
+              }
             },
             {
-              "fact": "junkie.highcraft.places.1"
+              "fact": "junkie.highcraft.fuel_power.1"
             },
             {
-              "fact": "junkie.highcraft.places.2"
+              "fact": "junkie.highcraft.fuel_power.2"
             },
             {
-              "fact": "junkie.highcraft.places.3"
-            },
-            {
-              "fact": "junkie.highcraft.places.4"
-            },
-            {
-              "heading": "junkie.highcraft.places.5"
-            },
-            {
-              "fact": "junkie.highcraft.places.6"
-            },
-            {
-              "fact": "junkie.highcraft.places.7"
-            },
-            {
-              "fact": "junkie.highcraft.places.8"
+              "fact": "junkie.highcraft.fuel_power.3"
             },
             {
               "next": true
             },
             {
-              "heading": "junkie.highcraft.places.10"
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:composter"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:biogas_tank",
+                "count": 1
+              }
             },
             {
-              "fact": "junkie.highcraft.places.11"
+              "fact": "junkie.highcraft.fuel_power.6"
             },
             {
-              "fact": "junkie.highcraft.places.12"
+              "fact": "junkie.highcraft.fuel_power.7"
             },
             {
-              "fact": "junkie.highcraft.places.13"
-            },
-            {
-              "fact": "junkie.highcraft.places.14"
-            },
-            {
-              "heading": "junkie.highcraft.places.15"
-            },
-            {
-              "fact": "junkie.highcraft.places.16"
-            },
-            {
-              "note": "junkie.highcraft.places.17"
+              "note": "junkie.highcraft.fuel_power.8"
             }
           ]
         },
         {
-          "title": "junkie.highcraft.hideouts",
-          "line": "junkie.highcraft.hideouts.line",
-          "icon": "highcraft:magic_mushroom",
+          "title": "junkie.highcraft.free_power",
+          "line": "junkie.highcraft.free_power.line",
+          "icon": "highcraft:solar_panel",
           "blocks": [
             {
-              "heading": "junkie.highcraft.hideouts.0"
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:glass"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:lapis_lazuli"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:lapis_lazuli"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:lapis_lazuli"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:solar_panel",
+                "count": 2
+              }
             },
             {
-              "fact": "junkie.highcraft.hideouts.1"
+              "fact": "junkie.highcraft.free_power.1"
             },
             {
-              "fact": "junkie.highcraft.hideouts.2"
-            },
-            {
-              "fact": "junkie.highcraft.hideouts.3"
-            },
-            {
-              "fact": "junkie.highcraft.hideouts.4"
+              "fact": "junkie.highcraft.free_power.2"
             },
             {
               "next": true
             },
             {
-              "heading": "junkie.highcraft.hideouts.6"
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "#minecraft:wool"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:wool"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:wind_turbine",
+                "count": 1
+              }
             },
             {
-              "fact": "junkie.highcraft.hideouts.7"
+              "fact": "junkie.highcraft.free_power.5"
             },
             {
-              "fact": "junkie.highcraft.hideouts.8"
+              "fact": "junkie.highcraft.free_power.6"
+            }
+          ]
+        },
+        {
+          "title": "junkie.highcraft.odd_power",
+          "line": "junkie.highcraft.odd_power.line",
+          "icon": "highcraft:exercise_bike",
+          "blocks": [
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:leather"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:exercise_bike",
+                "count": 1
+              }
             },
             {
-              "fact": "junkie.highcraft.hideouts.9"
+              "fact": "junkie.highcraft.odd_power.1"
             },
             {
-              "heading": "junkie.highcraft.hideouts.10"
+              "fact": "junkie.highcraft.odd_power.2"
             },
             {
-              "fact": "junkie.highcraft.hideouts.11"
+              "fact": "junkie.highcraft.odd_power.3"
             },
             {
-              "fact": "junkie.highcraft.hideouts.12"
+              "next": true
             },
             {
-              "note": "junkie.highcraft.hideouts.13"
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:lightning_rod"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:amethyst_shard"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone_block"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:lightning_catcher",
+                "count": 1
+              }
+            },
+            {
+              "fact": "junkie.highcraft.odd_power.6"
+            },
+            {
+              "fact": "junkie.highcraft.odd_power.7"
+            },
+            {
+              "note": "junkie.highcraft.odd_power.8"
+            }
+          ]
+        },
+        {
+          "title": "junkie.highcraft.batteries",
+          "line": "junkie.highcraft.batteries.line",
+          "icon": "highcraft:battery",
+          "blocks": [
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:car_battery",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:car_battery"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:car_battery"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:battery",
+                "count": 1
+              }
+            },
+            {
+              "fact": "junkie.highcraft.batteries.2"
+            },
+            {
+              "fact": "junkie.highcraft.batteries.3"
+            },
+            {
+              "fact": "junkie.highcraft.batteries.4"
+            },
+            {
+              "next": true
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:lever"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:fuse_box",
+                "count": 1
+              }
+            },
+            {
+              "fact": "junkie.highcraft.batteries.7"
+            },
+            {
+              "fact": "junkie.highcraft.batteries.8"
+            },
+            {
+              "fact": "junkie.highcraft.batteries.9"
             }
           ]
         }

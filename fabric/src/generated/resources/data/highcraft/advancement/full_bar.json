@@ -1,0 +1,60 @@
+{
+  "display": {
+    "icon": {
+      "id": "highcraft:wine"
+    },
+    "title": {
+      "translate": "advancements.highcraft.full_bar.title"
+    },
+    "description": {
+      "translate": "advancements.highcraft.full_bar.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "beer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "highcraft:beer"
+          }
+        ]
+      }
+    },
+    "wine": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "highcraft:wine"
+          }
+        ]
+      }
+    },
+    "vodka": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "highcraft:vodka"
+          }
+        ]
+      }
+    },
+    "schnapps": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "highcraft:schnapps"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "highcraft:cheers"
+}

@@ -53,6 +53,7 @@ grow tent halves. The behaviour checks of the old `DevTest` mode `fixes` are the
 - The config in `build/run/gameTest/config` stays between runs: after changing a default value delete it, or the old one is tested.
 - Tests that fail now and then: copy `fabric/` (without `build`, `run`) to the scratchpad, print the state in the message there and loop it in the background while working on.
   Found that way: villagers keep `CANT_REACH_WALK_TARGET_SINCE` of an older target, compare it with the time the target was chosen.
+- The biome of the test world is hot (temperature above 1.5). What depends on it: `fillbiome` around the place and back again (`BreweryTests.inPlains`).
 - No `ItemStack` in static fields of test classes.
 - Bigger room than 8x8x8: `@GameTest(structure = "highcraft_gametest:empty_16")`, files in `data/<ns>/gametest/structure/*.snbt`.
 - Villages by hand: `forceload add`, `place structure minecraft:village_<type> x -60 z` in the flat world, then look for
@@ -69,6 +70,8 @@ for `Rejecting|Missing|Unable`: broken models are only warnings there.
 `-Pworld="<seed> <x> <z>"` takes pictures of a place in a normal world instead (skill `structures-264`).
 A scene at a new place: `tp` first and `waitTicks(40)`, `setblock` does nothing where no chunk is loaded.
 A drug effect needs about 3 seconds to build up: `context.waitFor(mc -> DrugVisuals.get(..) > 0.75f, 400)`; `DrugVisuals.reset()` instead of waiting for it to fade.
+Trips are rolled: for a picture set one with `DrugVisuals.LSD.set(form, form, palette)` (`-Pscene=effect_form`). Frames of the software renderer are slow in real time, so anything that fades by the
+clock (trails) is gone on a picture: set its time to a fixed value to check it, and back.
 Compare with pictures of the 1.21.1 version (skill `neoforge-1211`).
 
 `context.getInput().holdMouse(..)`, `pressKey(..)`, `resizeWindow(w, h)` play like a person: `GunScenes` shoots and reloads that way and checks the result.
@@ -124,3 +127,8 @@ level-type=minecraft\:flat
 3. Teleport them over land and wait before `fill`: chunks that are not loaded refuse it and the players fall.
 4. Tick time: `tick sprint 1000` with a field of machines made by `clone` (it copies the contents), compare with 1.21.1 (`docs/NOTES.md`). A 1.21.1 server: `./gradlew runServer` in the
    root folder, game folder `run-server`, not in `.gitignore`: delete it afterwards.
+5. Self-update: a second jar with `./gradlew assemble -Pmod_version=<higher>` for the server, put it into `<folder>/v<version>/`, `python3 -m http.server 8099 -d <folder>`, and start the client with the
+   old jar and `JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -Dhighcraft.releases=http://localhost:8099"`. Without the property it asks GitHub. `fresh_client.py` needs `./gradlew downloadAssets` once.
+
+Publishing: raise `mod_version` (three numbers, `1.6.0`; the client ignores anything else), GitHub release with the tag `v1.6.0` and the unrenamed jar from `build/libs`
+(`highcraft-fabric-26.4.1-1.6.0.jar`) as asset, **then** update the server. The other way round players get "there is no release".

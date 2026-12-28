@@ -1,0 +1,14 @@
+{
+  "type": "highcraft:grinding",
+  "processing_time": 120,
+  "result": {
+    "id": "highcraft:crushed_malt",
+    "count": 1
+  },
+  "ingredients": [
+    {
+      "ingredient": "highcraft:malt",
+      "count": 1
+    }
+  ]
+}

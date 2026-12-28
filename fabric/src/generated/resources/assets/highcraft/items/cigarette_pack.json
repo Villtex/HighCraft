@@ -1,0 +1,205 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "highcraft:item/3d/cigarette_pack"
+    },
+    "cases": [
+      {
+        "when": [
+          "gui"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/cigarette_pack"
+        }
+      },
+      {
+        "when": [
+          "firstperson_righthand",
+          "firstperson_lefthand",
+          "thirdperson_righthand",
+          "thirdperson_lefthand"
+        ],
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "highcraft:item/3d/cigarette_pack_open"
+            },
+            {
+              "type": "minecraft:range_dispatch",
+              "property": "highcraft:cigarettes",
+              "fallback": {
+                "type": "minecraft:empty"
+              },
+              "entries": [
+                {
+                  "threshold": 1,
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "highcraft:item/3d/cigarette_pack_0_1"
+                  }
+                },
+                {
+                  "threshold": 2,
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "highcraft:item/3d/cigarette_pack_0_2"
+                  }
+                },
+                {
+                  "threshold": 3,
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "highcraft:item/3d/cigarette_pack_0_3"
+                  }
+                },
+                {
+                  "threshold": 4,
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "highcraft:item/3d/cigarette_pack_0_4"
+                  }
+                },
+                {
+                  "threshold": 5,
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "highcraft:item/3d/cigarette_pack_0_5"
+                  }
+                },
+                {
+                  "threshold": 6,
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "highcraft:item/3d/cigarette_pack_0_6"
+                  }
+                },
+                {
+                  "threshold": 7,
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "highcraft:item/3d/cigarette_pack_0_7"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:range_dispatch",
+              "property": "highcraft:cigarettes",
+              "fallback": {
+                "type": "minecraft:empty"
+              },
+              "entries": [
+                {
+                  "threshold": 8,
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "highcraft:item/3d/cigarette_pack_1_1"
+                  }
+                },
+                {
+                  "threshold": 9,
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "highcraft:item/3d/cigarette_pack_1_2"
+                  }
+                },
+                {
+                  "threshold": 10,
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "highcraft:item/3d/cigarette_pack_1_3"
+                  }
+                },
+                {
+                  "threshold": 11,
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "highcraft:item/3d/cigarette_pack_1_4"
+                  }
+                },
+                {
+                  "threshold": 12,
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "highcraft:item/3d/cigarette_pack_1_5"
+                  }
+                },
+                {
+                  "threshold": 13,
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "highcraft:item/3d/cigarette_pack_1_6"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:range_dispatch",
+              "property": "highcraft:cigarettes",
+              "fallback": {
+                "type": "minecraft:empty"
+              },
+              "entries": [
+                {
+                  "threshold": 14,
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "highcraft:item/3d/cigarette_pack_2_1"
+                  }
+                },
+                {
+                  "threshold": 15,
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "highcraft:item/3d/cigarette_pack_2_2"
+                  }
+                },
+                {
+                  "threshold": 16,
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "highcraft:item/3d/cigarette_pack_2_3"
+                  }
+                },
+                {
+                  "threshold": 17,
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "highcraft:item/3d/cigarette_pack_2_4"
+                  }
+                },
+                {
+                  "threshold": 18,
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "highcraft:item/3d/cigarette_pack_2_5"
+                  }
+                },
+                {
+                  "threshold": 19,
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "highcraft:item/3d/cigarette_pack_2_6"
+                  }
+                },
+                {
+                  "threshold": 20,
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "highcraft:item/3d/cigarette_pack_2_7"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

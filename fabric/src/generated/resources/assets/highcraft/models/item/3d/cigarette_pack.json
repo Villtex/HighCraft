@@ -1,0 +1,193 @@
+{
+  "gui_light": "front",
+  "textures": {
+    "back": "highcraft:item/3d/pack_back",
+    "bottom": "highcraft:item/3d/pack_bottom",
+    "front": "highcraft:item/3d/pack_front",
+    "lid": "highcraft:item/3d/pack_lid",
+    "side_l": "highcraft:item/3d/pack_side_l",
+    "side_r": "highcraft:item/3d/pack_side_r",
+    "particle": "highcraft:item/cigarette_pack"
+  },
+  "elements": [
+    {
+      "from": [
+        3.625,
+        1.0,
+        6.25
+      ],
+      "to": [
+        12.375,
+        15.0,
+        9.75
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#front"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#back"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#side_l"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#side_r"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#lid"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#bottom"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        72,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        2.1,
+        1.8
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        72,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        2.1,
+        1.8
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        20,
+        16,
+        0
+      ],
+      "translation": [
+        -0.6,
+        4.4,
+        0
+      ],
+      "scale": [
+        0.44,
+        0.44,
+        0.44
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        20,
+        16,
+        0
+      ],
+      "translation": [
+        -0.6,
+        4.4,
+        0
+      ],
+      "scale": [
+        0.44,
+        0.44,
+        0.44
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "head": {
+      "translation": [
+        0,
+        14,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        -0.75
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  }
+}

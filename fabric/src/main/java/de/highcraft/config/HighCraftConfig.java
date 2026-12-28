@@ -37,6 +37,7 @@ public final class HighCraftConfig {
     public static final ModConfigSpec.BooleanValue ENABLE_PARTICLES;
     public static final ModConfigSpec.BooleanValue SHADERS_WITH_SHADERPACK;
     public static final ModConfigSpec.DoubleValue MACHINE_VOLUME;
+    public static final ModConfigSpec.BooleanValue AUTO_UPDATE;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -88,6 +89,10 @@ public final class HighCraftConfig {
         c.pop();
         c.comment("Sounds (client)").push("sounds");
         MACHINE_VOLUME = c.comment("Volume of running machines and exhaust fans").defineInRange("machineVolume", 1.0, 0.0, 2.0);
+        c.pop();
+        c.comment("Updates (client)").push("updates");
+        AUTO_UPDATE = c.comment("Install the newer version of HighCraft by itself when a server has one (only official releases from GitHub, the server cannot choose the file)")
+                .define("autoUpdate", true);
         c.pop();
         CLIENT_SPEC = c.build();
     }

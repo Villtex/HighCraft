@@ -138,6 +138,14 @@ public final class DrugHandler {
             player.sendOverlayMessage(Component.translatable("message.highcraft.comedown").withStyle(ChatFormatting.GRAY));
         }
 
+        // Hangover after being really drunk (queued by the expired event)
+        if (data.pendingHangover() > 0) {
+            int amp = data.pendingHangover() - 1;
+            data.setPendingHangover(0);
+            player.addEffect(new MobEffectInstance(ModEffects.HANGOVER.getDelegate(), 20 * (90 + 60 * amp), amp, false, true, true));
+            player.sendOverlayMessage(Component.translatable("message.highcraft.hangover").withStyle(ChatFormatting.GRAY));
+        }
+
         // Time passes: intoxication, tolerance and addiction fall, withdrawals go on
         Withdrawal.Phase[] before = new Withdrawal.Phase[DrugType.values().length];
         for (DrugType t : DrugType.values()) before[t.ordinal()] = Withdrawal.phase(data, t);
@@ -219,7 +227,7 @@ public final class DrugHandler {
     static void symptom(ServerPlayer player, DrugType type, float severity) {
         Holder<MobEffect> effect = switch (type) {
             case CANNABIS -> MobEffects.HUNGER;
-            case NICOTINE -> MobEffects.MINING_FATIGUE;
+            case NICOTINE, ALCOHOL -> MobEffects.MINING_FATIGUE;
             case COCAINE -> MobEffects.SLOWNESS;
             case METH -> MobEffects.DARKNESS;
             case OPIATES -> MobEffects.NAUSEA;

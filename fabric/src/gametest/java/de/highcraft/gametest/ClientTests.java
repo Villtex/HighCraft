@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import de.highcraft.block.entity.SnusCansBlockEntity;
 import de.highcraft.drug.Quality;
 import de.highcraft.drug.Strain;
+import de.highcraft.item.CaseContents;
 import de.highcraft.registry.ModCreativeTabs;
 import de.highcraft.registry.ModItems;
 import de.highcraft.client.screen.JunkieHandbookScreen;
@@ -20,9 +21,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -75,6 +78,8 @@ public class ClientTests implements FabricClientGameTest {
                     + "head:{id:\"highcraft:gas_mask\"},chest:{id:\"highcraft:hazmat_suit\"},legs:{id:\"highcraft:hazmat_pants\"},feet:{id:\"highcraft:hazmat_boots\"}}}",
                     "item replace entity @a weapon.mainhand with highcraft:joint");
             snacks(context, game);
+            drinks(context, game);
+            pack(context, game);
             scene(context, game, "crops", crops());
             GunScenes.run(context, game);
             plants(context, game);
@@ -90,6 +95,7 @@ public class ClientTests implements FabricClientGameTest {
             grottos(context, game);
             terraces(context, game);
             MachineScenes.run(context, game);
+            PowerScenes.run(context, game);
             EffectScenes.run(context, game);
             if (wanted("mods_jei") && FabricLoader.getInstance().isModLoaded("jei")) JeiScenes.run(context, game);
             if (wanted("mods_modmenu") && FabricLoader.getInstance().isModLoaded("modmenu")) modMenu(context);
@@ -136,6 +142,88 @@ public class ClientTests implements FabricClientGameTest {
         context.getInput().resizeWindow(854, 480);
     }
 
+    /** Bottles in item frames, in the hand and on the ground; hops on a tall trellis and vines. */
+    private static void drinks(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (!wanted("drinks")) return;
+        context.getInput().resizeWindow(1600, 900);
+        scene(context, game, "drinks_load", "gamemode creative @a", "time set 6000", "clear @a", "tp @a 200.5 -60 -5 0 0");
+        context.waitTicks(40);
+        List<String> frames = new ArrayList<>(List.of("tp @a 200.5 -60 -2.2 0 4", "advancement grant @a everything", "fill 197 -60 1 201 -57 1 minecraft:smooth_quartz"));
+        String[] bottles = {"schnapps", "vodka", "wine", "beer"};
+        for (int i = 0; i < 4; i++) {
+            frames.add("summon item_frame " + (198 + i) + " -59 0 {Facing:2b,Item:{id:\"highcraft:" + bottles[i] + "\"}}");
+            frames.add("summon item " + (198.5 + i) + " -60 -0.7 {Item:{id:\"highcraft:" + bottles[i] + "\"},PickupDelay:32767}");
+        }
+        for (String command : frames) game.getServer().runCommand(command);
+        context.waitTicks(20);
+        context.runOnClient(mc -> {
+            mc.gui.hud.getChat().clearMessages(false);
+            mc.gui.toastManager().clear();
+        });
+        scene(context, game, "drinks_frames");
+        scene(context, game, "drinks_close", "tp @a 200 -60 -0.9 0 6");
+        scene(context, game, "drinks_hand", "kill @e[type=!player]", "tp @a 200.5 -60 -5 180 0", "item replace entity @a weapon.mainhand with highcraft:beer", "item replace entity @a weapon.offhand with highcraft:vodka");
+        scene(context, game, "drinks_hand_2", "item replace entity @a weapon.mainhand with highcraft:wine", "item replace entity @a weapon.offhand with highcraft:schnapps");
+        scene(context, game, "drinks_stand", "clear @a", "tp @a 200.5 -60 -6.5 180 15", "summon armor_stand 200.5 -60 -8.7 {ShowArms:1b,equipment:{mainhand:{id:\"highcraft:beer\"},offhand:{id:\"highcraft:vodka\"}}}");
+        String[] row = {"beer", "vodka", "wine", "schnapps", "snus_can"};
+        String standing = "";
+        for (int i = 0; i < 5; i++) standing += (i > 0 ? "," : "") + "{item:{id:\"highcraft:" + row[i] + "\"},x:" + (13.5 - i * 2.75) + "d,z:" + (i % 2 == 0 ? 5 : 9) + "d,yaw:" + (i * 9 - 18) + "f}";
+        scene(context, game, "drinks_placed", "kill @e[type=!player]", "setblock 200 -60 -1 highcraft:snus_cans{Cans:[" + standing + "]}", "setblock 201 -60 -1 minecraft:barrel", "setblock 201 -59 -1 highcraft:snus_cans{Cans:[{item:{id:\"highcraft:beer\"},x:8d,z:6d,yaw:0f}]}", "tp @a 200.8 -60 -2.7 0 28");
+        List<String> field = new ArrayList<>(List.of("fill 200 -60 -1 201 -59 -1 air", "kill @e[type=!player]", "gamemode spectator @a", "tp @a 211 -57 -9 0 8", "fill 202 -61 -2 220 -61 4 minecraft:farmland[moisture=7]"));
+        for (int i = 0; i < 8; i++) {
+            field.add("setblock " + (218 - i) + " -60 0 highcraft:grape_vine[age=" + i + "]");
+            field.add("setblock " + (218 - i) + " -60 3 highcraft:hop_crop[age=" + i + "]");
+        }
+        for (int i = 0; i < 4; i++) {
+            field.add("setblock " + (209 - i * 2) + " -60 1 highcraft:hop_crop[age=7]");
+            for (int y = 1; y < 6; y++) {
+                int age = 7 - Math.max(0, y - 1 - i) * 3;
+                field.add("setblock " + (209 - i * 2) + " " + (y - 60) + " 1 " + (age < 0 ? "highcraft:hop_trellis" : "highcraft:hop_crop[climbing=true,age=" + age + "]"));
+            }
+        }
+        scene(context, game, "drinks_plants", field.toArray(String[]::new));
+        scene(context, game, "drinks_hops", "tp @a 206 -58.5 -4 0 -8");
+        scene(context, game, "drinks_vines", "tp @a 213.5 -60 -2.6 0 12");
+        scene(context, game, "drinks_wild", "fill 202 -60 -1 220 -50 4 air", "fill 202 -61 -2 220 -61 4 grass_block", "setblock 212 -60 0 highcraft:wild_hops", "setblock 214 -60 0 highcraft:wild_grapevine", "tp @a 213.5 -60 -2.6 0 20");
+        game.getServer().runCommand("gamemode creative @a");
+        context.getInput().resizeWindow(854, 480);
+    }
+
+    /** Pack of cigarettes: full, half empty and empty in the hand, played with real clicks, in the world and from outside. */
+    private static void pack(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (!wanted("pack")) return;
+        context.getInput().resizeWindow(1600, 900);
+        scene(context, game, "pack_hand", "clear @a", "tp @a 20.5 -60 -5 0 0", "item replace entity @a weapon.mainhand with " + pack(20));
+        scene(context, game, "pack_half", "item replace entity @a weapon.mainhand with " + pack(11), "item replace entity @a weapon.offhand with " + pack(0));
+        // like a player: the first click takes one out, holding the key smokes it
+        scene(context, game, "pack_ready", "gamemode survival @a", "clear @a", "give @a highcraft:lighter", "item replace entity @a hotbar.1 with highcraft:lighter", "item replace entity @a weapon.mainhand with " + pack(20));
+        context.getInput().pressKey(options -> options.keyUse);
+        context.waitFor(mc -> mc.player.getOffhandItem().is(ModItems.CIGARETTE.get()) && CaseContents.count(mc.player.getMainHandItem()) == 19, 40);
+        scene(context, game, "pack_taken");
+        context.getInput().holdKey(options -> options.keyUse);
+        context.waitFor(mc -> mc.player.isUsingItem() && mc.player.getUsedItemHand() == InteractionHand.OFF_HAND && mc.player.getTicksUsingItem() > 20, 60);
+        context.takeScreenshot("hc_pack_smoking");
+        context.waitFor(mc -> !mc.player.getOffhandItem().is(ModItems.CIGARETTE.get()), 80);
+        context.getInput().releaseKey(options -> options.keyUse);
+        game.getServer().runCommand("gamemode creative @a");
+        scene(context, game, "pack_world", "clear @a", "tp @a 20.5 -60 -2.3 0 14", "fill 18 -60 1 22 -58 1 minecraft:smooth_quartz", "kill @e[type=item]",
+                "summon item_frame 20 -59 0 {Facing:2b,Item:{id:\"highcraft:cigarette_pack\"}}", "summon item 21 -60 -0.6 {Item:{id:\"highcraft:cigarette_pack\"},PickupDelay:32767}");
+        scene(context, game, "pack_stand", "kill @e[type=!player]", "tp @a 20.9 -60 -6.9 180 36", "summon armor_stand 20.5 -60 -8.3 {ShowArms:1b,equipment:{mainhand:{id:\"highcraft:cigarette_pack\",components:{\"minecraft:container\":[{slot:0,item:{id:\"highcraft:cigarette\",count:16}}]}}}}");
+        game.getServer().runCommand("kill @e[type=!player]");
+        scene(context, game, "pack_inventory", "gamemode survival @a", "give @a " + pack(20), "give @a " + pack(7), "give @a " + pack(0), "give @a highcraft:cigarette 20");
+        context.runOnClient(mc -> mc.gui.setScreen(new InventoryScreen(mc.player)));
+        context.waitTicks(5);
+        context.takeScreenshot("hc_pack_inventory_open");
+        context.setScreen(() -> null);
+        game.getServer().runCommand("gamemode creative @a");
+        game.getServer().runCommand("clear @a");
+        context.getInput().resizeWindow(854, 480);
+    }
+
+    private static String pack(int cigarettes) {
+        return "highcraft:cigarette_pack" + (cigarettes == 0 ? "" : "[minecraft:container=[{slot:0,item:{id:\"highcraft:cigarette\",count:" + cigarettes + "}}]]");
+    }
+
     private static int placedCans(Minecraft mc) {
         return BlockPos.betweenClosedStream(mc.player.getBoundingBox().inflate(3)).map(mc.level::getBlockEntity)
                 .mapToInt(be -> be instanceof SnusCansBlockEntity cans ? cans.placed().size() : 0).sum();
@@ -176,12 +264,12 @@ public class ClientTests implements FabricClientGameTest {
             context.waitTicks(80);
             scene(context, game, "addiction_" + state[0]);
         }
-        for (String more : new String[] {"cannabis 35 3", "meth 55 60", "mdma 12 5", "opiates 90 14"}) game.getServer().runCommand("highcraft addiction @p " + more);
+        for (String more : new String[] {"cannabis 35 3", "meth 55 60", "mdma 12 5", "alcohol 45 15", "opiates 90 14"}) game.getServer().runCommand("highcraft addiction @p " + more);
         scene(context, game, "addiction_report", "execute as @a run highcraft status");
         double scale = context.computeOnClient(mc -> mc.getWindow().getGuiScale());
         int[] corner = context.computeOnClient(mc -> new int[] {(mc.getWindow().getGuiScaledWidth() - 306) / 2, (mc.getWindow().getGuiScaledHeight() - 206) / 2});
-        for (int row : new int[] {0, 5, 6}) {
-            context.getInput().setCursorPos((corner[0] + 40) * scale, (corner[1] + 50 + row * 18 + 9) * scale);
+        for (int row : new int[] {0, 5, 6, 8}) {
+            context.getInput().setCursorPos((corner[0] + 40) * scale, (corner[1] + 49 + row * 17 + 8) * scale);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             scene(context, game, "addiction_report_" + row);
         }
@@ -480,11 +568,12 @@ public class ClientTests implements FabricClientGameTest {
             var screen = (JunkieHandbookScreen) mc.gui.screen();
             for (var item : ModItems.ITEMS.getEntries()) if (!screen.find(item.get())) throw new AssertionError("not in the handbook: " + item.getId());
             spreads[0] = screen.spreads();
+            if (screen.tileHeight() < 11) throw new AssertionError("too many topics for the first two pages, tiles only " + screen.tileHeight() + " high");
             // a topic is one look at two pages; only these need more
             screen.lengths().forEach((topic, n) -> {
                 if (n > (Set.of("Weed", "Machines", "Lab design").contains(topic) ? 2 : 1)) throw new AssertionError(topic + " takes " + n + " spreads");
             });
-            if (screen.search("cocaine") != 1 || screen.search("wild") != 4 || screen.search("xyz") != 0) throw new AssertionError("the search finds something else");
+            if (screen.search("cocaine") != 1 || screen.search("wild") != 6 || screen.search("xyz") != 0) throw new AssertionError("the search finds something else");
             screen.search("");
         });
         for (int i = 0; i < spreads[0]; i++) {

@@ -64,8 +64,21 @@ public class ServerTests {
     }
 
     /** What the Fabric version has on top (tools/fabric_items.py, tools/glock.py, tools/strains.py, tools/furniture.py). */
-    private static final Set<String> FABRIC_ONLY = Set.of("item highcraft:fanny_pack", "item highcraft:dealer_phone", "item highcraft:eye_drops",
-            "item highcraft:mushroom_chocolate", "item highcraft:crack", "item highcraft:nicotine_extract", "item highcraft:nicotine_pouch", "item highcraft:snus_can", "item highcraft:shrink_wrap", "item highcraft:snus_roll",
+    private static final Set<String> FABRIC_ONLY = Set.of(
+            "block highcraft:hop_crop", "block highcraft:hop_trellis", "block highcraft:grape_vine", "block highcraft:wild_hops", "block highcraft:wild_grapevine",
+            "block highcraft:brew_kettle", "block highcraft:fermentation_vat", "block highcraft:pot_still", "block highcraft:oak_cask", "item highcraft:hop_rhizome",
+            "item highcraft:hop_trellis", "item highcraft:hops", "item highcraft:vine_cutting", "item highcraft:grapes", "item highcraft:yeast", "item highcraft:green_malt",
+            "item highcraft:malt", "item highcraft:crushed_malt", "item highcraft:sweet_wort", "item highcraft:hopped_wort", "item highcraft:young_beer", "item highcraft:beer",
+            "item highcraft:crushed_grapes", "item highcraft:fermented_grapes", "item highcraft:young_wine", "item highcraft:wine", "item highcraft:potato_mash",
+            "item highcraft:fermented_potato_mash", "item highcraft:raw_spirit", "item highcraft:pure_spirit", "item highcraft:vodka", "item highcraft:apple_mash",
+            "item highcraft:fermented_apple_mash", "item highcraft:fruit_spirit", "item highcraft:schnapps", "item highcraft:wild_hops", "item highcraft:wild_grapevine",
+            "item highcraft:brew_kettle", "item highcraft:fermentation_vat", "item highcraft:pot_still", "item highcraft:oak_cask", "block_entity_type highcraft:brew_kettle",
+            "block_entity_type highcraft:fermentation_vat", "block_entity_type highcraft:pot_still", "block_entity_type highcraft:oak_cask", "menu highcraft:brew_kettle",
+            "menu highcraft:fermentation_vat", "menu highcraft:pot_still", "menu highcraft:oak_cask", "recipe_type highcraft:brewing", "recipe_type highcraft:fermenting",
+            "recipe_type highcraft:distilling", "recipe_type highcraft:aging", "recipe_serializer highcraft:brewing", "recipe_serializer highcraft:fermenting",
+            "recipe_serializer highcraft:distilling", "recipe_serializer highcraft:aging", "mob_effect highcraft:drunk", "mob_effect highcraft:hangover",
+            "item highcraft:fanny_pack", "item highcraft:dealer_phone", "item highcraft:eye_drops",
+            "item highcraft:mushroom_chocolate", "item highcraft:crack", "item highcraft:nicotine_extract", "item highcraft:nicotine_pouch", "item highcraft:snus_can", "item highcraft:shrink_wrap", "item highcraft:snus_roll", "item highcraft:cigarette_pack",
             "block highcraft:snus_cans", "block_entity_type highcraft:snus_cans",
             "block highcraft:rosin_press", "item highcraft:rosin_press", "block_entity_type highcraft:rosin_press", "menu highcraft:rosin_press",
             "item highcraft:rosin", "item highcraft:rosin_joint", "recipe_type highcraft:rosin_pressing", "recipe_serializer highcraft:rosin_pressing",
@@ -77,6 +90,15 @@ public class ServerTests {
             "data_component_type highcraft:ammo", "data_component_type highcraft:glock_switch", "data_component_type highcraft:last_shot",
             "data_component_type highcraft:reload_start", "sound_event highcraft:glock.shot", "sound_event highcraft:glock.empty",
             "sound_event highcraft:glock.reload", "sound_event highcraft:glock.attach",
+            "block highcraft:generator", "item highcraft:generator", "block_entity_type highcraft:generator", "block highcraft:biogas_tank",
+            "item highcraft:biogas_tank", "block_entity_type highcraft:biogas_tank", "block highcraft:solar_panel", "item highcraft:solar_panel",
+            "block_entity_type highcraft:solar_panel", "block highcraft:wind_turbine", "item highcraft:wind_turbine", "block_entity_type highcraft:wind_turbine",
+            "block highcraft:exercise_bike", "item highcraft:exercise_bike", "block_entity_type highcraft:exercise_bike", "block highcraft:lightning_catcher",
+            "item highcraft:lightning_catcher", "block_entity_type highcraft:lightning_catcher", "block highcraft:battery", "item highcraft:battery",
+            "block_entity_type highcraft:battery", "block highcraft:car_battery", "item highcraft:car_battery", "block_entity_type highcraft:car_battery",
+            "block highcraft:fuse_box", "item highcraft:fuse_box", "block_entity_type highcraft:fuse_box", "menu highcraft:generator",
+            "menu highcraft:biogas_tank", "menu highcraft:fuse_box", "block highcraft:power_cable", "item highcraft:power_cable",
+            "item highcraft:hanging_cable", "entity_type highcraft:hanging_cable", "data_component_type highcraft:stored_energy", "data_component_type highcraft:cable_start",
             "particle_type highcraft:smoke_ring", "recipe_book_category highcraft:machines", "recipe_display highcraft:machine", "data_component_type highcraft:strain", "item highcraft:strain_handbook", "item highcraft:junkie_handbook", "block_entity_type highcraft:bong");
 
     /** Expected values worked out by hand from DrugDoses and DrugType. Addiction differs from 1.21.1: the first dose counts half. */
@@ -153,6 +175,7 @@ public class ServerTests {
         data.setIntoxication(77f);
         data.setPendingCrash(2);
         data.setPendingComedown(3);
+        data.setPendingHangover(1);
         var tag = PlayerDrugData.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
         PlayerDrugData copy = PlayerDrugData.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow();
         near(helper, copy.addiction(DrugType.METH), 42f, "addiction");
@@ -164,6 +187,7 @@ public class ServerTests {
         near(helper, copy.intoxication(), 77f, "intoxication");
         helper.assertValueEqual(copy.pendingCrash(), 2, "pending crash");
         helper.assertValueEqual(copy.pendingComedown(), 3, "pending comedown");
+        helper.assertValueEqual(copy.pendingHangover(), 1, "pending hangover");
         helper.succeed();
     }
 

@@ -8,9 +8,13 @@ import de.highcraft.block.entity.GrowTentBlockEntity;
 import de.highcraft.block.entity.LabDeviceBlockEntity;
 import de.highcraft.block.entity.ProcessingMachineBlockEntity;
 import de.highcraft.block.entity.SnusCansBlockEntity;
+import de.highcraft.power.PowerBlockEntity;
+import de.highcraft.power.PowerType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Set;
 
 public final class ModBlockEntities {
@@ -27,6 +31,10 @@ public final class ModBlockEntities {
     public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> CRYSTALLIZER = processing("crystallizer", MachineType.CRYSTALLIZER);
     public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> PILL_PRESS = processing("pill_press", MachineType.PILL_PRESS);
     public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> ROSIN_PRESS = processing("rosin_press", MachineType.ROSIN_PRESS);
+    public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> BREW_KETTLE = processing("brew_kettle", MachineType.BREW_KETTLE);
+    public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> FERMENTATION_VAT = processing("fermentation_vat", MachineType.VAT);
+    public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> POT_STILL = processing("pot_still", MachineType.STILL);
+    public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> OAK_CASK = processing("oak_cask", MachineType.CASK);
 
     public static final Reg<BlockEntityType<GrowTentBlockEntity>> GROW_TENT = BLOCK_ENTITIES.register("grow_tent",
             () -> new BlockEntityType<>(GrowTentBlockEntity::new, Set.of(ModBlocks.GROW_TENT.get())));
@@ -51,6 +59,10 @@ public final class ModBlockEntities {
                     case CRYSTALLIZER -> ModBlocks.CRYSTALLIZER.get();
                     case PILL_PRESS -> ModBlocks.PILL_PRESS.get();
                     case ROSIN_PRESS -> ModBlocks.ROSIN_PRESS.get();
+                    case BREW_KETTLE -> ModBlocks.BREW_KETTLE.get();
+                    case VAT -> ModBlocks.FERMENTATION_VAT.get();
+                    case STILL -> ModBlocks.POT_STILL.get();
+                    case CASK -> ModBlocks.OAK_CASK.get();
                     default -> ModBlocks.PRESS.get();
                 })));
         return self[0];
@@ -62,6 +74,15 @@ public final class ModBlockEntities {
 
     public static final Reg<BlockEntityType<SnusCansBlockEntity>> SNUS_CANS = BLOCK_ENTITIES.register("snus_cans",
             () -> new BlockEntityType<>(SnusCansBlockEntity::new, Set.of(ModBlocks.SNUS_CANS.get())));
+
+    /** Sources, batteries and the fuse box, named like their block. */
+    public static final Map<PowerType, Reg<BlockEntityType<PowerBlockEntity>>> POWER = new EnumMap<>(PowerType.class);
+
+    static {
+        for (PowerType type : PowerType.values()) {
+            POWER.put(type, BLOCK_ENTITIES.register(type.id, () -> new BlockEntityType<>(type::create, Set.of(ModBlocks.power(type)))));
+        }
+    }
 
     private ModBlockEntities() {}
 }

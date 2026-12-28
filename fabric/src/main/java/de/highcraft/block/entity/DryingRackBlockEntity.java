@@ -55,10 +55,10 @@ public class DryingRackBlockEntity extends BlockEntity {
         public boolean canPlaceItem(int slot, ItemStack stack) { return canDry(stack); }
 
         @Override
-        boolean canAutomationInsert(int slot, ItemStack stack) { return true; }
+        protected boolean canAutomationInsert(int slot, ItemStack stack) { return true; }
 
         @Override
-        boolean canAutomationExtract(int slot) { return !isDrying(slot); }
+        protected boolean canAutomationExtract(int slot) { return !isDrying(slot); }
     };
     private final Storage<ItemVariant> itemStorage = ContainerStorage.of(inventory, Direction.UP); // all sides are equal
     private final int[] progress = new int[SLOTS];

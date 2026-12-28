@@ -2,6 +2,7 @@ package de.highcraft.gametest;
 
 import de.highcraft.client.DrugVisuals;
 import de.highcraft.client.IrisCompat;
+import de.highcraft.client.TripStyle;
 import de.highcraft.config.HighCraftConfig;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -32,6 +33,8 @@ final class EffectScenes {
         EFFECTS.put("comedown", DrugVisuals.COMEDOWN);
         EFFECTS.put("crash", DrugVisuals.CRASH);
         EFFECTS.put("nicotine_buzz", DrugVisuals.NICOTINE);
+        EFFECTS.put("drunk", DrugVisuals.DRUNK);
+        EFFECTS.put("hangover", DrugVisuals.HANGOVER);
     }
 
     private EffectScenes() {}
@@ -47,10 +50,71 @@ final class EffectScenes {
             context.waitFor(mc -> DrugVisuals.get(e.getValue(), 1f) > 0.75f, 400);
             ClientTests.scene(context, game, name);
         }
+        trips(context, game);
+        doses(context, game);
+        turning(context, game);
         views(context, game);
         shaderPack(context, game);
         options(context, game);
         sober(context, game);
+    }
+
+    /** Every form of both trips, each in other colours. */
+    private static void trips(ClientGameTestContext context, TestSingleplayerContext game) {
+        for (String effect : List.of("trip", "acid")) {
+            if (!ClientTests.wanted("effect_form_" + effect)) continue;
+            boolean acid = effect.equals("acid");
+            sober(context, game);
+            game.getServer().runCommand("effect give @a highcraft:" + effect + " 600 1 true");
+            context.waitFor(mc -> DrugVisuals.get(acid ? DrugVisuals.ACID : DrugVisuals.TRIP, 1f) > 0.75f, 400);
+            TripStyle.Palette[] palettes = TripStyle.Palette.values();
+            for (int form = 0; form < TripStyle.FORMS; form++) {
+                int f = form;
+                context.runOnClient(mc -> (acid ? DrugVisuals.LSD : DrugVisuals.SHROOMS).set(f, f, palettes[(f + (acid ? 5 : 0)) % palettes.length]));
+                context.waitTicks(15);
+                ClientTests.scene(context, game, "effect_form_" + effect + "_" + form);
+            }
+        }
+    }
+
+    /** No trip looks like the one before, neither from sober nor with another dose on top. */
+    private static void doses(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (!ClientTests.wanted("effect_doses")) return;
+        sober(context, game);
+        int form = -1;
+        TripStyle.Palette palette = null;
+        for (int i = 0; i < 8; i++) {
+            if (i % 2 == 0) sober(context, game);
+            game.getServer().runCommand("effect give @a highcraft:acid " + (100 + i * 20) + " 0 true");
+            game.getConnection().waitForClientboundPackets();
+            int oldForm = form;
+            TripStyle.Palette oldPalette = palette;
+            context.waitFor(mc -> DrugVisuals.LSD.form() != oldForm && DrugVisuals.LSD.palette() != oldPalette, 100);
+            form = context.computeOnClient(mc -> DrugVisuals.LSD.form());
+            palette = context.computeOnClient(mc -> DrugVisuals.LSD.palette());
+        }
+    }
+
+    /** While the head turns, bright things leave a trail and the cells of the honeycomb stay where they are in the world. */
+    private static void turning(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (!ClientTests.wanted("effect_turning")) return;
+        sober(context, game);
+        game.getServer().runCommand("effect give @a highcraft:acid 600 1 true");
+        context.waitFor(mc -> DrugVisuals.get(DrugVisuals.ACID, 1f) > 0.75f, 400);
+        context.runOnClient(mc -> DrugVisuals.LSD.set(2, 2, TripStyle.Palette.NEON));
+        ClientTests.scene(context, game, "effect_turning_before", garden());
+        for (int i = 0; i < 5; i++) {
+            context.runOnClient(mc -> mc.player.turn(20, 10)); // 3 degrees to the right, 1.5 down
+            context.waitTick();
+        }
+        context.takeScreenshot("hc_effect_turning_after");
+        context.runOnClient(mc -> DrugVisuals.LSD.set(5, 5, TripStyle.Palette.CANDY));
+        for (int i = 0; i < 5; i++) {
+            context.runOnClient(mc -> mc.player.turn(-20, 0));
+            context.waitTick();
+        }
+        context.takeScreenshot("hc_effect_turning_echoes");
+        game.getServer().runCommand("tp @a 7.5 -57 -4 0 20");
     }
 
     /** Third person from behind and from the front: the camera sways around the player, who stays in the middle. */
@@ -125,6 +189,7 @@ final class EffectScenes {
             }
         }
         c.add("setblock 14 -57 0 highcraft:grow_lamp");
+        c.add("kill @e[type=item]"); // crops of the last garden
         return c.toArray(String[]::new);
     }
 }

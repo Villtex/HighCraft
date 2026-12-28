@@ -18,7 +18,7 @@ import math
 import random
 
 import nbt
-from gen_structures import CHAIN, S, Template, door, hc, lantern, log, slab, stairs, trapdoor
+from gen_structures import CHAIN, S, Template, door, generator, hc, lantern, log, slab, stairs, trapdoor
 from nbt import COMPOUND, FLOAT, LIST, Tag
 
 NS = 'highcraft'
@@ -147,6 +147,18 @@ def clear(t, cells, height):
         for y in range(1, height + 1):
             if t.get(x, y, z) is None:
                 t.set(x, y, z, AIR)
+
+
+def no_magma(t):
+    """Below the ground the game puts magma into the beds of ponds and channels after the structures (feature underwater_magma), it hurts and pulls people down.
+    It needs a full block below it: half a block under the bed keeps it away."""
+    for x, y, z in [c for c, (state, _) in t.blocks.items() if state.startswith('minecraft:water')]:
+        bed, low = t.get(x, y - 1, z), (x, y - 2, z)
+        if bed and bed != AIR and not bed.startswith('minecraft:water') and low[1] >= 0 and (t.get(*low) or 'minecraft:stone').split('[')[0] in SOLID:
+            t.set(*low, slab('cobblestone_slab'))
+
+
+SOLID = {f'minecraft:{name}' for name in ('stone', 'dirt', 'cobblestone', 'mossy_cobblestone', 'andesite', 'tuff', 'mud', 'clay', 'moss_block', 'packed_mud', 'rooted_dirt', 'sand', 'sandstone')}
 
 
 # ---------------------------------------------------------------- roofs
@@ -291,6 +303,8 @@ def hall(t, cx, cz):
                        (cx - 2, 1, cz - 3, slab('jungle_slab')), (cx - 3, 1, cz - 3, slab('jungle_slab')),
                        (cx + 3, 1, cz - 3, S('barrel', facing='up', open=False)), (cx + 2, 1, cz - 4, S('composter', level=5))):
         t.set(x, y, z, b)
+    assert t.get(cx + 5, 1, cz + 1) in (None, AIR), t.get(cx + 5, 1, cz + 1)
+    generator(t, cx + 5, 1, cz + 1, 'west')              # right next to the extractor, no cable needed
     overgrow(t, heights, ((cx + 5, cz - 3, 2.4), (cx - 5, cz + 4, 2.0)), 11)
     return set(heights)
 

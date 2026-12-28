@@ -1,6 +1,7 @@
 package de.highcraft.gametest;
 
 import com.mojang.authlib.GameProfile;
+import de.highcraft.HighCraft;
 import de.highcraft.drug.DrugDoses;
 import de.highcraft.drug.DrugHandler;
 import de.highcraft.drug.DrugType;
@@ -33,6 +34,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.display.RecipeDisplayEntry;
@@ -132,6 +134,26 @@ public class DrugTests {
             var missing = ours.stream().filter(r -> !player.getRecipeBook().contains(r.id())).map(r -> r.id().identifier()).toList();
             helper.assertTrue(missing.isEmpty(), "not unlocked: " + missing);
         });
+    }
+
+    /** "Bist du schon high?" comes with the first weed, eaten or smoked, and not with tobacco. */
+    @GameTest
+    public void firstHigh(GameTestHelper helper) {
+        var advancement = helper.getLevel().getServer().getAdvancements().get(HighCraft.id("first_high"));
+        helper.assertTrue(advancement != null, "there is no such advancement");
+        for (Item weed : List.of(ModItems.JOINT.get(), ModItems.SPACE_COOKIE.get(), ModItems.HASHISH.get())) {
+            String name = "hc_high_" + weed.getDescriptionId().length();
+            ServerPlayer player = join(helper, name);
+            try {
+                new ItemStack(ModItems.CIGARETTE.get()).finishUsingItem(helper.getLevel(), player);
+                helper.assertTrue(!player.getAdvancements().getOrStartProgress(advancement).isDone(), "high from a cigarette");
+                new ItemStack(weed).finishUsingItem(helper.getLevel(), player);
+                helper.assertTrue(player.getAdvancements().getOrStartProgress(advancement).isDone(), "not high from " + weed);
+            } finally {
+                leave(helper, name);
+            }
+        }
+        helper.succeed();
     }
 
     /** Craving, rise, worst point, fading, end: nicotine starts after 6 minutes and lasts 12. */

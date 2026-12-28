@@ -4,7 +4,7 @@
 26.x lets a model element turn freely around all three axes; 1.21.1 only knows one axis in steps of 22.5 degrees and keeps its
 models from models3d.py. convert_data.py puts files() over the converted ones: same model names, so nothing in the Java code changes.
 
-Look at it without the game: python3 tools/plants3d.py preview <folder> [tobacco|poppy|coca|mushroom ..]
+Look at it without the game: python3 tools/plants3d.py preview <folder> [tobacco|poppy|coca|mushroom|hop|vine ..]
 """
 import io
 import json
@@ -396,8 +396,62 @@ def berry():
     return cv
 
 
+HOP = [hexc(c) for c in ('#2c5a24', '#3d7530', '#52913c', '#6dae4d', '#96cc6c')]
+HOP_CONE = [hexc(c) for c in ('#5f8a34', '#7fae44', '#9cc658', '#b9da78', '#d6ec9e')]
+VINE = [hexc(c) for c in ('#33601f', '#467c2a', '#5d9838', '#7cb54c', '#a9d274')]
+GRAPE = [hexc(c) for c in ('#2a1238', '#43205a', '#5f3180', '#8452a6', '#b48fd0')]
+
+
+def lobed_leaf(pal, lobes, notch, seed):
+    """Palmate leaf (hops, vine) with its stalk at the bottom: lobes = angles from the tip, a vein into each of them, toothed edge."""
+    cv, rnd = Canvas(), random.Random(seed)
+    for x, y in each(cv):
+        dx, dy = x + 0.5 - 8, 11 - (y + 0.5)                     # the veins start at 8/11
+        r, a = math.hypot(dx, dy), math.degrees(math.atan2(dx, dy))
+        near = min(lobes, key=lambda l: abs(a - l))
+        reach = 10.8 * (1 - abs(near) / 300)
+        edge = reach * (1 - notch * min(1, abs(a - near) / 31) ** 2) + 0.45 * math.sin(a * 0.3 + seed)
+        if abs(a) > abs(lobes[0]) + 32: edge = min(edge, 1.6)     # the bay where the stalk begins
+        if r > edge:
+            if abs(dx) < 0.9 and y >= 10: cv.set(x, y, pal[1])    # stalk
+            continue
+        c = 2 if dx > 0 else 3
+        off = r * abs(math.sin(math.radians(a - near)))
+        if off < 0.5: c = 4 if near == 0 or (x + y) % 2 else 3
+        elif r > edge - 1.1: c -= 1
+        elif rnd.random() < 0.12: c -= 1
+        cv.set(x, y, pal[c])
+    return cv
+
+
+def hop_cone():
+    """Overlapping papery scales."""
+    cv = Canvas()
+    for x, y in each(cv):
+        row = y // 4
+        u = (x + row % 2 * 2) % 4 - 1.5
+        v = y % 4 - (1.6 - abs(u))
+        cv.set(x, y, HOP_CONE[0 if v < -0.6 else 4 if v < 0.4 else 3 if v < 1.4 else 2])
+    return cv
+
+
+def grape_skin():
+    """One berry per quarter: bloom at the top left, dark below."""
+    cv = Canvas()
+    for x, y in each(cv):
+        dx, dy = x % 8 - 2.5, y % 8 - 2
+        d = math.hypot(dx, dy)
+        cv.set(x, y, GRAPE[4 if d < 1.2 else 3 if d < 2.6 else 2 if d < 4.6 else 1 if d < 6 else 0])
+    return cv
+
+
 def textures():
     return {
+        'hop_leaf': lobed_leaf(HOP, (-64, 0, 64), 0.42, 3), 'hop_cone': hop_cone(),
+        'hop_bine': fibres([hexc(c) for c in ('#5a8a3c', '#6f9d4a', '#4c7832', '#84ad5c')], 11),
+        'vine_leaf': lobed_leaf(VINE, (-118, -58, 0, 58, 118), 0.27, 5), 'grape': grape_skin(),
+        'vine_wood': fibres([hexc(c) for c in ('#5c4430', '#6e533b', '#4a3626', '#80634a')], 12, bands=(3,)),
+        'trellis': fibres([hexc(c) for c in ('#a98a5c', '#b99a6a', '#957748', '#c6aa7c')], 13),
         'tobacco_leaf': tobacco_leaf(),
         'tobacco_stem': fibres([hexc(c) for c in ('#7da648', '#8fb858', '#6c953c', '#a3c66e')], 2),
         'tobacco_flower': star(5, hexc('#fbd7e6'), hexc('#dd6d9f'), hexc('#e6e3a4')),
@@ -576,7 +630,100 @@ def mushroom():
     return {n: (p, 'magic_mushroom_cap', tex) for n, p in out.items()}
 
 
-PLANTS = {'tobacco': tobacco, 'poppy': poppy, 'coca': coca, 'mushroom': mushroom}
+def frame_of_trellis(p):
+    """Pole with two crossed pairs of rungs, continues the pole of the plant at its foot."""
+    p.limb('pole', vec(8, 0, 8), vec(8, 16, 8), 0.42, cap=True)
+    p.els[-1]['faces']['down'] = dict(p.els[-1]['faces']['up'])
+    for y, size in ((4, (10, 0.55, 0.55)), (4.6, (0.55, 0.55, 10)), (12, (10, 0.55, 0.55)), (12.6, (0.55, 0.55, 10))): p.block(vec(8, y, 8), size, 'pole', 'pole', 'pole')
+
+
+def hop():
+    """A bine winding up a pole, cones hang from its side shoots. climb: further up on a trellis, where it comes in from the block below. The wild one climbs over itself."""
+    tex = {'pole': 'trellis', 'bine': 'hop_bine', 'leaf': 'hop_leaf', 'cone': 'hop_cone'}
+
+    def cone(p, at, size, turn):
+        d = vec(p.jitter(0.2), -1, p.jitter(0.2))
+        p.block(at + d * size * 0.8, (size * 1.25, size * 1.5, size * 1.25), 'cone', 'cone', 'cone', axis=-d, turn=turn, reach=3, dense=6)
+        p.block(at + d * size * 1.75, (size * 0.75, size * 0.7, size * 0.75), 'cone', None, 'cone', axis=-d, turn=turn + 30, reach=2, dense=6)
+
+    out = {}
+    trellis = Plant(610)
+    frame_of_trellis(trellis)
+    out['hop_trellis'] = trellis
+    for s in [*range(8), 'wild', *(f'climb{i}' for i in range(8))]:
+        wild, climb = s == 'wild', str(s).startswith('climb')
+        k = 6 if wild else int(s[-1]) if climb else s
+        p = Plant(620 + k if climb else 600)
+        h = 9.5 if wild else (1.5, 3, 5.5, 8.5, 11.5, 14, 15.2, 15.8)[k]
+        if climb: h, _ = (3, 5, 7.5, 10, 12.5, 14.5, 15.4, 15.8)[k], frame_of_trellis(p)
+        elif not wild: p.limb('pole', vec(8, -1, 8), vec(8, 16, 8), 0.42, cap=True)
+        for b in range(1 if k < 2 else 2):                        # two bines, half a turn apart
+            turns, n = h / 6.5, max(2, round(h / 1.35))
+            at = [vec(8, y, 8) + heading(b * 180 + 360 * turns * i / n, 0) * (0.7 + (1.6 * math.sin(i * 1.1) if wild else 0))
+                  for i, y in ((i, h * i / n - (1 if i == 0 and not climb else 0)) for i in range(n + 1))]
+            p.path('bine', at, 0.24, 0.16)
+            for i in range(1, n + 1):
+                u = i / n
+                yaw = b * 180 + 360 * turns * u
+                size = (2.6 + 0.62 * min(k, 6)) * (0.8 - 0.1 * u if climb else 1 - 0.42 * u)
+                for side in ((-70, 70) if i % 2 and k > 1 else (0,)):
+                    p.leaf('leaf', at[i], yaw + side + p.jitter(14), 12 + 24 * u + p.jitter(9), size, size, droop=24, parts=2, roll=p.jitter(12))
+                if k >= 6 and u > 0.3 and i % 2 == 0:
+                    twig = yaw + 180 * (i % 4 == 0) + p.jitter(25)
+                    end = at[i] + heading(twig, -8) * (2.3 - u)
+                    p.limb('bine', at[i], end, 0.12)
+                    for c in range(1 if k == 6 else 2): cone(p, end + heading(twig + 60 + c * 180, 0) * (0 if k == 6 else 0.85) + vec(0, -0.35 * c, 0), 0.7 if k == 6 else 1.05, c * 40)
+        out['wild_hops' if wild else f'hop_climb_stage{k}' if climb else f'hop_stage{s}'] = p
+    return {n: (p, 'hop_leaf', tex) for n, p in out.items()}
+
+
+def vine():
+    """Grapevine: a gnarled stem, two arms along the bar of a small trellis, bunches below. The wild one has no trellis and stays low."""
+    tex = {'pole': 'trellis', 'wood': 'vine_wood', 'leaf': 'vine_leaf', 'grape': 'grape', 'shoot': 'hop_bine'}
+
+    def bunch(p, at, rows, r):
+        p.limb('shoot', at + vec(0, 0.9, 0), at, 0.1)
+        for row, n in enumerate(rows):
+            for i in range(n):
+                a = i * 360 / n + row * 40
+                p.block(at + heading(a, 0) * (0 if n == 1 else 0.36 * r * (n + 0.4)) + vec(0, -row * r * 1.45, 0), (r * 1.7,) * 3, 'grape', 'grape', axis=heading(a, 68), turn=a, dense=8 / (r * 1.7) / 2)
+
+    out = {}
+    for s in [*range(8), 'wild']:
+        p, wild = Plant(700), s == 'wild'
+        k = 7 if wild else s
+        top = 5.5 if wild else 11
+        if not wild:
+            p.limb('pole', vec(8, -1, 9), vec(8, 14.5, 9), 0.55, cap=True)
+            for y in (7.4, 12.2): p.block(vec(8, y, 9), (15, 0.7, 0.7), 'pole', 'pole', 'pole')
+        h = min(top, (1.6, 3.4, 6, 9, 11, 11, 11, 11)[k])
+        bend = [vec(8, -1, 8), vec(7.4, h * 0.35, 8.2), vec(8.5, h * 0.7, 7.9), vec(8, h, 8.2)]
+        p.path('wood', bend, 0.3 + 0.07 * k, 0.22 + 0.05 * k)
+        reach = (0, 0, 0, 1.6, 3.6, 5.4, 6.2, 6.4)[k]
+        if not reach:
+            for i in range(3 + k): p.leaf('leaf', bend[1] + (bend[3] - bend[1]) * (i / (2 + k)), i * GOLDEN, 28, 2.8 + 0.5 * k, 2.8 + 0.5 * k, droop=20, parts=2)
+        else:
+            for side in (-1, 1):
+                arm = [bend[3], bend[3] + vec(side * reach * 0.5, 0.7, -0.1), bend[3] + vec(side * reach, 0.4, 0.2)]
+                p.path('wood', arm, 0.28 + 0.03 * k, 0.24)
+                shoots = (0, 0, 0, 1, 2, 3, 3, 3)[k]
+                for j in range(shoots):
+                    foot = bend[3] + (arm[2] - bend[3]) * ((j + 0.6) / shoots) + vec(0, 0.4, 0)
+                    yaw = side * 90 * (j / 3) + p.jitter(35)
+                    tip = foot + heading(yaw, 62) * (3.6 if k > 4 else 2.2)
+                    p.limb('shoot', foot, tip, 0.14)
+                    for i in range(3):
+                        size = (3.4 if k < 5 else 4.6) * (1 - 0.1 * i)
+                        p.leaf('leaf', foot + (tip - foot) * (0.15 + 0.4 * i), yaw + 65 + i * GOLDEN, 16 + 14 * i + p.jitter(8), size, size, droop=30, parts=2, roll=p.jitter(14))
+                    front = (-1 if (j + (side > 0)) % 2 else 1) * 1.5
+                    if j < 2 or side > 0: p.leaf('leaf', foot + vec(0, -0.2, 0), 180 * (front > 0) + p.jitter(40), -14, 3.9, 3.9, droop=26, parts=2)
+                    if k >= 6 and (j < 2 or side < 0):
+                        bunch(p, foot + vec(0, -1.6, front), (3, 3, 1) if k == 6 or wild else (4, 4, 3, 1), 0.5 if k == 6 else 0.72)
+        out['wild_grapevine' if wild else f'vine_stage{s}'] = p
+    return {n: (p, 'vine_leaf', tex) for n, p in out.items()}
+
+
+PLANTS = {'tobacco': tobacco, 'poppy': poppy, 'coca': coca, 'mushroom': mushroom, 'hop': hop, 'vine': vine}
 
 
 # =====================================================================
@@ -604,8 +751,14 @@ def files():
         png = io.BytesIO()
         cv.image().save(png, 'PNG')
         out[f'assets/{NS}/textures/block/{name}.png'] = png.getvalue()
-    for block, name, ages in (('tobacco_crop', 'tobacco', 8), ('poppy_crop', 'poppy', 8), ('coca_bush', 'coca', 5), ('magic_mushroom', 'magic_mushroom', 3)):
+    for block, name, ages in (('tobacco_crop', 'tobacco', 8), ('poppy_crop', 'poppy', 8), ('coca_bush', 'coca', 5), ('magic_mushroom', 'magic_mushroom', 3), ('hop_crop', 'hop', 8), ('grape_vine', 'vine', 8)):
         out[f'assets/{NS}/blockstates/{block}.json'] = {'variants': {f'age={s}': turned(f'{name}_stage{s}') for s in range(ages)}}
+    foot = out[f'assets/{NS}/blockstates/hop_crop.json']['variants']
+    out[f'assets/{NS}/blockstates/hop_crop.json'] = {'variants': {f'{age},climbing={c}': turned(v[0]['model'].split('/')[-1].replace('stage', 'climb_stage' if c == 'true' else 'stage'))
+                                                                 for age, v in foot.items() for c in ('false', 'true')}}
+    out[f'assets/{NS}/blockstates/hop_trellis.json'] = {'variants': {'': {'model': f'{NS}:block/hop_trellis'}}}
+    out[f'assets/{NS}/models/block/hop_trellis.json']['parent'] = 'minecraft:block/block'      # how the item is held
+    for name in ('wild_hops', 'wild_grapevine'): out[f'assets/{NS}/blockstates/{name}.json'] = {'variants': {'': turned(name)}}
     return out
 
 

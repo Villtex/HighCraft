@@ -34,6 +34,7 @@ In code the names are bare: `HighCraft.id("block/grinder")`, without folder and 
   `adjustRenderPose`: `super`, then `info.poseStack().translate(0, -0.51f, 0)`, without it the icons sit half a block too high.
 - Bones, cubes: `cache.model.GeoBone` (`name()`, `children()`), `cache.model.BakedGeoModel`. Hidden bones are per frame snapshots, nothing
   has to be reset.
+- Bigger than one block: `GeoMachineRenderer.bigger` (`shouldRenderOffScreen`). Speed by a value: `test.setControllerSpeed(..)` in an own `registerControllers` (`WeatherBlockEntity`).
 - Full brightness for glow: light `LightCoordsUtil.FULL_BRIGHT`, render type `RenderTypes.eyes(texture)` as before.
 - The renderer turns the model by the block's `facing` itself (`tryRotateByBlockstate`). Compare the front side with the 1.21.1 pictures.
 - `BlockEntity` must hold no client classes; `createGeoRenderer` may name them only inside an anonymous class.

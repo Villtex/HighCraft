@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CC ",
+    "CCB",
+    "FIB"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "B": "minecraft:glass_bottle",
+    "I": "minecraft:iron_ingot",
+    "F": "minecraft:furnace"
+  },
+  "result": {
+    "id": "highcraft:pot_still",
+    "count": 1
+  }
+}

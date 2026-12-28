@@ -1,6 +1,10 @@
 {
   "targets": {
-    "swap": {}
+    "swap": {},
+    "mixed": {},
+    "history": {
+      "persistent": true
+    }
   },
   "passes": [
     {
@@ -9,62 +13,63 @@
       "inputs": [
         {
           "sampler_name": "In",
-          "target": "minecraft:main"
+          "target": "minecraft:main",
+          "bilinear": true
         }
       ],
       "output": "swap",
       "uniforms": {
         "DrugsConfig": [
-          {
-            "name": "HcTime",
-            "type": "float",
-            "value": 0.0
-          },
-          {
-            "name": "Stoned",
-            "type": "float",
-            "value": 0.0
-          },
-          {
-            "name": "Trip",
-            "type": "float",
-            "value": 0.0
-          },
-          {
-            "name": "Rush",
-            "type": "float",
-            "value": 0.0
-          },
-          {
-            "name": "Sedated",
-            "type": "float",
-            "value": 0.0
-          },
-          {
-            "name": "Withdrawal",
-            "type": "float",
-            "value": 0.0
-          },
-          {
-            "name": "Overdose",
-            "type": "float",
-            "value": 0.0
-          },
-          {
-            "name": "Acid",
-            "type": "float",
-            "value": 0.0
-          },
-          {
-            "name": "Meth",
-            "type": "float",
-            "value": 0.0
-          },
-          {
-            "name": "Ecstasy",
-            "type": "float",
-            "value": 0.0
-          }
+          {"name": "HcTime", "type": "float", "value": 0.0},
+          {"name": "Stoned", "type": "float", "value": 0.0},
+          {"name": "Trip", "type": "float", "value": 0.0},
+          {"name": "Rush", "type": "float", "value": 0.0},
+          {"name": "Sedated", "type": "float", "value": 0.0},
+          {"name": "Withdrawal", "type": "float", "value": 0.0},
+          {"name": "Overdose", "type": "float", "value": 0.0},
+          {"name": "Acid", "type": "float", "value": 0.0},
+          {"name": "Meth", "type": "float", "value": 0.0},
+          {"name": "Ecstasy", "type": "float", "value": 0.0},
+          {"name": "TripClock", "type": "float", "value": 0.0},
+          {"name": "AcidClock", "type": "float", "value": 0.0},
+          {"name": "View", "type": "vec4", "value": [0.0, 0.0, 0.0, 0.0]},
+          {"name": "TripForms", "type": "vec4", "value": [0.0, 0.0, 0.0, 0.0]},
+          {"name": "MoreForms", "type": "vec4", "value": [0.0, 0.0, 0.0, 0.0]},
+          {"name": "AcidForms", "type": "vec4", "value": [0.0, 0.0, 0.0, 0.0]},
+          {"name": "TripLook", "type": "vec4", "value": [0.0, 0.0, 0.0, 0.0]},
+          {"name": "TripA", "type": "vec4", "value": [0.0, 0.0, 0.0, 0.0]},
+          {"name": "TripB", "type": "vec4", "value": [0.0, 0.0, 0.0, 0.0]},
+          {"name": "TripC", "type": "vec4", "value": [0.0, 0.0, 0.0, 0.0]},
+          {"name": "AcidLook", "type": "vec4", "value": [0.0, 0.0, 0.0, 0.0]},
+          {"name": "AcidA", "type": "vec4", "value": [0.0, 0.0, 0.0, 0.0]},
+          {"name": "AcidB", "type": "vec4", "value": [0.0, 0.0, 0.0, 0.0]},
+          {"name": "AcidC", "type": "vec4", "value": [0.0, 0.0, 0.0, 0.0]},
+          {"name": "StonedTint", "type": "vec4", "value": [0.0, 0.0, 0.0, 0.0]},
+          {"name": "RushTint", "type": "vec4", "value": [0.0, 0.0, 0.0, 0.0]},
+          {"name": "SedatedTint", "type": "vec4", "value": [0.0, 0.0, 0.0, 0.0]},
+          {"name": "MethTint", "type": "vec4", "value": [0.0, 0.0, 0.0, 0.0]},
+          {"name": "EcstasyTint", "type": "vec4", "value": [0.0, 0.0, 0.0, 0.0]},
+          {"name": "GloomTint", "type": "vec4", "value": [0.0, 0.0, 0.0, 0.0]}
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screentriangle",
+      "fragment_shader": "highcraft:post/trail_keep",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "swap"
+        },
+        {
+          "sampler_name": "History",
+          "target": "history"
+        }
+      ],
+      "output": "mixed",
+      "uniforms": {
+        "TrailConfig": [
+          {"name": "Trail", "type": "vec4", "value": [0.0, 0.0, 0.0, 0.0]}
         ]
       }
     },
@@ -74,24 +79,35 @@
       "inputs": [
         {
           "sampler_name": "In",
-          "target": "swap"
+          "target": "mixed"
         }
       ],
       "uniforms": {
         "BlitConfig": [
-          {
-            "name": "ColorModulate",
-            "type": "vec4",
-            "value": [
-              1.0,
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
+          {"name": "ColorModulate", "type": "vec4", "value": [1.0, 1.0, 1.0, 1.0]}
         ]
       },
-      "output": "minecraft:main"
+      "output": "history"
+    },
+    {
+      "vertex_shader": "minecraft:core/screentriangle",
+      "fragment_shader": "highcraft:post/trail_show",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "swap"
+        },
+        {
+          "sampler_name": "History",
+          "target": "history"
+        }
+      ],
+      "output": "minecraft:main",
+      "uniforms": {
+        "TrailConfig": [
+          {"name": "Trail", "type": "vec4", "value": [0.0, 0.0, 0.0, 0.0]}
+        ]
+      }
     }
   ]
 }

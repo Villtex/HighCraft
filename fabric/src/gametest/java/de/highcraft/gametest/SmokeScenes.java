@@ -65,6 +65,7 @@ final class SmokeScenes {
             game.getServer().runCommand("summon item " + (3.5 - i) + " -60 36.5 {Item:{id:\"highcraft:" + item + "\",count:1},PickupDelay:32767}");
         }
         scene(context, game, "smoke_frames", "clear @a", "tp @a 0.5 -60 33.7 0 6");
+        scene(context, game, "smoke_frames_lighter", "tp @a 0.5 -60 28 180 0", "item replace entity @a weapon.mainhand with highcraft:lighter");
         for (String c : List.of("kill @e[type=item_frame]", "kill @e[type=item]")) game.getServer().runCommand(c);
     }
 

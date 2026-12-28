@@ -93,6 +93,9 @@ Tried in part 3 (`ModCapabilities`, `block/entity`, tests in `MachineTests`):
 - Packets: `PayloadTypeRegistry.clientboundPlay()/serverboundPlay().register(type, codec)`, `ServerPlayNetworking.send(player, payload)`,
   `ServerPlayNetworking.registerGlobalReceiver(type, (payload, ctx) -> ..)`, handlers run on the main thread. Tried in `phone/` (`PhonePayloads`, `Phone`, `ClientPhone`):
   records with `StreamCodec.composite`, lists with `X.apply(ByteBufCodecs.list())`. Ask `canSend` first (players of game tests have no channels), trust nothing the client sends.
+- Packets while joining (`VersionPayload`, tried with two games): `PayloadTypeRegistry.clientboundConfiguration()`, a `ConfigurationTask` from `ServerConfigurationConnectionEvents.BEFORE_CONFIGURE`,
+  `canSend` already works there, the answer calls `packetListener().completeTask(type)`. Fabric compares the registries in the same event and throws out clients that lack an id:
+  whatever has to come before needs its own phase before `Event.DEFAULT_PHASE`. Client handlers run on the network thread there.
 - Data of the whole server, also for players who are offline: `SavedDataType<>(id, New::new, CODEC, null)` (Fabric allows the missing data fixer),
   `server.getDataStorage().computeIfAbsent(TYPE)`, `setDirty()` after every change (`PhoneData`, test `phoneDataIsSaved` writes to the disk).
 - Teaching a vanilla villager something: a `Goal` without flags added in `ServerEntityEvents.ENTITY_LOAD` (`ArmedNpcs`), the goals run next to the brain. `ShowTradesToPlayer` empties his main
@@ -100,6 +103,11 @@ Tried in part 3 (`ModCapabilities`, `block/entity`, tests in `MachineTests`):
 - Own entity (`ModEntities`, `MeetingVillager`): `EntityType.Builder.<T>of(..).noSave().noSummon().build(ResourceKey)`, `FabricDefaultAttributeRegistry.register(type, attributes)`
   (every living entity needs it), on the client `EntityRenderers.register((WritableRegistry<..>) BuiltInClientRegistries.ENTITY_RENDERER, type, X::new)`. A subclass of
   `Villager` can use `VillagerRenderer`; clothes are the texture of the profession. `setVillagerData` with a new profession forgets the offers: set them afterwards.
+- An entity between two blocks (`HangingCable`): saved positions, the other end synced as `VECTOR3`; an index by position is kept with `ServerEntityEvents.ENTITY_LOAD`/`ENTITY_UNLOAD` (`PowerGrid`).
+- Click with an item on a block that has a screen: `UseBlockCallback` (both sides, check spectator, `mayBuild` and `mayInteract` yourself), `useOn` comes too late.
+- More block states for a vanilla point of interest: `PoiTypes.registerBlockStates(PoiTypes.LIGHTNING_ROD, states)` through the class tweaker, once, in `onInitialize` (`LightningCatcherBlockEntity`).
+- Block entity data in the item: `collectImplicitComponents`/`applyImplicitComponents`/`removeComponentsFromTag` and `copy_components` in the loot table. Leave the component out when it is empty, or items do not stack.
+- Redstone-like block that joins diagonally: neighbours of neighbours get no `updateShape`, tell them in `onPlace` and `affectNeighborsAfterRemoval` (`PowerCableBlock.tellDiagonal`).
 - Something to sit on (`SeatBlock`, `Seat`): an entity without a renderer of its own (`NoopRenderer`), `passengerAttachments(0f)`, discards itself without a passenger. Not `noSave()`: the player
   saves what he rides, so he sits again after logging in. `startRiding(seat, true, true)` skips the 60 ticks vanilla blocks after getting up; `forceSetRotation` turns the player on both sides.
   Our own `tick()` without `super.tick()` must not use `getInBlockState()`, it is only refreshed there. Vanilla example: `Cushion`.

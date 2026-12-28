@@ -43,6 +43,10 @@ public class HighCraftJeiPlugin implements IModPlugin {
     public static final IRecipeType<RecipeHolder<MachineRecipe>> CRYSTALLIZING = IRecipeType.create(ModRecipes.CRYSTALLIZING.get());
     public static final IRecipeType<RecipeHolder<MachineRecipe>> PILL_PRESSING = IRecipeType.create(ModRecipes.PILL_PRESSING.get());
     public static final IRecipeType<RecipeHolder<MachineRecipe>> ROSIN_PRESSING = IRecipeType.create(ModRecipes.ROSIN_PRESSING.get());
+    public static final IRecipeType<RecipeHolder<MachineRecipe>> BREWING = IRecipeType.create(ModRecipes.BREWING.get());
+    public static final IRecipeType<RecipeHolder<MachineRecipe>> FERMENTING = IRecipeType.create(ModRecipes.FERMENTING.get());
+    public static final IRecipeType<RecipeHolder<MachineRecipe>> DISTILLING = IRecipeType.create(ModRecipes.DISTILLING.get());
+    public static final IRecipeType<RecipeHolder<MachineRecipe>> AGING = IRecipeType.create(ModRecipes.AGING.get());
 
     /** Runtime reference (e.g. for tests or to open recipes from our own GUIs). */
     public static mezz.jei.api.runtime.IJeiRuntime runtime;
@@ -76,6 +80,10 @@ public class HighCraftJeiPlugin implements IModPlugin {
             case CRYSTALLIZER -> CRYSTALLIZING;
             case PILL_PRESS -> PILL_PRESSING;
             case ROSIN_PRESS -> ROSIN_PRESSING;
+            case BREW_KETTLE -> BREWING;
+            case VAT -> FERMENTING;
+            case STILL -> DISTILLING;
+            case CASK -> AGING;
         };
     }
 
@@ -92,7 +100,11 @@ public class HighCraftJeiPlugin implements IModPlugin {
                 new MachineRecipeCategory(gui, REACTING, MachineRecipe.Kind.REACTING, ModItems.CHEMICAL_REACTOR.get(), true),
                 new MachineRecipeCategory(gui, CRYSTALLIZING, MachineRecipe.Kind.CRYSTALLIZING, ModItems.CRYSTALLIZER.get(), false),
                 new MachineRecipeCategory(gui, PILL_PRESSING, MachineRecipe.Kind.PILL_PRESSING, ModItems.PILL_PRESS.get(), true),
-                new MachineRecipeCategory(gui, ROSIN_PRESSING, MachineRecipe.Kind.ROSIN_PRESSING, ModItems.ROSIN_PRESS.get(), true));
+                new MachineRecipeCategory(gui, ROSIN_PRESSING, MachineRecipe.Kind.ROSIN_PRESSING, ModItems.ROSIN_PRESS.get(), true),
+                new MachineRecipeCategory(gui, BREWING, MachineRecipe.Kind.BREWING, ModItems.BREW_KETTLE.get(), true),
+                new MachineRecipeCategory(gui, FERMENTING, MachineRecipe.Kind.FERMENTING, ModItems.FERMENTATION_VAT.get(), false),
+                new MachineRecipeCategory(gui, DISTILLING, MachineRecipe.Kind.DISTILLING, ModItems.POT_STILL.get(), true),
+                new MachineRecipeCategory(gui, AGING, MachineRecipe.Kind.AGING, ModItems.OAK_CASK.get(), false));
     }
 
     @Override
@@ -109,6 +121,10 @@ public class HighCraftJeiPlugin implements IModPlugin {
         reg.addRecipes(CRYSTALLIZING, List.copyOf(recipes.getAllOfType(ModRecipes.CRYSTALLIZING.get())));
         reg.addRecipes(PILL_PRESSING, List.copyOf(recipes.getAllOfType(ModRecipes.PILL_PRESSING.get())));
         reg.addRecipes(ROSIN_PRESSING, List.copyOf(recipes.getAllOfType(ModRecipes.ROSIN_PRESSING.get())));
+        reg.addRecipes(BREWING, List.copyOf(recipes.getAllOfType(ModRecipes.BREWING.get())));
+        reg.addRecipes(FERMENTING, List.copyOf(recipes.getAllOfType(ModRecipes.FERMENTING.get())));
+        reg.addRecipes(DISTILLING, List.copyOf(recipes.getAllOfType(ModRecipes.DISTILLING.get())));
+        reg.addRecipes(AGING, List.copyOf(recipes.getAllOfType(ModRecipes.AGING.get())));
 
         // Info pages
         info(reg, ModItems.CANNABIS_SEEDS.get(), "cannabis");
@@ -135,6 +151,13 @@ public class HighCraftJeiPlugin implements IModPlugin {
         info(reg, ModItems.PILL_PRESS.get(), "pill_press");
         info(reg, ModItems.ROSIN_PRESS.get(), "rosin_press");
         info(reg, ModItems.ROSIN.get(), "rosin_press");
+        for (var item : List.of(ModItems.HOP_RHIZOME, ModItems.HOPS, ModItems.HOP_TRELLIS)) info(reg, item.get(), "hops");
+        for (var item : List.of(ModItems.VINE_CUTTING, ModItems.GRAPES)) info(reg, item.get(), "grapes");
+        for (var item : List.of(ModItems.BEER, ModItems.WINE, ModItems.VODKA, ModItems.SCHNAPPS)) info(reg, item.get(), "alcohol");
+        info(reg, ModItems.BREW_KETTLE.get(), "brew_kettle");
+        info(reg, ModItems.FERMENTATION_VAT.get(), "fermentation_vat");
+        info(reg, ModItems.POT_STILL.get(), "pot_still");
+        info(reg, ModItems.OAK_CASK.get(), "oak_cask");
         info(reg, ModItems.FUME_HOOD.get(), "ventilation");
         info(reg, ModItems.EXHAUST_FAN.get(), "ventilation");
         info(reg, ModItems.GAS_MASK.get(), "gas_mask");
@@ -165,6 +188,10 @@ public class HighCraftJeiPlugin implements IModPlugin {
         reg.addCraftingStation(CRYSTALLIZING, ModItems.CRYSTALLIZER.get());
         reg.addCraftingStation(PILL_PRESSING, ModItems.PILL_PRESS.get());
         reg.addCraftingStation(ROSIN_PRESSING, ModItems.ROSIN_PRESS.get());
+        reg.addCraftingStation(BREWING, ModItems.BREW_KETTLE.get());
+        reg.addCraftingStation(FERMENTING, ModItems.FERMENTATION_VAT.get());
+        reg.addCraftingStation(DISTILLING, ModItems.POT_STILL.get());
+        reg.addCraftingStation(AGING, ModItems.OAK_CASK.get());
     }
 
     @Override
@@ -188,6 +215,10 @@ public class HighCraftJeiPlugin implements IModPlugin {
         transfer(reg, MachineType.CRYSTALLIZER, CRYSTALLIZING);
         transfer(reg, MachineType.PILL_PRESS, PILL_PRESSING);
         transfer(reg, MachineType.ROSIN_PRESS, ROSIN_PRESSING);
+        transfer(reg, MachineType.BREW_KETTLE, BREWING);
+        transfer(reg, MachineType.VAT, FERMENTING);
+        transfer(reg, MachineType.STILL, DISTILLING);
+        transfer(reg, MachineType.CASK, AGING);
         reg.addRecipeTransferHandler(MachineMenu.class, ModMenus.get(MachineType.GROW_TENT), GROWING,
                 0, 1, MachineType.GROW_TENT.slotCount(), 36);
     }

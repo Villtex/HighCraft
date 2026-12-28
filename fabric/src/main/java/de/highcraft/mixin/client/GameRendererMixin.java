@@ -1,6 +1,7 @@
 package de.highcraft.mixin.client;
 
 import de.highcraft.client.DrugPostEffect;
+import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.PostChain;
@@ -18,11 +19,12 @@ import java.util.List;
 @Mixin(GameRenderer.class)
 abstract class GameRendererMixin {
     @Shadow @Final private List<Identifier> requestedPostEffects;
+    @Shadow @Final private Camera mainCamera;
     @Shadow @Final private List<PostChain> appliedPostEffects;
 
     @Inject(method = "update", at = @At("TAIL"))
     private void highcraft$requestDrugs(DeltaTracker delta, CallbackInfo ci) {
-        DrugPostEffect.request(requestedPostEffects, delta.getGameTimeDeltaPartialTick(false));
+        DrugPostEffect.request(requestedPostEffects, mainCamera, delta.getGameTimeDeltaPartialTick(false));
     }
 
     @Inject(method = "applyPostEffects", at = @At("HEAD"))

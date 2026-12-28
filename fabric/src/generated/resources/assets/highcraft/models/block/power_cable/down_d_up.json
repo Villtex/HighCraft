@@ -1,0 +1,145 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "highcraft:block/power_cable",
+    "cable": "highcraft:block/power_cable"
+  },
+  "elements": [
+    {
+      "from": [
+        9.5,
+        0,
+        7
+      ],
+      "to": [
+        14,
+        2,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            14,
+            6.5,
+            16
+          ],
+          "texture": "#cable"
+        },
+        "south": {
+          "uv": [
+            9.5,
+            14,
+            14,
+            16
+          ],
+          "texture": "#cable"
+        },
+        "west": {
+          "uv": [
+            7,
+            14,
+            9,
+            16
+          ],
+          "texture": "#cable"
+        },
+        "east": {
+          "uv": [
+            7,
+            14,
+            9,
+            16
+          ],
+          "texture": "#cable"
+        },
+        "up": {
+          "uv": [
+            9.5,
+            7,
+            14,
+            9
+          ],
+          "texture": "#cable"
+        },
+        "down": {
+          "uv": [
+            9.5,
+            7,
+            14,
+            9
+          ],
+          "texture": "#cable"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        0.0,
+        7
+      ],
+      "to": [
+        16,
+        16.0,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "texture": "#cable"
+        },
+        "south": {
+          "uv": [
+            14,
+            0,
+            16,
+            16
+          ],
+          "texture": "#cable"
+        },
+        "west": {
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ],
+          "texture": "#cable"
+        },
+        "east": {
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ],
+          "texture": "#cable"
+        },
+        "up": {
+          "uv": [
+            14,
+            7,
+            16,
+            9
+          ],
+          "texture": "#cable"
+        },
+        "down": {
+          "uv": [
+            14,
+            7,
+            16,
+            9
+          ],
+          "texture": "#cable"
+        }
+      }
+    }
+  ]
+}

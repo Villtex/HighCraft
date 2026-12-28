@@ -31,9 +31,9 @@ final class MachineScenes {
     /** The floor, and what stood on Y + 1 in the DevTest stands on Y + 1 here. */
     private static final int Y = -61;
     private static final String[] GEO = {"grinder", "extractor", "lab_station", "press", "grow_tent", "chemical_reactor", "crystallizer", "pill_press",
-            "fume_hood", "exhaust_fan", "rosin_press"};
+            "fume_hood", "exhaust_fan", "rosin_press", "brew_kettle", "fermentation_vat", "pot_still", "oak_cask"};
     /** Places in GEO of the machines that have a screen and can run. */
-    private static final int[] RUNNING = {0, 1, 2, 3, 4, 5, 6, 7, 10};
+    private static final int[] RUNNING = {0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14};
 
     private MachineScenes() {}
 
@@ -59,7 +59,7 @@ final class MachineScenes {
         game.getServer().runCommand(tp(9, Y + 3.2, 29, 0, 28));    // the scene before may have been far away: blocks can only be set where the land is loaded
         context.waitTicks(40);
         List<String> c = new ArrayList<>(List.of("kill @e[type=!player]", tp(9, Y + 3.2, 29, 0, 28), "time set 6000", "gamemode spectator @a",
-                "fill -2 " + Y + " 30 36 " + Y + " 46 highcraft:lab_tiles"));
+                "fill -2 " + Y + " 30 50 " + Y + " 46 highcraft:lab_tiles"));
         for (int i = 0; i < GEO.length; i++) {
             BlockPos p = geoPos(i);
             c.add("setblock " + p.getX() + " " + p.getY() + " " + p.getZ() + " highcraft:" + GEO[i] + "[facing=north]");
@@ -80,6 +80,10 @@ final class MachineScenes {
             fill(server, 6, stack(ModItems.METH_BATCH.get(), 16), stack(Items.BLUE_ICE, 16));
             fill(server, 7, stack(ModItems.MDMA_POWDER.get(), 64), stack(Items.SUGAR, 64), stack(Items.DYE.pink(), 64), coal);
             fill(server, 10, stack(ModItems.DRIED_CANNABIS_BUD.get(), 64), stack(ModItems.ROLLING_PAPER.get(), 64), coal);
+            fill(server, 11, stack(ModItems.SWEET_WORT.get(), 16), stack(ModItems.HOPS.get(), 64), ItemStack.EMPTY, coal);
+            fill(server, 12, stack(ModItems.HOPPED_WORT.get(), 16), stack(ModItems.YEAST.get(), 64));
+            fill(server, 13, stack(ModItems.RAW_SPIRIT.get(), 16), stack(Items.CHARCOAL, 64), coal);
+            fill(server, 14, stack(ModItems.YOUNG_WINE.get(), 16), stack(Items.GLASS_BOTTLE, 64));
         });
         context.waitTicks(30);
         context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
@@ -94,6 +98,7 @@ final class MachineScenes {
     private static void geo(ClientGameTestContext context, TestSingleplayerContext game) {
         scene(context, game, "geo_row_left", tp(9, Y + 3.2, 29, 0, 28));
         scene(context, game, "geo_row_right", tp(23, Y + 3.2, 29, 0, 28));
+        scene(context, game, "geo_row_brewery", tp(39, Y + 2.6, 30, 0, 28));
         for (int i = 0; i < GEO.length; i++) {
             double y = Y + 1 + (i == 4 ? 0.3 : 0), pitch = i == 4 ? 14 : 27;
             scene(context, game, "geo_" + GEO[i] + "_a", tp(geoPos(i).getX() + 1.7, y, 32.3, 30, pitch));

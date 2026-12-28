@@ -1,0 +1,30 @@
+{
+  "type": "highcraft:growing",
+  "seed": "highcraft:vine_cutting",
+  "outputs": [
+    {
+      "item": {
+        "id": "highcraft:grapes",
+        "count": 5
+      },
+      "chance": 1.0
+    },
+    {
+      "item": {
+        "id": "highcraft:vine_cutting",
+        "count": 1
+      },
+      "chance": 1.0
+    },
+    {
+      "item": {
+        "id": "highcraft:vine_cutting",
+        "count": 1
+      },
+      "chance": 0.3
+    }
+  ],
+  "display_block": "highcraft:grape_vine",
+  "growth_time": 3000,
+  "water": 300
+}

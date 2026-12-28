@@ -1,0 +1,14 @@
+{
+  "type": "highcraft:distilling",
+  "processing_time": 400,
+  "result": {
+    "id": "highcraft:fruit_spirit",
+    "count": 1
+  },
+  "ingredients": [
+    {
+      "ingredient": "highcraft:fermented_apple_mash",
+      "count": 1
+    }
+  ]
+}

@@ -16,13 +16,18 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 | File | Makes |
 |---|---|
 | `gen_assets.py` | textures, models, blockstates; uses `tex_plants.py`, `tex_blocks.py`, `tex_lab.py`, `models3d.py`, `tex_items_hd.py` + `hd.py` (32x32 icons), `geo_machines.py` + `geo.py` |
-| `plants3d.py` | crop models except cannabis, their textures and blockstates **of the Fabric version** (called by `convert_data.py`, lies over the converted ones) |
+| `plants3d.py` | crop models except cannabis (also hops with trellis and vines, Fabric only), their textures and blockstates **of the Fabric version** (called by `convert_data.py`, lies over the converted ones) |
 | `strains.py` | cannabis of the Fabric version: strains, plants, textures, icons, bud in the hand, tags, advancements, texts (called by `convert_data.py`) |
 | `fabric_items.py` | everything of the items only Fabric has: icons, GUI, models, recipes, texts (called by `convert_data.py`; `preview <file.png>`). New ids also go into `FABRIC_ONLY` of `ServerTests`. Tags: only the new values, `add` appends them |
 | `junkie_book.py` | the Junkie's Handbook (Fabric only): chapters and texts, recipes from the recipe files, icon, GUI; runs last in `convert_data.py` |
 | `furniture.py` | furniture (Fabric only, called by `convert_data.py`): textures, models, blockstates, recipes, loot, tags, texts; `preview <file.png>`. The model for new blocks of the Fabric version |
+| `power.py` | power supply (Fabric only, called by `convert_data.py`): cables, panels, batteries, fuse box, screens, recipes, loot, tags, texts; `preview <file.png>`. The big devices are GeckoLib models in `geo_machines.FABRIC`; two blocks high: list `TALL` |
 | `smokables.py` | joints, cigarettes, cigars, pipes, lighter, bong and smoke **of the Fabric version** (called by `convert_data.py`) |
 | `snus.py` | the round Garant Extreme can (Fabric only, called by `fabric_items.py`; `preview <file.png>`): how to make round JSON item models |
+| `alcohol.py` | beer, wine, spirits (Fabric only, called by `convert_data.py`; `preview <file.png>`): icons, recipes, drops, wild plants, trades, advancements, texts. Drops and worldgen of a new plant are copied from an old one (`renamed`), a short way to a new crop |
+| `bottles.py` | the bottles: models, labels, icons (`preview <file.png>`); letters from `lettering.json` |
+| `cigarette_pack.py` | the Marlboro Red pack (Fabric only, called by `fabric_items.py`; `preview <file.png>`): print on a folded box, open lid, countable contents |
+| `bic_lighter.py` | the black BIC lighter (Fabric only, called by `smokables.py`; `preview <file.png>`): walls around an oval (`wall`, sides of equal length, so the print is not stretched), sheet metal with holes |
 | `gen_lang.py` | `en_us` |
 | `gen_data.py` | recipes, loot, tags, worldgen, advancements; calls `gen_structures.py` (village labs as NBT via `nbt.py`) |
 | `gen_plantation.py` | coca plantation (Fabric only, called by `convert_data.py`): skill `structures-264` |
@@ -32,7 +37,7 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 | `gen_sounds.py` | .ogg files and `sounds.json`; needs ffmpeg, only to change a sound |
 
 - **A new item or recipe also belongs into `SECTIONS` of `junkie_book.py`**, otherwise `convert_data.py` stops with `missing in the junkie handbook`. Changed behaviour: check the texts there.
-  Every topic has to fit on two pages (`lengths()` is checked in the scene): short facts (`* `, one line is about 27 letters), jokes only on the yellow notes (`! `). Titles of chapters: at most 13 letters (checked). Look at it: `-Pscene=junkiebook` (pictures of all pages).
+  Two crafting grids only stand side by side if they have the same number of rows. Every topic has to fit on two pages (`lengths()` is checked in the scene): short facts (`* `, one line is about 27 letters), jokes only on the yellow notes (`! `). Titles of chapters: at most 13 letters (checked). Look at it: `-Pscene=junkiebook` (pictures of all pages).
 - `gen_data.py` and `gen_assets.py` wipe their output folders first: regenerate, do not patch.
 - `gen_data.py` rewrites the village lab `.nbt` files with a new gzip timestamp: if their content did not change, `git checkout` them.
 - Item textures are 32x32, block textures 16x16. Item models come from `gen_items()`; 3D held models use `neoforge:separate_transforms`
@@ -93,6 +98,9 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
   `HighCraftClient` (screen, renderer) and `HighCraftJeiPlugin` do not. Tests: `MachineScenes.GEO` and `RUNNING`, recipe counts in `MachineTests` and `JeiScenes`, offers in `WorldTests`.
 - `digits` needs a front at least 4 pixels high (8 texels), or the numbers are cut off.
 - Coordinates are block pixels as in vanilla models (front = north); `geo.py` mirrors x and flips rotation signs for GeckoLib.
+- Several machines: `fabric_items.machine_block(name, layout, pattern, key)` makes screen, block, drop and recipe. A new slot layout goes into `tex_blocks.MACHINE_LAYOUT` from the Fabric generator
+  (`passive`: no energy bar), same numbers as in `MachineType`.
+- `tube(bands=..)` tints the shaded base colour: a band much brighter than the base turns green or grey. Brass on copper is a `round` of its own.
 - Bones `lit_*` / `idle_*` are only visible while the machine runs / stands still; `*_fx` bones are created for glow and glass.
 - Style: clean plates with light upper edges, round parts as stepped boxes, only LEDs, screens and fire glow. No noise.
 - A model with glass must be listed in `GeoLayers.GLASS`. The blockstate model only carries the particle texture.
@@ -106,6 +114,25 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 - The game has no gloss: paint sheen, rim shadow and seam into the picture, and black not below about 36.
 - Pose in the item frame for something lying flat (top = lid): `fixed` rotation `[-90, 180, 0]`, translation z about -8 times the scale; without it the thing hides in the wall.
 
+## Bottles with labels (`bottles.py`)
+
+- `Round.loft` on an outline of (height, radius), the label is a second loft 0.03 px in front with a picture that goes once around (transparent at the back, front at the middle = north). Plates gape where the
+  radius changes a lot: small steps (`fine`) and plates 0.02 wider. `v=(16, 0)`, or the picture stands on its head.
+- Text: `Print.text` with the outlines in `lettering.json` (Lobster, Liberation Serif, both OFL), because fonts differ between containers. More letters: flatten them with fontTools the same way.
+- `plants3d.picture` reads square textures only: stretch others for the preview.
+- Upright in the hand: third person `rotation [78, 0, 0]`, first person y about 6.
+
+## Boxes with print and countable contents (`cigarette_pack.py`)
+
+- One picture per side in a fixed number of pixels per block pixel (`PX`), so the print lines up around the edges. Oblique cuts: the side as one flat face with a transparent part, plus a thin
+  tilted box as the cut edge.
+- A part that is folded open: turn the middle of each box around the hinge, then the box around its own middle (`Parts.put(lid=True)`); an element has only one rotation.
+- Contents that can be counted: item definition `composite` with one `range_dispatch` per row on a property of our own (`client.CigaretteCount`, registered in
+  `BuiltInClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE`), `minecraft:empty` as fallback.
+- Third person, upright with the front (south) away from the player: rotation `[72, 180, 0]`; positive z of the translation is up there.
+- `plants3d.picture` only reads square pictures: resize others for the preview.
+- Lettering: own polygons for wordmarks, `ImageFont.load_default(size)` for small print (comes with Pillow, no font file needed).
+
 ## Detailed meshes (`mesh.py`, used by `glock.py`)
 
 - For models that boxes cannot show. Solids are lofts (rings along an axis), `plate` (side view with rounded edges) and `turned` (lathe parts) in millimetres; they may overlap, no
@@ -117,6 +144,9 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 - JSON of Fabric-only content: `files()` in the generator, merged in `convert_data.py` like `trades.files()`. Binary files go to `fabric/src/main/resources`.
 
 ## Village labs (`gen_structures.py`)
+
+`generator()` puts one with coal,
+`hang(t, a, b)` a hanging cable as an entity (heights of the plugs: `PLUGS`, tests `hangingCablesIn..`; it sags, so look at a picture for what it goes through). All only for Fabric templates.
 
 Pieces are placed with "known shape" (no neighbour updates): every pane, stair and fence state must already be final. `/place template` does
 update shapes, so it can look better than a real village.

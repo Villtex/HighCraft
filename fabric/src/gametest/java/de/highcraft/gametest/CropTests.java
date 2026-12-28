@@ -184,11 +184,15 @@ public class CropTests {
         helper.setBlock(SOIL, Blocks.FARMLAND.defaultBlockState().setValue(FarmlandBlock.MOISTURE, 7));
         helper.setBlock(PLANT.above(2), ModBlocks.GROW_LAMP.get());
         var lamp = helper.getBlockEntity(PLANT.above(2), GrowLampBlock.GrowLampBlockEntity.class);
+        lamp.energyStorage().setStored(1000);
         long phase = lamp.getBlockPos().asLong() & 15;
         // the lamp works in one tick of 20 and picks 4 blocks at random: let it do a lot more in that one
         when(helper, () -> helper.getLevel().getRawBrightness(helper.absolutePos(PLANT), 0) >= 13 && helper.getLevel().getGameTime() % 20 == phase, () -> {
             helper.setBlock(PLANT, crop(ModBlocks.TOBACCO_CROP.get(), 0));
-            for (int i = 0; i < 5000; i++) lamp.serverTick(helper.getLevel());
+            for (int i = 0; i < 5000; i++) {
+                lamp.energyStorage().setStored(1000);
+                lamp.serverTick(helper.getLevel());
+            }
             helper.assertTrue(age(helper) > 0, "the lamp does not make the tobacco grow");
         });
     }
@@ -204,6 +208,8 @@ public class CropTests {
             quality(helper, crop, 1);
             quality(helper, crop.setValue(HighCropBlock.FERTILIZED, true), 2);
             helper.setBlock(PLANT.above(), ModBlocks.GROW_LAMP.get());
+            quality(helper, crop.setValue(HighCropBlock.FERTILIZED, true), 2); // without power
+            helper.setBlock(PLANT.above(), ModBlocks.GROW_LAMP.get().defaultBlockState().setValue(GrowLampBlock.LIT, true));
             quality(helper, crop.setValue(HighCropBlock.FERTILIZED, true), 3);
             helper.setBlock(SOIL, Blocks.FARMLAND.defaultBlockState().setValue(FarmlandBlock.MOISTURE, 7));
             quality(helper, crop.setValue(HighCropBlock.FERTILIZED, true), 4);

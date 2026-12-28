@@ -23,6 +23,18 @@
     "highcraft:hazard_sign",
     "highcraft:lab_light",
     "highcraft:rosin_press",
-    "highcraft:lab_stool"
+    "highcraft:brew_kettle",
+    "highcraft:fermentation_vat",
+    "highcraft:pot_still",
+    "highcraft:lab_stool",
+    "highcraft:generator",
+    "highcraft:biogas_tank",
+    "highcraft:wind_turbine",
+    "highcraft:exercise_bike",
+    "highcraft:lightning_catcher",
+    "highcraft:solar_panel",
+    "highcraft:battery",
+    "highcraft:car_battery",
+    "highcraft:fuse_box"
   ]
 }

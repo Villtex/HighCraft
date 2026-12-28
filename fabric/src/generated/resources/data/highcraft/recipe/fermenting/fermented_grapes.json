@@ -1,0 +1,18 @@
+{
+  "type": "highcraft:fermenting",
+  "processing_time": 2400,
+  "result": {
+    "id": "highcraft:fermented_grapes",
+    "count": 1
+  },
+  "ingredients": [
+    {
+      "ingredient": "highcraft:crushed_grapes",
+      "count": 1
+    },
+    {
+      "ingredient": "highcraft:yeast",
+      "count": 1
+    }
+  ]
+}

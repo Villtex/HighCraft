@@ -1,5 +1,6 @@
 package de.highcraft.client;
 
+import de.highcraft.client.particle.TripSparkleParticle;
 import de.highcraft.config.HighCraftConfig;
 import de.highcraft.drug.Quality;
 import de.highcraft.drug.Strain;
@@ -11,12 +12,9 @@ import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.animal.feline.CatSoundVariants;
 import org.jspecify.annotations.Nullable;
 
 /** What the drugs do on the client besides shader and vignette. The camera parts are called by CameraMixin and AbstractClientPlayerMixin. */
@@ -40,20 +38,16 @@ public final class ClientGameEvents {
         if (player == null || mc.level == null || !DrugVisuals.anyActive()) return;
         RandomSource r = player.getRandom();
 
-        float trip = Math.max(DrugVisuals.get(DrugVisuals.TRIP, 1f), DrugVisuals.get(DrugVisuals.ACID, 1f) * 1.5f);
+        // The stronger trip gives the sparks and the sounds
+        float shrooms = DrugVisuals.shrooms(1f), lsd = DrugVisuals.lsd(1f) * 1.5f;
+        float trip = Math.max(shrooms, lsd);
+        TripStyle style = lsd > shrooms ? DrugVisuals.LSD : DrugVisuals.SHROOMS;
         if (trip > 0.05f && HighCraftConfig.ENABLE_PARTICLES.get()) {
             int count = Mth.ceil(trip * 3);
-            for (int i = 0; i < count; i++) {
-                double x = player.getX() + (r.nextDouble() - 0.5) * 12;
-                double y = player.getEyeY() + (r.nextDouble() - 0.4) * 5;
-                double z = player.getZ() + (r.nextDouble() - 0.5) * 12;
-                mc.level.addParticle(ModParticles.TRIP_SPARKLE.get(), x, y, z, (r.nextDouble() - 0.5) * 0.02, 0.01, (r.nextDouble() - 0.5) * 0.02);
-            }
+            for (int i = 0; i < count; i++) TripSparkleParticle.spawn(mc.particleEngine, style, player, r);
             if (r.nextFloat() < 0.004f * trip * 4) {
-                // mostly our own, now and then something familiar that isn't there
-                SoundEvent s = r.nextInt(4) > 0 ? ModSounds.TRIP.get() : r.nextBoolean() ? SoundEvents.ENDERMAN_AMBIENT : purr();
                 mc.level.playLocalSound(player.getX() + r.nextGaussian() * 6, player.getY() + r.nextGaussian() * 2,
-                        player.getZ() + r.nextGaussian() * 6, s, SoundSource.AMBIENT, 0.5f, 0.7f + r.nextFloat() * 0.6f, false);
+                        player.getZ() + r.nextGaussian() * 6, style.sound(r), SoundSource.AMBIENT, 0.5f, 0.7f + r.nextFloat() * 0.6f, false);
             }
         }
         float stoned = DrugVisuals.get(DrugVisuals.STONED, 1f);
@@ -87,33 +81,32 @@ public final class ClientGameEvents {
         }
     }
 
-    private static SoundEvent purr() {
-        return SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().purrSound().orElseThrow().value();
-    }
-
     /** How far the camera sways: yaw, pitch and roll in degrees, null when sober. */
     public static float @Nullable [] cameraSway(float pt) {
         if (!HighCraftConfig.ENABLE_CAMERA_EFFECTS.get() || !DrugVisuals.anyActive()) return null;
         float t = DrugVisuals.time(pt);
-        float trip = DrugVisuals.get(DrugVisuals.TRIP, pt);
+        TripStyle shrooms = DrugVisuals.SHROOMS, lsd = DrugVisuals.LSD;
+        float trip = DrugVisuals.shrooms(pt), tt = shrooms.clock(pt);
         float stoned = DrugVisuals.get(DrugVisuals.STONED, pt);
         float sedated = DrugVisuals.get(DrugVisuals.SEDATED, pt);
         float withdrawal = DrugVisuals.get(DrugVisuals.WITHDRAWAL, pt);
         float overdose = DrugVisuals.get(DrugVisuals.OVERDOSE, pt);
-        float acid = DrugVisuals.get(DrugVisuals.ACID, pt);
-        float roll = trip * 4.0f * Mth.sin(t * 0.7f) + acid * 7.0f * Mth.sin(t * 0.25f)
+        float acid = DrugVisuals.lsd(pt), at = lsd.clock(pt);
+        float roll = trip * 4.0f * shrooms.tilt() * Mth.sin(tt * 0.7f) + acid * 7.0f * lsd.tilt() * Mth.sin(at * 0.25f)
                 + stoned * 1.4f * Mth.sin(t * 0.45f)
                 + sedated * 2.2f * Mth.sin(t * 0.3f)
                 + withdrawal * 0.6f * Mth.sin(t * 23f)
                 + overdose * 5.0f * Mth.sin(t * 1.1f);
+        float drunk = DrugVisuals.get(DrugVisuals.DRUNK, pt);
+        roll += drunk * 5.0f * Mth.sin(t * 0.55f);
         float meth = DrugVisuals.get(DrugVisuals.METH, pt);
         float ecstasy = DrugVisuals.get(DrugVisuals.ECSTASY, pt);
         // Meth: nervous twitches (short, sharp jitters)
         float twitch = (float) Math.pow(Math.max(0, Mth.sin(t * 2.3f) * Mth.sin(t * 3.7f)), 6) * 8f;
         roll += meth * twitch * Mth.sin(t * 61f) * 0.8f + ecstasy * 1.2f * Mth.sin(t * 0.8f);
         float yaw = meth * twitch * Mth.sin(t * 47f) * 0.5f
-                + acid * 2.5f * Mth.sin(t * 0.21f) + trip * 1.5f * Mth.sin(t * 0.37f) + withdrawal * 0.3f * Mth.sin(t * 31f);
-        float pitch = meth * twitch * Mth.cos(t * 53f) * 0.35f + trip * 1.2f * Mth.cos(t * 0.41f) + stoned * 0.6f * Mth.sin(t * 0.33f);
+                + acid * 2.5f * lsd.sway() * Mth.sin(at * 0.21f) + trip * 1.5f * shrooms.sway() * Mth.sin(tt * 0.37f) + withdrawal * 0.3f * Mth.sin(t * 31f) + drunk * 2.6f * Mth.sin(t * 0.43f);
+        float pitch = meth * twitch * Mth.cos(t * 53f) * 0.35f + trip * 1.2f * shrooms.sway() * Mth.cos(tt * 0.41f) + stoned * 0.6f * Mth.sin(t * 0.33f) + drunk * 1.6f * Mth.cos(t * 0.38f);
         return new float[]{yaw, pitch, roll};
     }
 
@@ -121,15 +114,15 @@ public final class ClientGameEvents {
     public static float fovFactor() {
         if (!HighCraftConfig.ENABLE_CAMERA_EFFECTS.get() || !DrugVisuals.anyActive()) return 1f;
         float t = DrugVisuals.time(1f);
-        float trip = DrugVisuals.get(DrugVisuals.TRIP, 1f);
+        float trip = DrugVisuals.shrooms(1f) * DrugVisuals.SHROOMS.zoom();
         float rush = DrugVisuals.get(DrugVisuals.RUSH, 1f);
         float sedated = DrugVisuals.get(DrugVisuals.SEDATED, 1f);
         float beat = (float) Math.pow(Math.max(0, Mth.sin(t * 8f)), 8);
-        float acid = DrugVisuals.get(DrugVisuals.ACID, 1f);
+        float acid = DrugVisuals.lsd(1f) * DrugVisuals.LSD.zoom();
         float meth = DrugVisuals.get(DrugVisuals.METH, 1f);
         float ecstasy = DrugVisuals.get(DrugVisuals.ECSTASY, 1f);
         float danceBeat = (float) Math.pow(Math.max(0, Mth.sin(t * 6.7f)), 6);
-        return 1f + acid * 0.12f * Mth.sin(t * 0.6f) + trip * 0.06f * Mth.sin(t * 1.2f) + rush * 0.035f * beat - sedated * 0.04f
+        return 1f + acid * 0.12f * Mth.sin(DrugVisuals.LSD.clock(1f) * 0.6f) + trip * 0.06f * Mth.sin(DrugVisuals.SHROOMS.clock(1f) * 1.2f) + rush * 0.035f * beat - sedated * 0.04f
                 - meth * 0.07f + ecstasy * 0.04f * danceBeat;
     }
 }

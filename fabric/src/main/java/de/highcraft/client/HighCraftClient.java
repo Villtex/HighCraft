@@ -24,6 +24,9 @@ import de.highcraft.registry.ModParticles;
 import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
 import fuzs.forgeconfigapiport.fabric.api.v6.client.ConfigScreenFactoryRegistry;
 import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
+import de.highcraft.client.render.HangingCableRenderer;
+import de.highcraft.client.screen.PowerScreen;
+import de.highcraft.power.PowerMenu;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -37,6 +40,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
+import net.minecraft.core.Registry;
 import net.minecraft.core.WritableRegistry;
 
 import java.util.List;
@@ -62,6 +66,7 @@ public class HighCraftClient implements ClientModInitializer {
         GunClient.register();
         Inspect.register();
         ClientPhone.register();
+        UpdateClient.register();
         registerScreens();
         registerRenderers();
     }
@@ -79,14 +84,21 @@ public class HighCraftClient implements ClientModInitializer {
         MenuScreens.register(screens, ModMenus.CRYSTALLIZER.get(), MachineScreen::new);
         MenuScreens.register(screens, ModMenus.PILL_PRESS.get(), MachineScreen::new);
         MenuScreens.register(screens, ModMenus.ROSIN_PRESS.get(), MachineScreen::new);
+        ModMenus.POWER.forEach((type, menu) -> MenuScreens.<PowerMenu, PowerScreen>register(screens, menu.get(), (m, inv, title) -> type == m.type() ? new PowerScreen(m, inv, title) : null));
+        MenuScreens.register(screens, ModMenus.BREW_KETTLE.get(), MachineScreen::new);
+        MenuScreens.register(screens, ModMenus.FERMENTATION_VAT.get(), MachineScreen::new);
+        MenuScreens.register(screens, ModMenus.POT_STILL.get(), MachineScreen::new);
+        MenuScreens.register(screens, ModMenus.OAK_CASK.get(), MachineScreen::new);
         MenuScreens.register(screens, ModMenus.FANNY_PACK.get(), FannyPackScreen::new);
     }
 
     @SuppressWarnings("unchecked")
     private static void registerRenderers() {
+        Registry.register(BuiltInClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, HighCraft.id("cigarettes"), CigaretteCount.CODEC);
         var entities = (WritableRegistry<EntityRendererProvider<?>>) BuiltInClientRegistries.ENTITY_RENDERER;
         EntityRenderers.register(entities, ModEntities.MEETING_VILLAGER.get(), VillagerRenderer::new);
         EntityRenderers.register(entities, ModEntities.SEAT.get(), NoopRenderer::new);
+        EntityRenderers.register(entities, ModEntities.HANGING_CABLE.get(), HangingCableRenderer::new);
         var renderers = (WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER;
         BlockEntityRenderers.register(renderers, ModBlockEntities.DRYING_RACK.get(), DryingRackRenderer::new);
         BlockEntityRenderers.register(renderers, ModBlockEntities.SNUS_CANS.get(), SnusCansRenderer::new);
@@ -94,9 +106,13 @@ public class HighCraftClient implements ClientModInitializer {
         BlockEntityRenderers.register(renderers, ModBlockEntities.LAB_DEVICE.get(), LabDeviceRenderer::new);
         // GeckoLib models (tools/geo_machines.py), named like the block
         for (var type : List.of(ModBlockEntities.GRINDER, ModBlockEntities.EXTRACTOR, ModBlockEntities.LAB_STATION, ModBlockEntities.PRESS,
-                ModBlockEntities.CHEMICAL_REACTOR, ModBlockEntities.CRYSTALLIZER, ModBlockEntities.PILL_PRESS, ModBlockEntities.ROSIN_PRESS)) {
+                ModBlockEntities.CHEMICAL_REACTOR, ModBlockEntities.CRYSTALLIZER, ModBlockEntities.PILL_PRESS, ModBlockEntities.ROSIN_PRESS,
+                ModBlockEntities.BREW_KETTLE, ModBlockEntities.FERMENTATION_VAT, ModBlockEntities.POT_STILL, ModBlockEntities.OAK_CASK)) {
             BlockEntityRenderers.register(renderers, type.get(), ctx -> new GeoMachineRenderer<>(ctx, type.getId().getPath()));
         }
+        ModBlockEntities.POWER.forEach((type, be) -> {
+            if (type.geo) BlockEntityRenderers.register(renderers, be.get(), ctx -> new GeoMachineRenderer<>(ctx, type.id));
+        });
         BlockEntityRenderers.register(renderers, ModBlockEntities.GROW_LAMP.get(), ctx -> new GeoMachineRenderer<>(ctx, "grow_lamp"));
     }
 }

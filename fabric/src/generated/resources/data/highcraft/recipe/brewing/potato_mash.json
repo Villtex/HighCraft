@@ -1,0 +1,22 @@
+{
+  "type": "highcraft:brewing",
+  "processing_time": 400,
+  "result": {
+    "id": "highcraft:potato_mash",
+    "count": 1
+  },
+  "ingredients": [
+    {
+      "ingredient": "minecraft:potato",
+      "count": 5
+    },
+    {
+      "ingredient": "highcraft:crushed_malt",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:water_bucket",
+      "count": 1
+    }
+  ]
+}
