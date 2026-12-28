@@ -1,6 +1,97 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "highcraft:item/ground_cannabis"
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "highcraft:strain",
+    "cases": [
+      {
+        "when": "afghan_kush",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_afghan_kush"
+        }
+      },
+      {
+        "when": "haze",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_haze"
+        }
+      },
+      {
+        "when": "durban_poison",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_durban_poison"
+        }
+      },
+      {
+        "when": "northern_lights",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_northern_lights"
+        }
+      },
+      {
+        "when": "blueberry",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_blueberry"
+        }
+      },
+      {
+        "when": "skunk",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_skunk"
+        }
+      },
+      {
+        "when": "blue_dream",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_blue_dream"
+        }
+      },
+      {
+        "when": "cookies",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_cookies"
+        }
+      },
+      {
+        "when": "shiva_skunk",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_shiva_skunk"
+        }
+      },
+      {
+        "when": "super_skunk",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_super_skunk"
+        }
+      },
+      {
+        "when": "super_silver_haze",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_super_silver_haze"
+        }
+      },
+      {
+        "when": "blue_cookies",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_blue_cookies"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "highcraft:item/ground_cannabis"
+    }
   }
 }

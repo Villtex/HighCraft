@@ -5,7 +5,8 @@ Usage: python3 tools/port/convert_data.py           writes fabric/src/generated/
        python3 tools/port/convert_data.py --check   writes nothing, only lists vanilla ids and tags that 26.4.1 does not know
 
 tools/gen_*.py stay the only source of assets and data for both versions; run them first when something changes. Exceptions: the models
-and textures of the crops (tools/plants3d.py, 1.21.1 cannot turn model elements freely) and items only Fabric has (tools/fabric_items.py).
+and textures of the crops (tools/plants3d.py, 1.21.1 cannot turn model elements freely) items only Fabric has (tools/fabric_items.py)
+and cannabis with its strains (tools/strains.py).
 Hand-written files of the Fabric version (fabric.mod.json, class tweaker, post effect and its shader) live in
 fabric/src/main/resources and are not touched. Villager trades are read from ModTrades.java (trades.py),
 the coca plantation (Fabric version only) comes from tools/gen_plantation.py. Formats were read off the vanilla 26.4.1 files (skill data-264). 26.x ignores
@@ -30,6 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import glock  # noqa: E402  (tools/glock.py)
 import fabric_items
 import plants3d
+import strains
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.append(str(ROOT / 'tools'))
@@ -50,9 +52,10 @@ MOVE = [
 ]
 
 
-# textures only the 1.21.1 plant models use
+# textures and models only the 1.21.1 plants use
 OLD_PLANTS = re.compile(f'assets/{NS}/textures/block/(' + '|'.join((
-    r'(cannabis|cannabis_top|tobacco|poppy|coca)_stage\d', 'tobacco_bloom', 'coca_foliage')) + r')\.png')
+    r'(cannabis|cannabis_top|tobacco|poppy|coca)_stage\d', 'cannabis_cola', 'cannabis_cola_dried', 'cannabis_hairs', 'tobacco_bloom', 'coca_foliage')) + r')\.png'
+    + f'|assets/{NS}/models/block/cannabis_(top_)?stage\\d\\.json|assets/{NS}/textures/item/3d/cannabis_\\w+\\.png')
 
 
 def walk(o, fn):
@@ -270,8 +273,10 @@ def convert():
     out = {rel: j for rel, j in out.items() if not OLD_PLANTS.fullmatch(rel)}
     out.update(plants3d.files())
     out.update(fabric_items.files())
+    out.update(strains.files(out))
     lang = out[f'assets/{NS}/lang/en_us.json']
     lang.update(fabric_items.LANG)
+    lang.update(strains.lang())
     out[f'assets/{NS}/lang/en_us.json'] = dict(sorted(lang.items()))
     glock.merge(out)
     out.update(gen_plantation.files())

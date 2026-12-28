@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "highcraft:cannabis_seeds",
+    "highcraft:cannabis_bud",
+    "highcraft:dried_cannabis_bud",
+    "highcraft:ground_cannabis",
+    "highcraft:cannabis_resin",
+    "highcraft:hashish",
+    "highcraft:joint",
+    "highcraft:spliff",
+    "highcraft:space_cookie"
+  ]
+}

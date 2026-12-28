@@ -1,0 +1,36 @@
+{
+  "display": {
+    "icon": {
+      "id": "highcraft:cannabis_bud",
+      "components": {
+        "highcraft:strain": "super_silver_haze"
+      }
+    },
+    "title": {
+      "translate": "advancements.highcraft.strain/super_silver_haze.title"
+    },
+    "description": {
+      "translate": "advancements.highcraft.strain/super_silver_haze.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "highcraft:strain/shiva_skunk",
+  "criteria": {
+    "super_silver_haze": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "super_silver_haze"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

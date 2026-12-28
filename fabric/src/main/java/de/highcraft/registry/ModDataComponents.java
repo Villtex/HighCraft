@@ -1,6 +1,7 @@
 package de.highcraft.registry;
 
 import com.mojang.serialization.Codec;
+import de.highcraft.drug.Strain;
 import de.highcraft.item.GunItem;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -13,6 +14,10 @@ public final class ModDataComponents {
     /** Quality 1..5 */
     public static final Reg<DataComponentType<Integer>> QUALITY = COMPONENTS.register("quality",
             () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(1, 5)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
+    /** Cannabis strain; ordinary hemp has none */
+    public static final Reg<DataComponentType<Strain>> STRAIN = COMPONENTS.register("strain",
+            () -> DataComponentType.<Strain>builder().persistent(Strain.CODEC).build());
 
     // ---------------- Glock ----------------
     /** Rounds in the magazine */

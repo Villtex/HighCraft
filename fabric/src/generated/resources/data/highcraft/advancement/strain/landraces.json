@@ -1,0 +1,101 @@
+{
+  "display": {
+    "icon": {
+      "id": "highcraft:cannabis_bud",
+      "components": {
+        "highcraft:strain": "northern_lights"
+      }
+    },
+    "title": {
+      "translate": "advancements.highcraft.strain/landraces.title"
+    },
+    "description": {
+      "translate": "advancements.highcraft.strain/landraces.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "highcraft:strain/first",
+  "criteria": {
+    "afghan_kush": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "afghan_kush"
+            }
+          }
+        ]
+      }
+    },
+    "haze": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "haze"
+            }
+          }
+        ]
+      }
+    },
+    "durban_poison": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "durban_poison"
+            }
+          }
+        ]
+      }
+    },
+    "northern_lights": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "northern_lights"
+            }
+          }
+        ]
+      }
+    },
+    "blueberry": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "blueberry"
+            }
+          }
+        ]
+      }
+    },
+    "skunk": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "skunk"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

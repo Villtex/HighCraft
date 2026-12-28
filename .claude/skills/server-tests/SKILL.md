@@ -48,6 +48,7 @@ grow tent halves. The behaviour checks of the old `DevTest` mode `fixes` are the
   without `setVillagerXp(1)` changes its profession for the next workstation; `getOffers()` before `setTradingPlayer`, or the trade ends at once.
 - Coordinates are relative to the structure. A mock player starts at 0/0/0 outside of it: `setPos(helper.absoluteVec(..))` first.
 - Offers of a villager are rolled, and only for its current level: a summoned dealer of level 3 may buy nothing. Tests that need a price clear `getOffers()` and add their own.
+- The config in `build/run/gameTest/config` stays between runs: after changing a default value delete it, or the old one is tested.
 - No `ItemStack` in static fields of test classes.
 - Bigger room than 8x8x8: `@GameTest(structure = "highcraft_gametest:empty_16")`, files in `data/<ns>/gametest/structure/*.snbt`.
 - Villages by hand: `forceload add`, `place structure minecraft:village_<type> x -60 z` in the flat world, then look for
@@ -57,6 +58,7 @@ grow tent halves. The behaviour checks of the old `DevTest` mode `fixes` are the
 
 `scene(context, game, "name", commands...)` runs commands in a flat creative world, waits for the client and takes a picture. Limit a run while working: `-Pscene=crops`, or a group by its first letters (`geo`, `screen`, `effect`), several with commas (`-Pscene=glock,helper`: one scene can leave something behind for the next). One scene per
 machine (off/on), crop stages, screens, each drug effect, items in hand. Ground level of the test world: y -60.
+A new area needs a scene that only teleports there first: `setblock` into chunks that are not loaded does nothing (`strains_load`).
 `creativeTab` opens the inventory on our tab (`setSelectedTab` of Fabric API) and scrolls through it; `-Pscene=tab`. Afterwards grep the log
 for `Rejecting|Missing|Unable`: broken models are only warnings there.
 `-Pworld="<seed> <x> <z>"` takes pictures of a place in a normal world instead (skill `structures-264`).

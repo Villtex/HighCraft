@@ -46,7 +46,7 @@ public class CropTests {
     private static final BlockPos SOIL = new BlockPos(3, 1, 3), PLANT = SOIL.above();
 
     /** Runs the test in the first tick in which the condition holds. The light engine works in the background, a fixed delay is not reliable. */
-    private static void when(GameTestHelper helper, BooleanSupplier condition, Runnable test) {
+    static void when(GameTestHelper helper, BooleanSupplier condition, Runnable test) {
         boolean[] done = {false};
         helper.onEachTick(() -> {
             if (done[0] || !condition.getAsBoolean()) return;

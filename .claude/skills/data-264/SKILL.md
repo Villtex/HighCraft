@@ -32,6 +32,7 @@ machine types), loot, advancements, tags and worldgen; loot conditions and wild 
 | Biome modifier | `data/<ns>/neoforge/biome_modifier`, `neoforge:add_features` | `data/<ns>/fabric/biome_modifier`, `fabric:add_features`, same fields |
 | Item model | `models/item/x.json` only | also `items/x.json` (without it: purple) |
 | 2D icon + 3D in hand | `neoforge:separate_transforms` | `minecraft:select` on `minecraft:display_context` |
+| Item model by our own component | - | `minecraft:select`, `property: minecraft:component`, `component: ns:id`, `when` = value as in the codec (`strains.py`) |
 | GeckoLib block item | `builtin/entity` | `{"type": "minecraft:special", "base": .., "model": {"type": "geckolib:geckolib"}}` |
 | Element rotation | `axis` + `angle` in steps of 22.5 up to 45 | any angle; or `x`, `y`, `z` together (applied in this order, no `axis`/`angle`), `from`/`to` still -16 to 32 |
 | `shade: false` | on the element | gone and silently ignored: `"shade_direction_override": "up"` (the converter does it) |

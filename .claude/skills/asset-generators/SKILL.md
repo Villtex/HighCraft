@@ -16,7 +16,8 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 | File | Makes |
 |---|---|
 | `gen_assets.py` | textures, models, blockstates; uses `tex_plants.py`, `tex_blocks.py`, `tex_lab.py`, `models3d.py`, `tex_items_hd.py` + `hd.py` (32x32 icons), `geo_machines.py` + `geo.py` |
-| `plants3d.py` | crop models, their textures and blockstates **of the Fabric version** (called by `convert_data.py`, lies over the converted ones) |
+| `plants3d.py` | crop models except cannabis, their textures and blockstates **of the Fabric version** (called by `convert_data.py`, lies over the converted ones) |
+| `strains.py` | cannabis of the Fabric version: strains, plants, textures, icons, bud in the hand, tags, advancements, texts (called by `convert_data.py`) |
 | `fabric_items.py` | everything of the items only Fabric has: icons, GUI, models, recipes, texts (called by `convert_data.py`; `preview <file.png>`). New ids also go into `FABRIC_ONLY` of `ServerTests` |
 | `gen_lang.py` | `en_us` |
 | `gen_data.py` | recipes, loot, tags, worldgen, advancements; calls `gen_structures.py` (village labs as NBT via `nbt.py`) |
@@ -36,7 +37,7 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 
 1.21.1 keeps the plants of `gen_assets.py`/`models3d.py`: its model format cannot do this (one axis, steps of 22.5 degrees).
 
-- Look at it without the game (2 s): `python3 tools/plants3d.py preview <folder> [cannabis|tobacco|poppy|coca|mushroom ..]` writes the
+- Look at it without the game (2 s): `python3 tools/plants3d.py preview <folder> [tobacco|poppy|coca|mushroom ..]` writes the
   textures, all stages, a close-up of the last one, and prints the number of faces. In the game: `-Pscene=plants`.
 - Building blocks of `Plant`: `leaf` (bent in parts **or** folded along the midrib, both together gape at the corners), `limb`/`path` (stems),
   `block`, `round` (eight-sided, four boxes with two sides each), `card` (crossed pictures), `sheet` (one flat piece, tip = top of the texture).
@@ -45,6 +46,16 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
   is turned on its own by the blockstate.
 - At most about 400 faces per block, a plantation draws hundreds of them. Few faces: sheets instead of boxes, no hidden sides.
 - The wild plants and the grow tent (scaled to 0.66) draw the same models. The item of the wild poppy uses the texture `block/poppy_petal`.
+
+### Cannabis (`strains.py`)
+
+- `python3 tools/strains.py preview <folder> [strain ..]` (5 s): `strains.png` all ripe plants, `strain_textures.png` textures and icons; with up to three names also stages and close-ups.
+  In the game: `-Pscene=strains`.
+- One set of models per habit (`HABITS`: indica, hybrid, sativa) in `models/block/cannabis/`, the strains are children that only bring textures.
+- New strain: an entry in `STRAINS` and one with the same id in `Strain.java`; `StrainTests.generatedFilesMatch` compares them. Everything else is generated.
+- Flowers (`flower`) are a thin dark core clad in cut-out sheets like the scales of a cone. A thick core shows as boxes; random light pixels all over turn the texture into noise,
+  every calyx needs its dark edge.
+- Cannabis textures are 32x32 (narrow leaflets), the preview reads any size.
 
 ## GeckoLib machine models (`geo_machines.py`)
 

@@ -1,6 +1,7 @@
 package de.highcraft.gametest;
 
 import de.highcraft.drug.Quality;
+import de.highcraft.drug.Strain;
 import de.highcraft.registry.ModCreativeTabs;
 import de.highcraft.registry.ModItems;
 import de.highcraft.registry.ModRecipes;
@@ -11,6 +12,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -57,6 +59,7 @@ public class ClientTests implements FabricClientGameTest {
             scene(context, game, "crops", crops());
             GunScenes.run(context, game);
             plants(context, game);
+            strains(context, game);
             HelperScenes.run(context, game);
             plantation(context, game);
             MachineScenes.run(context, game);
@@ -167,6 +170,50 @@ public class ClientTests implements FabricClientGameTest {
         }
     }
 
+    /** All strains side by side, close-ups of three of them, the buds as items and in the tent, and the tooltips. */
+    private static void strains(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (!wanted("strains")) return;
+        Strain[] all = Strain.values();
+        context.getInput().resizeWindow(1280, 720);
+        scene(context, game, "strains_load", "tp @a 6.5 -58.6 210");               // far away: the chunks have to be there first
+        List<String> row = new ArrayList<>(List.of("time set 6000", "fill -2 -61 200 30 -61 206 farmland[moisture=7]", "fill -2 -60 207 30 -56 207 white_concrete"));
+        for (int i = 0; i < all.length; i++) strain(row, all[i], i * 2, 204, 7);
+        row.add("tp @a 5.5 -58.9 198.8 0 4");
+        scene(context, game, "strains_a", row.toArray(String[]::new));
+        scene(context, game, "strains_b", "tp @a 19.5 -58.9 198.8 0 4");
+        List<String> stages = new ArrayList<>(List.of("fill -2 -61 220 30 -61 226 farmland[moisture=7]"));
+        Strain[] habits = {Strain.HAZE, Strain.COOKIES, Strain.BLUEBERRY};
+        for (int k = 0; k < 3; k++) for (int age = 0; age < 8; age++) strain(stages, habits[k], 14 - age * 2, 222 + k * 2, age);
+        stages.add("tp @a 7.5 -57.8 216.8 0 18");
+        scene(context, game, "strains_stages", stages.toArray(String[]::new));
+        for (int k = 0; k < 3; k++) scene(context, game, "strains_close_" + k, "tp @a " + (new int[] {4, 16, 10}[k] + 0.5) + " -60.3 202.2 0 5");
+        List<String> tent = new ArrayList<>(List.of("setblock 0 -60 240 highcraft:grow_tent[facing=north]", "setblock 0 -59 240 highcraft:grow_tent[facing=north,half=upper]"));
+        tent.add("data merge block 0 -60 240 {Water:2000,Progress:4700,Strain:\"blue_cookies\",Inventory:{Items:[{Slot:0b,id:\"highcraft:cannabis_seeds\",count:4,components:{\"highcraft:strain\":\"blue_cookies\"}}]}}");
+        for (int i = 1; i < all.length; i++) {
+            String id = all[i].getSerializedName();
+            tent.add("summon item_display %d.5 -59 242 {item:{id:\"highcraft:cannabis_bud\",count:1,components:{\"highcraft:strain\":\"%s\"}},item_display:\"fixed\"}".formatted(2 + i % 6, id).replace(" -59 ", i > 6 ? " -58 " : " -59 "));
+            tent.add("summon item_display %d.5 -59 242 {item:{id:\"highcraft:dried_cannabis_bud\",count:1,components:{\"highcraft:strain\":\"%s\"}},item_display:\"fixed\"}".formatted(-6 + i % 6, id).replace(" -59 ", i > 6 ? " -58 " : " -59 "));
+        }
+        tent.add("item replace entity @a weapon.mainhand with highcraft:cannabis_bud[highcraft:strain=\"blueberry\"]");
+        tent.add("tp @a 0.5 -60.2 237 0 0");
+        scene(context, game, "strains_items", tent.toArray(String[]::new));
+        context.getInput().resizeWindow(854, 480);
+        context.runOnClient(mc -> {
+            var lines = Strain.set(new ItemStack(ModItems.CANNABIS_SEEDS.get()), Strain.BLUE_DREAM).getTooltipLines(Item.TooltipContext.of(mc.level), mc.player, TooltipFlag.NORMAL);
+            String text = lines.stream().map(Component::getString).toList().toString();
+            if (!text.contains("Strain: Blue Dream (Sativa), Cross of Blueberry and Haze")) throw new AssertionError("tooltip of the seeds: " + text);
+            for (Strain s : all) {
+                for (Component line : s.tooltip(true)) if (s != Strain.HEMP && line.getString().contains("highcraft.")) throw new AssertionError("no text: " + line.getString());
+            }
+        });
+    }
+
+    private static void strain(List<String> commands, Strain strain, int x, int z, int age) {
+        String of = ",strain=" + strain.getSerializedName();
+        if (age >= 4) commands.add("setblock " + x + " -59 " + z + " highcraft:cannabis_crop[age=" + age + ",half=upper" + of + "] strict");
+        commands.add("setblock " + x + " -60 " + z + " highcraft:cannabis_crop[age=" + age + of + "] strict");
+    }
+
     private static void plant(List<String> commands, String crop, int x, int z, int age) {
         boolean tall = crop.equals("cannabis_crop") && age >= 4;
         if (tall) commands.add("setblock " + x + " -59 " + z + " highcraft:" + crop + "[age=" + age + ",half=upper] strict");
@@ -184,6 +231,7 @@ public class ClientTests implements FabricClientGameTest {
     /** All pages of our creative tab, by scrolling. */
     private static void creativeTab(ClientGameTestContext context) {
         if (!wanted("tab")) return;
+        context.waitFor(mc -> mc.player != null && mc.player.hasInfiniteMaterials()); // before that the screen turns into the survival inventory and crashes
         context.setScreen(() -> {
             Minecraft mc = Minecraft.getInstance();
             return new CreativeModeInventoryScreen(mc.player, mc.level.enabledFeatures(), false);

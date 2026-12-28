@@ -1,0 +1,36 @@
+{
+  "display": {
+    "icon": {
+      "id": "highcraft:cannabis_bud",
+      "components": {
+        "highcraft:strain": "blue_cookies"
+      }
+    },
+    "title": {
+      "translate": "advancements.highcraft.strain/blue_cookies.title"
+    },
+    "description": {
+      "translate": "advancements.highcraft.strain/blue_cookies.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "highcraft:strain/cookies",
+  "criteria": {
+    "blue_cookies": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "blue_cookies"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -4,6 +4,7 @@ import de.highcraft.drug.DrugDose;
 import de.highcraft.drug.DrugDoses;
 import de.highcraft.drug.DrugHandler;
 import de.highcraft.drug.Quality;
+import de.highcraft.drug.Strain;
 import de.highcraft.item.LighterHelper;
 import de.highcraft.registry.ModItems;
 import de.highcraft.registry.ModSounds;
@@ -71,15 +72,17 @@ public class BongBlock extends HorizontalDirectionalBlock {
         public String getSerializedName() { return name; }
     }
 
+    public static final EnumProperty<Strain> STRAIN = CannabisCropBlock.STRAIN;
+
     public BongBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATER, false).setValue(LOAD, Load.EMPTY).setValue(QUALITY, 0));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATER, false).setValue(LOAD, Load.EMPTY).setValue(QUALITY, 0).setValue(STRAIN, Strain.HEMP));
     }
 
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, WATER, LOAD, QUALITY);
+        builder.add(FACING, WATER, LOAD, QUALITY, STRAIN);
     }
 
     @Override
@@ -116,8 +119,9 @@ public class BongBlock extends HorizontalDirectionalBlock {
         if (load != Load.EMPTY && state.getValue(LOAD) == Load.EMPTY) {
             if (!level.isClientSide()) {
                 int quality = Quality.get(stack);
+                Strain strain = Strain.get(stack);
                 stack.consume(1, player);
-                level.setBlock(pos, state.setValue(LOAD, load).setValue(QUALITY, quality), 3);
+                level.setBlock(pos, state.setValue(LOAD, load).setValue(QUALITY, quality).setValue(STRAIN, strain), 3);
                 level.playSound(null, pos, SoundEvents.COMPOSTER_FILL, SoundSource.BLOCKS, 0.6f, 1.4f);
             }
             return InteractionResult.SUCCESS;
@@ -138,7 +142,7 @@ public class BongBlock extends HorizontalDirectionalBlock {
         }
         if (level instanceof ServerLevel server) {
             boolean water = state.getValue(WATER);
-            DrugHandler.consume(player, load.dose.get(), Quality.multiplier(state.getValue(QUALITY)));
+            DrugHandler.consume(player, state.getValue(STRAIN).apply(load.dose.get()), Quality.multiplier(state.getValue(QUALITY)));
             DrugHandler.exhaleSmoke(player, 10);
             if (water) {
                 server.sendParticles(ParticleTypes.BUBBLE_POP, pos.getX() + 0.5, pos.getY() + 0.25, pos.getZ() + 0.5, 12, 0.12, 0.05, 0.12, 0.02);
@@ -154,7 +158,7 @@ public class BongBlock extends HorizontalDirectionalBlock {
             if (water) level.playSound(null, pos, ModSounds.EXHALE.get(), SoundSource.BLOCKS, 0.5f, 0.9f);
             // Water gets dirty over time: 25 % chance it needs to be changed
             boolean keepWater = water && level.getRandom().nextFloat() > 0.25f;
-            level.setBlock(pos, state.setValue(LOAD, Load.EMPTY).setValue(QUALITY, 0).setValue(WATER, keepWater), 3);
+            level.setBlock(pos, state.setValue(LOAD, Load.EMPTY).setValue(QUALITY, 0).setValue(STRAIN, Strain.HEMP).setValue(WATER, keepWater), 3);
         }
         return InteractionResult.SUCCESS;
     }

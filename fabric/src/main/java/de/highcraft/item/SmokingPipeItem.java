@@ -7,6 +7,7 @@ import de.highcraft.drug.DrugDose;
 import de.highcraft.drug.DrugDoses;
 import de.highcraft.drug.DrugHandler;
 import de.highcraft.drug.Quality;
+import de.highcraft.drug.Strain;
 import de.highcraft.registry.ModItems;
 import de.highcraft.registry.ModParticles;
 import de.highcraft.registry.ModSounds;
@@ -103,8 +104,9 @@ public class SmokingPipeItem extends Item {
             ItemStack fill = findFill(player, f);
             if (!fill.isEmpty()) {
                 float mult = Quality.multiplier(fill);
+                DrugDose dose = Strain.get(fill).apply(f[0].dose().get());
                 if (!player.getAbilities().instabuild) fill.shrink(1);
-                DrugHandler.consume(player, f[0].dose().get(), mult);
+                DrugHandler.consume(player, dose, mult);
                 DrugHandler.exhaleSmoke(player, 8);
                 level.playSound(null, player.blockPosition(), ModSounds.EXHALE.get(), SoundSource.PLAYERS, 0.7f, 1.0f);
                 stack.hurtAndBreak(1, player, player.getUsedItemHand());

@@ -2,6 +2,8 @@ package de.highcraft.client;
 
 import de.highcraft.config.HighCraftConfig;
 import de.highcraft.drug.Quality;
+import de.highcraft.drug.Strain;
+import de.highcraft.registry.ModItems;
 import de.highcraft.registry.ModParticles;
 import de.highcraft.registry.ModSounds;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -25,6 +27,7 @@ public final class ClientGameEvents {
         ClientTickEvents.END_CLIENT_TICK.register(ClientGameEvents::onClientTick);
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
             if (Quality.has(stack)) lines.add(1, Quality.tooltip(Quality.get(stack)));
+            if (Strain.get(stack) != Strain.HEMP) lines.addAll(1, Strain.get(stack).tooltip(stack.is(ModItems.CANNABIS_SEEDS.get())));
         });
         ClientPlayConnectionEvents.DISCONNECT.register((listener, mc) -> DrugVisuals.reset());
     }

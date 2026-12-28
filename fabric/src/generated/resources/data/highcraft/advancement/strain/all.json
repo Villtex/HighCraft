@@ -1,0 +1,179 @@
+{
+  "display": {
+    "icon": {
+      "id": "highcraft:dried_cannabis_bud",
+      "components": {
+        "highcraft:strain": "blue_cookies"
+      }
+    },
+    "title": {
+      "translate": "advancements.highcraft.strain/all.title"
+    },
+    "description": {
+      "translate": "advancements.highcraft.strain/all.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "highcraft:strain/landraces",
+  "criteria": {
+    "afghan_kush": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "afghan_kush"
+            }
+          }
+        ]
+      }
+    },
+    "haze": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "haze"
+            }
+          }
+        ]
+      }
+    },
+    "durban_poison": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "durban_poison"
+            }
+          }
+        ]
+      }
+    },
+    "northern_lights": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "northern_lights"
+            }
+          }
+        ]
+      }
+    },
+    "blueberry": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "blueberry"
+            }
+          }
+        ]
+      }
+    },
+    "skunk": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "skunk"
+            }
+          }
+        ]
+      }
+    },
+    "blue_dream": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "blue_dream"
+            }
+          }
+        ]
+      }
+    },
+    "cookies": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "cookies"
+            }
+          }
+        ]
+      }
+    },
+    "shiva_skunk": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "shiva_skunk"
+            }
+          }
+        ]
+      }
+    },
+    "super_skunk": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "super_skunk"
+            }
+          }
+        ]
+      }
+    },
+    "super_silver_haze": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "super_silver_haze"
+            }
+          }
+        ]
+      }
+    },
+    "blue_cookies": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "blue_cookies"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

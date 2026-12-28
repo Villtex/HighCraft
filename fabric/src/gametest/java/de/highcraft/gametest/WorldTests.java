@@ -235,7 +235,10 @@ public class WorldTests {
         Map<String, String> expected = Map.of(
                 "magic_mushroom_patch", "dark_forest mangrove_swamp mushroom_fields old_growth_birch_forest old_growth_pine_taiga old_growth_spruce_taiga swamp",
                 "wild_cannabis_patch", "birch_forest dark_forest flower_forest forest meadow old_growth_birch_forest plains savanna savanna_plateau"
-                        + " sunflower_plains windswept_forest windswept_savanna dappled_forest pale_garden",
+                        + " sunflower_plains windswept_forest windswept_savanna dappled_forest pale_garden"
+                        // Fabric only: where the strains grow wild
+                        + " bamboo_jungle jungle sparse_jungle taiga snowy_taiga old_growth_pine_taiga old_growth_spruce_taiga snowy_plains swamp mangrove_swamp"
+                        + " cherry_grove frozen_peaks jagged_peaks snowy_slopes stony_peaks windswept_hills windswept_gravelly_hills",
                 "wild_coca_patch", "bamboo_jungle jungle sparse_jungle",
                 "wild_poppy_patch", "cherry_grove flower_forest meadow sunflower_plains windswept_hills",
                 "wild_tobacco_patch", "plains savanna savanna_plateau sunflower_plains windswept_savanna wooded_badlands");

@@ -2,6 +2,7 @@ package de.highcraft.compat.jei;
 
 import de.highcraft.HighCraft;
 import de.highcraft.block.MachineType;
+import de.highcraft.drug.Strain;
 import de.highcraft.client.screen.MachineScreen;
 import de.highcraft.menu.MachineMenu;
 import de.highcraft.recipe.GrowingRecipe;
@@ -13,6 +14,7 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.gui.handlers.IGuiClickableArea;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.*;
 import net.fabricmc.fabric.api.recipe.v1.sync.SynchronizedRecipes;
@@ -52,6 +54,14 @@ public class HighCraftJeiPlugin implements IModPlugin {
     @Override
     public Identifier getPluginUid() {
         return HighCraft.id("jei_plugin");
+    }
+
+    /** Strains are items of their own in the list; recipes apply to all of them. */
+    @Override
+    public void registerItemSubtypes(ISubtypeRegistration reg) {
+        for (var item : List.of(ModItems.CANNABIS_SEEDS, ModItems.CANNABIS_BUD, ModItems.JOINT)) {
+            reg.registerSubtypeInterpreter(item.get(), (stack, context) -> context == UidContext.Ingredient && Strain.get(stack) != Strain.HEMP ? Strain.get(stack) : null);
+        }
     }
 
     public static IRecipeType<?> typeFor(MachineType machine) {

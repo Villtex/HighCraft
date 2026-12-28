@@ -65,7 +65,7 @@ and selective outlines).
 
 ### Crops (volumetric 3D models per growth stage)
 On Fabric the plants have bent leaves, branches at natural angles, round pods and mushroom caps, and every plant is turned differently
-(`tools/plants3d.py`, with `preview <folder>` to look at them without the game). On NeoForge 1.21.1 they are made of simpler geometry: stems and angled side branches as cuboids, tilted fan leaves on several levels,
+(`tools/plants3d.py` and `tools/strains.py`, with `preview <folder>` to look at them without the game). On NeoForge 1.21.1 they are made of simpler geometry: stems and angled side branches as cuboids, tilted fan leaves on several levels,
 3D buds, poppy flowers and pods, and coca as a voxel shrub with berries.
 
 | Crop | Soil | Special |
@@ -80,6 +80,30 @@ Wild plants spawn in suitable biomes. Seeds also drop from grass and are sold by
 
 **Quality (1-5 ★):** +1 fertilized, +1 plenty of light (sun or grow lamp), +1 wet farmland or a suitable climate,
 +1 with 30 % luck. Quality is carried through all machines and crafting recipes and extends the effect by up to 60 %.
+
+### Cannabis strains (Fabric only)
+Named after real strains, with their family tree. Every strain has its own plant (indica: low and dense, sativa: tall and slender), colours, bud icons and
+effect on top of being stoned. The strain stays on seeds, buds, resin, hashish, joints and cookies; a mix of strains is ordinary hemp.
+
+| Strain | Type | Effect | Growing | Where from |
+|---|---|---|---|---|
+| **Afghan Kush** | Indica | Resistance | | mountains, windswept hills |
+| **Haze** | Sativa | Speed, few munchies | slow, loves warmth | jungles |
+| **Durban Poison** | Sativa | Haste, few munchies | loves warmth | savannas |
+| **Northern Lights** | Indica | Night Vision, lasts longer | fast | taigas, snowy plains |
+| **Blueberry** | Indica | Absorption | | birch and flower forests |
+| **Skunk** | Hybrid | | fast, +1 bud | dark forests, swamps |
+| **Blue Dream** | Sativa | Speed, Slow Falling | | Blueberry x Haze |
+| **Cookies** | Hybrid | Haste, Resistance | | Afghan Kush x Durban Poison |
+| **Shiva Skunk** | Indica | Night Vision, lasts long | +1 bud | Northern Lights x Skunk |
+| **Super Skunk** | Indica | Resistance, strong | +2 buds | Afghan Kush x Skunk |
+| **Super Silver Haze** | Sativa | Speed II, Night Vision | slow | Shiva Skunk x Haze |
+| **Blue Cookies** | Hybrid | Haste II, Absorption II | slow | Cookies x Blueberry |
+
+* **Finding:** wild cannabis and grass give seeds of the strain of the biome in half of the cases (config `wildStrainChance`).
+* **Crossing:** let two matching strains ripen next to each other. Every seed of the harvest is a cross with 15 % chance (config `strainCrossChance`);
+  breaking a ripe plant gives more seeds than picking it. The grow tent multiplies a strain, but does not cross.
+* Strains that love warmth grow half as fast in cold biomes, in the grow tent the climate does not matter. The advancements show all crosses.
 
 ### LSD
 * **Ergot** sometimes infests mature wheat (about 5 % when harvesting) and is rarely sold by the wandering trader and the dealer.
@@ -253,6 +277,7 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 * New: **fanny pack, dealer phone (prices, contacts and chats between players, meetings with dealers, junkies and unemployed villagers) and eye drops**.
 * New: the first drug unlocks all recipes of the mod in the recipe book, and the book has a tab for the machines.
 * New models and textures for all five crops.
+* New: **twelve cannabis strains** after real ones: six grow wild in their climate, six come from **crossing**. Each with its own plant, buds, effect and advancements.
 * New: a **coca plantation** in the jungle with growers who really harvest.
 * New: **Glock 17** with a detailed animated model, 9mm rounds and a **switch** that makes it fully automatic; Ctrl+F inspects it.
 * New: Ctrl+F also inspects **swords**.

@@ -7,6 +7,7 @@ import de.highcraft.config.HighCraftConfig;
 import de.highcraft.drug.DrugDose;
 import de.highcraft.drug.DrugHandler;
 import de.highcraft.drug.Quality;
+import de.highcraft.drug.Strain;
 import de.highcraft.registry.ModParticles;
 import de.highcraft.registry.ModSounds;
 import net.minecraft.ChatFormatting;
@@ -113,6 +114,7 @@ public class DrugItem extends Item {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         float qualityMult = Quality.multiplier(stack);
+        DrugDose taken = Strain.get(stack).apply(dose.get());
         ItemStack result;
         if (style == Style.EAT && stack.has(DataComponents.FOOD)) {
             result = super.finishUsingItem(stack, level, entity);
@@ -121,7 +123,7 @@ public class DrugItem extends Item {
             result = stack;
         }
         if (!level.isClientSide()) {
-            DrugHandler.consume(entity, dose.get(), qualityMult);
+            DrugHandler.consume(entity, taken, qualityMult);
             if (style == Style.SMOKE) {
                 DrugHandler.exhaleSmoke(entity, 8);
                 level.playSound(null, entity.blockPosition(), ModSounds.EXHALE.get(), SoundSource.PLAYERS, 0.7f, 1.0f);
@@ -149,7 +151,7 @@ public class DrugItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-        DrugDose d = dose.get();
+        DrugDose d = Strain.get(stack).apply(dose.get());
         tooltip.accept(Component.translatable("tooltip.highcraft.substance", d.type().displayName()).withStyle(ChatFormatting.GRAY));
         if (shiftDown.getAsBoolean()) {
             for (DrugDose.Entry e : d.effects()) {
