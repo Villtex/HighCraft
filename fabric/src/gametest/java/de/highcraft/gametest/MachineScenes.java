@@ -56,6 +56,8 @@ final class MachineScenes {
 
     /** Front row runs, back row stands still. */
     private static void build(ClientGameTestContext context, TestSingleplayerContext game) {
+        game.getServer().runCommand(tp(9, Y + 3.2, 29, 0, 28));    // the scene before may have been far away: blocks can only be set where the land is loaded
+        context.waitTicks(40);
         List<String> c = new ArrayList<>(List.of("kill @e[type=!player]", tp(9, Y + 3.2, 29, 0, 28), "time set 6000", "gamemode spectator @a",
                 "fill -2 " + Y + " 30 36 " + Y + " 46 highcraft:lab_tiles"));
         for (int i = 0; i < GEO.length; i++) {

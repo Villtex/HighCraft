@@ -28,8 +28,8 @@ final class JeiScenes {
     static void run(ClientGameTestContext context, TestSingleplayerContext game) {
         context.waitFor(mc -> HighCraftJeiPlugin.runtime != null, 200);
         // as many as there are files in data/highcraft/recipe
-        Map<IRecipeType<?>, Integer> types = Map.of(HighCraftJeiPlugin.DRYING, 5, HighCraftJeiPlugin.GRINDING, 6, HighCraftJeiPlugin.EXTRACTING, 5,
-                HighCraftJeiPlugin.LAB, 4, HighCraftJeiPlugin.PRESSING, 2, HighCraftJeiPlugin.GROWING, 5, HighCraftJeiPlugin.REACTING, 2,
+        Map<IRecipeType<?>, Integer> types = Map.of(HighCraftJeiPlugin.DRYING, 5, HighCraftJeiPlugin.GRINDING, 6, HighCraftJeiPlugin.EXTRACTING, 6,
+                HighCraftJeiPlugin.LAB, 5, HighCraftJeiPlugin.PRESSING, 2, HighCraftJeiPlugin.GROWING, 5, HighCraftJeiPlugin.REACTING, 2,
                 HighCraftJeiPlugin.CRYSTALLIZING, 2, HighCraftJeiPlugin.PILL_PRESSING, 4, HighCraftJeiPlugin.ROSIN_PRESSING, 2);
         for (IRecipeType<?> type : types.keySet()) {
             context.runOnClient(mc -> {

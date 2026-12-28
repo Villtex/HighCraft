@@ -365,7 +365,6 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 * New: **rosin press** and **rosin**: buds or hashish between two hot plates, sold to dealers and over the phone. Pure, in a **rosin joint**, in the pipe, in the glass pipe or in the bong.
 * The pipes smoke first what you hold in your other hand.
 * Tolerance protects better from an overdose: up to twice the amount instead of a third more.
-
 * New: **realistic addiction** with craving, a withdrawal that rises and fades, symptoms per substance, relapses and shared tolerance.
 * New: **craving display** next to the hotbar, and the drug test opens a **report** with the course of the withdrawal instead of writing into the chat.
 * Changed: detox tea eases a withdrawal instead of curing the addiction.
