@@ -10,8 +10,8 @@
           "processors": [
             {
               "processor_type": "minecraft:gravity",
-              "heightmap": "OCEAN_FLOOR_WG",
-              "offset": -1
+              "heightmap": "WORLD_SURFACE_WG",
+              "offset": -4
             }
           ]
         },
@@ -21,7 +21,7 @@
             "density_function": "minecraft:overworld/depth",
             "acceptable_density": {
               "min_inclusive": -0.3125,
-              "max_inclusive": 0.03515625
+              "max_inclusive": 0.05859375
             },
             "corners": "bottom",
             "padding": 8,
@@ -33,8 +33,8 @@
           {
             "density_function": "minecraft:overworld/depth",
             "acceptable_density": {
-              "min_inclusive": 0.0546875,
-              "max_inclusive": 0.109375
+              "min_inclusive": 0.078125,
+              "max_inclusive": 0.1328125
             },
             "corners": "bottom",
             "padding": 8,

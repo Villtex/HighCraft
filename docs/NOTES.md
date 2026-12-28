@@ -76,6 +76,9 @@ Tasks belong into `docs/TODO.md`.
   Distance to the next one in two test worlds: 400 to 2000 blocks. No new ids of blocks, items or professions, normal offers of a Grower.
 - Their growers were checked for one to two days: all 34 on a flat world, six places in a real one (ice spikes, desert, swamp, mangrove swamp, jungle, snowy taiga).
 - Villagers of the plantation walk around freely as in a village. Checked with 25 people at five places (one in bamboo jungle) for 1 to 3 days each: all alive, nobody stuck.
+- **Smugglers' cove** (user, 2026-12-28; `tools/gen_cove.py`): very rare as the user wished, 830 to 4700 blocks to the next one from four positions in a test world. Only `minecraft:beach`.
+  No Java, no new ids. The jetty finds the sea by corner constraints, all heights are absolute. Checked with the two dealers at four places for 1.5 to 6 days each, and thrown into the water at five spots:
+  all alive, with bed and job, back on land after 700 to 2400 ticks. They do go for a swim now and then.
 
 ## Measurements
 

@@ -2,7 +2,8 @@
 
 Called by tools/port/convert_data.py like gen_plantation.py, whose shapes, roofs and jigsaws are used here (design rules: skill structures-264).
 
-  shore  (start)  the landing place: campfire, crates, nets, a rowing boat turned over. Every column lies on the ground.
+  shore  (start)  the landing place: campfire, crates, nets, a rowing boat turned over. Every column lies on the ground or, as a bank
+                  of sand, on the water, so that the camp stays dry on low beaches.
   sea             crooked jetty, half unloaded cutter, boathouse on piles, lighthouse on a rock. Always at the height of the sea.
 
 How the jetty finds the water: the shore wants two corners in the sea and two on land and has a way out on all four sides; the sea piece
@@ -28,6 +29,7 @@ def pick(rnd, *kinds):
 
 # ---------------------------------------------------------------- shore
 SHORE = 21
+BANK = 3                                                                            # layers of sand below the ground of the shore
 
 
 def shore():
@@ -40,29 +42,27 @@ def shore():
         if not (0 <= x < SHORE and 0 <= z < SHORE):
             continue
         v = n(x, z) + rnd.uniform(-0.15, 0.15)
-        if v > 0.62:
-            t.set(x, 0, z, 'gravel')
-        elif v < 0.3:
-            t.set(x, 0, z, 'packed_mud')
+        t.set(x, 0, z, 'gravel' if v > 0.66 else 'packed_mud' if v < 0.24 else 'sand')
     # fire with driftwood to sit on
     for x, z in blob(mid, mid, 1.6, 1.6, 8, 0.1):
         t.set(x, 0, z, 'cobblestone')
     t.set(mid, 1, mid, S('campfire', facing='north', lit=True, signal_fire=False, waterlogged=False))
     for x, z, axis in ((mid - 2, mid - 3, 'x'), (mid - 1, mid - 3, 'x'), (mid + 3, mid, 'z'), (mid + 3, mid + 1, 'z')):
         t.set(x, 1, z, log('stripped_spruce_log', axis))
-    # crates under a tarpaulin
+    # crates under a tarpaulin, the last ones still on the way
     for x, y, z, b in ((5, 1, 5, BARREL), (6, 1, 5, 'spruce_planks'), (5, 1, 6, 'spruce_planks'), (6, 1, 6, BARREL), (5, 2, 5, 'spruce_planks'),
-                       (6, 2, 5, 'green_carpet'), (5, 2, 6, 'green_carpet'), (5, 3, 5, 'green_carpet'), (4, 1, 6, BARREL), (7, 1, 4, S('hay_block', axis='x'))):
+                       (6, 2, 5, 'green_carpet'), (5, 2, 6, 'green_carpet'), (5, 3, 5, 'green_carpet'), (6, 2, 6, 'green_carpet'), (4, 1, 6, BARREL),
+                       (7, 1, 4, S('hay_block', axis='x')), (12, 1, 14, BARREL), (13, 1, 14, S('barrel', facing='north', open=False)), (13, 2, 14, 'green_carpet')):
         t.set(x, y, z, b)
-    # nets hung up to dry
-    for i, x in enumerate(range(12, 17)):
-        if i % 2 == 0:
-            for y in (1, 2):
+    # nets hung up to dry on a long rack
+    for i, x in enumerate(range(11, 18)):
+        post = i % 3 == 0
+        for y in (1, 2, 3):
+            if post:
                 t.set(x, y, 5, 'spruce_fence')
-            t.set(x, 3, 5, slab('spruce_slab'))
-        else:
-            t.set(x, 2, 5, 'cobweb')
-            t.set(x, 3, 5, slab('spruce_slab'))
+            elif y > 1:
+                t.set(x, y, 5, 'cobweb')
+        t.set(x, 4, 5, slab('spruce_slab'))
     # rowing boat, keel up
     for x in range(4, 9):
         end = x in (4, 8)
@@ -76,10 +76,17 @@ def shore():
         t.set(x, 1, z, 'spruce_fence')
         t.set(x, 2, z, 'spruce_fence')
         t.set(x, 3, z, lantern(False))
-    clear(t, {(x, z) for x, z in cells if 0 <= x < SHORE and 0 <= z < SHORE}, 4)
+    clear(t, {(x, z) for x, z in cells if 0 <= x < SHORE and 0 <= z < SHORE}, 5)
     for x, z, side in ((0, mid, 'west'), (SHORE - 1, mid, 'east'), (mid, 0, 'north'), (mid, SHORE - 1, 'south')):
         connect(t, x, z, side, 'sea', final='sand', name=NAME)
     connect_fences(t)
+    blocks, t.blocks = t.blocks, {}
+    for (x, y, z), block in blocks.items():
+        t.blocks[(x, y + BANK, z)] = block
+        if y == 0:
+            t.set(x, 0, z, 'sandstone')                                             # carries the sand over water and caves
+            for below in range(1, BANK):
+                t.set(x, below, z, 'sand')
     return t
 
 
@@ -92,23 +99,51 @@ def pile(t, x, z, top, wood='spruce_log'):
         t.set(x, y, z, log(wood))
 
 
+def stage(t, outer, inner):
+    """Steps out of the water up to the deck: a block level with the surface, a stair one higher. The way finding of the villagers climbs one
+    block from cell to cell, and a slab on the surface counts as two: with anything higher nobody who fell in gets back."""
+    (x0, z0), (x1, z1) = outer, inner
+    t.set(x0, W, z0, 'spruce_planks')
+    t.set(x1, W, z1, 'spruce_planks')
+    t.set(x1, W + 1, z1, stairs('spruce_stairs', next(side for side, d in SIDES.items() if d == (x1 - x0, z1 - z0))))
+    for x, z, low in ((x0, z0, W + 1), (x1, z1, W + 2)):
+        for y in range(low, DECK + 3):
+            t.set(x, y, z, AIR)
+
+
+STAGES = ((5, -1), (6, -1), (3, 1), (28, 1), (29, 1))                               # x of the jetty and side
+
+
 def jetty(t):
-    """crooked and mended with boards of other woods; posts at both edges"""
+    """crooked and mended with boards of other woods; posts and a rail at both edges.
+    Whole blocks only: below a board of half a block villagers who swim get pushed into the gap and never come out."""
     rnd = random.Random(21)
-    way = trail(((0, MID), (7, MID - 2), (15, MID + 1), (24, MID - 1), (33, MID + 2)), 3.0, 22) | trail(((10, MID), (10, MID + 6)), 2.2, 23)
+    way = trail(((0, MID), (7, MID - 2), (15, MID + 1), (24, MID - 1), (33, MID + 2)), 3.0, 22) | rect(9, MID, 10, MID + 5)
     way = {(x, z) for x, z in way if x >= 0}
     for x, z in sorted(way):
         v = rnd.random()
-        t.set(x, DECK, z, 'spruce_planks' if v < 0.62 else 'stripped_spruce_wood' if v < 0.8 else 'dark_oak_planks' if v < 0.92 else slab('spruce_slab', 'top'))
+        t.set(x, DECK, z, 'spruce_planks' if v < 0.62 else 'stripped_spruce_wood' if v < 0.8 else 'dark_oak_planks')
     rim = sorted(c for c in ring(way) if c[0] > 0 and any((c[0] + dx, c[1] + dz) in way for dx, dz in SIDES.values()))
     posts = []
     for x, z in sorted(rim, key=lambda c: (c[0], c[1])):
-        if all(math.hypot(x - a, z - b) > 3.4 for a, b in posts) and x < 32 and not (7 < x < 13 and z > MID):
+        if all(math.hypot(x - a, z - b) > 3.4 for a, b in posts) and x < 32 and not (7 < x < 13 and z > MID) and (x, 1 if z > MID else -1) not in STAGES:
             posts.append((x, z))
             top = DECK + rnd.choice((0, 1, 1))
             pile(t, x, z, top)
             if len(posts) % 3 == 1:
                 t.set(x, top + 1, z, lantern(False))
+    for x, z in rim:                                                                # rail; open where the cutter lies
+        if (x, z) not in posts and 1 < x < 32 and not (20 <= x <= 23 and z < MID):
+            t.set(x, DECK, z, log('stripped_spruce_log', 'x'))
+            t.set(x, DECK + 1, z, 'spruce_fence')
+    for x, side in STAGES:
+        z = MID
+        while (x, z) in way or (x, z + side) in way:
+            z += side
+        stage(t, (x, z + side), (x, z))
+    for z in (MID + 3, MID + 4):                                                    # and on both sides of the way to the boathouse
+        stage(t, (7, z), (8, z))
+        stage(t, (12, z), (11, z))
     # up from the beach, wherever it ends
     for z in (MID - 1, MID, MID + 1):
         for x, top in ((0, DECK - 1), (1, DECK)):
@@ -131,7 +166,7 @@ def cutter(t, x0, z0):
         """height of the rail over the keel"""
         f = i / (length - 1)
         return 5 + (1 if f > 0.68 or f < 0.12 else 0) + (1 if f > 0.9 else 0)
-    keel = W - 3
+    keel = W - 2                                                                    # so the deck is level with the jetty
     hull = {}
     for y in range(0, 8):
         for i in range(length):
@@ -146,10 +181,8 @@ def cutter(t, x0, z0):
         if shell:
             if y == sheer(i):
                 kind = 'stripped_spruce_wood'
-            elif y >= deck_y:
-                kind = 'dark_oak_planks'
             else:
-                kind = 'dark_oak_wood' if y < 2 else 'red_terracotta' if y == 2 else 'dark_oak_planks'
+                kind = ('dark_oak_wood', 'dark_oak_wood', 'red_terracotta', 'dark_oak_planks', 'warped_planks')[min(y, 4)]
             t.set(x, h, zz, kind)
         elif y == deck_y:
             t.set(x, h, zz, 'spruce_planks' if (z + 9) % 3 else 'stripped_oak_wood')
@@ -159,16 +192,18 @@ def cutter(t, x0, z0):
                 for up in range(1, 3):
                     t.set(x, h + up, zz, AIR)
     dy = keel + deck_y
-    for up in range(0, 1):                                                          # way on board from the jetty
-        for i in (8, 9):
-            for z in range(2, 5):
-                if t.get(x0 + i, dy + 1 + up, z0 + z) not in (None, AIR):
-                    t.set(x0 + i, dy + 1 + up, z0 + z, AIR)
+    for i in (9, 10):                                                               # way on board from the jetty
+        for z in range(2, 7):
+            if z > 3:
+                if t.get(x0 + i, DECK, z0 + z) is None:
+                    t.set(x0 + i, DECK, z0 + z, 'spruce_planks')
+                t.set(x0 + i, DECK + 2, z0 + z, AIR)
+            t.set(x0 + i, DECK + 1, z0 + z, AIR)
     # hold: a hatch, ladder, goods, the hidden chest in the bow
     for i in (6, 7):
         for z in (0, 1):
-            t.set(x0 + i, dy, z0 + z, AIR)
-    for y in (keel + 1, keel + 2, keel + 3, dy):
+            t.set(x0 + i, dy, z0 + z, trapdoor('spruce_trapdoor', 'east', 'top', False))
+    for y in (keel + 1, keel + 2, keel + 3):
         t.set(x0 + 6, y, z0, S('ladder', facing='east', waterlogged=False))
         t.set(x0 + 5, y, z0, 'spruce_planks')
     for i, y, z, b in ((8, 1, -1, BARREL), (9, 1, -1, 'spruce_planks'), (9, 2, -1, BARREL), (9, 1, 1, S('hay_block', axis='z')), (10, 1, 1, BARREL),
@@ -188,6 +223,10 @@ def cutter(t, x0, z0):
     for i in range(0, 6):
         for z in range(-2, 3):
             t.set(x0 + i, dy + 3, z0 + z, slab('dark_oak_slab'))
+    t.set(x0 + 2, dy + 1, z0, BARREL)
+    t.set(x0 + 2, dy + 2, z0, lantern(False))
+    for z in (-2, 2):                                                               # lights at the stern
+        t.set(x0 + 5, dy + 4, z0 + z, lantern(False)) if t.get(x0 + 5, dy + 4, z0 + z) is None else None
     t.set(x0 + 4, dy + 1, z0, door('spruce_door', 'west', 'lower'))
     t.set(x0 + 4, dy + 2, z0, door('spruce_door', 'west', 'upper'))
     # mast, boom, gaff and a patched sail with a belly
@@ -217,27 +256,47 @@ def cutter(t, x0, z0):
         for y in range(low, high + 1):
             if i <= 7:
                 t.set(x0 + mast + 1 + i, y, z0 + (1 if 2 <= i <= 5 and y < high - 1 else 0), 'white_wool' if n(y, i) < 0.7 else 'light_gray_wool')
-    # half unloaded: goods on deck, one crate on the hook over the jetty
-    for i, z, b in ((13, 1, BARREL), (13, 0, 'spruce_planks'), (14, 0, BARREL), (13, -1, 'green_carpet')):
-        t.set(x0 + i, dy + 1, z0 + z, b)
+    # pennant, anchor chain at the bow
+    for i, y in ((1, 0), (2, 0), (3, 0), (1, 1), (2, 1)):
+        t.set(x0 + mast - i, top + y, z0, 'red_wool')
+    for y in range(W + 1, keel + 6):
+        for z in range(z0 - 3, z0):
+            if t.get(x0 + 16, y, z) is None and t.get(x0 + 16, y, z + 1) not in (None, AIR, CHAIN):
+                t.set(x0 + 16, y, z, CHAIN)
+    # half unloaded: goods on deck, one crate on the hook over the jetty, high enough to walk below it
+    for i, y, z, b in ((13, 1, 1, BARREL), (13, 1, 0, 'spruce_planks'), (14, 1, 0, BARREL), (13, 2, 0, 'green_carpet'), (14, 2, 0, 'green_carpet')):
+        t.set(x0 + i, dy + y, z0 + z, b)
+    for z in range(1, 7):
+        t.set(x0 + mast, dy + 8, z0 + z, log('stripped_spruce_log', 'z') if z < 6 else 'spruce_fence')
+    for y in (5, 6, 7):
+        t.set(x0 + mast, dy + y, z0 + 5, CHAIN)
+    t.set(x0 + mast, dy + 4, z0 + 5, BARREL)
+    t.set(x0 + mast, dy + 3, z0 + 5, trapdoor('spruce_trapdoor', 'north', 'top', False))
 
 
 def boathouse(t, x0, z0):
-    """On piles, open to the sea; a dock with water inside, at the back the room of the two dealers."""
+    """On a quay of old stones, open to the sea; a dock with water inside, at the back the room of the two dealers.
+    No water below the floor: whoever swims to his bed or scales would end up right below them and stay there."""
     rnd, n = random.Random(41), noise(42, 2.6)
     x1, z1 = x0 + 12, z0 + 9
     dock = rect(x0 + 6, z0 + 3, x1, z1 - 3)
     floor = rect(x0, z0, x1, z1) - dock
     for x, z in floor:
         t.set(x, DECK, z, 'spruce_planks' if n(x, z) < 0.6 else 'stripped_spruce_wood')
+        for y in range(0, DECK):
+            v = n(x + y, z - y) + rnd.uniform(-0.15, 0.15)
+            t.set(x, y, z, 'mossy_cobblestone' if v < 0.35 else 'cobblestone' if v < 0.65 else 'andesite' if v < 0.8 else 'stone')
     for x in (x0, x0 + 4, x0 + 8, x1):
         for z in (z0, z1):
             pile(t, x, z, DECK + 4)
     for x, z in ((x0, z0 + 5), (x0 + 5, z0 + 3), (x0 + 5, z1 - 3), (x1, z0 + 2), (x1, z1 - 2)):
         pile(t, x, z, DECK - 1)
+    for x, z in dock:                                                               # also where the house stands on the beach
+        for y in (W - 2, W - 1, W, W + 1, W + 2):
+            t.set(x, y, z, 'sand' if y < W - 1 else S('water', level=0) if y <= W else AIR)
     for x, z in floor | dock:
         for y in range(DECK + 1, DECK + 5):
-            if t.get(x, y, z) is None:
+            if t.get(x, y, z) != log('spruce_log'):
                 t.set(x, y, z, AIR)
     # walls: weathered boards, gaps towards the sea
     walls = {(x, z) for x, z in rect(x0, z0, x1, z1) if z in (z0, z1) or x == x0}
@@ -267,6 +326,33 @@ def boathouse(t, x0, z0):
                 elif y == DECK + 5:
                     t.set(x, y, z, log('stripped_spruce_log', 'z'))
                 y += 1
+    for z in range(z0 + 3, z1 - 2):
+        stage(t, (x0 + 7, z), (x0 + 6, z))
+    for x in range(x0 + 9, x0 + 13):                                                # the dinghy
+        end = x in (x0 + 9, x0 + 12)
+        t.set(x, W, z0 + 5, 'spruce_planks')
+        if end:
+            t.set(x, W + 1, z0 + 5, slab('dark_oak_slab'))
+        else:
+            for z, side in ((z0 + 4, 'south'), (z0 + 6, 'north')):
+                t.set(x, W, z, stairs('spruce_stairs', side, 'top'))
+                t.set(x, W + 1, z, slab('dark_oak_slab'))
+    for x, hinge in ((x0 + 5, 'left'), (x0 + 6, 'right')):
+        t.set(x, DECK + 1, z0, door('spruce_door', 'south', 'lower', hinge))
+        t.set(x, DECK + 2, z0, door('spruce_door', 'south', 'upper', hinge))
+    # back door towards the beach: without it they stand behind the wall of their room and do not find the way round over the jetty
+    t.set(x0, DECK + 1, z0 + 7, door('spruce_door', 'east', 'lower'))
+    t.set(x0, DECK + 2, z0 + 7, door('spruce_door', 'east', 'upper'))
+    for z in (z0 + 6, z0 + 7):
+        for x, top in ((x0 - 1, DECK), (x0 - 2, DECK - 1)):
+            t.set(x, top, z, stairs('cobblestone_stairs', 'east'))
+            for y in range(W - 4, top):
+                t.set(x, y, z, 'cobblestone')
+        t.set(x0 - 3, W, z, 'cobblestone')
+        for x in range(x0 - 3, x0):
+            for y in range(DECK + 1 - (x < x0 - 1), DECK + 4):
+                if t.get(x, y, z) is None:
+                    t.set(x, y, z, AIR)
     # room at the back: beds, two scales with a step in front of each, stores
     for z, color in ((z0 + 1, 'blue'), (z1 - 1, 'gray')):
         for part, x in (('head', x0 + 1), ('foot', x0 + 2)):
@@ -344,6 +430,8 @@ def lighthouse(t, cx, cz):
     for y in range(base, top + 1):
         t.set(cx + 1, y, cz, S('ladder', facing='west', waterlogged=False))
         t.set(cx + 2, y, cz, 'calcite' if y < top else 'spruce_planks')
+    for y in (top + 1, top + 2):
+        t.set(cx + 1, y, cz, AIR)
     for y, x, z in ((base + 4, cx, cz + 2), (base + 8, cx, cz - 2), (base + 12, cx, cz + 2)):
         t.set(x, y, z, 'glass')
     t.set(cx - 1, base + 1, cz + 1, lantern(False))
@@ -404,16 +492,16 @@ def files():
     """{path below resources: JSON object or bytes}"""
     data = f'data/{NS}'
     out = {f'{data}/structure/{NAME}/{name}.nbt': nbt.dumps(t.root()) for name, t in pieces().items()}
-    on_ground = {'processors': [{'processor_type': 'minecraft:gravity', 'heightmap': 'OCEAN_FLOOR_WG', 'offset': -1}]}
-    # shore: bottom at SEA, with padding 8 the corners are tested at SEA - 8
-    out[f'{data}/worldgen/template_pool/{NAME}/start.json'] = pool('shore', [corners(-40, 4.5, 2, 2, 8), corners(7, 14, 2, 2, 8)], on_ground)
+    on_ground = {'processors': [{'processor_type': 'minecraft:gravity', 'heightmap': 'WORLD_SURFACE_WG', 'offset': -1 - BANK}]}
+    # shore: bottom at SEA - BANK, with padding 8 the corners are tested 8 below that
+    out[f'{data}/worldgen/template_pool/{NAME}/start.json'] = pool('shore', [corners(-40, BANK + 4.5, 2, 2, 8), corners(BANK + 7, BANK + 14, 2, 2, 8)], on_ground)
     out[f'{data}/worldgen/template_pool/{NAME}/sea.json'] = pool('sea', [corners(-60, W - 3, 3, 4, 0), corners(-60, W + 2, 4, 4, 0)], 'minecraft:empty')
     out.update({
         f'{data}/loot_table/chests/{NAME}.json': loot(),
         f'{data}/tags/worldgen/biome/has_structure/{NAME}.json': {'values': ['minecraft:beach']},
         f'{data}/worldgen/structure/{NAME}.json': {
             'type': 'minecraft:jigsaw', 'biomes': f'#{NS}:has_structure/{NAME}', 'max_distance_from_center': 80, 'size': 1, 'spawn_overrides': {},
-            'start_height': {'absolute': SEA + 1}, 'start_pool': f'{NS}:{NAME}/start', 'step': 'surface_structures', 'terrain_adaptation': 'none',
+            'start_height': {'absolute': SEA - BANK + 1}, 'start_pool': f'{NS}:{NAME}/start', 'step': 'surface_structures', 'terrain_adaptation': 'none',
             'use_expansion_hack': False},
         f'{data}/worldgen/structure_set/{NAME}.json': {
             'placement': {'type': 'minecraft:random_spread', 'salt': 264140029, 'separation': 8, 'spacing': 24},

@@ -47,7 +47,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/** The coca plantation of the jungle, the houses of single growers and how growers work (Fabric version only). */
+/** The coca plantation of the jungle, the smugglers' cove, the houses of single growers and how growers work (Fabric version only). */
 public class PlantationTests {
     /** What a template must hold. Offers: how many each of its people has, sorted. */
     private record Piece(int racks, int beds, int minCrops, int growers, int dealers, int chests, List<Integer> offers) {}
@@ -68,6 +68,22 @@ public class PlantationTests {
     @GameTest(structure = "highcraft_gametest:empty_plantation", maxTicks = 400)
     public void growerHouseTemplates(GameTestHelper helper) {
         checkTemplates(helper, "grower_house", growerHouses(helper).collect(Collectors.toMap(Function.identity(), biome -> HOUSE)));
+    }
+
+    @GameTest(structure = "highcraft_gametest:empty_cove", maxTicks = 400)
+    public void smugglersCoveTemplates(GameTestHelper helper) {
+        checkTemplates(helper, "smugglers_cove", Map.of("shore", PATH, "sea", new Piece(0, 2, 0, 0, 2, 1, List.of(3, 3))));
+    }
+
+    /** Only on the warm beach, and it is in a structure set. */
+    @GameTest
+    public void smugglersCoveBiomes(GameTestHelper helper) {
+        var access = helper.getLevel().registryAccess();
+        Structure structure = access.lookupOrThrow(Registries.STRUCTURE).getValue(HighCraft.id("smugglers_cove"));
+        helper.assertValueEqual(structure.biomes().size(), 1, "biomes");
+        helper.assertTrue(structure.biomes().contains(access.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.BEACH)), "not on the beach");
+        helper.assertTrue(access.lookupOrThrow(Registries.STRUCTURE_SET).containsKey(HighCraft.id("smugglers_cove")), "no structure set");
+        helper.succeed();
     }
 
     /** The biomes that have a house, by the names of the structures. */

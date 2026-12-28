@@ -5,7 +5,7 @@
   "size": 1,
   "spawn_overrides": {},
   "start_height": {
-    "absolute": 63
+    "absolute": 60
   },
   "start_pool": "highcraft:smugglers_cove/start",
   "step": "surface_structures",

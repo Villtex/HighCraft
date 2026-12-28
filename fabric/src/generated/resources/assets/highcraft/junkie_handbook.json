@@ -5229,10 +5229,10 @@
               "fact": "junkie.highcraft.places.4"
             },
             {
-              "next": true
+              "heading": "junkie.highcraft.places.5"
             },
             {
-              "heading": "junkie.highcraft.places.6"
+              "fact": "junkie.highcraft.places.6"
             },
             {
               "fact": "junkie.highcraft.places.7"
@@ -5241,19 +5241,31 @@
               "fact": "junkie.highcraft.places.8"
             },
             {
-              "fact": "junkie.highcraft.places.9"
+              "next": true
             },
             {
-              "fact": "junkie.highcraft.places.10"
+              "heading": "junkie.highcraft.places.10"
             },
             {
-              "heading": "junkie.highcraft.places.11"
+              "fact": "junkie.highcraft.places.11"
             },
             {
               "fact": "junkie.highcraft.places.12"
             },
             {
-              "note": "junkie.highcraft.places.13"
+              "fact": "junkie.highcraft.places.13"
+            },
+            {
+              "fact": "junkie.highcraft.places.14"
+            },
+            {
+              "heading": "junkie.highcraft.places.15"
+            },
+            {
+              "fact": "junkie.highcraft.places.16"
+            },
+            {
+              "note": "junkie.highcraft.places.17"
             }
           ]
         }

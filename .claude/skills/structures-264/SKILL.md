@@ -55,7 +55,8 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Many small 
 - **At the water** (`tools/gen_cove.py`): the start piece is turned at random and only tried once, so it has a way out on all four sides and asks for two corners in the sea and two on
   land; the jetty hangs on it and only fits where its corners are in the water. `overworld/depth` x 128 = height of the land above the tested y, `padding` also moves that y down.
   Without `project_start_to_heightmap` the height is absolute (sea: y 62), so piles, hull and deck always fit. `terrain_adaptation` `none`, or `beard_thin` fills up the sea.
-- A `rigid` element with the processor `minecraft:gravity` (`OCEAN_FLOOR_WG`, offset -1) follows the ground and still keeps an absolute height for its jigsaws.
+- A `rigid` element with the processor `minecraft:gravity` (`WORLD_SURFACE_WG`, offset -1 minus the layers below the ground) follows the ground and still keeps an absolute height for its jigsaws.
+  Two layers of sand on sandstone below it make a bank where the beach is flooded.
 - An unknown block in a template silently becomes air. `convert_data.py --check` compares the names with the block states of the game; newer woods (`pale_oak`, `poplar`) work
   although the templates carry the data version of 1.21.1.
 - Fixed seeds (`random.Random(n)`, `nbt.dumps` without a time stamp), so that a file only changes when the design does.
@@ -81,6 +82,9 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Many small 
 | beside the house, no job | a post in front of the rack | rack: one side free at the height of the floor |
 | on the rack below low eaves | on the rack the head is half a block higher | eaves at least 5 above the ground of the piece |
 | beside a stool in the lab, for hours | blocks that are not full count as free: the way leads through them | `isPathfindable` returns false (`SeatBlock`), as for vanilla slabs and stairs |
+| in the sea below a jetty, for good | a board of half a block (top slab) leaves a gap, swimming pushes them up into it | whole blocks for decks over water |
+| in the sea beside the jetty | from the water they climb only onto a block level with the surface; a slab on the surface counts as two blocks | steps `stage()`: block at the surface, stair one higher, deck |
+| in the water below their house, or behind its back wall | right below the bed is the nearest spot, and the way round is too long to be found | no water below the floor (quay of stone), a door on every side they come from |
 | in a pit with water | they jump down 3 blocks but climb only 1 | `corner_constraint` |
 
 - A fence does not hold them: leaves that grow over it are a staircase. Let them walk like in a village.
@@ -100,6 +104,8 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Many small 
 | Templates | `PlantationTests.plantationTemplates`: `growerHouseTemplates`: counts racks, beds, people, offers, crops on the right soil, water near farmland, free doors, chest loot. One template per few ticks: the light of the last one is still there in the same tick, and crops in the dark disappear |
 
 - After a change of worldgen the dev server needs a new world, old chunks stay: other `level-name` in `server.properties` (or another `level-seed` for new places). Environment of the client tests and the server: skill `server-tests`.
+- **Bed and job after some days, not only "STUCK?"**: whoever cannot reach his bed forgets it and then wanders off for good; `people` does not show that. At the water also `tp` them into it at several
+  spots and see whether they come out. Three of four places were fine for a long time, only the one with water all around the house showed the faults.
 - Someone who sleeps, waits at the rack or cannot reach the last ripe bush also stays at one place: look at where it is before repairing anything.
 - "STUCK?" in a village is often old behaviour (same spots without the change): run the same seed with and without it. The world is made new for that, `gamerule spawn_mobs false`,
   `villageLabWeight = 50` in `run/server/config/highcraft-common.toml` for villages with labs. Then compare how long somebody stays in one cell next to the new blocks.
