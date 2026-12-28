@@ -14,7 +14,7 @@ Supports JEI and is compatible with Sodium and Iris.
 | Optional | JEI (tested: 32.5), Mod Menu for the config screen (22.0), Sodium (0.9.4), Iris (1.12.5 + MakeUp Ultra Fast 9.6b) | JEI 19.x, Sodium (tested: 0.6.13 and 0.8.x), Iris (tested: 1.8.12 + Complementary Reimagined r5.9.3) |
 | Add-on | none, Create has no version for 26.x | **HighCraft: Create** (separate jar) - requires Create 6.0.x (tested: 6.0.10) |
 
-Both versions are 1.4.0 and have the same content; what differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
+Both versions are 1.4.0 and have the same content, plus the coca plantation that only the Fabric version has; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
 Server and client both need the mod. Settings: `config/highcraft-common.toml` and `config/highcraft-client.toml`.
 
 ## Building
@@ -118,6 +118,17 @@ All chemistry is fictional game chemistry with invented ingredients.
   packed ice, a loot chest, a precision scale (villagers can become dealers), a drying rack outside (growers) and its own
   chemist working at the chemical reactor.
   Frequency: config `villageLabWeight` (default 2; vanilla houses use 1-5, 0 turns village labs off).
+
+### Coca plantation in the jungle (Fabric only)
+A settlement in jungle, sparse jungle and bamboo jungle (`/locate structure highcraft:coca_plantation`), put together from pieces like a village,
+so that every one looks different and follows the land:
+* **Yard** with an open drying hall, a stone drying patio, a pond and a jungle giant with a platform (ladder, loot chest)
+* **Winding paths** to coca **fields** on the slopes, with shade trees in between, and to **huts on stilts** in three designs
+* **Workers:** two to six **Growers** and a **Dealer** as foreman, with offers of their own: leaves, dried leaves, seeds, coca tea and fertilizer from the
+  Growers; the Dealer buys coca paste and cocaine, and sells solvent and cocaine
+* The Growers really work: by day they pick the ripe bushes, hang the leaves on their drying rack and put the rest into the barrel beside it;
+  a hopper below the rack collects what is dry. Every Grower with a drying rack does this, on your own coca field as well (needs the game rule `mob_griefing`,
+  like the harvest of the vanilla farmer)
 
 ### Item icons & 3D item models
 All 2D items (including the add-on's intermediate items) have hand-designed **32x32 icons** with consistent lighting,

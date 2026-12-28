@@ -44,6 +44,8 @@ grow tent halves. The behaviour checks of the old `DevTest` mode `fixes` are the
   16 s each) and find the cause. In part 2 one of three was a real mistake in the mod (order of listeners). Random tests need so many tries that
   a failure by chance is out of the question.
 - Finish using an item: `setItemInHand`, `startUsingItem`, `stack.finishUsingItem(level, player)`, `stopUsingItem` (`drink` in `ServerTests`).
+- Villagers live by the clock and look for job sites, beds and crops in other tests too: `environment = "highcraft_gametest:work_time"` (morning, own batch). A villager
+  without `setVillagerXp(1)` changes its profession for the next workstation; `getOffers()` before `setTradingPlayer`, or the trade ends at once.
 - Coordinates are relative to the structure. A mock player starts at 0/0/0 outside of it: `setPos(helper.absoluteVec(..))` first.
 - No `ItemStack` in static fields of test classes.
 - Bigger room than 8x8x8: `@GameTest(structure = "highcraft_gametest:empty_16")`, files in `data/<ns>/gametest/structure/*.snbt`.
@@ -81,6 +83,8 @@ level-type=minecraft\:flat
   call), exact: `tick freeze`, `tick step <n>`.
 - `data get block x y z`, `data merge block x y z {Items:[{Slot:0b,id:"..",count:1}]}`, `loot spawn x y z mine bx by bz <tool>`,
   `place feature highcraft:<id> x y z`, `execute as @e[type=item] run data get entity @s Item`.
+- Does a structure with villagers work: new world with a `level-seed`, `locate`, `forceload add` around it, then `tick sprint 100` in a loop (3000 to 6000 ticks per second) and note
+  `Pos` of every villager. One that spends more than half of the working time on one spot is stuck: look at the blocks there with `execute if block`. Try several places.
 - Game rules have new names: `advance_time`, `spawn_mobs`, `advance_weather`.
 - Never compile while server or client run: classes are loaded late, the game crashes with `ClassNotFoundException`.
 - After removing ids from the mod start with a new world (`rm -rf run/server/world`, server stopped), or the log is full of old ones.

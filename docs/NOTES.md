@@ -20,6 +20,14 @@ Tasks belong into `docs/TODO.md`.
 - **Purring during a trip**: 26.4 has several cat voices, ours is the classic one.
 - Machine recipes in data packs use `{"ingredient": "ns:id", "count": n}` instead of NeoForge's `{"item": .., "count": n}`.
 
+## Content that only the Fabric version has (wish of the user, 2026-12-27)
+
+- **Coca plantation** (`tools/gen_plantation.py`) and the coca harvest of the Growers (`villager/CocaHarvest`). No new ids: professions, blocks and items are the
+  known ones. Not ported back to 1.21.1.
+- It needs fairly level ground (`corner_constraint`), so on steep land some pieces are missing or the whole plantation is. Distance to the next one in a
+  test world: 400 to 1900 blocks.
+- Villagers walk around freely as in a village. Checked with 23 people at four places for 4 to 6 days each: all alive, nobody stuck for good.
+
 ## Measurements
 
 | What | Value (2026-12-27, cloud container, 4 cores) |
