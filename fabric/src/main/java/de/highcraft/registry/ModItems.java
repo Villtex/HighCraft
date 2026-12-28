@@ -1,6 +1,8 @@
 package de.highcraft.registry;
 
 import de.highcraft.block.SeatBlock;
+import de.highcraft.power.BatteryBlock;
+import de.highcraft.power.HangingCableItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -197,6 +199,19 @@ public final class ModItems {
     public static final Reg<BlockItem> PARK_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.PARK_BENCH);
     public static final Reg<BlockItem> PALLET_TABLE = ITEMS.registerSimpleBlockItem(ModBlocks.PALLET_TABLE);
     public static final Reg<BlockItem> LAB_STOOL = ITEMS.registerSimpleBlockItem(ModBlocks.LAB_STOOL);
+
+    // ---------------- Power (only in the Fabric version, tools/power.py) ----------------
+    public static final Reg<GeoBlockItem> GENERATOR = geo(ModBlocks.GENERATOR);
+    public static final Reg<GeoBlockItem> BIOGAS_TANK = geo(ModBlocks.BIOGAS_TANK);
+    public static final Reg<BlockItem> SOLAR_PANEL = ITEMS.registerSimpleBlockItem(ModBlocks.SOLAR_PANEL);
+    public static final Reg<GeoBlockItem> WIND_TURBINE = geo(ModBlocks.WIND_TURBINE);
+    public static final Reg<GeoBlockItem> EXERCISE_BIKE = geo(ModBlocks.EXERCISE_BIKE);
+    public static final Reg<GeoBlockItem> LIGHTNING_CATCHER = geo(ModBlocks.LIGHTNING_CATCHER);
+    public static final Reg<BatteryBlock.Item> BATTERY = ITEMS.registerBlockItem(ModBlocks.BATTERY, p -> new BatteryBlock.Item(ModBlocks.BATTERY.get(), p.stacksTo(16)));
+    public static final Reg<BatteryBlock.Item> CAR_BATTERY = ITEMS.registerBlockItem(ModBlocks.CAR_BATTERY, p -> new BatteryBlock.Item(ModBlocks.CAR_BATTERY.get(), p.stacksTo(1)));
+    public static final Reg<BlockItem> FUSE_BOX = ITEMS.registerSimpleBlockItem(ModBlocks.FUSE_BOX);
+    public static final Reg<BlockItem> POWER_CABLE = ITEMS.registerSimpleBlockItem(ModBlocks.POWER_CABLE);
+    public static final Reg<Item> HANGING_CABLE = ITEMS.registerItem("hanging_cable", HangingCableItem::new);
 
     private ModItems() {}
 }

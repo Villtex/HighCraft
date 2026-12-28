@@ -1,6 +1,7 @@
 package de.highcraft.registry;
 
 import de.highcraft.block.*;
+import de.highcraft.power.*;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.SlabBlock;
@@ -69,7 +70,7 @@ public final class ModBlocks {
                     .sound(BlockSoundSets.WOOL).noOcclusion().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 10 : 0));
     public static final Reg<GrowLampBlock> GROW_LAMP = BLOCKS.registerBlock("grow_lamp", GrowLampBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.0f)
-                    .sound(BlockSoundSets.LANTERN).lightLevel(s -> 15).noOcclusion());
+                    .sound(BlockSoundSets.LANTERN).lightLevel(s -> s.getValue(GrowLampBlock.LIT) ? 15 : 0).noOcclusion());
     public static final Reg<BongBlock> BONG = BLOCKS.registerBlock("bong", BongBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(0.3f)
                     .sound(BlockSoundSets.GLASS).lightLevel(s -> s.getValue(BongBlock.SMOKE) > 0 && s.getValue(BongBlock.LOAD) != BongBlock.Load.EMPTY ? 5 : 0)
@@ -161,6 +162,47 @@ public final class ModBlocks {
     public static final Reg<SeatBlock> LAB_STOOL = BLOCKS.registerBlock("lab_stool",
             p -> new SeatBlock(p, 11.5, false, b(3, 0, 3, 13, 2, 13), b(6.5, 2, 6.5, 9.5, 9, 9.5), b(3, 9, 3, 13, 11.5, 13)),
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0f).sound(BlockSoundSets.METAL).noOcclusion());
+
+    // ---------------- Power (only in the Fabric version, tools/power.py) ----------------
+    private static BlockBehaviour.Properties power(MapColor color, float strength) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(strength, 6.0f).sound(BlockSoundSets.METAL).noOcclusion();
+    }
+
+    public static final Reg<PowerCableBlock> POWER_CABLE = BLOCKS.registerBlock("power_cable", PowerCableBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(0.2f).sound(BlockSoundSets.WOOL).noOcclusion().pushReaction(PushReaction.POPPED));
+    public static final Reg<PowerBlock> GENERATOR = BLOCKS.registerBlock("generator", p -> new PowerBlock(p, PowerType.GENERATOR, b(0.5, 0, 1.5, 15.5, 13, 14.5)),
+            power(MapColor.COLOR_RED, 3).requiresCorrectToolForDrops());
+    public static final Reg<PowerBlock> BIOGAS_TANK = BLOCKS.registerBlock("biogas_tank", p -> new PowerBlock(p, PowerType.BIOGAS_TANK, b(1, 0, 1, 15, 16, 15)),
+            power(MapColor.COLOR_GREEN, 3).requiresCorrectToolForDrops());
+    public static final Reg<PowerBlock.Solar> SOLAR_PANEL = BLOCKS.registerBlock("solar_panel", PowerBlock.Solar::new, power(MapColor.COLOR_BLUE, 1.5f));
+    public static final Reg<WindTurbineBlock> WIND_TURBINE = BLOCKS.registerBlock("wind_turbine", WindTurbineBlock::new,
+            power(MapColor.SNOW, 2).pushReaction(PushReaction.IMMOVEABLE));
+    public static final Reg<BikeBlock> EXERCISE_BIKE = BLOCKS.registerBlock("exercise_bike",
+            p -> new BikeBlock(p, 11, b(5, 0, 1, 11, 9, 15), b(5.5, 9, 9, 10.5, 12, 14.5), b(3, 9, 1.5, 13, 16, 5)), power(MapColor.COLOR_BLACK, 1.5f));
+    public static final Reg<PowerBlock> LIGHTNING_CATCHER = BLOCKS.registerBlock("lightning_catcher",
+            p -> new PowerBlock(p, PowerType.LIGHTNING_CATCHER, b(1, 0, 1, 15, 4, 15), b(3, 4, 3, 13, 13, 13), b(5, 13, 5, 11, 16, 11)),
+            power(MapColor.COLOR_ORANGE, 3).requiresCorrectToolForDrops().lightLevel(s -> s.getValue(PowerBlock.LIT) ? 12 : 0));
+    public static final Reg<BatteryBlock> BATTERY = BLOCKS.registerBlock("battery", p -> new BatteryBlock(p, PowerType.BATTERY, b(1, 0, 1, 15, 16, 15)),
+            power(MapColor.COLOR_GRAY, 3).requiresCorrectToolForDrops());
+    public static final Reg<BatteryBlock> CAR_BATTERY = BLOCKS.registerBlock("car_battery", p -> new BatteryBlock(p, PowerType.CAR_BATTERY, b(3, 0, 4.5, 13, 8, 11.5)),
+            power(MapColor.COLOR_BLACK, 0.5f));
+    public static final Reg<PowerBlock> FUSE_BOX = BLOCKS.registerBlock("fuse_box", p -> new PowerBlock(p, PowerType.FUSE_BOX, b(3, 1.5, 12, 13, 14.5, 16)),
+            power(MapColor.METAL, 1.5f));
+
+    /** The block of every {@link PowerType}. */
+    public static Block power(PowerType type) {
+        return switch (type) {
+            case GENERATOR -> GENERATOR.get();
+            case BIOGAS_TANK -> BIOGAS_TANK.get();
+            case SOLAR_PANEL -> SOLAR_PANEL.get();
+            case WIND_TURBINE -> WIND_TURBINE.get();
+            case EXERCISE_BIKE -> EXERCISE_BIKE.get();
+            case LIGHTNING_CATCHER -> LIGHTNING_CATCHER.get();
+            case BATTERY -> BATTERY.get();
+            case CAR_BATTERY -> CAR_BATTERY.get();
+            case FUSE_BOX -> FUSE_BOX.get();
+        };
+    }
 
     private ModBlocks() {}
 }

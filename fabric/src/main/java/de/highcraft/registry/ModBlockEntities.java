@@ -8,9 +8,13 @@ import de.highcraft.block.entity.GrowTentBlockEntity;
 import de.highcraft.block.entity.LabDeviceBlockEntity;
 import de.highcraft.block.entity.ProcessingMachineBlockEntity;
 import de.highcraft.block.entity.SnusCansBlockEntity;
+import de.highcraft.power.PowerBlockEntity;
+import de.highcraft.power.PowerType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Set;
 
 public final class ModBlockEntities {
@@ -62,6 +66,15 @@ public final class ModBlockEntities {
 
     public static final Reg<BlockEntityType<SnusCansBlockEntity>> SNUS_CANS = BLOCK_ENTITIES.register("snus_cans",
             () -> new BlockEntityType<>(SnusCansBlockEntity::new, Set.of(ModBlocks.SNUS_CANS.get())));
+
+    /** Sources, batteries and the fuse box, named like their block. */
+    public static final Map<PowerType, Reg<BlockEntityType<PowerBlockEntity>>> POWER = new EnumMap<>(PowerType.class);
+
+    static {
+        for (PowerType type : PowerType.values()) {
+            POWER.put(type, BLOCK_ENTITIES.register(type.id, () -> new BlockEntityType<>(type::create, Set.of(ModBlocks.power(type)))));
+        }
+    }
 
     private ModBlockEntities() {}
 }

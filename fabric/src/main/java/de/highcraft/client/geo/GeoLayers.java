@@ -7,7 +7,7 @@ import java.util.Set;
 
 /** Which of the generated models have glass (all of them have glowing parts). */
 final class GeoLayers {
-    private static final Set<String> GLASS = Set.of("extractor", "lab_station", "chemical_reactor", "crystallizer", "pill_press", "fume_hood");
+    private static final Set<String> GLASS = Set.of("extractor", "lab_station", "chemical_reactor", "crystallizer", "pill_press", "fume_hood", "biogas_tank", "lightning_catcher");
 
     private GeoLayers() {}
 

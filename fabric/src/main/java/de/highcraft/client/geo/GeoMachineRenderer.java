@@ -10,15 +10,22 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 /** Draws a {@link GeoMachine}: model, glowing parts while it runs, then the glass. */
 public class GeoMachineRenderer<T extends BlockEntity & GeoMachine> extends GeoBlockRenderer<T, BlockEntityRenderState> {
+    private final boolean bigger;
+
     public GeoMachineRenderer(BlockEntityRendererProvider.Context ctx, String name) {
         super(ctx, new HighGeoModel<>(name, GeoMachine::isRunning));
         GeoLayers.add(this, name);
+        bigger = name.equals("wind_turbine");
     }
 
     @Override
     public void adjustModelBonesForRender(RenderPassInfo<BlockEntityRenderState> info, BoneSnapshots bones) {
         HighGeoModel.showBones(info, bones);
     }
+
+    /** The wind turbine is bigger than its block. */
+    @Override
+    public boolean shouldRenderOffScreen() { return bigger; }
 
     @Override
     public int getViewDistance() { return 96; }

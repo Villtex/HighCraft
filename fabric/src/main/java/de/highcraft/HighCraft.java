@@ -5,6 +5,8 @@ import de.highcraft.drug.DrugPayloads;
 import de.highcraft.event.CommonEvents;
 import de.highcraft.item.ReloadPayload;
 import de.highcraft.phone.Phone;
+import de.highcraft.power.HangingCableItem;
+import de.highcraft.power.PowerGrid;
 import de.highcraft.registry.*;
 import de.highcraft.villager.ArmedNpcs;
 import de.highcraft.villager.QualityOffers;
@@ -46,6 +48,8 @@ public class HighCraft implements ModInitializer {
         CommonEvents.register();
         QualityOffers.register();
         ArmedNpcs.register();
+        PowerGrid.register();
+        HangingCableItem.register();
         LootInjection.register();
         VillageLabs.register();
         ReloadPayload.register();

@@ -2,6 +2,8 @@ package de.highcraft.registry;
 
 import de.highcraft.block.GrowTentBlock;
 import de.highcraft.block.entity.GrowTentBlockEntity;
+import de.highcraft.power.FuelBlockEntity;
+import de.highcraft.power.PowerType;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.minecraft.core.BlockPos;
@@ -22,6 +24,11 @@ public final class ModCapabilities {
             EnergyStorage.SIDED.registerForBlockEntity((be, side) -> be.energyStorage(), type.get());
         }
         ItemStorage.SIDED.registerForBlockEntity((be, side) -> be.itemStorage(), ModBlockEntities.DRYING_RACK.get());
+        EnergyStorage.SIDED.registerForBlockEntity((be, side) -> be.energyStorage(), ModBlockEntities.GROW_LAMP.get());
+        ModBlockEntities.POWER.forEach((type, be) -> {
+            if (type != PowerType.FUSE_BOX) EnergyStorage.SIDED.registerForBlockEntity((power, side) -> power.energyStorage(), be.get());
+            if (type.hasFuel()) ItemStorage.SIDED.registerForBlockEntity((power, side) -> ((FuelBlockEntity) power).itemStorage(), be.get());
+        });
 
         // Grow tent: the upper half has no block entity and forwards to the lower one, so hoppers/cables on the roof work too
         ItemStorage.SIDED.registerForBlocks((level, pos, state, be, side) ->

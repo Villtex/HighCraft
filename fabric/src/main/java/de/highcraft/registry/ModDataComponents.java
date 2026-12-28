@@ -3,9 +3,11 @@ package de.highcraft.registry;
 import com.mojang.serialization.Codec;
 import de.highcraft.drug.Strain;
 import de.highcraft.item.GunItem;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Unit;
 
 public final class ModDataComponents {
@@ -29,6 +31,14 @@ public final class ModDataComponents {
     /** Game time of the last shot and of the start of reloading: the clients draw their animations from them */
     public static final Reg<DataComponentType<Long>> LAST_SHOT = time("last_shot");
     public static final Reg<DataComponentType<Long>> RELOAD_START = time("reload_start");
+
+    // ---------------- Power ----------------
+    /** FE in a battery that is an item */
+    public static final Reg<DataComponentType<Integer>> STORED_ENERGY = COMPONENTS.register("stored_energy",
+            () -> DataComponentType.<Integer>builder().persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    /** The plug where the hanging cable in the hand begins */
+    public static final Reg<DataComponentType<GlobalPos>> CABLE_START = COMPONENTS.register("cable_start",
+            () -> DataComponentType.<GlobalPos>builder().persistent(GlobalPos.CODEC).networkSynchronized(GlobalPos.STREAM_CODEC).build());
 
     private static Reg<DataComponentType<Long>> time(String name) {
         return COMPONENTS.register(name, () -> DataComponentType.<Long>builder().persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG).build());

@@ -4,6 +4,7 @@ import de.highcraft.HighCraft;
 import de.highcraft.block.Seat;
 import de.highcraft.phone.MeetingVillager;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import de.highcraft.power.HangingCable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -22,6 +23,10 @@ public final class ModEntities {
     /** Under everybody who sits on furniture (block.SeatBlock). */
     public static final Reg<EntityType<Seat>> SEAT = ENTITIES.register("seat", () -> EntityType.Builder.<Seat>of(Seat::new, MobCategory.MISC).sized(0.5f, 0.05f)
             .passengerAttachments(0f).noLootTable().clientTrackingRange(10).updateInterval(Integer.MAX_VALUE).build(ResourceKey.create(Registries.ENTITY_TYPE, HighCraft.id("seat"))));
+
+    /** power.HangingCableItem */
+    public static final Reg<EntityType<HangingCable>> HANGING_CABLE = ENTITIES.register("hanging_cable", () -> EntityType.Builder.<HangingCable>of(HangingCable::new, MobCategory.MISC)
+            .sized(0.1f, 0.1f).noSummon().fireImmune().noLootTable().clientTrackingRange(10).updateInterval(Integer.MAX_VALUE).build(ResourceKey.create(Registries.ENTITY_TYPE, HighCraft.id("hanging_cable"))));
 
     static {
         FabricDefaultAttributeRegistry.register(MEETING_VILLAGER.get(), Villager.createAttributes());

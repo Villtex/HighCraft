@@ -3,10 +3,15 @@ package de.highcraft.registry;
 import de.highcraft.block.MachineType;
 import de.highcraft.menu.FannyPackMenu;
 import de.highcraft.menu.MachineMenu;
+import de.highcraft.power.PowerMenu;
+import de.highcraft.power.PowerType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.Block;
+
+import java.util.EnumMap;
+import java.util.Map;
 
 public final class ModMenus {
     public static final Registrar<MenuType<?>> MENUS = new Registrar<>(BuiltInRegistries.MENU);
@@ -22,6 +27,15 @@ public final class ModMenus {
     public static final Reg<MenuType<MachineMenu>> ROSIN_PRESS = menu(MachineType.ROSIN_PRESS);
 
     public static final Reg<MenuType<FannyPackMenu>> FANNY_PACK = MENUS.register("fanny_pack", () -> new MenuType<>(FannyPackMenu::new, FeatureFlags.VANILLA_SET));
+
+    /** Generator, biogas tank, fuse box. */
+    public static final Map<PowerType, Reg<MenuType<PowerMenu>>> POWER = new EnumMap<>(PowerType.class);
+
+    static {
+        for (PowerType type : PowerType.values()) {
+            if (type.hasMenu()) POWER.put(type, MENUS.register(type.id, () -> new MenuType<>((id, inv) -> PowerMenu.client(type, id, inv), FeatureFlags.VANILLA_SET)));
+        }
+    }
 
     private static Reg<MenuType<MachineMenu>> menu(MachineType type) {
         return MENUS.register(type.id, () -> new MenuType<>((id, inv) -> MachineMenu.client(type, id, inv), FeatureFlags.VANILLA_SET));
