@@ -139,4 +139,6 @@ Tasks belong into `docs/TODO.md`.
   command argument types. The skills of the 26.3 repositories were checked against that.
 - `Requested post effect does not exist: minecraft:end_of_frame` in the client log is vanilla (a hook for resource packs), harmless.
 - The Loom task `runClientGameTest` brings its own virtual display when `CI` is set; `runClient` must be started without `CI`.
+- **New worlds that hang** (found before the release of 1.6.0, 3 of about 20 cold starts of a real server, never on the dev server): our templates carry the data version of 1.21.1, the converter does the work of other threads
+  while it waits, and a template inside of `computeIfAbsent` of another one is a "Recursive update". `StructureTemplateManagerMixin`, test `templateLoadsInsideOfAnother`.
 - There are no permission rules in `.claude/settings.json`: granting them is the decision of the user.

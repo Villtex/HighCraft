@@ -24,6 +24,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.player.Player;
@@ -50,6 +51,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.AABB;
 
+import java.lang.reflect.Proxy;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -142,6 +144,31 @@ public class PlantationTests {
             level.getEntitiesOfClass(Villager.class, AABB.encapsulatingFullBlocks(origin, origin.offset(template.getSize()))).forEach(Villager::discard);
             helper.succeed();
         });
+    }
+
+    /**
+     * While a template of an older version is converted, the thread may begin with the next chunk, which loads templates too. It must not end in a "Recursive update":
+     * new worlds did hang. By chance it only happens with a cold start, so here the second loading is put into the first one.
+     */
+    @GameTest
+    public void templateLoadsInsideOfAnother(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var templates = server.getStructureTemplateManager();
+        ResourceManager real = server.getResourceManager();
+        Identifier id = HighCraft.id("grower_house/plains");
+        int[] nested = {0};
+        var nesting = (ResourceManager) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] {ResourceManager.class}, (proxy, method, args) -> {
+            if (nested[0]++ == 0) helper.assertTrue(templates.get(id).orElseThrow().getSize().getX() > 5, "the inner one is empty");
+            return method.invoke(real, args);
+        });
+        try {
+            templates.onResourceManagerReload(nesting);
+            helper.assertTrue(templates.get(id).map(t -> t.getSize().getX() > 5).orElse(false), "the outer one is empty");
+            helper.assertTrue(nested[0] > 1, "nothing was nested");
+        } finally {
+            templates.onResourceManagerReload(real);
+        }
+        helper.succeed();
     }
 
     /** Villagers must not plan their way through furniture and machines that are smaller than a block; a sign on the wall is no obstacle. */
