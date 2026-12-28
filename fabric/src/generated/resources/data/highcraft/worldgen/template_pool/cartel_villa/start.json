@@ -36,10 +36,10 @@
             }
           },
           {
-            "density_function": "minecraft:overworld/ridges",
+            "density_function": "minecraft:overworld/ridges_folded",
             "acceptable_density": {
-              "min_inclusive": -10.0,
-              "max_inclusive": -0.07
+              "min_inclusive": -0.79,
+              "max_inclusive": 10.0
             },
             "corners": "bottom",
             "padding": 8,

@@ -26,6 +26,7 @@ import net.minecraft.network.chat.Component;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -331,9 +332,17 @@ public class ClientTests implements FabricClientGameTest {
         context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
         String[][] views = {{"front", "945 40 966 920 24 924"}, {"left", "888 38 952 922 24 922"}, {"pool", "908 33 890 922 24 918"}, {"back", "952 40 888 924 24 918"}, {"top", "923 72 940 923 20 925"},
                 {"gate", "930.5 23 957 924 25 930"}, {"court", "917 23.5 943 923 25.5 925"}, {"terrace", "906 22.6 902.5 926 24 916"}, {"hall", "915 23.7 919 926 22.5 925"}, {"tower", "936 39 934 932 36 920"},
-                {"lab", "925.5 14.8 921.5 916 14.5 914"}, {"lab_back", "913.7 14.8 914.5 923 14 923"}, {"vault_door", "927 14.7 925.5 933 14.3 925"}, {"vault", "933.5 14.2 921 941 13.5 926"}, {"under_water", "917.5 13.6 909.5 918 15 914"}};
+                {"lab", "925.5 14.8 921.5 916 14.5 914"}, {"lab_back", "913.7 14.8 914.5 923 14 923"}, {"vault_door", "927 14.7 925.5 933 14.3 925"}, {"vault", "933.5 14.2 921 941 13.5 926"}, {"under_water", "917.5 13.6 909.5 918 15 914"},
+                {"hippo", "930 23.5 944 922 23 938"}, {"helicopter", "945.5 22.5 937 940 23 928"}, {"salon", "920.5 23.4 919 928 22.5 923"}, {"kitchen", "922.5 23.4 919 914 22 922"}, {"club", "931.8 23.6 915.8 935 22 910"},
+                {"bedroom", "916.5 28.2 919 914.5 27 924"}, {"gallery", "918.6 28.2 919 923 27 925"}, {"office", "926.4 28.2 922.2 929 27.4 924"}, {"tunnel", "939.5 12.6 918.5 939.5 12.8 906"}, {"hatch", "947.5 25 900 942 20 906.5"}};
         for (String[] view : views) scene(context, game, "villa_" + view[0], "tp @a " + view[1].replaceFirst("^(\\S+ \\S+ \\S+) ", "$1 facing "));
-        for (String command : List.of("kill @e[type=pillager]", "tick unfreeze", "gamemode creative @a")) game.getServer().runCommand(command);
+        for (String command : List.of("kill @e[type=pillager]", "tick unfreeze", "summon iron_golem 884 21 976 {NoAI:1b,Tags:[\"villa\"]}", "summon pillager 884 21 966 {Tags:[\"highcraft.glock\"]}")) game.getServer().runCommand(command);
+        game.getServer().runCommand("tp @a 886.5 21.3 968 facing 884 22 966.5");
+        context.waitTicks(100);
+        if (!game.getServer().computeOnServer(server -> server.overworld().getEntities(EntityTypes.PILLAGER, e -> e.getX() < 890).stream()
+                .allMatch(e -> e.getMainHandItem().is(ModItems.GLOCK.get()) && e.isAggressive()))) throw new AssertionError("the guard does not shoot");
+        scene(context, game, "villa_guard");
+        for (String command : List.of("kill @e[type=pillager]", "kill @e[tag=villa]", "gamemode creative @a")) game.getServer().runCommand(command);
     }
 
     /** The mushroom grottos hang in the air here, the flat world is not deep enough: ground at y 45, the cave from 25 on. */

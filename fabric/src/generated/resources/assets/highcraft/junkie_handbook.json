@@ -2069,25 +2069,25 @@
               "fact": "junkie.highcraft.hideouts.3"
             },
             {
-              "fact": "junkie.highcraft.hideouts.4"
+              "heading": "junkie.highcraft.hideouts.4"
             },
             {
-              "next": true
+              "fact": "junkie.highcraft.hideouts.5"
             },
             {
-              "heading": "junkie.highcraft.hideouts.6"
+              "fact": "junkie.highcraft.hideouts.6"
             },
             {
               "fact": "junkie.highcraft.hideouts.7"
             },
             {
-              "fact": "junkie.highcraft.hideouts.8"
+              "next": true
             },
             {
-              "fact": "junkie.highcraft.hideouts.9"
+              "heading": "junkie.highcraft.hideouts.9"
             },
             {
-              "heading": "junkie.highcraft.hideouts.10"
+              "fact": "junkie.highcraft.hideouts.10"
             },
             {
               "fact": "junkie.highcraft.hideouts.11"
@@ -2096,7 +2096,16 @@
               "fact": "junkie.highcraft.hideouts.12"
             },
             {
-              "note": "junkie.highcraft.hideouts.13"
+              "heading": "junkie.highcraft.hideouts.13"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.14"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.15"
+            },
+            {
+              "note": "junkie.highcraft.hideouts.16"
             }
           ]
         }

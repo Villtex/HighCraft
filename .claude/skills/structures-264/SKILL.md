@@ -79,4 +79,7 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). A ruin made
 
 - After a change of worldgen the dev server needs a new world, old chunks stay: other `level-name` in `server.properties` (or another `level-seed` for new places). Environment of the client tests and the server: skill `server-tests`.
 - Village labs with things only Fabric has: `furniture.labs()` adds them to the template of `gen_structures.py`.
+- **Pillagers and other mobs in a template** (`gen_villa.py`): worldgen calls `finalizeSpawn` for them, which overwrites what they hold (`place template` does not, a test needs `setFinalizeEntities(true)`). What must stay goes into `Tags`,
+  code reads it at `ENTITY_LOAD` (`ArmedNpcs.GUARD`). `PersistenceRequired`, or they despawn. More of them later: `spawn_overrides` of the structure as in `pillager_outpost.json`.
+- Doors: nothing in front and behind, not even a carpet, the template test checks it.
 - Entities of our own in a template: positions inside the entity must be relative, turn them in `rotate` and `mirror`. The game mirrors before it turns the blocks, but calls `rotate` first (`HangingCable`).

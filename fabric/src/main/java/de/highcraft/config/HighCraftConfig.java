@@ -64,7 +64,7 @@ public final class HighCraftConfig {
                 .defineInRange("villageLabWeight", 2, 0, 50);
         b.pop();
         b.comment("Glock").push("glock");
-        NPC_GLOCK_CHANCE = b.comment("Share of dealers, growers and chemists who carry a Glock and defend themselves with it (0 = none)")
+        NPC_GLOCK_CHANCE = b.comment("Share of dealers, growers and chemists who carry a Glock and defend themselves with it (0 = none, then the guards of the cartel villa have crossbows only)")
                 .defineInRange("npcGlockChance", 0.25, 0.0, 1.0);
         JUNKIE_ROBBERY_CHANCE = b.comment("Share of the meetings with a junkie (dealer phone) that are a robbery: he draws a Glock and shoots (0 = never)")
                 .defineInRange("junkieRobberyChance", 0.03, 0.0, 1.0);

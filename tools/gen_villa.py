@@ -2,8 +2,9 @@
 
 Called by tools/port/convert_data.py like gen_plantation.py, whose shapes, roofs and jigsaws are used here (design rules: skill structures-264).
 
-  villa   (start, rigid)  white hacienda with a tower, wings of different heights, arcade, pool, court with a fountain, wall with a gate
-  cellar  (rigid)         hangs below the villa: the lab, whose window looks into the pool, and the vault. It also holds the water of the pool
+  villa   (start, rigid)  white hacienda with a tower, wings of different heights, arcade, pool, court with a golden hippo, helicopter, wall with a gate
+  cellar  (rigid)         hangs below the villa: the lab, whose window looks into the pool, the vault and a hidden tunnel from there to the outside.
+                          It also holds the water of the pool
   drive   (terrain matching)  the way to the gate
 
 Both rigid pieces use the same x and z. y 0 of the villa is the ground; the floors lie one higher, people in the house stand at y 2 and y 7.
@@ -178,6 +179,133 @@ def main_house(t):
     for x in (16, 24):
         window(t, x, z0, 8, 9, 'north')
     arch(t, [(19, z0), (20, z0), (21, z0)], 7, 9)
+
+
+def way_in(t, x, z, y, facing):
+    """door in a wall between two rooms"""
+    t.set(x, y, z, door('dark_oak_door', facing, 'lower'))
+    t.set(x, y + 1, z, door('dark_oak_door', facing, 'upper'))
+
+
+def sofas(t, y, cells, facing, color):
+    """one sofa over the cells, from its left to its right end"""
+    for i, (x, z) in enumerate(cells):
+        t.set(x, y, z, S(f'{NS}:sofa', facing=facing, color=color, shape='left' if i == 0 else 'right' if i == len(cells) - 1 else 'middle'))
+
+
+def carpet(t, y, cells, color, rim=None):
+    for x, z in cells:
+        outer = any((x + dx, z + dz) not in cells for dx, dz in SIDES.values())
+        if t.get(x, y, z) in (None, AIR):
+            t.set(x, y, z, f'{rim if rim and outer else color}_carpet')
+
+
+def table(t, y, cells, wood='dark_oak'):
+    for x, z in cells:
+        t.set(x, y, z, slab(f'{wood}_slab', 'top'))
+
+
+def chair(t, x, y, z, back):
+    t.set(x, y, z, stairs('dark_oak_stairs', back))
+
+
+def lamps(t, y, spots):
+    """lantern on a chain below the ceiling"""
+    for x, z in spots:
+        t.set(x, y, z, S('chain', axis='y', waterlogged=False))
+        t.set(x, y - 1, z, lantern())
+
+
+SHELF = S('bookshelf')
+POT = 'potted_fern'
+
+
+def furnish(t):
+    """salon with kitchen, club room in the east wing; upstairs gallery, bedroom and the office of the boss"""
+    # ground floor: ways to garage and club room
+    way_in(t, 13, 24, 2, 'west')
+    t.set(12, 1, 24, stairs('polished_calcite_stairs', 'east'))
+    way_in(t, 30, 15, 2, 'east')
+    bars(t, {(21, 23), (21, 24), (21, 25)}, 2)
+    # kitchen along the west wall
+    for z, b in ((18, S('smoker', facing='east', lit=False)), (19, 'polished_andesite'), (20, S('water_cauldron', level=3)), (21, 'polished_andesite'), (22, BARREL)):
+        t.set(14, 2, z, b)
+    t.set(14, 3, 19, S('potted_red_tulip'))
+    t.set(14, 3, 21, S('brewing_stand', has_bottle_0=True, has_bottle_1=False, has_bottle_2=True))
+    table(t, 2, rect(17, 20, 20, 20))
+    for x in (17, 20):
+        chair(t, x, 2, 19, 'north')
+        chair(t, x, 2, 21, 'south')
+    t.set(18, 3, 20, S('candle', candles=3, lit=True, waterlogged=False))
+    # salon: white sofas around a table, a screen on the wall of the tower
+    sofas(t, 2, [(24, 20), (24, 21), (24, 22)], 'east', 'white')
+    sofas(t, 2, [(26, 24), (27, 24)], 'north', 'white')
+    t.set(26, 2, 21, hc('pallet_table', 'west'))
+    carpet(t, 2, rect(25, 19, 28, 23), 'red', 'black')
+    for z in (21, 22):
+        for y in (3, 4):
+            t.set(29, y, z, 'polished_blackstone')
+        t.set(29, 2, z, 'dark_oak_planks')
+    t.set(29, 2, 25, 'dark_oak_planks')
+    t.set(29, 3, 25, POT)
+    lamps(t, 5, ((19, 20), (26, 21), (15, 22)))
+    # club room: pool table, bar, a sofa at the window
+    for x, z in rect(33, 11, 35, 12):
+        t.set(x, 2, z, 'green_wool')
+    for x in (33, 35):
+        for z, side in ((10, 'north'), (13, 'south')):
+            t.set(x, 2, z, trapdoor('dark_oak_trapdoor', side))
+    t.set(34, 2, 10, trapdoor('dark_oak_trapdoor', 'north'))
+    t.set(34, 2, 13, trapdoor('dark_oak_trapdoor', 'south'))
+    for z in (11, 12):
+        t.set(32, 2, z, trapdoor('dark_oak_trapdoor', 'west'))
+        t.set(36, 2, z, trapdoor('dark_oak_trapdoor', 'east'))
+    for x in range(34, 38):
+        t.set(x, 2, 16, BARREL if x % 2 else SHELF)
+        t.set(x, 3, 16, S('brewing_stand', has_bottle_0=True, has_bottle_1=True, has_bottle_2=x % 2 == 0) if x in (34, 36) else hc('glassware_shelf', 'north'))
+    sofas(t, 2, [(35, 8), (34, 8), (33, 8)], 'south', 'black')
+    t.set(31, 2, 8, 'gold_block')
+    t.set(31, 3, 8, S('decorated_pot', cracked=False, facing='south', waterlogged=False))
+    t.set(37, 2, 8, POT)
+    lamps(t, 5, ((34, 11), (33, 15)))
+    # upstairs: walls between bedroom, gallery and office; the corridor to the tower runs along the north
+    for z in range(18, 26):
+        for y in (7, 8, 9):
+            t.set(17, y, z, 'smooth_quartz')
+    for x in range(25, 30):
+        for y in (7, 8, 9):
+            t.set(x, y, 20, 'smooth_quartz')
+    for z in range(21, 26):
+        for y in (7, 8, 9):
+            t.set(25, y, z, 'smooth_quartz')
+    way_in(t, 17, 20, 7, 'west')
+    way_in(t, 25, 22, 7, 'east')
+    for z in (22, 23):                                                              # bedroom
+        for x, part in ((14, 'head'), (15, 'foot')):
+            t.set(x, 7, z, S('red_bed', facing='west', occupied=False, part=part), {'id': 'minecraft:bed'})
+    for z in (21, 24):
+        t.set(14, 7, z, 'gold_block' if z == 21 else 'dark_oak_planks')
+        t.set(14, 8, z, lantern(False))
+    for x in (14, 15):
+        t.set(x, 7, 25, BARREL)
+    carpet(t, 7, rect(14, 18, 16, 25) - {(16, 20)}, 'white')            # nothing in front of a door, not even a carpet
+    sofas(t, 7, [(24, 24), (24, 23)], 'west', 'red')      # gallery
+    carpet(t, 7, rect(20, 19, 22, 24), 'red', 'black')
+    for x, z in ((18, 25), (24, 18), (18, 18)):
+        t.set(x, 7, z, 'dark_oak_planks')
+        t.set(x, 8, z, POT)
+    for z in (22, 23, 24):                                                          # office: the desk with a heap of the goods, shelves behind it
+        t.set(28, 7, z, slab('dark_oak_slab', 'top') if z != 23 else 'dark_oak_planks')
+    t.set(28, 8, 23, 'white_carpet')
+    t.set(28, 8, 24, hc('precision_scale', 'west'))
+    t.set(28, 8, 22, 'white_carpet')
+    chair(t, 29, 7, 23, 'east')
+    for x, z in ((26, 25), (27, 25), (28, 25), (26, 21), (27, 21), (28, 21)):
+        for y in (7, 8) if x != 26 or z != 25 else (7,):
+            t.set(x, y, z, SHELF)
+    t.set(27, 8, 21, 'gold_block')
+    carpet(t, 7, rect(26, 23, 27, 24), 'black')
+    lamps(t, 9, ((21, 21), (15, 19), (27, 23)))
 
 
 def porch(t):
@@ -433,6 +561,71 @@ def pool(t):
     return paved | water
 
 
+def hippo(t):
+    """fountain with the pride of the boss: a gilded hippo, its mouth wide open towards the gate"""
+    basin = blob(CX, CZ, 4.4, 3.5, 0, 0)
+    inner = {c for c in basin if all((c[0] + dx, c[1] + dz) in basin for dx, dz in SIDES.values())}
+    for x, z in basin:
+        t.set(x, 0, z, 'smooth_quartz')
+        t.set(x, 1, z, WATER if (x, z) in inner else slab('smooth_quartz_slab', 'top') if (x + z) % 5 == 0 else 'quartz_bricks')
+    for x, z in rect(CX - 2, CZ - 1, CX + 1, CZ + 1):
+        t.set(x, 1, z, 'smooth_quartz')
+    gold, soft = 'gold_block', 'yellow_concrete'                                    # there are no slabs and stairs of gold, and nobody sees the inside
+    side = {CZ - 1: 'south', CZ + 1: 'north'}
+    for x in range(CX - 2, CX + 2):
+        for z in range(CZ - 1, CZ + 2):
+            flank = z in side
+            t.set(x, 3, z, gold if flank or x == CX - 2 else soft)
+            t.set(x, 4, z, stairs(f'{soft}_stairs', side[z]) if flank else soft)
+        t.set(x, 5, CZ, slab(f'{soft}_slab'))
+    for x in (CX - 2, CX + 1):
+        for z in side:
+            t.set(x, 2, z, gold)
+    x = CX + 2                                                                      # head: lower jaw with teeth, a pink throat, upper jaw, ears
+    for i in range(3):
+        for z in range(CZ - 1, CZ + 2):
+            t.set(x + i, 2, z, slab(f'{soft}_slab', 'top')) if i else t.set(x, 2, z, gold)
+            t.set(x + i, 4, z, gold if i < 2 else slab(f'{soft}_slab'))
+            if i == 0:
+                t.set(x, 3, z, 'pink_concrete' if z == CZ else gold)
+    for z in side:
+        t.set(x + 2, 3, z, S('white_candle', candles=1, lit=False, waterlogged=False))
+        t.set(x, 5, z, S('yellow_candle', candles=1, lit=False, waterlogged=False))
+        t.set(x + 1, 4, z + (1 if z > CZ else -1), S('polished_blackstone_button', face='wall', facing='south' if z > CZ else 'north', powered=False))
+
+
+def helicopter(t, x, z):
+    """black, on skids, its nose to the south; the blades are thin trapdoors"""
+    black, dark = 'black_concrete', 'polished_blackstone'
+    for s in (-1, 1):
+        for k in range(-1, 4):
+            t.set(x + s, 1, z + k, S('chain', axis='z', waterlogged=False))
+    for i, k in rect(-1, -1, 1, 2):
+        t.set(x + i, 2, z + k, black)
+        t.set(x + i, 3, z + k, black if k < 1 or i == 0 and k == 1 else 'tinted_glass')
+        t.set(x + i, 4, z + k, (black if k < 1 else slab(f'{black}_slab')) if i == 0 else slab(f'{black}_slab') if k < 2 else stairs(f'{black}_stairs', 'north'))
+    t.set(x, 4, z + 2, slab(f'{black}_slab'))
+    for i in (-1, 0, 1):                                                            # nose
+        t.set(x + i, 2, z + 3, stairs(f'{black}_stairs', 'north') if i else black)
+    t.set(x, 3, z + 3, 'tinted_glass')
+    for i in (-1, 1):                                                               # golden stripe, only paint
+        t.set(x + i, 2, z, 'yellow_concrete')
+        t.set(x + i, 2, z + 1, 'yellow_concrete')
+    for k in range(-2, -7, -1):                                                     # tail
+        t.set(x, 3, z + k, black if k > -4 else slab(f'{black}_slab', 'top'))
+    t.set(x, 3, z - 7, black)
+    t.set(x, 4, z - 7, black)
+    t.set(x, 5, z - 7, stairs(f'{black}_stairs', 'south'))
+    for i in (-1, 1):
+        t.set(x + i, 3, z - 5, slab(f'{black}_slab', 'top'))
+    t.set(x + 1, 4, z - 7, trapdoor('iron_trapdoor', 'east'))
+    t.set(x, 5, z, S('lightning_rod', facing='up', powered=False, waterlogged=False))
+    t.set(x, 6, z, slab(f'{dark}_slab'))
+    for i in range(1, 5):
+        for dx, dz in SIDES.values():
+            t.set(x + dx * i, 6, z + dz * i, trapdoor('iron_trapdoor', 'north', 'bottom', False))
+
+
 def court(t):
     """round court with a fountain, the way to the gate, a landing place for a helicopter"""
     n = noise(71, 3.0)
@@ -442,17 +635,7 @@ def court(t):
         if t.get(x, 0, z) is None:
             v = n(x, z)
             t.set(x, 0, z, 'gravel' if v < 0.25 else 'smooth_sandstone' if v < 0.6 else 'cut_sandstone')
-    for x, z in blob(CX, CZ, 2.6, 2.6, 0, 0):                                       # fountain
-        d = math.hypot(x - CX, z - CZ)
-        t.set(x, 0, z, 'smooth_quartz')
-        t.set(x, 1, z, WATER if d < 1.9 else slab('smooth_quartz_slab', 'double') if d < 2.3 else slab('smooth_quartz_slab'))
-    for x, z in ring({(CX + dx, CZ + dz) for dx, dz in rect(-1, -1, 1, 1)}):
-        if (t.get(x, 1, z) or '') != 'minecraft:water[level=0]':
-            t.set(x, 0, z, 'smooth_quartz')
-            t.set(x, 1, z, slab('smooth_quartz_slab') if abs(x - CX) == abs(z - CZ) else 'quartz_bricks')
-    for y in (1, 2):
-        t.set(CX, y, CZ, 'quartz_pillar[axis=y]')
-    t.set(CX, 3, CZ, 'gold_block')
+    hippo(t)
     pad = blob(40, 30, 4.6, 4.6, 0, 0)
     for x, z in pad:
         d = math.hypot(x - 40, z - 30)
@@ -468,6 +651,7 @@ def court(t):
         if t.get(x, 0, z) is None and t.get(x, 1, z) is None:
             t.set(x, 0, z, 'smooth_sandstone' if n(x, z) < 0.6 else 'gravel')
     car(t, 26, 33, 'black_concrete', 'polished_blackstone')
+    helicopter(t, 40, 30)
     return cells | pad | path
 
 
@@ -656,12 +840,54 @@ def vault(low):
     chest = {'id': 'minecraft:chest', 'LootTable': f'{NS}:chests/{NAME}_vault'}
     for x, z, side in ((37, 20, 'south'), (40, 24, 'west'), (37, 28, 'north')):
         low.set(x, y, z, S('chest', facing=side, type='single', waterlogged=False), chest)
-    for x, dy, z, b in ((40, 0, 20, 'gold_block'), (39, 0, 20, 'gold_block'), (40, 1, 20, 'gold_block'), (40, 0, 21, 'gold_block'), (40, 0, 28, BARREL), (39, 0, 28, BARREL),
+    for x, dy, z, b in ((40, 0, 20, 'gold_block'), (40, 0, 22, 'gold_block'), (40, 1, 20, 'gold_block'), (40, 0, 21, 'gold_block'), (40, 0, 28, BARREL), (39, 0, 28, BARREL),
                         (40, 1, 28, BARREL), (40, 0, 27, BARREL), (34, 0, 20, hc('pallet_table', 'south')), (34, 0, 28, hc('pallet_table', 'north')),
                         (35, 0, 28, S('green_wool')), (36, 0, 28, slab('green_wool_slab')), (35, 0, 20, S('green_wool')), (35, 1, 20, slab('green_wool_slab'))):
         low.set(x, y + dy, z, b)
     for x, z in ((35, 24), (38, 24)):
         low.set(x, -4, z, f'{NS}:lab_light')
+
+
+def tunnel(low):
+    """from the vault, hidden behind two barrels, below the east wing to a hatch in the bushes outside of the wall. Its rails are for the goods."""
+    x0, rnd = 39, random.Random(111)
+    way = [(x0, z) for z in range(VAULT[1], 5, -1)] + [(x, 6) for x in range(x0 + 1, 43)]
+    earth = lambda: rnd.choice(('packed_mud', 'packed_mud', 'coarse_dirt', 'rooted_dirt', 'mud_bricks'))
+    for x, z in way:
+        for dx, dz in rect(-1, -1, 1, 1):
+            for y in range(-8, -4):
+                if z + dz < VAULT[1] and (x + dx, z + dz) not in way:
+                    low.set(x + dx, y, z + dz, earth())
+    for i, (x, z) in enumerate(way):
+        low.set(x, -8, z, 'packed_mud' if z < VAULT[1] else 'polished_blackstone')
+        low.set(x, -5, z, log('dark_oak_log', 'x') if i % 4 == 2 else 'dark_oak_planks' if z < VAULT[1] else 'polished_deepslate')
+        shape = 'south_east' if (x, z) == (x0, 6) else 'north_south' if x == x0 else 'east_west'
+        for y in (-7, -6):
+            low.set(x, y, z, AIR)
+        if z < VAULT[1] and x < 42:
+            low.set(x, -7, z, S('rail', shape=shape, waterlogged=False))
+        if i % 4 == 2 and x == x0:                                                  # props in the walls, a light set into each, left and right in turn
+            for dx in (-1, 1):
+                for y in (-7, -6):
+                    low.set(x + dx, y, z, log('dark_oak_log') if y == -7 or (dx > 0) == (i % 8 == 2) else 'shroomlight')
+    for y in range(-7, 0):                                                          # shaft with the ladder
+        for dx, dz in rect(-1, -1, 1, 1):
+            if (dx or dz) and (42 + dx, 6 + dz) not in way:
+                low.set(42 + dx, y, 6 + dz, 'packed_mud')
+        low.set(42, y, 6, S('ladder', facing='west', waterlogged=False))
+    for y in (-7, -6):
+        low.set(39, y, 20, BARREL)
+
+
+def hatch(t):
+    """the other end of the tunnel"""
+    t.set(42, 0, 6, trapdoor('spruce_trapdoor', 'west', 'top', False))
+    for dx, dz in rect(-1, -1, 1, 1):
+        if dx or dz:
+            t.set(42 + dx, 0, 6 + dz, 'packed_mud' if dz or dx > 0 else 'coarse_dirt')
+    for x, y, z in ((43, 1, 5), (43, 1, 6), (43, 1, 7), (42, 1, 7), (41, 1, 7), (43, 2, 6), (43, 2, 7), (42, 1, 5), (41, 1, 4), (42, 2, 7), (44, 1, 6)):
+        if t.get(x, y, z) in (None, AIR):
+            t.set(x, y, z, PALM)
 
 
 def below(t, x, z, up):
@@ -672,8 +898,9 @@ def below(t, x, z, up):
 
 
 # ---------------------------------------------------------------- pieces
-def guard(t, x, y, z):
-    t.entity(x, y, z, {'id': 'minecraft:pillager', 'PersistenceRequired': True, 'HandItems': [{'id': 'minecraft:crossbow', 'count': 1}, {}]})
+def guard(t, x, y, z, glock=False):
+    """the game gives every pillager of a new chunk a crossbow, the tag makes ArmedNpcs change it into a Glock"""
+    t.entity(x, y, z, {'id': 'minecraft:pillager', 'PersistenceRequired': True, 'HandItems': [{'id': 'minecraft:crossbow', 'count': 1}, {}], **({'Tags': ['highcraft.glock']} if glock else {})})
 
 
 def house():
@@ -693,6 +920,9 @@ def house():
     garden(t)
     laboratory(low)
     vault(low)
+    tunnel(low)
+    hatch(t)
+    furnish(t)
     stairs_down(t, low)
     below(t, 15, 20, False)
     below(lower, 15, 20, True)
@@ -702,10 +932,10 @@ def house():
     connect_walls(t)
     connect_bars(t)
     connect_bars(lower)
-    for x, y, z in ((GATE - 5, 1, D - 4), (GATE + 4, 1, D - 4), (31, TOP + 1, 20), (CX - 5, 1, CZ - 2), (10, 1, 13), (20, 7, 15), (24, 2, 21)):
-        guard(t, x, y, z)
+    for x, y, z in ((GATE - 5, 1, D - 4), (GATE + 4, 1, D - 4), (31, TOP + 1, 20), (CX - 6, 1, CZ - 2), (10, 1, 13), (20, 7, 15), (23, 2, 19)):
+        guard(t, x, y, z, glock=y > TOP or z == 19)
     for x, y, z in ((23, -7, 20), (29, -7, 24)):
-        guard(lower, x, y + DEEP, z)
+        guard(lower, x, y + DEEP, z, glock=x == 29)
     connect(t, GATE, D - 1, 'south', 'drive', 'smooth_sandstone', NAME)
     return t, lower
 
@@ -758,7 +988,8 @@ def files():
     """{path below resources: JSON object or bytes}"""
     data = f'data/{NS}'
     out = {f'{data}/structure/{NAME}/{name}.nbt': nbt.dumps(t.root()) for name, t in pieces().items()}
-    no_river = {'density_function': 'minecraft:overworld/ridges', 'acceptable_density': {'min_inclusive': -10.0, 'max_inclusive': -0.07}, 'corners': 'bottom', 'padding': 8,
+    # folded: rivers are at -1, whatever the sign of the ridges; the sparse jungle only exists where they are above 0
+    no_river = {'density_function': 'minecraft:overworld/ridges_folded', 'acceptable_density': {'min_inclusive': -0.79, 'max_inclusive': 10.0}, 'corners': 'bottom', 'padding': 8,
                 'required_corners': {'min_inclusive': 4, 'max_inclusive': 4}}
     out.update({
         f'{data}/worldgen/template_pool/{NAME}/start.json': element('villa', [*level_ground('villa'), no_river]),

@@ -26,7 +26,8 @@ Tried with six structures (cove, caravan, grotto, terraces, plantation, villa). 
   Springs of water and **lava** are set after the structures, into open stone, granite, diorite, andesite, tuff, deepslate, calcite or dirt: use moss, mud, rooted dirt, cobblestone for what is seen.
   Light at least 1 on every spot to stand on (`light()` works it out and adds glow lichen), or monsters come up. `shell()` twice when something is built into the wall.
 - **No rivers**: `level_ground()` only looks at the corners, a river ran right through a camp. `overworld/ridges` at the four corners (`padding` 8) below -0.07: rivers run where it changes its sign.
-  Above 0 the same land is `eroded_badlands` instead of `badlands`.
+  Above 0 the same land is `eroded_badlands` instead of `badlands`, and the **sparse jungle** only exists there: with this rule 0 of 28 villas stood in it. For both signs use `overworld/ridges_folded` above -0.79
+  (rivers at -1, the same distance of 0.07), as in `gen_villa.py`. Such "variant" biomes: `MIDDLE_BIOMES_VARIANT` in `OverworldBiomeBuilder`. Always check with `locate` that every biome of the tag really has the structure.
 - A `rigid` element with the processor `minecraft:gravity` (`WORLD_SURFACE_WG`, offset -1 minus the layers below the ground) follows the ground and still keeps an absolute height for its jigsaws.
   Two layers of sand on sandstone below it make a bank where the beach is flooded.
 - **Magma in ponds**: after the structures the game puts magma blocks into the beds of all water that lies more than 2 below the land (feature `underwater_magma`), a hermit burned in his own pond.
