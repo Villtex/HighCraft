@@ -7,10 +7,12 @@ import de.highcraft.client.particle.TripSparkleParticle;
 import de.highcraft.client.render.DryingRackRenderer;
 import de.highcraft.client.render.GrowTentRenderer;
 import de.highcraft.client.render.LabDeviceRenderer;
+import de.highcraft.client.screen.FannyPackScreen;
 import de.highcraft.client.screen.MachineScreen;
 import de.highcraft.config.HighCraftConfig;
 import de.highcraft.item.DrugItem;
 import de.highcraft.registry.ModBlockEntities;
+import de.highcraft.registry.ModEntities;
 import de.highcraft.registry.ModMenus;
 import de.highcraft.registry.ModParticles;
 import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
@@ -25,6 +27,9 @@ import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.core.WritableRegistry;
 
 import java.util.List;
@@ -40,7 +45,9 @@ public class HighCraftClient implements ClientModInitializer {
         particles.register(ModParticles.SMOKE_PUFF.get(), SmokePuffParticle.Provider::new);
         particles.register(ModParticles.TRIP_SPARKLE.get(), TripSparkleParticle.Provider::new);
         HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, HighCraft.id("drug_overlay"), DrugHudLayer::render);
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, HighCraft.id("meeting_marker"), MeetingMarker::render);
         ClientGameEvents.register();
+        ClientPhone.register();
         registerScreens();
         registerRenderers();
     }
@@ -57,10 +64,12 @@ public class HighCraftClient implements ClientModInitializer {
         MenuScreens.register(screens, ModMenus.CHEMICAL_REACTOR.get(), MachineScreen::new);
         MenuScreens.register(screens, ModMenus.CRYSTALLIZER.get(), MachineScreen::new);
         MenuScreens.register(screens, ModMenus.PILL_PRESS.get(), MachineScreen::new);
+        MenuScreens.register(screens, ModMenus.FANNY_PACK.get(), FannyPackScreen::new);
     }
 
     @SuppressWarnings("unchecked")
     private static void registerRenderers() {
+        EntityRenderers.register((WritableRegistry<EntityRendererProvider<?>>) BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.MEETING_VILLAGER.get(), VillagerRenderer::new);
         var renderers = (WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER;
         BlockEntityRenderers.register(renderers, ModBlockEntities.DRYING_RACK.get(), DryingRackRenderer::new);
         BlockEntityRenderers.register(renderers, ModBlockEntities.GROW_TENT.get(), GrowTentRenderer::new);

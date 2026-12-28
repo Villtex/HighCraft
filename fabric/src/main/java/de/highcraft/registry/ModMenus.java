@@ -1,6 +1,7 @@
 package de.highcraft.registry;
 
 import de.highcraft.block.MachineType;
+import de.highcraft.menu.FannyPackMenu;
 import de.highcraft.menu.MachineMenu;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.flag.FeatureFlags;
@@ -18,6 +19,8 @@ public final class ModMenus {
     public static final Reg<MenuType<MachineMenu>> CHEMICAL_REACTOR = menu(MachineType.REACTOR);
     public static final Reg<MenuType<MachineMenu>> CRYSTALLIZER = menu(MachineType.CRYSTALLIZER);
     public static final Reg<MenuType<MachineMenu>> PILL_PRESS = menu(MachineType.PILL_PRESS);
+
+    public static final Reg<MenuType<FannyPackMenu>> FANNY_PACK = MENUS.register("fanny_pack", () -> new MenuType<>(FannyPackMenu::new, FeatureFlags.VANILLA_SET));
 
     private static Reg<MenuType<MachineMenu>> menu(MachineType type) {
         return MENUS.register(type.id, () -> new MenuType<>((id, inv) -> MachineMenu.client(type, id, inv), FeatureFlags.VANILLA_SET));

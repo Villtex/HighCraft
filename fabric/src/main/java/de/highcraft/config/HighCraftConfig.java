@@ -19,6 +19,10 @@ public final class HighCraftConfig {
     public static final ModConfigSpec.BooleanValue LAB_ACCIDENTS;
     public static final ModConfigSpec.IntValue VILLAGE_LAB_WEIGHT;
 
+    public static final ModConfigSpec.BooleanValue PHONE_MESSAGES;
+    public static final ModConfigSpec.BooleanValue DEALER_MESSAGES;
+    public static final ModConfigSpec.BooleanValue CUSTOMER_MESSAGES;
+
     // ---- Client ----
     public static final ModConfigSpec.BooleanValue ENABLE_SHADERS;
     public static final ModConfigSpec.DoubleValue SHADER_INTENSITY;
@@ -45,6 +49,11 @@ public final class HighCraftConfig {
         LAB_ACCIDENTS = b.comment("An unventilated chemical reactor can have small accidents (explosion without block damage)").define("labAccidents", true);
         VILLAGE_LAB_WEIGHT = b.comment("Weight of drug labs in the village house pools (vanilla houses use 1-5; 0 = no village labs). Needs a world restart.")
                 .defineInRange("villageLabWeight", 2, 0, 50);
+        b.pop();
+        b.comment("Dealer phone").push("phone");
+        PHONE_MESSAGES = b.comment("Players can add each other as contacts and write messages with the dealer phone").define("phoneMessages", true);
+        DEALER_MESSAGES = b.comment("Dealers write now and then: what those nearby want to buy, or what one sells at a meeting point").define("dealerMessages", true);
+        CUSTOMER_MESSAGES = b.comment("Junkies and unemployed villagers write now and then what they want to buy from you, at a meeting point").define("customerMessages", true);
         b.pop();
         COMMON_SPEC = b.build();
 

@@ -45,6 +45,7 @@ grow tent halves. The behaviour checks of the old `DevTest` mode `fixes` are the
   a failure by chance is out of the question.
 - Finish using an item: `setItemInHand`, `startUsingItem`, `stack.finishUsingItem(level, player)`, `stopUsingItem` (`drink` in `ServerTests`).
 - Coordinates are relative to the structure. A mock player starts at 0/0/0 outside of it: `setPos(helper.absoluteVec(..))` first.
+- Offers of a villager are rolled, and only for its current level: a summoned dealer of level 3 may buy nothing. Tests that need a price clear `getOffers()` and add their own.
 - No `ItemStack` in static fields of test classes.
 - Bigger room than 8x8x8: `@GameTest(structure = "highcraft_gametest:empty_16")`, files in `data/<ns>/gametest/structure/*.snbt`.
 - Villages by hand: `forceload add`, `place structure minecraft:village_<type> x -60 z` in the flat world, then look for
@@ -58,6 +59,9 @@ machine (off/on), crop stages, screens, each drug effect, items in hand. Ground 
 for `Rejecting|Missing|Unable`: broken models are only warnings there.
 A drug effect needs about 3 seconds to build up: `context.waitFor(mc -> DrugVisuals.get(..) > 0.75f, 400)`; `DrugVisuals.reset()` instead of waiting for it to fade.
 Compare with pictures of the 1.21.1 version (skill `neoforge-1211`).
+
+Real keys and clicks, and a second player who answers: `HelperScenes` (`-Pscene=helper`); GUI coordinates times `window.getGuiScale()` give the cursor position.
+The use key acts on whoever stands in the crosshair before the item in the hand: move the player away first.
 
 ## By hand on the dev server (RCON)
 

@@ -57,9 +57,15 @@ public class ServerTests {
         Set<String> missing = new TreeSet<>(expected), extra = new TreeSet<>(found);
         missing.removeAll(found);
         extra.removeAll(expected);
+        extra.removeAll(FABRIC_ONLY);
         helper.assertTrue(missing.isEmpty() && extra.isEmpty(), "missing: " + missing + ", not in 1.21.1: " + extra);
         helper.succeed();
     }
+
+    /** What the Fabric version has on top (tools/fabric_items.py). */
+    private static final Set<String> FABRIC_ONLY = Set.of("item highcraft:fanny_pack", "item highcraft:dealer_phone", "item highcraft:eye_drops",
+            "menu highcraft:fanny_pack", "mob_effect highcraft:clear_eyes", "entity_type highcraft:meeting_villager", "villager_profession highcraft:junkie", "recipe_book_category highcraft:machines",
+            "recipe_display highcraft:machine");
 
     /** Expected values worked out by hand from DrugHandler, DrugType and DrugDoses of the 1.21.1 version. */
     @GameTest

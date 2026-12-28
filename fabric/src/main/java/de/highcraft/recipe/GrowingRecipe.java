@@ -2,6 +2,7 @@ package de.highcraft.recipe;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import de.highcraft.registry.ModItems;
 import de.highcraft.registry.ModRecipes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -13,7 +14,7 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -82,7 +83,14 @@ public class GrowingRecipe implements Recipe<MachineRecipeInput> {
     public PlacementInfo placementInfo() { return PlacementInfo.NOT_PLACEABLE; }
 
     @Override
-    public RecipeBookCategory recipeBookCategory() { return RecipeBookCategories.CRAFTING_MISC; }
+    public RecipeBookCategory recipeBookCategory() { return ModRecipes.MACHINES.get(); }
+
+    /** The book shows the main harvest. */
+    @Override
+    public List<RecipeDisplay> display() {
+        return outputs.isEmpty() ? List.of()
+                : MachineRecipeDisplay.of(List.of(new SizedIngredient(seed, 1)), outputs.getFirst().stack(), ModItems.GROW_TENT.get(), growthTime);
+    }
 
     @Override
     public RecipeSerializer<GrowingRecipe> getSerializer() { return ModRecipes.GROWING_SERIALIZER.get(); }

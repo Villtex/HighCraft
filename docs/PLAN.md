@@ -2,7 +2,7 @@
 
 Goal: the same mod as the NeoForge 1.21.1 version (1.4.0) on the newest Minecraft with Fabric. Same ids, content, values and behaviour.
 
-**Status: all parts (0 to 7) finished, 1.4.0 for Fabric is ready.** Open points: `docs/TODO.md`.
+**Status: all parts (0 to 7) finished.** The first Fabric release is 1.5.0. Open points: `docs/TODO.md`.
 
 ## Starting point (2026-12-27)
 
@@ -20,7 +20,7 @@ Goal: the same mod as the NeoForge 1.21.1 version (1.4.0) on the newest Minecraf
 | Generators stay the only source; `convert_data.py` translates | one place to change textures and recipes for both versions |
 | Fabric only, no loader abstraction | NeoForge for 26.4.1 is still beta; a second loader can come later as in SpaceRS |
 | Config: Forge Config API Port (MPL-2.0) bundled in the jar (user, 2026-12-27) | `HighCraftConfig`, file names and config screen (with Mod Menu) stay as they are, players install nothing extra |
-| First Fabric release is 1.4.0 (user, 2026-12-27) | same content as the NeoForge version of that number |
+| First Fabric release is 1.5.0 (user, 2026-12-27; planned was 1.4.0) | it has more than NeoForge 1.4.0: crop models, fanny pack, dealer phone, eye drops |
 | Directly to 26.4.1 instead of 26.3 first | all libraries exist; the 26.3 knowledge of the other repositories was checked against 26.4.1 |
 
 ## Rules for every part

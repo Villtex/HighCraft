@@ -84,6 +84,11 @@ public final class ModItems {
     public static final Reg<Item> DRUG_TEST = ITEMS.registerItem("drug_test", p -> new DrugTestItem(p.stacksTo(1)));
     public static final Reg<Item> DETOX_TEA = ITEMS.registerItem("detox_tea", p -> new DetoxTeaItem(p.stacksTo(16)));
 
+    // ---------------- Everyday helpers (only in the Fabric version, tools/fabric_items.py) ----------------
+    public static final Reg<Item> FANNY_PACK = ITEMS.registerItem("fanny_pack", p -> new FannyPackItem(p.stacksTo(1)));
+    public static final Reg<Item> DEALER_PHONE = ITEMS.registerItem("dealer_phone", p -> new DealerPhoneItem(p.stacksTo(1)));
+    public static final Reg<Item> EYE_DROPS = ITEMS.registerItem("eye_drops", p -> new EyeDropsItem(p.durability(8)));
+
     // ---------------- Meth & ecstasy ----------------
     public static final Reg<Item> PRECURSOR = tip("precursor");
     public static final Reg<Item> CATALYST = tip("catalyst");

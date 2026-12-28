@@ -37,6 +37,10 @@ public final class ModVillagers {
      */
     public static final Reg<VillagerProfession> CHEMIST = profession("chemist", CHEMIST_POI, ImmutableSet.of(), SoundEvents.VILLAGER_WORK_CLERIC);
 
+    /** No villager becomes one by himself: only the strangers of the dealer phone (phone.Stranger). Only in the Fabric version. */
+    public static final Reg<VillagerProfession> JUNKIE = PROFESSIONS.register("junkie", () -> new VillagerProfession(
+            Component.translatable("entity.minecraft.villager.highcraft.junkie"), h -> false, h -> false, ImmutableSet.of(), ImmutableSet.of(), null, new Int2ObjectOpenHashMap<>()));
+
     private static ResourceKey<PoiType> poi(String name, Block block) {
         ResourceKey<PoiType> key = ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, HighCraft.id(name));
         PoiTypes.register(key, ImmutableSet.copyOf(block.getStateDefinition().getPossibleStates()), 1, 1);
