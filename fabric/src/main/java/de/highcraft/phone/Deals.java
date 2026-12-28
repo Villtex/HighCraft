@@ -198,7 +198,7 @@ public final class Deals {
     }
 
     /**
-     * Always a single trade. Whoever buys pays more for four and five stars, as in a village: the best price for what the player has with him.
+     * Always a single trade. Whoever buys pays more for four and five stars and for exotic strains, as in a village: the best price for what the player has with him.
      */
     static MerchantOffers offers(Deal deal, Player player) {
         MerchantOffers offers = new MerchantOffers();
@@ -208,6 +208,7 @@ public final class Deals {
         } else {
             offers.add(new MerchantOffer(new ItemCost(goods.getItem(), goods.getCount()), new ItemStack(Items.EMERALD, deal.emeralds()), 1, 0, 0));
             QualityOffers.addTo(offers); // five stars, four stars, any
+            QualityOffers.addStrains(offers, player.getInventory());
             MerchantOffer best = offers.stream().filter(o -> has(player, o.getItemCostA())).findFirst().orElse(offers.getLast());
             offers.clear();
             offers.add(best);

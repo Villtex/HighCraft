@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "highcraft:cannabis_seeds"
+  ],
+  "result": {
+    "id": "highcraft:strain_handbook",
+    "count": 1
+  }
+}

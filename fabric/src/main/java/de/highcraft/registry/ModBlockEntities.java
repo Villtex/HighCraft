@@ -1,5 +1,6 @@
 package de.highcraft.registry;
 
+import de.highcraft.block.BongBlock;
 import de.highcraft.block.GrowLampBlock;
 import de.highcraft.block.MachineType;
 import de.highcraft.block.entity.DryingRackBlockEntity;
@@ -30,6 +31,9 @@ public final class ModBlockEntities {
 
     public static final Reg<BlockEntityType<GrowLampBlock.GrowLampBlockEntity>> GROW_LAMP = BLOCK_ENTITIES.register("grow_lamp",
             () -> new BlockEntityType<>(GrowLampBlock.GrowLampBlockEntity::new, Set.of(ModBlocks.GROW_LAMP.get())));
+
+    public static final Reg<BlockEntityType<BongBlock.BongBlockEntity>> BONG = BLOCK_ENTITIES.register("bong",
+            () -> new BlockEntityType<>(BongBlock.BongBlockEntity::new, Set.of(ModBlocks.BONG.get())));
 
     private static Reg<BlockEntityType<ProcessingMachineBlockEntity>> processing(String name, MachineType type) {
         // The type is only needed after registration - holder reference via array trick

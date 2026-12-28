@@ -69,7 +69,7 @@ public class ServerTests {
             "data_component_type highcraft:ammo", "data_component_type highcraft:glock_switch", "data_component_type highcraft:last_shot",
             "data_component_type highcraft:reload_start", "sound_event highcraft:glock.shot", "sound_event highcraft:glock.empty",
             "sound_event highcraft:glock.reload", "sound_event highcraft:glock.attach",
-            "recipe_book_category highcraft:machines", "recipe_display highcraft:machine", "data_component_type highcraft:strain");
+            "recipe_book_category highcraft:machines", "recipe_display highcraft:machine", "data_component_type highcraft:strain", "item highcraft:strain_handbook", "block_entity_type highcraft:bong");
 
     /** Expected values worked out by hand from DrugHandler, DrugType and DrugDoses of the 1.21.1 version. */
     @GameTest

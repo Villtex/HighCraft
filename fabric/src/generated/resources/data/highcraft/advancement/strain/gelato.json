@@ -1,0 +1,36 @@
+{
+  "display": {
+    "icon": {
+      "id": "highcraft:cannabis_bud",
+      "components": {
+        "highcraft:strain": "gelato"
+      }
+    },
+    "title": {
+      "translate": "advancements.highcraft.strain/gelato.title"
+    },
+    "description": {
+      "translate": "advancements.highcraft.strain/gelato.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "highcraft:strain/sunset_sherbet",
+  "criteria": {
+    "gelato": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "gelato"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

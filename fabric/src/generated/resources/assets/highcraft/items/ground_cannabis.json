@@ -87,6 +87,90 @@
           "type": "minecraft:model",
           "model": "highcraft:item/strain/ground_cannabis_blue_cookies"
         }
+      },
+      {
+        "when": "blue_kush",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_blue_kush"
+        }
+      },
+      {
+        "when": "northern_berry",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_northern_berry"
+        }
+      },
+      {
+        "when": "super_haze",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_super_haze"
+        }
+      },
+      {
+        "when": "blue_cheese",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_blue_cheese"
+        }
+      },
+      {
+        "when": "sunset_sherbet",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_sunset_sherbet"
+        }
+      },
+      {
+        "when": "granddaddy_purple",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_granddaddy_purple"
+        }
+      },
+      {
+        "when": "gelato",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_gelato"
+        }
+      },
+      {
+        "when": "super_lemon_haze",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_super_lemon_haze"
+        }
+      },
+      {
+        "when": "purple_punch",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_purple_punch"
+        }
+      },
+      {
+        "when": "cherry_pie",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_cherry_pie"
+        }
+      },
+      {
+        "when": "wedding_cake",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_wedding_cake"
+        }
+      },
+      {
+        "when": "ice_cream_cake",
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/strain/ground_cannabis_ice_cream_cake"
+        }
       }
     ],
     "fallback": {

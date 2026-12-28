@@ -6,6 +6,7 @@ import de.highcraft.drug.DrugHandler;
 import de.highcraft.drug.Quality;
 import de.highcraft.drug.Strain;
 import de.highcraft.item.LighterHelper;
+import de.highcraft.registry.ModBlockEntities;
 import de.highcraft.registry.ModItems;
 import de.highcraft.registry.ModSounds;
 import net.minecraft.ChatFormatting;
@@ -33,11 +34,15 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -49,7 +54,7 @@ import java.util.function.Supplier;
  * Glass bong. Fill with water (water bottle/bucket), pack the bowl (weed, tobacco or opium),
  * then take a hit with an empty hand and a lighter in your inventory. Without water it scratches your throat ...
  */
-public class BongBlock extends HorizontalDirectionalBlock {
+public class BongBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final BooleanProperty WATER = BooleanProperty.create("water");
     public static final EnumProperty<Load> LOAD = EnumProperty.create("load", Load.class);
     /** Quality of the packed bowl (0 = none). */
@@ -72,17 +77,15 @@ public class BongBlock extends HorizontalDirectionalBlock {
         public String getSerializedName() { return name; }
     }
 
-    public static final EnumProperty<Strain> STRAIN = CannabisCropBlock.STRAIN;
-
     public BongBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATER, false).setValue(LOAD, Load.EMPTY).setValue(QUALITY, 0).setValue(STRAIN, Strain.HEMP));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATER, false).setValue(LOAD, Load.EMPTY).setValue(QUALITY, 0));
     }
 
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, WATER, LOAD, QUALITY, STRAIN);
+        builder.add(FACING, WATER, LOAD, QUALITY);
     }
 
     @Override
@@ -119,9 +122,9 @@ public class BongBlock extends HorizontalDirectionalBlock {
         if (load != Load.EMPTY && state.getValue(LOAD) == Load.EMPTY) {
             if (!level.isClientSide()) {
                 int quality = Quality.get(stack);
-                Strain strain = Strain.get(stack);
+                if (level.getBlockEntity(pos) instanceof BongBlockEntity bong) bong.pack(Strain.get(stack));
                 stack.consume(1, player);
-                level.setBlock(pos, state.setValue(LOAD, load).setValue(QUALITY, quality).setValue(STRAIN, strain), 3);
+                level.setBlock(pos, state.setValue(LOAD, load).setValue(QUALITY, quality), 3);
                 level.playSound(null, pos, SoundEvents.COMPOSTER_FILL, SoundSource.BLOCKS, 0.6f, 1.4f);
             }
             return InteractionResult.SUCCESS;
@@ -142,7 +145,8 @@ public class BongBlock extends HorizontalDirectionalBlock {
         }
         if (level instanceof ServerLevel server) {
             boolean water = state.getValue(WATER);
-            DrugHandler.consume(player, state.getValue(STRAIN).apply(load.dose.get()), Quality.multiplier(state.getValue(QUALITY)));
+            Strain strain = level.getBlockEntity(pos) instanceof BongBlockEntity bong ? bong.strain() : Strain.HEMP;
+            DrugHandler.consume(player, strain.apply(load.dose.get()), Quality.multiplier(state.getValue(QUALITY)));
             DrugHandler.exhaleSmoke(player, 10);
             if (water) {
                 server.sendParticles(ParticleTypes.BUBBLE_POP, pos.getX() + 0.5, pos.getY() + 0.25, pos.getZ() + 0.5, 12, 0.12, 0.05, 0.12, 0.02);
@@ -158,8 +162,37 @@ public class BongBlock extends HorizontalDirectionalBlock {
             if (water) level.playSound(null, pos, ModSounds.EXHALE.get(), SoundSource.BLOCKS, 0.5f, 0.9f);
             // Water gets dirty over time: 25 % chance it needs to be changed
             boolean keepWater = water && level.getRandom().nextFloat() > 0.25f;
-            level.setBlock(pos, state.setValue(LOAD, Load.EMPTY).setValue(QUALITY, 0).setValue(STRAIN, Strain.HEMP).setValue(WATER, keepWater), 3);
+            level.setBlock(pos, state.setValue(LOAD, Load.EMPTY).setValue(QUALITY, 0).setValue(WATER, keepWater), 3);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new BongBlockEntity(pos, state); }
+
+    /** Only remembers the strain in the bowl: as a property it would mean thousands of block states. */
+    public static class BongBlockEntity extends BlockEntity {
+        private Strain strain = Strain.HEMP;
+
+        public BongBlockEntity(BlockPos pos, BlockState state) { super(ModBlockEntities.BONG.get(), pos, state); }
+
+        public Strain strain() { return strain; }
+
+        void pack(Strain strain) {
+            this.strain = strain;
+            setChanged();
+        }
+
+        @Override
+        protected void saveAdditional(ValueOutput out) {
+            super.saveAdditional(out);
+            out.store("Strain", Strain.CODEC, strain);
+        }
+
+        @Override
+        protected void loadAdditional(ValueInput in) {
+            super.loadAdditional(in);
+            strain = in.read("Strain", Strain.CODEC).orElse(Strain.HEMP);
+        }
     }
 }

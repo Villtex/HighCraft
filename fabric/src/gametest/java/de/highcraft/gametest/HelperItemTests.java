@@ -50,7 +50,7 @@ public class HelperItemTests {
 
     @GameTest
     public void recipesExist(GameTestHelper helper) {
-        for (String name : List.of("fanny_pack", "dealer_phone", "eye_drops")) {
+        for (String name : List.of("fanny_pack", "dealer_phone", "eye_drops", "strain_handbook")) {
             var key = ResourceKey.create(Registries.RECIPE, de.highcraft.HighCraft.id(name));
             helper.assertTrue(helper.getLevel().getServer().getRecipeManager().byKey(key).isPresent(), "no recipe " + name);
         }

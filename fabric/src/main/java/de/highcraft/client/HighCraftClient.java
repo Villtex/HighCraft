@@ -9,8 +9,10 @@ import de.highcraft.client.render.GrowTentRenderer;
 import de.highcraft.client.render.LabDeviceRenderer;
 import de.highcraft.client.screen.FannyPackScreen;
 import de.highcraft.client.screen.MachineScreen;
+import de.highcraft.client.screen.StrainHandbookScreen;
 import de.highcraft.config.HighCraftConfig;
 import de.highcraft.item.DrugItem;
+import de.highcraft.item.StrainHandbookItem;
 import de.highcraft.registry.ModBlockEntities;
 import de.highcraft.registry.ModEntities;
 import de.highcraft.registry.ModMenus;
@@ -39,6 +41,7 @@ public class HighCraftClient implements ClientModInitializer {
     public void onInitializeClient() {
         ConfigRegistry.INSTANCE.register(HighCraft.MODID, ModConfig.Type.CLIENT, HighCraftConfig.CLIENT_SPEC);
         ConfigScreenFactoryRegistry.INSTANCE.register(HighCraft.MODID); // button in Mod Menu
+        StrainHandbookItem.open = () -> Minecraft.getInstance().gui.setScreen(new StrainHandbookScreen());
         DrugItem.shiftDown = () -> Minecraft.getInstance().hasShiftDown();
 
         ParticleProviderRegistry particles = ParticleProviderRegistry.getInstance();

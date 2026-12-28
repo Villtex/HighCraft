@@ -30,6 +30,8 @@ Then *submit*: hand geometry to a collector, using only the state. No `MultiBuff
 - `mc.screen` -> `mc.gui.screen()`, `mc.setScreen` -> `mc.gui.setScreen(..)`, `options.hideGui` -> `mc.gui.hud.isHidden()`.
 - Own screen without a menu: `PhoneScreen` (drawn with `fill`/`text`, notes the tappable areas while drawing). Player heads: `PlayerFaceExtractor`. Text field: `setVisible`, the
   field `visible` is protected. Notifications: `SystemToast.addOrUpdate(mc.gui.toastManager(), id, title, text)`, `forceHide`.
+- What the player has achieved: `connection.getAdvancements().progress()` with the criteria of an advancement (`StrainHandbookScreen.known`). The server only sends advancements
+  that are visible (two steps below a finished one).
 - Something at a place in the world, visible through blocks: HUD element with `mc.gameRenderer.projectPointToScreen(pos)` (-1 to 1, y upwards; check with
   `camera.forwardVector()` that it is not behind), see `MeetingMarker`.
 - Vanilla recipe book (`MachineRecipeDisplay`, five small mixins): own `RecipeDisplay.Type` and `RecipeBookCategory` in the registries, `Recipe.display()`, tab through the

@@ -15,6 +15,7 @@ import de.highcraft.registry.ModBlocks;
 import de.highcraft.registry.ModDataComponents;
 import de.highcraft.registry.ModEffects;
 import de.highcraft.registry.ModItems;
+import de.highcraft.villager.QualityOffers;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,6 +37,8 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
@@ -143,9 +146,9 @@ public class StrainTests {
         // unripe neighbours and pairs that nothing comes of
         level.setBlock(pos.east().north(), ripe(Strain.HAZE).setValue(CannabisCropBlock.AGE, 6), 2);
         helper.assertValueEqual(pick(helper, Strain.BLUEBERRY, 1000)[1], 0, "crosses with an unripe plant");
-        plant(helper, PLANT.east().north(), Strain.NORTHERN_LIGHTS);
+        plant(helper, PLANT.east().north(), Strain.DURBAN_POISON);
         int[] none = pick(helper, Strain.BLUEBERRY, 1000);
-        helper.assertTrue(none[1] + none[2] == 0, "a cross of Blueberry and Northern Lights");
+        helper.assertTrue(none[1] + none[2] == 0, "a cross of Blueberry and Durban Poison");
         helper.succeed();
     }
 
@@ -321,12 +324,18 @@ public class StrainTests {
         player.setPos(helper.absoluteVec(Vec3.atCenterOf(PLANT.west())));
         player.setItemInHand(InteractionHand.MAIN_HAND, of(ModItems.GROUND_CANNABIS.get(), 1, Strain.DURBAN_POISON));
         helper.useBlock(PLANT, player);
-        helper.assertBlockProperty(PLANT, BongBlock.STRAIN, Strain.DURBAN_POISON);
+        helper.assertValueEqual(helper.getBlockEntity(PLANT, BongBlock.BongBlockEntity.class).strain(), Strain.DURBAN_POISON, "strain in the bong");
         player.getInventory().setItem(8, new ItemStack(ModItems.LIGHTER.get()));
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         helper.useBlock(PLANT, player);
         helper.assertTrue(player.hasEffect(MobEffects.HASTE), "no effect of Durban Poison");
-        helper.assertBlockProperty(PLANT, BongBlock.STRAIN, Strain.HEMP);
+        // the next bowl is ordinary hemp again
+        player.removeAllEffects();
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.GROUND_CANNABIS.get()));
+        helper.useBlock(PLANT, player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.useBlock(PLANT, player);
+        helper.assertTrue(player.hasEffect(ModEffects.STONED.getDelegate()) && !player.hasEffect(MobEffects.HASTE), "the last strain is still in the bong");
         // and from the pipe
         player.removeAllEffects();
         player.getInventory().setItem(7, of(ModItems.GROUND_CANNABIS.get(), 1, Strain.NORTHERN_LIGHTS));
@@ -355,6 +364,56 @@ public class StrainTests {
             helper.assertValueEqual(wild.contains(s.getSerializedName()), !s.isCross(), "grows wild: " + s);
         }
         helper.assertValueEqual(all.size(), Strain.values().length - 1, "strains in the files");
+        helper.succeed();
+    }
+
+    /** Every pair gives one cross at most, and every cross can be reached from the wild strains. */
+    @GameTest
+    public void familyTree(GameTestHelper helper) {
+        int crosses = 0;
+        for (Strain a : Strain.values()) for (Strain b : Strain.values()) {
+            long n = java.util.Arrays.stream(Strain.values()).filter(s -> s.isCross() && (s.mother() == a && s.father() == b || s.mother() == b && s.father() == a)).count();
+            helper.assertTrue(n <= 1, a + " and " + b + " have " + n + " crosses");
+            if (a.ordinal() < b.ordinal()) crosses += (int) n;
+            helper.assertTrue(Strain.cross(a, b) == Strain.cross(b, a), "the order of " + a + " and " + b + " matters");
+        }
+        helper.assertValueEqual(crosses, 18, "crosses");
+        helper.assertValueEqual(Strain.HAZE.generation(), 0, "generation of Haze");
+        helper.assertValueEqual(Strain.SUPER_SILVER_HAZE.generation(), 2, "generation of Super Silver Haze");
+        helper.assertValueEqual(Strain.ICE_CREAM_CAKE.generation(), 5, "generation of Ice Cream Cake");
+        for (Strain s : Strain.values()) {
+            if (s.isCross()) helper.assertTrue(s.price() > s.mother().price() && s.price() > s.father().price(), s + " is not worth more than its parents");
+        }
+        helper.succeed();
+    }
+
+    /** The more exotic, the more emeralds; on top of the stars, only for what the customer carries, and never without end. */
+    @GameTest
+    public void exoticStrainsPayMore(GameTestHelper helper) {
+        MerchantOffers offers = new MerchantOffers();
+        offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 2), new ItemStack(ModItems.LIGHTER.get()), 10, 15, 0.05f));
+        offers.add(new MerchantOffer(new ItemCost(ModItems.HASHISH.get(), 2), new ItemStack(Items.EMERALD, 4), 12, 5, 0.05f));
+        List<ItemStack> goods = List.of(of(ModItems.HASHISH.get(), 8, Strain.HAZE), of(ModItems.HASHISH.get(), 8, Strain.COOKIES), of(ModItems.HASHISH.get(), 8, Strain.BLUE_COOKIES),
+                of(ModItems.HASHISH.get(), 8, Strain.GELATO), of(ModItems.HASHISH.get(), 8, Strain.WEDDING_CAKE), of(ModItems.HASHISH.get(), 8, Strain.ICE_CREAM_CAKE),
+                Quality.set(of(ModItems.HASHISH.get(), 8, Strain.ICE_CREAM_CAKE), 5), Quality.set(of(ModItems.HASHISH.get(), 8, Strain.HAZE), 4),
+                Quality.set(new ItemStack(ModItems.HASHISH.get(), 8), 5), new ItemStack(ModItems.HASHISH.get(), 8), Quality.set(of(ModItems.HASHISH.get(), 8, Strain.HAZE), 3));
+        int[] expected = {5, 6, 8, 10, 12, 16, 32, 8, 8, 4, 5};
+        for (int round = 0; round < 2; round++) {
+            QualityOffers.addTo(offers);
+            QualityOffers.addStrains(offers, goods);
+            helper.assertValueEqual(offers.size(), 2 + 2 + 8, "offers"); // both normal ones, 4 and 5 stars, the eight strains
+            for (int i = 0; i < goods.size(); i++) {
+                MerchantOffer offer = offers.getRecipeFor(goods.get(i), ItemStack.EMPTY, 0);
+                helper.assertValueEqual(offer.getResult().getCount(), expected[i], "price for " + Strain.get(goods.get(i)) + " with " + Quality.get(goods.get(i)) + " stars");
+            }
+        }
+        // another customer: the unused prices go, a used one stays with its uses
+        offers.getRecipeFor(goods.get(5), ItemStack.EMPTY, 0).increaseUses();
+        QualityOffers.addStrains(offers, List.of());
+        helper.assertValueEqual(offers.size(), 2 + 2 + 1, "offers for somebody without strains");
+        QualityOffers.addStrains(offers, goods);
+        helper.assertValueEqual(offers.getRecipeFor(goods.get(5), ItemStack.EMPTY, 0).getUses(), 1, "uses of the old offer");
+        helper.assertValueEqual(offers.size(), 2 + 2 + 8, "offers after coming back");
         helper.succeed();
     }
 

@@ -1,0 +1,12 @@
+{
+  "parent": "highcraft:block/cannabis/indica_stage0",
+  "textures": {
+    "particle": "highcraft:block/cannabis_northern_berry_fan",
+    "fan": "highcraft:block/cannabis_northern_berry_fan",
+    "young": "highcraft:block/cannabis_northern_berry_young",
+    "bud": "highcraft:block/cannabis_northern_berry_bud",
+    "calyx": "highcraft:block/cannabis_northern_berry_calyx",
+    "sugar": "highcraft:block/cannabis_northern_berry_sugar",
+    "stem": "highcraft:block/cannabis_northern_berry_stem"
+  }
+}

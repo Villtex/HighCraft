@@ -35,8 +35,11 @@ Tasks belong into `docs/TODO.md`.
 - **Recipe book** (user, 2026-12-28): the first dose unlocks all recipes; in 1.21.1 a recipe only gets there once it was crafted, and those of the machines never.
   Machine recipes are only to look at there, a click does nothing. The grow tent shows its main harvest.
 - **Cannabis strains** (user, 2026-12-28): `drug/Strain.java` (behaviour), `tools/strains.py` (looks, texts, biomes, advancements), test `StrainTests`. Item component `strain`,
-  property `strain` of the plant and the bong; nothing or `hemp` = no strain, so old worlds and all recipes and trades work as before. Leaves carry no strain, or they would hardly stack.
+  property `strain` of the plant, block entity of the bong (as a property 4800 block states); nothing or `hemp` = no strain, so old worlds and all recipes and trades work as before. Leaves carry no strain, or they would hardly stack.
   Wild cannabis also grows in the biomes of the strains (jungles, taigas, swamps, mountains, snowy plains).
+- **Prices of strains** (user, 2026-12-28: the more exotic the cross, the more people pay): `Strain.PRICES` by generation. A trade can only ask for exact components, so
+  `QualityOffers.addStrains` adds offers for what the customer carries and removes the unused ones of the last customer. Used ones stay until the villager restocks.
+- **Breeder's Handbook** (user, 2026-12-28): `StrainHandbookScreen`. What the player knows comes from the criteria of the advancement `strain/all`, no packet of our own.
 - An automatic harvester that sets a young plant into the upper half gets the harvest, but the plant falls back to stage 3 instead of 5 (it was like that before the strains).
   No mod for 26.4 is known that does this.
 - **Plant models**: Fabric has its own ones (`tools/plants3d.py`, curved leaves, free angles, turned at random per block), 1.21.1 cannot display

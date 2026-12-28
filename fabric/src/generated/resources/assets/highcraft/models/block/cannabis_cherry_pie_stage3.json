@@ -1,0 +1,12 @@
+{
+  "parent": "highcraft:block/cannabis/hybrid_stage3",
+  "textures": {
+    "particle": "highcraft:block/cannabis_cherry_pie_fan",
+    "fan": "highcraft:block/cannabis_cherry_pie_fan",
+    "young": "highcraft:block/cannabis_cherry_pie_young",
+    "bud": "highcraft:block/cannabis_cherry_pie_bud",
+    "calyx": "highcraft:block/cannabis_cherry_pie_calyx",
+    "sugar": "highcraft:block/cannabis_cherry_pie_sugar",
+    "stem": "highcraft:block/cannabis_cherry_pie_stem"
+  }
+}

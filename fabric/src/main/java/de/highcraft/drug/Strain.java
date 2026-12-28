@@ -20,7 +20,9 @@ import net.minecraft.world.level.biome.Biome;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Cannabis strains, named after real ones and with their family tree. Stored as a data component on the goods and as a property of the
@@ -50,12 +52,43 @@ public enum Strain implements StringRepresentable {
     SUPER_SILVER_HAZE("super_silver_haze", Kind.SATIVA, 0xDDEFE6, 0, 0.75f, SHIVA_SKUNK, HAZE, 1.4f, 0.4f, 1.2f,
             extra(MobEffects.SPEED, 0.7f, 1), extra(MobEffects.NIGHT_VISION, 0.7f, 0)),
     BLUE_COOKIES("blue_cookies", Kind.HYBRID, 0xA878F0, 0, 0.75f, COOKIES, BLUEBERRY, 1.4f, 1.5f, 1.3f,
-            extra(MobEffects.HASTE, 0.7f, 1), extra(MobEffects.ABSORPTION, 0.7f, 1));
+            extra(MobEffects.HASTE, 0.7f, 1), extra(MobEffects.ABSORPTION, 0.7f, 1)),
+
+    BLUE_KUSH("blue_kush", Kind.INDICA, 0x86B0D0, 0, 0.9f, BLUEBERRY, AFGHAN_KUSH, 1.2f, 1.3f, 1.15f,
+            extra(MobEffects.RESISTANCE, 0.5f, 0), extra(MobEffects.ABSORPTION, 0.5f, 0)),
+    NORTHERN_BERRY("northern_berry", Kind.INDICA, 0xA8AAE8, 0, 1.1f, NORTHERN_LIGHTS, BLUEBERRY, 1.3f, 1.2f, 1.1f,
+            extra(MobEffects.NIGHT_VISION, 0.6f, 0), extra(MobEffects.ABSORPTION, 0.5f, 0)),
+    SUPER_HAZE("super_haze", Kind.SATIVA, 0xD8E060, 1, 0.9f, SKUNK, HAZE, 1.1f, 0.6f, 1.1f,
+            extra(MobEffects.SPEED, 0.7f, 0)),
+    BLUE_CHEESE("blue_cheese", Kind.INDICA, 0xD0D4A8, 1, 1f, BLUEBERRY, SKUNK, 1.2f, 1.8f, 1.15f,
+            extra(MobEffects.ABSORPTION, 0.6f, 0)),
+
+    SUNSET_SHERBET("sunset_sherbet", Kind.HYBRID, 0xF0A070, 0, 0.85f, COOKIES, BLUE_KUSH, 1.3f, 1.4f, 1.25f,
+            extra(MobEffects.REGENERATION, 0.2f, 0), extra(MobEffects.HASTE, 0.6f, 0)),
+    GRANDDADDY_PURPLE("granddaddy_purple", Kind.INDICA, 0xA860D8, 1, 0.85f, NORTHERN_BERRY, SUPER_SKUNK, 1.6f, 1.6f, 1.3f,
+            extra(MobEffects.RESISTANCE, 0.6f, 0), extra(MobEffects.NIGHT_VISION, 0.6f, 0)),
+
+    GELATO("gelato", Kind.HYBRID, 0xE0B8E8, 0, 0.75f, SUNSET_SHERBET, COOKIES, 1.5f, 1.4f, 1.3f,
+            extra(MobEffects.HASTE, 0.7f, 1), extra(MobEffects.REGENERATION, 0.3f, 0)),
+    SUPER_LEMON_HAZE("super_lemon_haze", Kind.SATIVA, 0xF8EC50, 1, 0.75f, SUPER_SILVER_HAZE, SKUNK, 1.4f, 0.3f, 1.2f,
+            extra(MobEffects.SPEED, 0.8f, 1), extra(MobEffects.HASTE, 0.8f, 0)),
+    PURPLE_PUNCH("purple_punch", Kind.INDICA, 0xE068B8, 0, 0.75f, GRANDDADDY_PURPLE, AFGHAN_KUSH, 1.8f, 1.6f, 1.4f,
+            extra(MobEffects.RESISTANCE, 0.7f, 0), extra(MobEffects.ABSORPTION, 0.7f, 1), extra(MobEffects.NIGHT_VISION, 0.7f, 0)),
+    CHERRY_PIE("cherry_pie", Kind.HYBRID, 0xE86070, 0, 0.75f, GRANDDADDY_PURPLE, DURBAN_POISON, 1.4f, 1.3f, 1.3f,
+            extra(MobEffects.HASTE, 0.8f, 0), extra(MobEffects.ABSORPTION, 0.7f, 1), extra(MobEffects.SPEED, 0.5f, 0)),
+
+    WEDDING_CAKE("wedding_cake", Kind.HYBRID, 0xF8E0E4, 0, 0.65f, CHERRY_PIE, COOKIES, 1.7f, 1.6f, 1.4f,
+            extra(MobEffects.REGENERATION, 0.4f, 0), extra(MobEffects.HASTE, 0.8f, 1), extra(MobEffects.ABSORPTION, 0.8f, 1)),
+    ICE_CREAM_CAKE("ice_cream_cake", Kind.INDICA, 0xD8C8FF, 0, 0.55f, WEDDING_CAKE, GELATO, 2f, 1.6f, 1.4f,
+            extra(MobEffects.REGENERATION, 0.5f, 0), extra(MobEffects.RESISTANCE, 0.8f, 0), extra(MobEffects.HASTE, 0.8f, 1), extra(MobEffects.ABSORPTION, 0.8f, 2));
 
     public enum Kind { INDICA, SATIVA, HYBRID }
 
+    /** What buyers pay compared to ordinary hemp, by {@link #generation}: the more exotic, the better. */
+    private static final float[] PRICES = {1.25f, 1.5f, 2f, 2.5f, 3f, 4f};
+
     /** An effect on top of the usual ones; share: how long compared to being stoned. */
-    private record Extra(Holder<MobEffect> effect, float share, int amplifier) {}
+    public record Extra(Holder<MobEffect> effect, float share, int amplifier) {}
 
     private static Extra extra(Holder<MobEffect> effect, float share, int amplifier) { return new Extra(effect, share, amplifier); }
 
@@ -72,6 +105,7 @@ public enum Strain implements StringRepresentable {
     private final float high, munchies, strength;
     private final List<Extra> extras;
     private final @Nullable Strain mother, father;
+    private final int generation;
     private final TagKey<Biome> biomes;
 
     /** Landrace. */
@@ -102,6 +136,7 @@ public enum Strain implements StringRepresentable {
         this.lovesWarmth = lovesWarmth;
         this.mother = mother;
         this.father = father;
+        this.generation = mother == null || father == null ? 0 : 1 + Math.max(mother.generation, father.generation);
         this.high = high;
         this.munchies = munchies;
         this.strength = strength;
@@ -114,7 +149,23 @@ public enum Strain implements StringRepresentable {
 
     public int extraBuds() { return extraBuds; }
     public float growth() { return growth; }
+    public boolean lovesWarmth() { return lovesWarmth; }
+    public Kind kind() { return kind; }
+    public List<Extra> extras() { return extras; }
     public boolean isCross() { return mother != null; }
+    public @Nullable Strain mother() { return mother; }
+    public @Nullable Strain father() { return father; }
+
+    /** 0 for what grows wild, then one more than the more exotic parent. */
+    public int generation() { return generation; }
+
+    /** Factor for the price of the goods. */
+    public float price() { return this == HEMP ? 1f : PRICES[generation]; }
+
+    /** The crosses this strain is a parent of. */
+    public List<Strain> children() {
+        return Arrays.stream(values()).filter(s -> s.isCross() && (s.mother == this || s.father == this)).toList();
+    }
 
     /** Growth outdoors; the grow tent has its own climate and only uses {@link #growth}. */
     public float growthIn(Biome biome) {
@@ -185,14 +236,27 @@ public enum Strain implements StringRepresentable {
         return Component.translatable("strain.highcraft." + id).withColor(color);
     }
 
+    public Component kindName() {
+        return Component.translatable("strain.highcraft.kind." + kind.name().toLowerCase(Locale.ROOT));
+    }
+
+    /** "Blue Dream Joint", or just the name of the item without a strain. */
+    public static Component nameWithStrain(ItemStack stack) {
+        Strain strain = get(stack);
+        return strain == HEMP ? stack.getItemName() : Component.translatable("strain.highcraft.goods", Component.translatable("strain.highcraft." + strain.id), stack.getItemName());
+    }
+
+    /** Where it comes from: its biomes or its parents. */
+    public Component origin() {
+        return mother == null || father == null ? Component.translatable("strain.highcraft." + id + ".origin")
+                : Component.translatable("tooltip.highcraft.strain.cross", mother.displayName(), father.displayName());
+    }
+
     /** Below the name of every item: the strain, and on seeds also where it comes from. */
     public List<Component> tooltip(boolean seeds) {
-        MutableComponent type = Component.translatable("strain.highcraft.kind." + kind.name().toLowerCase(java.util.Locale.ROOT));
-        Component name = Component.translatable("tooltip.highcraft.strain", displayName()).append(Component.literal(" (").append(type).append(")"))
+        Component name = Component.translatable("tooltip.highcraft.strain", displayName()).append(Component.literal(" (").append(kindName()).append(")"))
                 .withStyle(ChatFormatting.GRAY);
         if (!seeds) return List.of(name);
-        Component origin = mother == null || father == null ? Component.translatable("strain.highcraft." + id + ".origin")
-                : Component.translatable("tooltip.highcraft.strain.cross", mother.displayName(), father.displayName());
-        return List.of(name, origin.copy().withStyle(ChatFormatting.DARK_GRAY));
+        return List.of(name, origin().copy().withStyle(ChatFormatting.DARK_GRAY));
     }
 }

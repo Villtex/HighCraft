@@ -2807,6 +2807,2598 @@
         "model": "highcraft:block/cannabis_blue_cookies_top_stage7",
         "y": 270
       }
+    ],
+    "age=0,half=lower,strain=blue_kush": [
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage0"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage0",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage0",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage0",
+        "y": 270
+      }
+    ],
+    "age=0,half=upper,strain=blue_kush": {
+      "model": "highcraft:block/empty"
+    },
+    "age=1,half=lower,strain=blue_kush": [
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage1"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage1",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage1",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage1",
+        "y": 270
+      }
+    ],
+    "age=1,half=upper,strain=blue_kush": {
+      "model": "highcraft:block/empty"
+    },
+    "age=2,half=lower,strain=blue_kush": [
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage2"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage2",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage2",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage2",
+        "y": 270
+      }
+    ],
+    "age=2,half=upper,strain=blue_kush": {
+      "model": "highcraft:block/empty"
+    },
+    "age=3,half=lower,strain=blue_kush": [
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage3"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage3",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage3",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage3",
+        "y": 270
+      }
+    ],
+    "age=3,half=upper,strain=blue_kush": {
+      "model": "highcraft:block/empty"
+    },
+    "age=4,half=lower,strain=blue_kush": [
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage4",
+        "y": 270
+      }
+    ],
+    "age=4,half=upper,strain=blue_kush": [
+      {
+        "model": "highcraft:block/cannabis_blue_kush_top_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_top_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_top_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_top_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=lower,strain=blue_kush": [
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=upper,strain=blue_kush": [
+      {
+        "model": "highcraft:block/cannabis_blue_kush_top_stage5"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_top_stage5",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_top_stage5",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_top_stage5",
+        "y": 270
+      }
+    ],
+    "age=6,half=lower,strain=blue_kush": [
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage6",
+        "y": 270
+      }
+    ],
+    "age=6,half=upper,strain=blue_kush": [
+      {
+        "model": "highcraft:block/cannabis_blue_kush_top_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_top_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_top_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_top_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=lower,strain=blue_kush": [
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=upper,strain=blue_kush": [
+      {
+        "model": "highcraft:block/cannabis_blue_kush_top_stage7"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_top_stage7",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_top_stage7",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_kush_top_stage7",
+        "y": 270
+      }
+    ],
+    "age=0,half=lower,strain=northern_berry": [
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage0"
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage0",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage0",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage0",
+        "y": 270
+      }
+    ],
+    "age=0,half=upper,strain=northern_berry": {
+      "model": "highcraft:block/empty"
+    },
+    "age=1,half=lower,strain=northern_berry": [
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage1"
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage1",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage1",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage1",
+        "y": 270
+      }
+    ],
+    "age=1,half=upper,strain=northern_berry": {
+      "model": "highcraft:block/empty"
+    },
+    "age=2,half=lower,strain=northern_berry": [
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage2"
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage2",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage2",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage2",
+        "y": 270
+      }
+    ],
+    "age=2,half=upper,strain=northern_berry": {
+      "model": "highcraft:block/empty"
+    },
+    "age=3,half=lower,strain=northern_berry": [
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage3"
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage3",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage3",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage3",
+        "y": 270
+      }
+    ],
+    "age=3,half=upper,strain=northern_berry": {
+      "model": "highcraft:block/empty"
+    },
+    "age=4,half=lower,strain=northern_berry": [
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage4",
+        "y": 270
+      }
+    ],
+    "age=4,half=upper,strain=northern_berry": [
+      {
+        "model": "highcraft:block/cannabis_northern_berry_top_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_top_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_top_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_top_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=lower,strain=northern_berry": [
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=upper,strain=northern_berry": [
+      {
+        "model": "highcraft:block/cannabis_northern_berry_top_stage5"
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_top_stage5",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_top_stage5",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_top_stage5",
+        "y": 270
+      }
+    ],
+    "age=6,half=lower,strain=northern_berry": [
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage6",
+        "y": 270
+      }
+    ],
+    "age=6,half=upper,strain=northern_berry": [
+      {
+        "model": "highcraft:block/cannabis_northern_berry_top_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_top_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_top_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_top_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=lower,strain=northern_berry": [
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=upper,strain=northern_berry": [
+      {
+        "model": "highcraft:block/cannabis_northern_berry_top_stage7"
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_top_stage7",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_top_stage7",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_northern_berry_top_stage7",
+        "y": 270
+      }
+    ],
+    "age=0,half=lower,strain=super_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage0"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage0",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage0",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage0",
+        "y": 270
+      }
+    ],
+    "age=0,half=upper,strain=super_haze": {
+      "model": "highcraft:block/empty"
+    },
+    "age=1,half=lower,strain=super_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage1"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage1",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage1",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage1",
+        "y": 270
+      }
+    ],
+    "age=1,half=upper,strain=super_haze": {
+      "model": "highcraft:block/empty"
+    },
+    "age=2,half=lower,strain=super_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage2"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage2",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage2",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage2",
+        "y": 270
+      }
+    ],
+    "age=2,half=upper,strain=super_haze": {
+      "model": "highcraft:block/empty"
+    },
+    "age=3,half=lower,strain=super_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage3"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage3",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage3",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage3",
+        "y": 270
+      }
+    ],
+    "age=3,half=upper,strain=super_haze": {
+      "model": "highcraft:block/empty"
+    },
+    "age=4,half=lower,strain=super_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage4",
+        "y": 270
+      }
+    ],
+    "age=4,half=upper,strain=super_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_haze_top_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_top_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_top_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_top_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=lower,strain=super_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=upper,strain=super_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_haze_top_stage5"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_top_stage5",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_top_stage5",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_top_stage5",
+        "y": 270
+      }
+    ],
+    "age=6,half=lower,strain=super_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage6",
+        "y": 270
+      }
+    ],
+    "age=6,half=upper,strain=super_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_haze_top_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_top_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_top_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_top_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=lower,strain=super_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=upper,strain=super_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_haze_top_stage7"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_top_stage7",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_top_stage7",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_haze_top_stage7",
+        "y": 270
+      }
+    ],
+    "age=0,half=lower,strain=blue_cheese": [
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage0"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage0",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage0",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage0",
+        "y": 270
+      }
+    ],
+    "age=0,half=upper,strain=blue_cheese": {
+      "model": "highcraft:block/empty"
+    },
+    "age=1,half=lower,strain=blue_cheese": [
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage1"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage1",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage1",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage1",
+        "y": 270
+      }
+    ],
+    "age=1,half=upper,strain=blue_cheese": {
+      "model": "highcraft:block/empty"
+    },
+    "age=2,half=lower,strain=blue_cheese": [
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage2"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage2",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage2",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage2",
+        "y": 270
+      }
+    ],
+    "age=2,half=upper,strain=blue_cheese": {
+      "model": "highcraft:block/empty"
+    },
+    "age=3,half=lower,strain=blue_cheese": [
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage3"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage3",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage3",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage3",
+        "y": 270
+      }
+    ],
+    "age=3,half=upper,strain=blue_cheese": {
+      "model": "highcraft:block/empty"
+    },
+    "age=4,half=lower,strain=blue_cheese": [
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage4",
+        "y": 270
+      }
+    ],
+    "age=4,half=upper,strain=blue_cheese": [
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_top_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_top_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_top_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_top_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=lower,strain=blue_cheese": [
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=upper,strain=blue_cheese": [
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_top_stage5"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_top_stage5",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_top_stage5",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_top_stage5",
+        "y": 270
+      }
+    ],
+    "age=6,half=lower,strain=blue_cheese": [
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage6",
+        "y": 270
+      }
+    ],
+    "age=6,half=upper,strain=blue_cheese": [
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_top_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_top_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_top_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_top_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=lower,strain=blue_cheese": [
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=upper,strain=blue_cheese": [
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_top_stage7"
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_top_stage7",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_top_stage7",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_blue_cheese_top_stage7",
+        "y": 270
+      }
+    ],
+    "age=0,half=lower,strain=sunset_sherbet": [
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage0"
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage0",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage0",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage0",
+        "y": 270
+      }
+    ],
+    "age=0,half=upper,strain=sunset_sherbet": {
+      "model": "highcraft:block/empty"
+    },
+    "age=1,half=lower,strain=sunset_sherbet": [
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage1"
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage1",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage1",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage1",
+        "y": 270
+      }
+    ],
+    "age=1,half=upper,strain=sunset_sherbet": {
+      "model": "highcraft:block/empty"
+    },
+    "age=2,half=lower,strain=sunset_sherbet": [
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage2"
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage2",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage2",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage2",
+        "y": 270
+      }
+    ],
+    "age=2,half=upper,strain=sunset_sherbet": {
+      "model": "highcraft:block/empty"
+    },
+    "age=3,half=lower,strain=sunset_sherbet": [
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage3"
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage3",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage3",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage3",
+        "y": 270
+      }
+    ],
+    "age=3,half=upper,strain=sunset_sherbet": {
+      "model": "highcraft:block/empty"
+    },
+    "age=4,half=lower,strain=sunset_sherbet": [
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage4",
+        "y": 270
+      }
+    ],
+    "age=4,half=upper,strain=sunset_sherbet": [
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_top_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_top_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_top_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_top_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=lower,strain=sunset_sherbet": [
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=upper,strain=sunset_sherbet": [
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_top_stage5"
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_top_stage5",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_top_stage5",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_top_stage5",
+        "y": 270
+      }
+    ],
+    "age=6,half=lower,strain=sunset_sherbet": [
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage6",
+        "y": 270
+      }
+    ],
+    "age=6,half=upper,strain=sunset_sherbet": [
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_top_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_top_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_top_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_top_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=lower,strain=sunset_sherbet": [
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=upper,strain=sunset_sherbet": [
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_top_stage7"
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_top_stage7",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_top_stage7",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_sunset_sherbet_top_stage7",
+        "y": 270
+      }
+    ],
+    "age=0,half=lower,strain=granddaddy_purple": [
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage0"
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage0",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage0",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage0",
+        "y": 270
+      }
+    ],
+    "age=0,half=upper,strain=granddaddy_purple": {
+      "model": "highcraft:block/empty"
+    },
+    "age=1,half=lower,strain=granddaddy_purple": [
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage1"
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage1",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage1",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage1",
+        "y": 270
+      }
+    ],
+    "age=1,half=upper,strain=granddaddy_purple": {
+      "model": "highcraft:block/empty"
+    },
+    "age=2,half=lower,strain=granddaddy_purple": [
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage2"
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage2",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage2",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage2",
+        "y": 270
+      }
+    ],
+    "age=2,half=upper,strain=granddaddy_purple": {
+      "model": "highcraft:block/empty"
+    },
+    "age=3,half=lower,strain=granddaddy_purple": [
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage3"
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage3",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage3",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage3",
+        "y": 270
+      }
+    ],
+    "age=3,half=upper,strain=granddaddy_purple": {
+      "model": "highcraft:block/empty"
+    },
+    "age=4,half=lower,strain=granddaddy_purple": [
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage4",
+        "y": 270
+      }
+    ],
+    "age=4,half=upper,strain=granddaddy_purple": [
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_top_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_top_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_top_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_top_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=lower,strain=granddaddy_purple": [
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=upper,strain=granddaddy_purple": [
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_top_stage5"
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_top_stage5",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_top_stage5",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_top_stage5",
+        "y": 270
+      }
+    ],
+    "age=6,half=lower,strain=granddaddy_purple": [
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage6",
+        "y": 270
+      }
+    ],
+    "age=6,half=upper,strain=granddaddy_purple": [
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_top_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_top_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_top_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_top_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=lower,strain=granddaddy_purple": [
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=upper,strain=granddaddy_purple": [
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_top_stage7"
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_top_stage7",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_top_stage7",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_granddaddy_purple_top_stage7",
+        "y": 270
+      }
+    ],
+    "age=0,half=lower,strain=gelato": [
+      {
+        "model": "highcraft:block/cannabis_gelato_stage0"
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage0",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage0",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage0",
+        "y": 270
+      }
+    ],
+    "age=0,half=upper,strain=gelato": {
+      "model": "highcraft:block/empty"
+    },
+    "age=1,half=lower,strain=gelato": [
+      {
+        "model": "highcraft:block/cannabis_gelato_stage1"
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage1",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage1",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage1",
+        "y": 270
+      }
+    ],
+    "age=1,half=upper,strain=gelato": {
+      "model": "highcraft:block/empty"
+    },
+    "age=2,half=lower,strain=gelato": [
+      {
+        "model": "highcraft:block/cannabis_gelato_stage2"
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage2",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage2",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage2",
+        "y": 270
+      }
+    ],
+    "age=2,half=upper,strain=gelato": {
+      "model": "highcraft:block/empty"
+    },
+    "age=3,half=lower,strain=gelato": [
+      {
+        "model": "highcraft:block/cannabis_gelato_stage3"
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage3",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage3",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage3",
+        "y": 270
+      }
+    ],
+    "age=3,half=upper,strain=gelato": {
+      "model": "highcraft:block/empty"
+    },
+    "age=4,half=lower,strain=gelato": [
+      {
+        "model": "highcraft:block/cannabis_gelato_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage4",
+        "y": 270
+      }
+    ],
+    "age=4,half=upper,strain=gelato": [
+      {
+        "model": "highcraft:block/cannabis_gelato_top_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_top_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_top_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_top_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=lower,strain=gelato": [
+      {
+        "model": "highcraft:block/cannabis_gelato_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=upper,strain=gelato": [
+      {
+        "model": "highcraft:block/cannabis_gelato_top_stage5"
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_top_stage5",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_top_stage5",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_top_stage5",
+        "y": 270
+      }
+    ],
+    "age=6,half=lower,strain=gelato": [
+      {
+        "model": "highcraft:block/cannabis_gelato_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage6",
+        "y": 270
+      }
+    ],
+    "age=6,half=upper,strain=gelato": [
+      {
+        "model": "highcraft:block/cannabis_gelato_top_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_top_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_top_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_top_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=lower,strain=gelato": [
+      {
+        "model": "highcraft:block/cannabis_gelato_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=upper,strain=gelato": [
+      {
+        "model": "highcraft:block/cannabis_gelato_top_stage7"
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_top_stage7",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_top_stage7",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_gelato_top_stage7",
+        "y": 270
+      }
+    ],
+    "age=0,half=lower,strain=super_lemon_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage0"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage0",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage0",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage0",
+        "y": 270
+      }
+    ],
+    "age=0,half=upper,strain=super_lemon_haze": {
+      "model": "highcraft:block/empty"
+    },
+    "age=1,half=lower,strain=super_lemon_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage1"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage1",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage1",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage1",
+        "y": 270
+      }
+    ],
+    "age=1,half=upper,strain=super_lemon_haze": {
+      "model": "highcraft:block/empty"
+    },
+    "age=2,half=lower,strain=super_lemon_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage2"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage2",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage2",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage2",
+        "y": 270
+      }
+    ],
+    "age=2,half=upper,strain=super_lemon_haze": {
+      "model": "highcraft:block/empty"
+    },
+    "age=3,half=lower,strain=super_lemon_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage3"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage3",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage3",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage3",
+        "y": 270
+      }
+    ],
+    "age=3,half=upper,strain=super_lemon_haze": {
+      "model": "highcraft:block/empty"
+    },
+    "age=4,half=lower,strain=super_lemon_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage4",
+        "y": 270
+      }
+    ],
+    "age=4,half=upper,strain=super_lemon_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_top_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_top_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_top_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_top_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=lower,strain=super_lemon_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=upper,strain=super_lemon_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_top_stage5"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_top_stage5",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_top_stage5",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_top_stage5",
+        "y": 270
+      }
+    ],
+    "age=6,half=lower,strain=super_lemon_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage6",
+        "y": 270
+      }
+    ],
+    "age=6,half=upper,strain=super_lemon_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_top_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_top_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_top_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_top_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=lower,strain=super_lemon_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=upper,strain=super_lemon_haze": [
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_top_stage7"
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_top_stage7",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_top_stage7",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_super_lemon_haze_top_stage7",
+        "y": 270
+      }
+    ],
+    "age=0,half=lower,strain=purple_punch": [
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage0"
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage0",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage0",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage0",
+        "y": 270
+      }
+    ],
+    "age=0,half=upper,strain=purple_punch": {
+      "model": "highcraft:block/empty"
+    },
+    "age=1,half=lower,strain=purple_punch": [
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage1"
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage1",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage1",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage1",
+        "y": 270
+      }
+    ],
+    "age=1,half=upper,strain=purple_punch": {
+      "model": "highcraft:block/empty"
+    },
+    "age=2,half=lower,strain=purple_punch": [
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage2"
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage2",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage2",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage2",
+        "y": 270
+      }
+    ],
+    "age=2,half=upper,strain=purple_punch": {
+      "model": "highcraft:block/empty"
+    },
+    "age=3,half=lower,strain=purple_punch": [
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage3"
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage3",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage3",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage3",
+        "y": 270
+      }
+    ],
+    "age=3,half=upper,strain=purple_punch": {
+      "model": "highcraft:block/empty"
+    },
+    "age=4,half=lower,strain=purple_punch": [
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage4",
+        "y": 270
+      }
+    ],
+    "age=4,half=upper,strain=purple_punch": [
+      {
+        "model": "highcraft:block/cannabis_purple_punch_top_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_top_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_top_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_top_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=lower,strain=purple_punch": [
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=upper,strain=purple_punch": [
+      {
+        "model": "highcraft:block/cannabis_purple_punch_top_stage5"
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_top_stage5",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_top_stage5",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_top_stage5",
+        "y": 270
+      }
+    ],
+    "age=6,half=lower,strain=purple_punch": [
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage6",
+        "y": 270
+      }
+    ],
+    "age=6,half=upper,strain=purple_punch": [
+      {
+        "model": "highcraft:block/cannabis_purple_punch_top_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_top_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_top_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_top_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=lower,strain=purple_punch": [
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=upper,strain=purple_punch": [
+      {
+        "model": "highcraft:block/cannabis_purple_punch_top_stage7"
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_top_stage7",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_top_stage7",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_purple_punch_top_stage7",
+        "y": 270
+      }
+    ],
+    "age=0,half=lower,strain=cherry_pie": [
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage0"
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage0",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage0",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage0",
+        "y": 270
+      }
+    ],
+    "age=0,half=upper,strain=cherry_pie": {
+      "model": "highcraft:block/empty"
+    },
+    "age=1,half=lower,strain=cherry_pie": [
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage1"
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage1",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage1",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage1",
+        "y": 270
+      }
+    ],
+    "age=1,half=upper,strain=cherry_pie": {
+      "model": "highcraft:block/empty"
+    },
+    "age=2,half=lower,strain=cherry_pie": [
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage2"
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage2",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage2",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage2",
+        "y": 270
+      }
+    ],
+    "age=2,half=upper,strain=cherry_pie": {
+      "model": "highcraft:block/empty"
+    },
+    "age=3,half=lower,strain=cherry_pie": [
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage3"
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage3",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage3",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage3",
+        "y": 270
+      }
+    ],
+    "age=3,half=upper,strain=cherry_pie": {
+      "model": "highcraft:block/empty"
+    },
+    "age=4,half=lower,strain=cherry_pie": [
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage4",
+        "y": 270
+      }
+    ],
+    "age=4,half=upper,strain=cherry_pie": [
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_top_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_top_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_top_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_top_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=lower,strain=cherry_pie": [
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=upper,strain=cherry_pie": [
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_top_stage5"
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_top_stage5",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_top_stage5",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_top_stage5",
+        "y": 270
+      }
+    ],
+    "age=6,half=lower,strain=cherry_pie": [
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage6",
+        "y": 270
+      }
+    ],
+    "age=6,half=upper,strain=cherry_pie": [
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_top_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_top_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_top_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_top_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=lower,strain=cherry_pie": [
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=upper,strain=cherry_pie": [
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_top_stage7"
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_top_stage7",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_top_stage7",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_cherry_pie_top_stage7",
+        "y": 270
+      }
+    ],
+    "age=0,half=lower,strain=wedding_cake": [
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage0"
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage0",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage0",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage0",
+        "y": 270
+      }
+    ],
+    "age=0,half=upper,strain=wedding_cake": {
+      "model": "highcraft:block/empty"
+    },
+    "age=1,half=lower,strain=wedding_cake": [
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage1"
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage1",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage1",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage1",
+        "y": 270
+      }
+    ],
+    "age=1,half=upper,strain=wedding_cake": {
+      "model": "highcraft:block/empty"
+    },
+    "age=2,half=lower,strain=wedding_cake": [
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage2"
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage2",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage2",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage2",
+        "y": 270
+      }
+    ],
+    "age=2,half=upper,strain=wedding_cake": {
+      "model": "highcraft:block/empty"
+    },
+    "age=3,half=lower,strain=wedding_cake": [
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage3"
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage3",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage3",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage3",
+        "y": 270
+      }
+    ],
+    "age=3,half=upper,strain=wedding_cake": {
+      "model": "highcraft:block/empty"
+    },
+    "age=4,half=lower,strain=wedding_cake": [
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage4",
+        "y": 270
+      }
+    ],
+    "age=4,half=upper,strain=wedding_cake": [
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_top_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_top_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_top_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_top_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=lower,strain=wedding_cake": [
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=upper,strain=wedding_cake": [
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_top_stage5"
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_top_stage5",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_top_stage5",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_top_stage5",
+        "y": 270
+      }
+    ],
+    "age=6,half=lower,strain=wedding_cake": [
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage6",
+        "y": 270
+      }
+    ],
+    "age=6,half=upper,strain=wedding_cake": [
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_top_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_top_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_top_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_top_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=lower,strain=wedding_cake": [
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=upper,strain=wedding_cake": [
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_top_stage7"
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_top_stage7",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_top_stage7",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_wedding_cake_top_stage7",
+        "y": 270
+      }
+    ],
+    "age=0,half=lower,strain=ice_cream_cake": [
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage0"
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage0",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage0",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage0",
+        "y": 270
+      }
+    ],
+    "age=0,half=upper,strain=ice_cream_cake": {
+      "model": "highcraft:block/empty"
+    },
+    "age=1,half=lower,strain=ice_cream_cake": [
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage1"
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage1",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage1",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage1",
+        "y": 270
+      }
+    ],
+    "age=1,half=upper,strain=ice_cream_cake": {
+      "model": "highcraft:block/empty"
+    },
+    "age=2,half=lower,strain=ice_cream_cake": [
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage2"
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage2",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage2",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage2",
+        "y": 270
+      }
+    ],
+    "age=2,half=upper,strain=ice_cream_cake": {
+      "model": "highcraft:block/empty"
+    },
+    "age=3,half=lower,strain=ice_cream_cake": [
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage3"
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage3",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage3",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage3",
+        "y": 270
+      }
+    ],
+    "age=3,half=upper,strain=ice_cream_cake": {
+      "model": "highcraft:block/empty"
+    },
+    "age=4,half=lower,strain=ice_cream_cake": [
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage4",
+        "y": 270
+      }
+    ],
+    "age=4,half=upper,strain=ice_cream_cake": [
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_top_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_top_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_top_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_top_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=lower,strain=ice_cream_cake": [
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage4"
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,half=upper,strain=ice_cream_cake": [
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_top_stage5"
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_top_stage5",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_top_stage5",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_top_stage5",
+        "y": 270
+      }
+    ],
+    "age=6,half=lower,strain=ice_cream_cake": [
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage6",
+        "y": 270
+      }
+    ],
+    "age=6,half=upper,strain=ice_cream_cake": [
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_top_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_top_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_top_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_top_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=lower,strain=ice_cream_cake": [
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage6"
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,half=upper,strain=ice_cream_cake": [
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_top_stage7"
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_top_stage7",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_top_stage7",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/cannabis_ice_cream_cake_top_stage7",
+        "y": 270
+      }
     ]
   }
 }

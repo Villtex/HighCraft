@@ -89,6 +89,7 @@ public final class ModItems {
     // ---------------- Everyday helpers (only in the Fabric version, tools/fabric_items.py) ----------------
     public static final Reg<Item> FANNY_PACK = ITEMS.registerItem("fanny_pack", p -> new FannyPackItem(p.stacksTo(1)));
     public static final Reg<Item> DEALER_PHONE = ITEMS.registerItem("dealer_phone", p -> new DealerPhoneItem(p.stacksTo(1)));
+    public static final Reg<Item> STRAIN_HANDBOOK = ITEMS.registerItem("strain_handbook", p -> new StrainHandbookItem(p.stacksTo(1)));
     public static final Reg<Item> EYE_DROPS = ITEMS.registerItem("eye_drops", p -> new EyeDropsItem(p.durability(8)));
 
     // ---------------- Meth & ecstasy ----------------

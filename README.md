@@ -82,28 +82,43 @@ Wild plants spawn in suitable biomes. Seeds also drop from grass and are sold by
 +1 with 30 % luck. Quality is carried through all machines and crafting recipes and extends the effect by up to 60 %.
 
 ### Cannabis strains (Fabric only)
-Named after real strains, with their family tree. Every strain has its own plant (indica: low and dense, sativa: tall and slender), colours, bud icons and
+24 strains, named after real ones, with their family tree. Every strain has its own plant (indica: low and dense, sativa: tall and slender), colours, bud icons and
 effect on top of being stoned. The strain stays on seeds, buds, resin, hashish, joints and cookies; a mix of strains is ordinary hemp.
 
-| Strain | Type | Effect | Growing | Where from |
-|---|---|---|---|---|
-| **Afghan Kush** | Indica | Resistance | | mountains, windswept hills |
-| **Haze** | Sativa | Speed, few munchies | slow, loves warmth | jungles |
-| **Durban Poison** | Sativa | Haste, few munchies | loves warmth | savannas |
-| **Northern Lights** | Indica | Night Vision, lasts longer | fast | taigas, snowy plains |
-| **Blueberry** | Indica | Absorption | | birch and flower forests |
-| **Skunk** | Hybrid | | fast, +1 bud | dark forests, swamps |
-| **Blue Dream** | Sativa | Speed, Slow Falling | | Blueberry x Haze |
-| **Cookies** | Hybrid | Haste, Resistance | | Afghan Kush x Durban Poison |
-| **Shiva Skunk** | Indica | Night Vision, lasts long | +1 bud | Northern Lights x Skunk |
-| **Super Skunk** | Indica | Resistance, strong | +2 buds | Afghan Kush x Skunk |
-| **Super Silver Haze** | Sativa | Speed II, Night Vision | slow | Shiva Skunk x Haze |
-| **Blue Cookies** | Hybrid | Haste II, Absorption II | slow | Cookies x Blueberry |
+| Strain | Type | Effect | Growing | Where from | Price |
+|---|---|---|---|---|---|
+| **Afghan Kush** | Indica | Resistance | | mountains, windswept hills | x1.25 |
+| **Haze** | Sativa | Speed, few munchies | slow, loves warmth | jungles | x1.25 |
+| **Durban Poison** | Sativa | Haste, few munchies | loves warmth | savannas | x1.25 |
+| **Northern Lights** | Indica | Night Vision, lasts longer | fast | taigas, snowy plains | x1.25 |
+| **Blueberry** | Indica | Absorption | | birch and flower forests | x1.25 |
+| **Skunk** | Hybrid | | fast, +1 bud | dark forests, swamps | x1.25 |
+| **Blue Dream** | Sativa | Speed, Slow Falling | | Blueberry x Haze | x1.5 |
+| **Cookies** | Hybrid | Haste, Resistance | | Afghan Kush x Durban Poison | x1.5 |
+| **Shiva Skunk** | Indica | Night Vision, lasts long | +1 bud | Northern Lights x Skunk | x1.5 |
+| **Super Skunk** | Indica | Resistance, strong | +2 buds | Afghan Kush x Skunk | x1.5 |
+| **Super Silver Haze** | Sativa | Speed II, Night Vision | slow | Shiva Skunk x Haze | x2 |
+| **Blue Cookies** | Hybrid | Haste II, Absorption II | slow | Cookies x Blueberry | x2 |
+| **Blue Kush** | Indica | Resistance, Absorption | | Blueberry x Afghan Kush | x1.5 |
+| **Northern Berry** | Indica | Night Vision, Absorption | fast | Northern Lights x Blueberry | x1.5 |
+| **Super Haze** | Sativa | Speed, few munchies | +1 bud | Skunk x Haze | x1.5 |
+| **Blue Cheese** | Indica | Absorption, many munchies | +1 bud | Blueberry x Skunk | x1.5 |
+| **Sunset Sherbet** | Hybrid | Regeneration, Haste | | Cookies x Blue Kush | x2 |
+| **Granddaddy Purple** | Indica | Resistance, Night Vision | +1 bud | Northern Berry x Super Skunk | x2 |
+| **Gelato** | Hybrid | Haste II, Regeneration | slow | Sunset Sherbet x Cookies | x2.5 |
+| **Super Lemon Haze** | Sativa | Speed II, Haste | slow, +1 bud | Super Silver Haze x Skunk | x2.5 |
+| **Purple Punch** | Indica | Resistance, Absorption II, Night Vision | slow | Granddaddy Purple x Afghan Kush | x2.5 |
+| **Cherry Pie** | Hybrid | Haste, Absorption II, Speed | slow | Granddaddy Purple x Durban Poison | x2.5 |
+| **Wedding Cake** | Hybrid | Regeneration, Haste II, Absorption II | slow | Cherry Pie x Cookies | x3 |
+| **Ice Cream Cake** | Indica | Regeneration, Resistance, Haste II, Absorption III | very slow | Wedding Cake x Gelato | x4 |
 
 * **Finding:** wild cannabis and grass give seeds of the strain of the biome in half of the cases (config `wildStrainChance`).
 * **Crossing:** let two matching strains ripen next to each other. Every seed of the harvest is a cross with 15 % chance (config `strainCrossChance`);
   breaking a ripe plant gives more seeds than picking it. The grow tent multiplies a strain, but does not cross.
-* Strains that love warmth grow half as fast in cold biomes, in the grow tent the climate does not matter. The advancements show all crosses.
+* Strains that love warmth grow half as fast in cold biomes, in the grow tent the climate does not matter.
+* **Selling:** the more exotic, the more emeralds. The factor comes on top of the stars; villagers name these prices for the strains you carry, customers
+  from the phone pay them as well. 2 hashish of Ice Cream Cake with 5 stars bring 32 emeralds instead of 4.
+* **Breeder's Handbook** (book + cannabis seeds): all strains with their parents and children, growth and price, and the effects of those you have had.
 
 ### LSD
 * **Ergot** sometimes infests mature wheat (about 5 % when harvesting) and is rarely sold by the wandering trader and the dealer.
@@ -277,7 +292,8 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 * New: **fanny pack, dealer phone (prices, contacts and chats between players, meetings with dealers, junkies and unemployed villagers) and eye drops**.
 * New: the first drug unlocks all recipes of the mod in the recipe book, and the book has a tab for the machines.
 * New models and textures for all five crops.
-* New: **twelve cannabis strains** after real ones: six grow wild in their climate, six come from **crossing**. Each with its own plant, buds, effect and advancements.
+* New: **24 cannabis strains** after real ones: six grow wild in their climate, 18 come from **crossing** over up to five generations. Each with its own plant, buds, effect and advancements.
+* New: **Breeder's Handbook** with all strains; exotic strains **sell for up to four times** the price.
 * New: a **coca plantation** in the jungle with growers who really harvest.
 * New: **Glock 17** with a detailed animated model, 9mm rounds and a **switch** that makes it fully automatic; Ctrl+F inspects it.
 * New: Ctrl+F also inspects **swords**.

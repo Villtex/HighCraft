@@ -18,6 +18,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plants3d import GOLDEN, NS, UP, Plant, curve, heading, model, picture, turned, unit, vec
+from hd import Icon, Mat, rbox
 from px import Canvas, hexc, mix, shade
 
 SRC = Path(__file__).resolve().parent.parent / 'src/main/resources'
@@ -66,6 +67,25 @@ STRAINS = {
     'super_silver_haze': Strain('Super Silver Haze', 'sativa', '#35584a #6a9680 #b4d6c2', '#7d9c8c #bcd3c6 #f7fcf8', '#d8a05c', 0.52, ('shiva_skunk', 'haze'), stem='#86a888'),
     'blue_cookies': Strain('Blue Cookies', 'hybrid', '#22283f #3f3f6a #7a6ca4', '#3a2a66 #6d4fa8 #b79ae0', '#ffa030', 0.34, ('cookies', 'blueberry'), stem='#6a4470',
                            vein='#a65a94', blush='#7a3a78'),
+    'blue_kush': Strain('Blue Kush', 'indica', '#16343a #2a5c5c #5c9a8c', '#33506e #6288a4 #aecbd8', '#c8743a', 0.30, ('blueberry', 'afghan_kush'), stem='#566a6e', blush='#3f5a8c'),
+    'northern_berry': Strain('Northern Berry', 'indica', '#1b2f4a #35557c #7393b4', '#4a4a86 #8a8cc8 #d2d4f2', '#e88a6a', 0.40, ('northern_lights', 'blueberry'), stem='#5c6488',
+                             blush='#6a5ab0'),
+    'super_haze': Strain('Super Haze', 'sativa', '#3f6a18 #78ac30 #c0e070', '#8a9a30 #ccd458 #f6f6b0', '#ff9a30', 0.18, ('skunk', 'haze'), stem='#8caa44'),
+    'blue_cheese': Strain('Blue Cheese', 'indica', '#24463c #4a7e62 #92bc92', '#6a7a6a #b8bc90 #f0ecc8', '#d87830', 0.26, ('blueberry', 'skunk'), stem='#7c8a5c', vein='#6a7ea8',
+                          blush='#5a6ea0'),
+    'sunset_sherbet': Strain('Sunset Sherbet', 'hybrid', '#3a3a24 #7a6a34 #c8a45c', '#8a4a4a #e08a60 #ffd0a0', '#ff6a3a', 0.32, ('cookies', 'blue_kush'), stem='#8a6440',
+                             vein='#d8805a', blush='#c0505c'),
+    'granddaddy_purple': Strain('Granddaddy Purple', 'indica', '#241a38 #46305e #7e5a94', '#3c1c58 #743a9c #b880d8', '#f0903a', 0.30, ('northern_berry', 'super_skunk'), stem='#5a3a62',
+                                vein='#9a5ab0', blush='#5a2a70'),
+    'gelato': Strain('Gelato', 'hybrid', '#26382c #4a6a4e #90ac80', '#6a4a80 #b490c0 #f2dcf0', '#ff8a4a', 0.50, ('sunset_sherbet', 'cookies'), stem='#7a6a7a', blush='#8a5a9a'),
+    'super_lemon_haze': Strain('Super Lemon Haze', 'sativa', '#4a7a10 #90c820 #dcf46a', '#b8a818 #f4e040 #fffab8', '#ffa818', 0.34, ('super_silver_haze', 'skunk'), stem='#a4b83c'),
+    'purple_punch': Strain('Purple Punch', 'indica', '#2e1a34 #5c2f5a #a0608e', '#5a1a58 #a83a8c #ec8cc8', '#ffc050', 0.42, ('granddaddy_purple', 'afghan_kush'), stem='#6c3a58',
+                           vein='#d070a8', blush='#8a2a6a'),
+    'cherry_pie': Strain('Cherry Pie', 'hybrid', '#1e3a1c #3f6c30 #88a850', '#5a1424 #a82c40 #e8848a', '#ffb060', 0.28, ('granddaddy_purple', 'durban_poison'), stem='#7a3a3c',
+                         vein='#b84a50', blush='#94283c'),
+    'wedding_cake': Strain('Wedding Cake', 'hybrid', '#3a4438 #74846a #c0ccac', '#a08890 #e4ccd0 #fffafa', '#e8906a', 0.62, ('cherry_pie', 'cookies'), stem='#a09488', blush='#c09aa8'),
+    'ice_cream_cake': Strain('Ice Cream Cake', 'indica', '#2a3a5a #5a7aa4 #b0d0ec', '#7a6cb0 #c0b4f0 #fbf4ff', '#ff90b4', 0.66, ('wedding_cake', 'gelato'), stem='#8a84b4',
+                             vein='#e8a8dc', blush='#b078d0'),
 }
 
 
@@ -388,6 +408,45 @@ def seed_icon(st):
     return Image.fromarray(im)
 
 
+def handbook_icon():
+    """Green book with a leaf on the cover."""
+    ic = Icon()
+    ic.shape(rbox(17.4, 17, 10.4, 12.4, 1.2), Mat('#e8dcb4', dark=0.4), r=1.4)               # pages
+    ic.shape(rbox(15, 15.4, 10.6, 12.6, 1.6), Mat('#2f6a3a'), r=2.4, spec=0.2)
+    ic.shape(rbox(6.2, 15.4, 1.8, 12.6, 1.0), Mat('#1f4a2a'), r=1.4, outline=False)          # spine
+    im = ic.image().convert('RGBA')
+    leaf = fan(STRAINS['skunk']).image().convert('RGBA').crop((0, 0, 32, 28)).resize((17, 15), Image.NEAREST)
+    im.alpha_composite(leaf, (8, 7))
+    for x in range(10, 23): im.putpixel((x, 24), hexc('#e6c65a'))
+    return im
+
+
+BOOK = (300, 190)
+
+
+def handbook_gui():
+    """Open book, 300x190 in a 320x200 picture."""
+    w, h = BOOK
+    im = Image.new('RGBA', (320, 200))
+    a, rnd = np.array(im), random.Random(4)
+    cover, page = hexc('#244f2e'), hexc('#efe4c6')
+    for y in range(h):
+        for x in range(w):
+            corner = min(x, w - 1 - x) + min(y, h - 1 - y)
+            if corner < 3: continue
+            edge = min(x, w - 1 - x, y, h - 1 - y)
+            if edge < 6:
+                c = shade(cover, 0.6 if edge == 0 else 1.18 if edge == 1 else 0.9 if edge == 5 else 1.0)
+            else:
+                d = abs(x + 0.5 - w / 2)                                   # shadow of the fold in the middle
+                c = shade(page, 1 - 0.34 * max(0, 1 - d / 16) ** 1.6)
+                c = shade(c, 1 - rnd.random() * 0.025)
+                if edge == 6: c = shade(c, 0.84)
+                if d < 1: c = shade(c, 0.72)
+            a[y, x] = c
+    return Image.fromarray(a)
+
+
 # =====================================================================
 # Files
 # =====================================================================
@@ -401,6 +460,9 @@ BY_STRAIN = {'cannabis_seeds': False, 'cannabis_bud': True, 'dried_cannabis_bud'
 GOODS = ['cannabis_seeds', 'cannabis_bud', 'dried_cannabis_bud', 'ground_cannabis', 'cannabis_resin', 'hashish', 'joint', 'spliff', 'space_cookie']
 LANDRACES = [k for k, st in STRAINS.items() if st.biomes]
 HYBRIDS = [k for k, st in STRAINS.items() if st.parents]
+
+
+def generation(s): return 1 + max(map(generation, STRAINS[s].parents)) if STRAINS[s].parents else 0
 
 
 def item_definition(strains, name, solid):
@@ -426,7 +488,14 @@ def advancement(key, icon, parent, criteria, frame='task', any_of=False):
 
 def lang():
     out = {f'strain.{NS}.kind.indica': 'Indica', f'strain.{NS}.kind.sativa': 'Sativa', f'strain.{NS}.kind.hybrid': 'Hybrid',
-           f'tooltip.{NS}.strain': 'Strain: %s', f'tooltip.{NS}.strain.cross': 'Cross of %s and %s'}
+           f'strain.{NS}.goods': '%s %s', f'tooltip.{NS}.strain': 'Strain: %s', f'tooltip.{NS}.strain.cross': 'Cross of %s and %s',
+           f'item.{NS}.strain_handbook': "Breeder's Handbook", f'tooltip.{NS}.strain_handbook': 'All strains, how to cross them and what they sell for'}
+    book = f'handbook.{NS}.'
+    out.update({book + 'title': "Breeder's Handbook", book + 'found': '%s of %s found', book + 'wild': 'Wild strains', book + 'crosses': 'Crosses',
+                book + 'kind.wild': '%s, wild', book + 'kind.cross': '%s, generation %s', book + 'effects': 'Effects', book + 'unknown': 'Own it once to learn what it does.',
+                book + 'plain': 'Just a good high', book + 'grows': 'Growth %s%%', book + 'warm': 'needs warmth', book + 'buds': '+%s buds', book + 'price': 'Sells for x%s',
+                book + 'parents': 'Crossed from', book + 'children': 'Crosses into',
+                book + 'help': 'Let both parents ripen side by side, some seeds will be their cross.'})
     adv = f'advancements.{NS}.'
     for k, st in STRAINS.items():
         if k == 'hemp': continue
@@ -480,6 +549,14 @@ def files(converted):
     strains = [s for s in STRAINS if s != 'hemp']
     for name, solid in BY_STRAIN.items(): out[f'assets/{NS}/items/{name}.json'] = item_definition(strains, name, solid)
 
+    book = f'{NS}:item/strain_handbook'
+    out[f'assets/{NS}/textures/item/strain_handbook.png'] = png(handbook_icon())
+    out[f'assets/{NS}/textures/gui/strain_handbook.png'] = png(handbook_gui())
+    out[f'assets/{NS}/items/strain_handbook.json'] = {'model': {'type': 'minecraft:model', 'model': book}}
+    out[f'{item}/strain_handbook.json'] = {'parent': 'minecraft:item/generated', 'textures': {'layer0': book}}
+    out[f'data/{NS}/recipe/strain_handbook.json'] = {'type': 'minecraft:crafting_shapeless', 'category': 'misc', 'ingredients': ['minecraft:book', f'{NS}:cannabis_seeds'],
+                                                     'result': {'id': f'{NS}:strain_handbook', 'count': 1}}
+
     out[f'data/{NS}/tags/item/strain_goods.json'] = {'replace': False, 'values': [f'{NS}:{g}' for g in GOODS]}
     for s in LANDRACES: out[f'data/{NS}/tags/worldgen/biome/wild_strain/{s}.json'] = {'replace': False, 'values': STRAINS[s].biomes}
     spawns = converted[f'data/{NS}/tags/worldgen/biome/spawns_wild_cannabis.json']
@@ -490,8 +567,8 @@ def files(converted):
     out[f'{folder}/first.json'] = advancement('strain/first', icon('haze', 'cannabis_seeds'), 'first_harvest', strains, any_of=True)
     out[f'{folder}/landraces.json'] = advancement('strain/landraces', icon('northern_lights'), 'strain/first', LANDRACES, 'goal')
     for s in HYBRIDS:
-        bred = [x for x in STRAINS[s].parents if x in HYBRIDS]
-        out[f'{folder}/{s}.json'] = advancement(f'strain/{s}', icon(s), f'strain/{bred[0]}' if bred else 'strain/first', [s], 'goal' if bred else 'task')
+        bred = sorted((x for x in STRAINS[s].parents if x in HYBRIDS), key=generation, reverse=True)
+        out[f'{folder}/{s}.json'] = advancement(f'strain/{s}', icon(s), f'strain/{bred[0]}' if bred else 'strain/first', [s], 'challenge' if generation(s) > 3 else 'goal' if bred else 'task')
     out[f'{folder}/all.json'] = advancement('strain/all', icon('blue_cookies', 'dried_cannabis_bud'), 'strain/landraces', strains, 'challenge')
     return out
 
@@ -528,6 +605,9 @@ def preview(folder, names):
             big.save(folder / f'{n}_big.png')
     sheet.save(folder / 'strain_textures.png')
     ripe.save(folder / 'strains.png')
+    book = Image.new('RGBA', (900, 400), (90, 90, 100, 255))
+    book.alpha_composite(handbook_gui().resize((640, 400), Image.NEAREST)); book.alpha_composite(handbook_icon().resize((256, 256), Image.NEAREST), (640, 20))
+    book.save(folder / 'handbook.png')
 
 
 if __name__ == '__main__':
