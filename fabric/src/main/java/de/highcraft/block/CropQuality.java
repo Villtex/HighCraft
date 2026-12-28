@@ -37,7 +37,8 @@ public final class CropQuality {
 
     public static boolean hasGrowLampNearby(ServerLevel level, BlockPos pos) {
         for (BlockPos p : BlockPos.betweenClosed(pos.offset(-2, 0, -2), pos.offset(2, 5, 2))) {
-            if (level.getBlockState(p).is(ModBlocks.GROW_LAMP.get())) return true;
+            BlockState lamp = level.getBlockState(p);
+            if (lamp.is(ModBlocks.GROW_LAMP.get()) && lamp.getValue(GrowLampBlock.LIT)) return true;
         }
         return false;
     }

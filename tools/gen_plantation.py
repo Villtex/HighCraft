@@ -18,7 +18,7 @@ import math
 import random
 
 import nbt
-from gen_structures import CHAIN, S, Template, door, hc, lantern, log, slab, stairs, trapdoor
+from gen_structures import CHAIN, S, Template, door, generator, hc, lantern, log, slab, stairs, trapdoor
 from nbt import COMPOUND, FLOAT, LIST, Tag
 
 NS = 'highcraft'
@@ -291,6 +291,8 @@ def hall(t, cx, cz):
                        (cx - 2, 1, cz - 3, slab('jungle_slab')), (cx - 3, 1, cz - 3, slab('jungle_slab')),
                        (cx + 3, 1, cz - 3, S('barrel', facing='up', open=False)), (cx + 2, 1, cz - 4, S('composter', level=5))):
         t.set(x, y, z, b)
+    assert t.get(cx + 5, 1, cz + 1) in (None, AIR), t.get(cx + 5, 1, cz + 1)
+    generator(t, cx + 5, 1, cz + 1, 'west')              # right next to the extractor, no cable needed
     overgrow(t, heights, ((cx + 5, cz - 3, 2.4), (cx - 5, cz + 4, 2.0)), 11)
     return set(heights)
 

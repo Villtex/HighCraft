@@ -14,7 +14,7 @@ Supports JEI and is compatible with Sodium and Iris.
 | Optional | JEI (tested: 32.5), Mod Menu for the config screen (22.0), Sodium (0.9.4), Iris (1.12.5 + MakeUp Ultra Fast 9.6b) | JEI 19.x, Sodium (tested: 0.6.13 and 0.8.x), Iris (tested: 1.8.12 + Complementary Reimagined r5.9.3) |
 | Add-on | none, Create has no version for 26.x | **HighCraft: Create** (separate jar) - requires Create 6.0.x (tested: 6.0.10) |
 
-Fabric is at 1.5.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, crack, mushroom chocolate, nicotine pouches, the rosin press, the strains, the handbooks, the furniture, the coca plantation, the smugglers' cove, the lab in a caravan, the mushroom grotto, the poppy terraces and the homes of growers; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
+Fabric is at 1.5.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, crack, mushroom chocolate, nicotine pouches, the rosin press, the strains, the handbooks, the furniture, the power supply, the coca plantation, the smugglers' cove, the lab in a caravan, the mushroom grotto, the poppy terraces and the homes of growers; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
 Server and client both need the mod. Settings: `config/highcraft-common.toml` and `config/highcraft-client.toml`.
 
 ## Building
@@ -256,7 +256,7 @@ tablet press, flames, bubbles and pressure gauges. Screens, LEDs and burners glo
 | **Hydraulic press** | resin -> hashish, hemp fiber -> paper |
 | **Rosin press** (Fabric only) | 4 dried buds or 2 hashish + rolling paper -> **rosin**, stronger and longer than hashish; needs no solvent. Also rolled into a **rosin joint** (rolling paper + 2 ground cannabis + rosin). Hits harder in a joint, even more in a wooden or glass pipe, and hardest in the bong. Dealers pay 5 emeralds. Recipe: 2 iron ingots, lever, 2 copper ingots, piston, 2 smooth stone, redstone |
 | **Grow tent** | two blocks tall; weather-independent growing with water, fertilizer and light (power, lamp or sun); the plant visibly grows inside (cannabis to full height). Hoppers, cables and water pipes work on both halves |
-| **Grow lamp** | light level 15, speeds up crops up to 5 blocks below |
+| **Grow lamp** | light level 15, speeds up crops up to 5 blocks below; needs 5 FE/t on Fabric |
 | **Bong** | fill with water, pack (cannabis, tobacco, opium, on Fabric also rosin), smoke |
 | **Precision scale** | the dealer's workstation, shows weight and quality |
 | **Chemical reactor** | 3 reagents + heat; needs ventilation (see above) |
@@ -324,6 +324,26 @@ he can be hurt, and he drops the Glock. For testing: `/highcraft text <dealer|ju
 Contacts and messages belong to the player, not to the phone, and are saved with the world. Whoever is blocked in the social menu of Minecraft stays silent
 here too. Servers can switch the messages off: `phoneMessages`, `dealerMessages` and `customerMessages` in `highcraft-common.toml`.
 
+### Power (Fabric only)
+Sources, cables and batteries of its own; other mods can use them too (Team Reborn Energy). For comparison: a machine uses 20 FE per tick, a grow tent 15, a grow lamp 5.
+
+| Block | What it does |
+|---|---|
+| **Generator** | 60 FE/t from everything a furnace burns. Rattles and smokes, rests while nobody needs power |
+| **Biogas tank** | 30 FE/t from leaves, seeds, plants and rotten flesh, 10 seconds per item |
+| **Solar panel** | 10 FE/t by day, 4 in the rain, 2 in a thunderstorm. Panels side by side become one area |
+| **Wind turbine** | 5 to 25 FE/t, two blocks high: the higher it stands and the worse the weather, the more. Turns at night too |
+| **Exercise bike** | sit down and hold "forward": 25 FE/t, 40 on cocaine or meth. Makes hungry |
+| **Lightning catcher** | slender mast of two blocks that draws lightning like a lightning rod: 200,000 FE a strike, keeps up to 400,000 |
+| **Battery / car battery** | 200,000 / 50,000 FE, lamps show the charge, which stays when you pick them up |
+| **Fuse box** | shows what is made and used, main switch for the whole grid; blows when machines draw more than 320 FE/t for two seconds |
+
+* **Power cable**: lies on floors, walls and ceilings, joins by itself, also up a wall and around an edge
+* **Hanging cable**: click one device, then the other, up to 16 blocks; sneak-click takes it down
+* Sources, batteries and fuse boxes also supply what stands right next to them
+* The **grow lamp needs power** on Fabric. Lamps in old worlds stay dark until they are connected
+* New village labs have a generator, a fuse box and hanging cables, the coca plantation has a generator, greenhouses of growers have solar panels and a battery with a hanging cable
+
 ### Furniture (Fabric only)
 
 | Block | Recipe | |
@@ -378,6 +398,7 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 ## Changelog
 
 ### 1.5.0 for Fabric (Minecraft 26.4.1)
+* New: **power supply**: generator, biogas tank, solar panel, wind turbine, exercise bike, lightning catcher, two batteries, fuse box, cables that lie and cables that hang. The grow lamp needs power now.
 * New: **fanny pack, dealer phone (prices, contacts and chats between players, meetings with dealers, junkies and unemployed villagers) and eye drops**.
 * New: **crack** for the glass pipe, **mushroom chocolate**, and **nicotine pouches** with a **Garant Extreme can** for 27 of them and a **roll** of ten cans; both can be put down in the world.
 * New: the first drug unlocks all recipes of the mod in the recipe book, and the book has a tab for the machines.

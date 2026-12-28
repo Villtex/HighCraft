@@ -86,6 +86,11 @@ crumbling)` (call `super`/`BlockEntityRenderState.extractBase`, sets the light),
   matrix of the pose for something that glows (`SmokingHands.lighter`).
 - Holding an item with "use" slows the player: component `USE_EFFECTS`. Pose of the arms: `AvatarRendererMixin`; a `mannequin` with `equipment` shows it from the side in a scene.
 
+## Entity that is only geometry (tried: `HangingCableRenderer`)
+
+`EntityRenderer<E, S extends EntityRenderState>`: read light per piece in `extractRenderState` (`LightCoordsUtil.pack(block, sky)`), draw in `submit` with `submitCustomGeometry`. Bigger than its
+hitbox: `getBoundingBoxForCulling`, distance: `shouldRenderAtSqrDistance` of the entity. Client menus registered in a loop: a lambda that captures the loop variable is a new object each time.
+
 ## Particles (tried: `client/particle`)
 
 `TextureSheetParticle` -> `SingleQuadParticle(level, x, y, z, sprite)` with `getLayer()` (`Layer.TRANSLUCENT`); provider

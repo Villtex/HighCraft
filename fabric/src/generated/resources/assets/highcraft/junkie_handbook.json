@@ -5143,6 +5143,812 @@
       ]
     },
     {
+      "title": "junkie.highcraft.power",
+      "icon": "highcraft:generator",
+      "color": 13081119,
+      "chapters": [
+        {
+          "title": "junkie.highcraft.cables",
+          "line": "junkie.highcraft.cables.line",
+          "icon": "highcraft:power_cable",
+          "blocks": [
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:hemp_fiber"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:hemp_fiber"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:hemp_fiber"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:hemp_fiber"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:hemp_fiber"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:hemp_fiber"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:power_cable",
+                "count": 12
+              }
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:power_cable"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:string"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:power_cable"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:hanging_cable",
+                "count": 2
+              }
+            },
+            {
+              "fact": "junkie.highcraft.cables.2"
+            },
+            {
+              "fact": "junkie.highcraft.cables.3"
+            },
+            {
+              "next": true
+            },
+            {
+              "fact": "junkie.highcraft.cables.5"
+            },
+            {
+              "fact": "junkie.highcraft.cables.6"
+            },
+            {
+              "fact": "junkie.highcraft.cables.7"
+            },
+            {
+              "note": "junkie.highcraft.cables.8"
+            }
+          ]
+        },
+        {
+          "title": "junkie.highcraft.fuel_power",
+          "line": "junkie.highcraft.fuel_power.line",
+          "icon": "highcraft:generator",
+          "blocks": [
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:bucket"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:furnace"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:generator",
+                "count": 1
+              }
+            },
+            {
+              "fact": "junkie.highcraft.fuel_power.1"
+            },
+            {
+              "fact": "junkie.highcraft.fuel_power.2"
+            },
+            {
+              "fact": "junkie.highcraft.fuel_power.3"
+            },
+            {
+              "next": true
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:composter"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:biogas_tank",
+                "count": 1
+              }
+            },
+            {
+              "fact": "junkie.highcraft.fuel_power.6"
+            },
+            {
+              "fact": "junkie.highcraft.fuel_power.7"
+            },
+            {
+              "note": "junkie.highcraft.fuel_power.8"
+            }
+          ]
+        },
+        {
+          "title": "junkie.highcraft.free_power",
+          "line": "junkie.highcraft.free_power.line",
+          "icon": "highcraft:solar_panel",
+          "blocks": [
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:glass"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:lapis_lazuli"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:lapis_lazuli"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:lapis_lazuli"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:solar_panel",
+                "count": 2
+              }
+            },
+            {
+              "fact": "junkie.highcraft.free_power.1"
+            },
+            {
+              "fact": "junkie.highcraft.free_power.2"
+            },
+            {
+              "next": true
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "#minecraft:wool"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:wool"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:wind_turbine",
+                "count": 1
+              }
+            },
+            {
+              "fact": "junkie.highcraft.free_power.5"
+            },
+            {
+              "fact": "junkie.highcraft.free_power.6"
+            }
+          ]
+        },
+        {
+          "title": "junkie.highcraft.odd_power",
+          "line": "junkie.highcraft.odd_power.line",
+          "icon": "highcraft:exercise_bike",
+          "blocks": [
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:leather"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:exercise_bike",
+                "count": 1
+              }
+            },
+            {
+              "fact": "junkie.highcraft.odd_power.1"
+            },
+            {
+              "fact": "junkie.highcraft.odd_power.2"
+            },
+            {
+              "fact": "junkie.highcraft.odd_power.3"
+            },
+            {
+              "next": true
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:lightning_rod"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:amethyst_shard"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone_block"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:lightning_catcher",
+                "count": 1
+              }
+            },
+            {
+              "fact": "junkie.highcraft.odd_power.6"
+            },
+            {
+              "fact": "junkie.highcraft.odd_power.7"
+            },
+            {
+              "note": "junkie.highcraft.odd_power.8"
+            }
+          ]
+        },
+        {
+          "title": "junkie.highcraft.batteries",
+          "line": "junkie.highcraft.batteries.line",
+          "icon": "highcraft:battery",
+          "blocks": [
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:car_battery",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:car_battery"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:car_battery"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:battery",
+                "count": 1
+              }
+            },
+            {
+              "fact": "junkie.highcraft.batteries.2"
+            },
+            {
+              "fact": "junkie.highcraft.batteries.3"
+            },
+            {
+              "fact": "junkie.highcraft.batteries.4"
+            },
+            {
+              "next": true
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:lever"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:fuse_box",
+                "count": 1
+              }
+            },
+            {
+              "fact": "junkie.highcraft.batteries.7"
+            },
+            {
+              "fact": "junkie.highcraft.batteries.8"
+            },
+            {
+              "fact": "junkie.highcraft.batteries.9"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "title": "junkie.highcraft.world",
       "icon": "highcraft:coca_leaves",
       "color": 9191262,

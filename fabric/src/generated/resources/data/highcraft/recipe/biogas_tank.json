@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "IGI",
+    "ICI",
+    "IRI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:glass",
+    "C": "minecraft:composter",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "highcraft:biogas_tank",
+    "count": 1
+  }
+}

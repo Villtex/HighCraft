@@ -21,6 +21,7 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 | `fabric_items.py` | everything of the items only Fabric has: icons, GUI, models, recipes, texts (called by `convert_data.py`; `preview <file.png>`). New ids also go into `FABRIC_ONLY` of `ServerTests`. Tags: only the new values, `add` appends them |
 | `junkie_book.py` | the Junkie's Handbook (Fabric only): chapters and texts, recipes from the recipe files, icon, GUI; runs last in `convert_data.py` |
 | `furniture.py` | furniture (Fabric only, called by `convert_data.py`): textures, models, blockstates, recipes, loot, tags, texts; `preview <file.png>`. The model for new blocks of the Fabric version |
+| `power.py` | power supply (Fabric only, called by `convert_data.py`): cables, panels, batteries, fuse box, screens, recipes, loot, tags, texts; `preview <file.png>`. The big devices are GeckoLib models in `geo_machines.FABRIC`; two blocks high: list `TALL` |
 | `smokables.py` | joints, cigarettes, cigars, pipes, lighter, bong and smoke **of the Fabric version** (called by `convert_data.py`) |
 | `snus.py` | the round Garant Extreme can (Fabric only, called by `fabric_items.py`; `preview <file.png>`): how to make round JSON item models |
 | `gen_lang.py` | `en_us` |
@@ -117,6 +118,9 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 - JSON of Fabric-only content: `files()` in the generator, merged in `convert_data.py` like `trades.files()`. Binary files go to `fabric/src/main/resources`.
 
 ## Village labs (`gen_structures.py`)
+
+`generator()` puts one with coal,
+`hang(t, a, b)` a hanging cable as an entity (heights of the plugs: `PLUGS`, tests `hangingCablesIn..`; it sags, so look at a picture for what it goes through). All only for Fabric templates.
 
 Pieces are placed with "known shape" (no neighbour updates): every pane, stair and fence state must already be final. `/place template` does
 update shapes, so it can look better than a real village.

@@ -10,6 +10,8 @@ import de.highcraft.recipe.MachineRecipeInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.CookingFuel;
@@ -187,7 +189,7 @@ public class ProcessingMachineBlockEntity extends AbstractMachineBlockEntity {
                 powered = environment >= 2 || level.getGameTime() % 2 == 0;
             } else if (machine.hasFuel()) {
                 ItemStack fuel = inventory.getItem(machine.fuelSlot());
-                int bt = machine.usesCoolant() ? LabSafety.coolantValue(fuel) : burnTime(server, fuel);
+                int bt = machine.usesCoolant() ? LabSafety.coolantValue(fuel) : burnTime(server, this, inventory, fuel);
                 if (bt > 0) {
                     burnTime = burnDuration = bt;
                     ItemStack remainder = remainder(fuel);
@@ -226,12 +228,12 @@ public class ProcessingMachineBlockEntity extends AbstractMachineBlockEntity {
     }
 
     /** Since 26.x the burn time is a component that may depend on the block, like in the furnace. */
-    private int burnTime(ServerLevel level, ItemStack fuel) {
+    public static int burnTime(ServerLevel level, BlockEntity be, Container inventory, ItemStack fuel) {
         if (!fuel.has(DataComponents.COOKING_FUEL)) return 0;
         LootContext context = new LootContext.Builder(new LootParams.Builder(level)
-                .withParameter(LootContextParams.BLOCK_STATE, getBlockState())
-                .withParameter(LootContextParams.BLOCK_ENTITY, this)
-                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(worldPosition))
+                .withParameter(LootContextParams.BLOCK_STATE, be.getBlockState())
+                .withParameter(LootContextParams.BLOCK_ENTITY, be)
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(be.getBlockPos()))
                 .withParameter(LootContextParams.CONTAINER, inventory)
                 .create(LootContextParamSets.CONTAINER_PROCESS)).create(Optional.empty());
         return ResolvableInt.getFromItem(fuel, DataComponents.COOKING_FUEL, CookingFuel::burnTime, context, 0);

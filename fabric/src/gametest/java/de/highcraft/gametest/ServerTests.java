@@ -77,6 +77,15 @@ public class ServerTests {
             "data_component_type highcraft:ammo", "data_component_type highcraft:glock_switch", "data_component_type highcraft:last_shot",
             "data_component_type highcraft:reload_start", "sound_event highcraft:glock.shot", "sound_event highcraft:glock.empty",
             "sound_event highcraft:glock.reload", "sound_event highcraft:glock.attach",
+            "block highcraft:generator", "item highcraft:generator", "block_entity_type highcraft:generator", "block highcraft:biogas_tank",
+            "item highcraft:biogas_tank", "block_entity_type highcraft:biogas_tank", "block highcraft:solar_panel", "item highcraft:solar_panel",
+            "block_entity_type highcraft:solar_panel", "block highcraft:wind_turbine", "item highcraft:wind_turbine", "block_entity_type highcraft:wind_turbine",
+            "block highcraft:exercise_bike", "item highcraft:exercise_bike", "block_entity_type highcraft:exercise_bike", "block highcraft:lightning_catcher",
+            "item highcraft:lightning_catcher", "block_entity_type highcraft:lightning_catcher", "block highcraft:battery", "item highcraft:battery",
+            "block_entity_type highcraft:battery", "block highcraft:car_battery", "item highcraft:car_battery", "block_entity_type highcraft:car_battery",
+            "block highcraft:fuse_box", "item highcraft:fuse_box", "block_entity_type highcraft:fuse_box", "menu highcraft:generator",
+            "menu highcraft:biogas_tank", "menu highcraft:fuse_box", "block highcraft:power_cable", "item highcraft:power_cable",
+            "item highcraft:hanging_cable", "entity_type highcraft:hanging_cable", "data_component_type highcraft:stored_energy", "data_component_type highcraft:cable_start",
             "particle_type highcraft:smoke_ring", "recipe_book_category highcraft:machines", "recipe_display highcraft:machine", "data_component_type highcraft:strain", "item highcraft:strain_handbook", "item highcraft:junkie_handbook", "block_entity_type highcraft:bong");
 
     /** Expected values worked out by hand from DrugDoses and DrugType. Addiction differs from 1.21.1: the first dose counts half. */

@@ -159,7 +159,7 @@ public class MachineBlock extends BaseEntityBlock {
     }
 
     /** Position on the model (pixels, front = north) in the world. */
-    private static Vec3 onModel(BlockState state, BlockPos pos, double x, double y, double z) {
+    public static Vec3 onModel(BlockState state, BlockPos pos, double x, double y, double z) {
         for (Direction d = Direction.NORTH; d != state.getValue(FACING); d = d.getClockWise()) {
             double nx = 16 - z;
             z = x;
@@ -173,7 +173,7 @@ public class MachineBlock extends BaseEntityBlock {
     }
 
     /** Client side machine sound, volume from the client config. */
-    static void hum(Level level, BlockPos pos, SoundEvent sound, float volume, RandomSource random) {
+    public static void hum(Level level, BlockPos pos, SoundEvent sound, float volume, RandomSource random) {
         float v = volume * HighCraftConfig.MACHINE_VOLUME.get().floatValue();
         if (v > 0) level.playLocalSound(pos, sound, SoundSource.BLOCKS, v, 0.95f + random.nextFloat() * 0.1f, false);
     }

@@ -1,0 +1,27 @@
+{
+  "values": [
+    "#minecraft:leaves",
+    "#minecraft:saplings",
+    "#minecraft:small_flowers",
+    "#minecraft:villager_plantable_seeds",
+    "minecraft:short_grass",
+    "minecraft:tall_grass",
+    "minecraft:fern",
+    "minecraft:large_fern",
+    "minecraft:vine",
+    "minecraft:seagrass",
+    "minecraft:kelp",
+    "minecraft:sugar_cane",
+    "minecraft:cactus",
+    "minecraft:wheat",
+    "minecraft:rotten_flesh",
+    "minecraft:poisonous_potato",
+    "highcraft:cannabis_seeds",
+    "highcraft:cannabis_leaf",
+    "highcraft:hemp_fiber",
+    "highcraft:tobacco_seeds",
+    "highcraft:coca_seeds",
+    "highcraft:poppy_seeds",
+    "highcraft:mushroom_spores"
+  ]
+}

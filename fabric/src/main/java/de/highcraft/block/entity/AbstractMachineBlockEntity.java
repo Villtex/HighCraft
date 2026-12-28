@@ -82,10 +82,10 @@ public abstract class AbstractMachineBlockEntity extends BlockEntity implements 
             public boolean canPlaceItem(int slot, ItemStack stack) { return isValidForSlot(slot, stack); }
 
             @Override
-            boolean canAutomationInsert(int slot, ItemStack stack) { return AbstractMachineBlockEntity.this.canAutomationInsert(slot, stack); }
+            protected boolean canAutomationInsert(int slot, ItemStack stack) { return AbstractMachineBlockEntity.this.canAutomationInsert(slot, stack); }
 
             @Override
-            boolean canAutomationExtract(int slot) { return AbstractMachineBlockEntity.this.canAutomationExtract(slot); }
+            protected boolean canAutomationExtract(int slot) { return AbstractMachineBlockEntity.this.canAutomationExtract(slot); }
         };
         // Energy is not part of the comparator signal -> no neighbour updates needed
         this.energy = new MachineEnergyStorage(MachineType.ENERGY_CAPACITY, 400, this::markUnsaved);

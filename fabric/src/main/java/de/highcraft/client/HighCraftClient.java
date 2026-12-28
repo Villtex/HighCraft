@@ -24,6 +24,9 @@ import de.highcraft.registry.ModParticles;
 import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
 import fuzs.forgeconfigapiport.fabric.api.v6.client.ConfigScreenFactoryRegistry;
 import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
+import de.highcraft.client.render.HangingCableRenderer;
+import de.highcraft.client.screen.PowerScreen;
+import de.highcraft.power.PowerMenu;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -79,6 +82,7 @@ public class HighCraftClient implements ClientModInitializer {
         MenuScreens.register(screens, ModMenus.CRYSTALLIZER.get(), MachineScreen::new);
         MenuScreens.register(screens, ModMenus.PILL_PRESS.get(), MachineScreen::new);
         MenuScreens.register(screens, ModMenus.ROSIN_PRESS.get(), MachineScreen::new);
+        ModMenus.POWER.forEach((type, menu) -> MenuScreens.<PowerMenu, PowerScreen>register(screens, menu.get(), (m, inv, title) -> type == m.type() ? new PowerScreen(m, inv, title) : null));
         MenuScreens.register(screens, ModMenus.FANNY_PACK.get(), FannyPackScreen::new);
     }
 
@@ -87,6 +91,7 @@ public class HighCraftClient implements ClientModInitializer {
         var entities = (WritableRegistry<EntityRendererProvider<?>>) BuiltInClientRegistries.ENTITY_RENDERER;
         EntityRenderers.register(entities, ModEntities.MEETING_VILLAGER.get(), VillagerRenderer::new);
         EntityRenderers.register(entities, ModEntities.SEAT.get(), NoopRenderer::new);
+        EntityRenderers.register(entities, ModEntities.HANGING_CABLE.get(), HangingCableRenderer::new);
         var renderers = (WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER;
         BlockEntityRenderers.register(renderers, ModBlockEntities.DRYING_RACK.get(), DryingRackRenderer::new);
         BlockEntityRenderers.register(renderers, ModBlockEntities.SNUS_CANS.get(), SnusCansRenderer::new);
@@ -97,6 +102,9 @@ public class HighCraftClient implements ClientModInitializer {
                 ModBlockEntities.CHEMICAL_REACTOR, ModBlockEntities.CRYSTALLIZER, ModBlockEntities.PILL_PRESS, ModBlockEntities.ROSIN_PRESS)) {
             BlockEntityRenderers.register(renderers, type.get(), ctx -> new GeoMachineRenderer<>(ctx, type.getId().getPath()));
         }
+        ModBlockEntities.POWER.forEach((type, be) -> {
+            if (type.geo) BlockEntityRenderers.register(renderers, be.get(), ctx -> new GeoMachineRenderer<>(ctx, type.id));
+        });
         BlockEntityRenderers.register(renderers, ModBlockEntities.GROW_LAMP.get(), ctx -> new GeoMachineRenderer<>(ctx, "grow_lamp"));
     }
 }
