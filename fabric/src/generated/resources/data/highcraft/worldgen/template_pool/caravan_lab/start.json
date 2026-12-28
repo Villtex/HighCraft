@@ -1,0 +1,105 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "highcraft:caravan_lab/caravan",
+        "processors": "minecraft:empty",
+        "projection": "rigid",
+        "corner_constraint": [
+          {
+            "density_function": "minecraft:overworld/final_density",
+            "acceptable_density": {
+              "min_inclusive": 0.0,
+              "max_inclusive": 100.0
+            },
+            "corners": "bottom",
+            "padding": 4,
+            "required_corners": {
+              "min_inclusive": 4,
+              "max_inclusive": 4
+            }
+          },
+          {
+            "density_function": "minecraft:overworld/depth",
+            "acceptable_density": {
+              "min_inclusive": -0.05,
+              "max_inclusive": 0.05
+            },
+            "corners": "bottom",
+            "padding": 0,
+            "required_corners": {
+              "min_inclusive": 4,
+              "max_inclusive": 4
+            }
+          },
+          {
+            "density_function": "minecraft:overworld/ridges",
+            "acceptable_density": {
+              "min_inclusive": -10.0,
+              "max_inclusive": -0.07
+            },
+            "corners": "bottom",
+            "padding": 8,
+            "required_corners": {
+              "min_inclusive": 4,
+              "max_inclusive": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "highcraft:caravan_lab/wreck",
+        "processors": "minecraft:empty",
+        "projection": "rigid",
+        "corner_constraint": [
+          {
+            "density_function": "minecraft:overworld/final_density",
+            "acceptable_density": {
+              "min_inclusive": 0.0,
+              "max_inclusive": 100.0
+            },
+            "corners": "bottom",
+            "padding": 4,
+            "required_corners": {
+              "min_inclusive": 4,
+              "max_inclusive": 4
+            }
+          },
+          {
+            "density_function": "minecraft:overworld/depth",
+            "acceptable_density": {
+              "min_inclusive": -0.05,
+              "max_inclusive": 0.05
+            },
+            "corners": "bottom",
+            "padding": 0,
+            "required_corners": {
+              "min_inclusive": 4,
+              "max_inclusive": 4
+            }
+          },
+          {
+            "density_function": "minecraft:overworld/ridges",
+            "acceptable_density": {
+              "min_inclusive": -10.0,
+              "max_inclusive": -0.07
+            },
+            "corners": "bottom",
+            "padding": 8,
+            "required_corners": {
+              "min_inclusive": 4,
+              "max_inclusive": 4
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

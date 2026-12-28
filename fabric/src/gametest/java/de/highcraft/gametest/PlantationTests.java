@@ -39,6 +39,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.AABB;
 
 import java.util.List;
@@ -83,6 +84,21 @@ public class PlantationTests {
         helper.assertValueEqual(structure.biomes().size(), 1, "biomes");
         helper.assertTrue(structure.biomes().contains(access.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.BEACH)), "not on the beach");
         helper.assertTrue(access.lookupOrThrow(Registries.STRUCTURE_SET).containsKey(HighCraft.id("smugglers_cove")), "no structure set");
+        helper.succeed();
+    }
+
+    @GameTest(structure = "highcraft_gametest:empty_plantation", maxTicks = 400)
+    public void caravanTemplates(GameTestHelper helper) {
+        checkTemplates(helper, "caravan_lab", Map.of("caravan", new Piece(0, 1, 0, 0, 0, 1, List.of(3)), "wreck", new Piece(0, 0, 0, 0, 0, 1, List.of())));
+    }
+
+    /** Villagers must not plan their way through furniture and machines that are smaller than a block; a sign on the wall is no obstacle. */
+    @GameTest
+    public void furnitureBlocksPaths(GameTestHelper helper) {
+        for (var block : List.of(ModBlocks.CHEMICAL_BARREL, ModBlocks.GAS_CYLINDER, ModBlocks.LAB_COUNTER, ModBlocks.CHEMICAL_REACTOR, ModBlocks.CRYSTALLIZER, ModBlocks.LAB_STOOL, ModBlocks.SOFA, ModBlocks.PALLET_TABLE)) {
+            helper.assertFalse(block.get().defaultBlockState().isPathfindable(PathComputationType.LAND), "a way through " + block.getId());
+        }
+        helper.assertTrue(ModBlocks.HAZARD_SIGN.get().defaultBlockState().isPathfindable(PathComputationType.LAND), "no way past a sign");
         helper.succeed();
     }
 

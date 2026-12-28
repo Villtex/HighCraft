@@ -86,6 +86,7 @@ public class ClientTests implements FabricClientGameTest {
             SmokeScenes.run(context, game);
             plantation(context, game);
             growerHouses(context, game);
+            caravans(context, game);
             MachineScenes.run(context, game);
             EffectScenes.run(context, game);
             if (wanted("mods_jei") && FabricLoader.getInstance().isModLoaded("jei")) JeiScenes.run(context, game);
@@ -208,6 +209,22 @@ public class ClientTests implements FabricClientGameTest {
         scene(context, game, "plantation_field", "place template highcraft:coca_plantation/field_a 60 -61 100", "tp @a 73 -50 95 0 45");
         scene(context, game, "plantation_path", "place template highcraft:coca_plantation/path_a 60 -61 80", "tp @a 58 -56 84.5 -90 25");
         for (String command : List.of("kill @e[type=villager]", "gamemode creative @a")) game.getServer().runCommand(command);
+    }
+
+    /** The lab in a caravan and the one that blew up, on sand. */
+    private static void caravans(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (!wanted("caravan")) return;
+        game.getServer().runCommand("tp @a 512 -50 512");
+        context.waitTicks(60);
+        for (String command : List.of("gamerule send_command_feedback false", "fill 490 -61 490 575 -61 535 sand", "place template highcraft:caravan_lab/caravan 500 -61 500",
+                "place template highcraft:caravan_lab/wreck 540 -61 500")) game.getServer().runCommand(command);
+        String[][] views = {{"camp", "499 -52 526 512 -58 508"}, {"back", "501 -54 494 512 -58 508"}, {"front", "530 -53 503 514 -58 508"}, {"inside", "515.5 -58 508 507 -57.6 506.5"},
+                {"fire", "517 -58.6 518.5 510 -58 510"}, {"wreck", "541 -52 525 552 -59 508"}, {"wreck_back", "562 -53 497 551 -59 508"}, {"wreck_close", "553 -57.5 515 551 -58 506"}};
+        game.getServer().runCommand("gamemode spectator @a");
+        context.waitTicks(5);
+        context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
+        for (String[] view : views) scene(context, game, "caravan_" + view[0], "tp @a " + view[1].replaceFirst("^(\\S+ \\S+ \\S+) ", "$1 facing "));
+        game.getServer().runCommand("gamemode creative @a");
     }
 
     /** The houses of single growers on flat ground, one per biome: from the front, close to the porch and from behind. */

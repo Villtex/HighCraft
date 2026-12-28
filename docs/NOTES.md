@@ -79,6 +79,10 @@ Tasks belong into `docs/TODO.md`.
 - **Smugglers' cove** (user, 2026-12-28; `tools/gen_cove.py`): very rare as the user wished, 830 to 4700 blocks to the next one from four positions in a test world. Only `minecraft:beach`.
   No Java, no new ids. The jetty finds the sea by corner constraints, all heights are absolute. Checked with the two dealers at four places for 1.5 to 6 days each, and thrown into the water at five spots:
   all alive, with bed and job, back on land after 700 to 2400 ticks. They do go for a swim now and then.
+- **Lab in a caravan** (user, 2026-12-28; `tools/gen_caravan.py`): two templates in one structure, 3 : 1, in one test world 39 caravans and 13 wrecks, 10 of the 52 in badlands. 1000 to 6700 blocks to the
+  next one from eight positions. Six chemists (three per biome) checked for 1.5 to 3 days each: all alive, with bed and job.
+- **Furniture and machines block the way finding** (`isPathfindable` in `LabDecorBlock`, `ShapedDecorBlock`, `MachineBlock`), other than in 1.21.1: there villagers plan their way through a
+  barrel and stand in front of it for days. Drying rack and precision scale are left as they were, nobody got stuck at them.
 
 ## Measurements
 

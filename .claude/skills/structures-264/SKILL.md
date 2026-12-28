@@ -5,7 +5,7 @@ description: "Design, build and check generated structures (jigsaw, NBT template
 
 # Structures for 26.4.1
 
-Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Many small variants from few parts: the homes of growers,
+Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). A ruin made from the whole thing (distance to the blast, then drop what hangs in the air): `wreck()` in `tools/gen_caravan.py`. Many small variants from few parts: the homes of growers,
 `tools/gen_grower_house.py` (house shape x garden x style of the biome, `mirror`). Village labs: `tools/gen_structures.py` (both versions). No Java is needed for a structure.
 
 ## Order of work
@@ -55,6 +55,10 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Many small 
 - **At the water** (`tools/gen_cove.py`): the start piece is turned at random and only tried once, so it has a way out on all four sides and asks for two corners in the sea and two on
   land; the jetty hangs on it and only fits where its corners are in the water. `overworld/depth` x 128 = height of the land above the tested y, `padding` also moves that y down.
   Without `project_start_to_heightmap` the height is absolute (sea: y 62), so piles, hull and deck always fit. `terrain_adaptation` `none`, or `beard_thin` fills up the sea.
+- **No rivers**: `level_ground()` only looks at the corners, a river ran right through a camp. `overworld/ridges` at the four corners (`padding` 8) below -0.07: rivers run where it changes its sign.
+  Above 0 the same land is `eroded_badlands` instead of `badlands`.
+- Several templates in the start pool: count what really stands there at 50 places (`locate` from a grid, `forceload`, `locate poi` or a block); a constraint can sort one biome out unnoticed.
+  `execute if biome` fails in chunks that are not loaded, `locate biome` does not.
 - A `rigid` element with the processor `minecraft:gravity` (`WORLD_SURFACE_WG`, offset -1 minus the layers below the ground) follows the ground and still keeps an absolute height for its jigsaws.
   Two layers of sand on sandstone below it make a bank where the beach is flooded.
 - An unknown block in a template silently becomes air. `convert_data.py --check` compares the names with the block states of the game; newer woods (`pale_oak`, `poplar`) work
@@ -81,7 +85,7 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Many small 
 | on a shelf at the wall | wants to the job site behind that wall | something on top of it (pot) |
 | beside the house, no job | a post in front of the rack | rack: one side free at the height of the floor |
 | on the rack below low eaves | on the rack the head is half a block higher | eaves at least 5 above the ground of the piece |
-| beside a stool in the lab, for hours | blocks that are not full count as free: the way leads through them | `isPathfindable` returns false (`SeatBlock`), as for vanilla slabs and stairs |
+| beside a stool or barrel, for hours | blocks that are not full count as free: the way leads through them | `isPathfindable` returns false (`LabDecorBlock`, `ShapedDecorBlock`, `MachineBlock`); every new block smaller than a cube needs it |
 | in the sea below a jetty, for good | a board of half a block (top slab) leaves a gap, swimming pushes them up into it | whole blocks for decks over water |
 | in the sea beside the jetty | from the water they climb only onto a block level with the surface; a slab on the surface counts as two blocks | steps `stage()`: block at the surface, stair one higher, deck |
 | in the water below their house, or behind its back wall | right below the bed is the nearest spot, and the way round is too long to be found | no water below the floor (quay of stone), a door on every side they come from |

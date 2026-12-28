@@ -14,7 +14,7 @@ Supports JEI and is compatible with Sodium and Iris.
 | Optional | JEI (tested: 32.5), Mod Menu for the config screen (22.0), Sodium (0.9.4), Iris (1.12.5 + MakeUp Ultra Fast 9.6b) | JEI 19.x, Sodium (tested: 0.6.13 and 0.8.x), Iris (tested: 1.8.12 + Complementary Reimagined r5.9.3) |
 | Add-on | none, Create has no version for 26.x | **HighCraft: Create** (separate jar) - requires Create 6.0.x (tested: 6.0.10) |
 
-Fabric is at 1.5.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, crack, mushroom chocolate, nicotine pouches, the rosin press, the strains, the handbooks, the furniture, the coca plantation, the smugglers' cove and the homes of growers; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
+Fabric is at 1.5.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, crack, mushroom chocolate, nicotine pouches, the rosin press, the strains, the handbooks, the furniture, the coca plantation, the smugglers' cove, the lab in a caravan and the homes of growers; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
 Server and client both need the mod. Settings: `config/highcraft-common.toml` and `config/highcraft-client.toml`.
 
 ## Building
@@ -126,7 +126,7 @@ A worn book by somebody who has tried everything. It explains the whole mod: eve
 The first pages show all topics as tiles, bookmarks lead to the five sections and their topics, and nearly every topic fits on two pages: facts, recipes with machine and time, the effects as symbols.
 A click on any item opens the page that tells where it comes from; the last pages show everything there is, with a search field. Arrow keys and the mouse wheel turn the pages.
 It cannot be crafted, only **found**: with 15 % chance (config `junkieHandbookChance`) in the chests of mineshafts, dungeons, abandoned camps, shipwrecks, desert and jungle temples, igloos, pillager
-outposts, woodland mansions, strongholds, village labs, the coca plantation and the smugglers' cove.
+outposts, woodland mansions, strongholds, village labs, the coca plantation, the smugglers' cove and the lab in a caravan.
 
 ### LSD
 * **Ergot** sometimes infests mature wheat (about 5 % when harvesting) and is rarely sold by the wandering trader and the dealer.
@@ -201,6 +201,13 @@ Very rarely a crooked jetty leads from a beach out into the sea (`/locate struct
 * a **boathouse** with a dock inside, where two **Dealers** live, with first offers of their own: cocaine, cigars and solvent; they buy cocaine, coca paste and cooked cod
 * an old **lighthouse** on a rock with a ladder up to the gallery: that is how you find the place
 * on the beach a camp with a fire, crates, nets and a rowing boat
+
+### Lab in a caravan (Fabric only)
+Very rarely an old caravan stands in the desert or in the badlands, its smoke can be seen from afar (`/locate structure highcraft:caravan_lab`):
+* three out of four are **in use**: a round caravan of the sixties, white and turquoise with rust, with a striped awning, a camp fire, a rusty pickup and leaking barrels. Inside are
+  the chemical reactor below its hood, a crystallizer on ice and a bed, and a **Chemist** who sells crystal meth and gas masks and buys gunpowder
+* the others **blew up**: torn open, burnt, broken in two. Nobody is there any more, but the chest was thrown out in one piece
+* the chest always holds meth, chemicals and a piece of the protective gear
 
 ### Homes of growers (Fabric only)
 Rarely, a single **Grower** lives out in the country in a cosy little house with a chimney, a porch with a drying rack and a garden with a few plants
@@ -364,6 +371,8 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 * New: **Junkie's Handbook**, a reference for the whole mod that you find in chests of structures.
 * New: a **coca plantation** in the jungle with growers who really harvest.
 * New: a very rare **smugglers' cove** on the beach with a cutter, a boathouse and a lighthouse.
+* New: a very rare **lab in a caravan** in desert and badlands, some of them blown up.
+* Fix: villagers no longer walk against barrels, gas cylinders, counters and machines for hours.
 * Fix: growers sometimes gave up on their drying rack at once and kept the harvest for minutes.
 * New: rare **homes of single growers** with a garden, a different one in every biome.
 * New: **Glock 17** with a detailed animated model, 9mm rounds and a **switch** that makes it fully automatic; Ctrl+F inspects it.
