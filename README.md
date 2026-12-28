@@ -369,6 +369,7 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 * New: **rosin press** and **rosin**: buds or hashish between two hot plates, sold to dealers and over the phone. Pure, in a **rosin joint**, in the pipe, in the glass pipe or in the bong.
 * The pipes smoke first what you hold in your other hand.
 * New: **pack of cigarettes** (Marlboro Red) for 20 cigarettes, with a flip-top lid and every single one visible. Right-click takes one into your other hand, the next right-click smokes it.
+* The lighter is a black **BIC** now: new detailed model with chrome hood, knurled wheel and red lever.
 * Tolerance protects better from an overdose: up to twice the amount instead of a third more.
 * New: **realistic addiction** with craving, a withdrawal that rises and fades, symptoms per substance, relapses and shared tolerance.
 * New: **craving display** next to the hotbar, and the drug test opens a **report** with the course of the withdrawal instead of writing into the chat.

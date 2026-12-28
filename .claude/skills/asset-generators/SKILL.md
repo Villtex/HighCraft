@@ -24,6 +24,7 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 | `smokables.py` | joints, cigarettes, cigars, pipes, lighter, bong and smoke **of the Fabric version** (called by `convert_data.py`) |
 | `snus.py` | the round Garant Extreme can (Fabric only, called by `fabric_items.py`; `preview <file.png>`): how to make round JSON item models |
 | `cigarette_pack.py` | the Marlboro Red pack (Fabric only, called by `fabric_items.py`; `preview <file.png>`): print on a folded box, open lid, countable contents |
+| `bic_lighter.py` | the black BIC lighter (Fabric only, called by `smokables.py`; `preview <file.png>`): walls around an oval (`wall`, sides of equal length, so the print is not stretched), sheet metal with holes |
 | `gen_lang.py` | `en_us` |
 | `gen_data.py` | recipes, loot, tags, worldgen, advancements; calls `gen_structures.py` (village labs as NBT via `nbt.py`) |
 | `gen_plantation.py` | coca plantation (Fabric only, called by `convert_data.py`): skill `structures-264` |

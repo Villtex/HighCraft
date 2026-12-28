@@ -48,6 +48,7 @@ LANG = {
     'tooltip.highcraft.snus_place': 'Sneak + right-click to put it down, an empty hand picks it up',
     'block.highcraft.snus_cans': 'Snus Cans',
     'item.highcraft.cigarette_pack': 'Marlboro Red',
+    'item.highcraft.lighter': 'BIC Lighter',
     'tooltip.highcraft.cigarette_pack.cigarettes': 'Cigarettes: %s of %s',
     'tooltip.highcraft.cigarette_pack.take': 'Right-click: takes one into your other hand, again to smoke it',
     'tooltip.highcraft.cigarette_pack': 'Right-click in the inventory: put cigarettes in, take them out',
