@@ -62,6 +62,7 @@ public class HighCraftClient implements ClientModInitializer {
         GunClient.register();
         Inspect.register();
         ClientPhone.register();
+        UpdateClient.register();
         registerScreens();
         registerRenderers();
     }

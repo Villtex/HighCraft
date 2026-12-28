@@ -17,6 +17,10 @@ Supports JEI and is compatible with Sodium and Iris.
 Fabric is at 1.5.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, crack, mushroom chocolate, nicotine pouches, the rosin press, the strains, the handbooks, the furniture, the coca plantation and the homes of growers; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
 Server and client both need the mod. Settings: `config/highcraft-common.toml` and `config/highcraft-client.toml`.
 
+**Updates (Fabric):** when the server has a newer version than you, the game installs it while you join and asks you to restart. It only loads
+[releases of this project](https://github.com/Villtex/HighCraft/releases), never a file of the server. Off: `autoUpdate` in `highcraft-client.toml`.
+Both sides need 1.5.0 or newer with this feature; the first installation is by hand.
+
 ## Building
 
 The Fabric version is an own Gradle build in `fabric/` (Java 25 is downloaded by Gradle):
@@ -348,6 +352,7 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 ## Changelog
 
 ### 1.5.0 for Fabric (Minecraft 26.4.1)
+* New: joining a server with a **newer version** of the mod installs that version by itself, a restart finishes it (client config `autoUpdate`).
 * New: **fanny pack, dealer phone (prices, contacts and chats between players, meetings with dealers, junkies and unemployed villagers) and eye drops**.
 * New: **crack** for the glass pipe, **mushroom chocolate**, and **nicotine pouches** with a **Garant Extreme can** for 27 of them and a **roll** of ten cans; both can be put down in the world.
 * New: the first drug unlocks all recipes of the mod in the recipe book, and the book has a tab for the machines.

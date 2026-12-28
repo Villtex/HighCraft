@@ -93,6 +93,9 @@ Tried in part 3 (`ModCapabilities`, `block/entity`, tests in `MachineTests`):
 - Packets: `PayloadTypeRegistry.clientboundPlay()/serverboundPlay().register(type, codec)`, `ServerPlayNetworking.send(player, payload)`,
   `ServerPlayNetworking.registerGlobalReceiver(type, (payload, ctx) -> ..)`, handlers run on the main thread. Tried in `phone/` (`PhonePayloads`, `Phone`, `ClientPhone`):
   records with `StreamCodec.composite`, lists with `X.apply(ByteBufCodecs.list())`. Ask `canSend` first (players of game tests have no channels), trust nothing the client sends.
+- Packets while joining (`VersionPayload`, tried with two games): `PayloadTypeRegistry.clientboundConfiguration()`, a `ConfigurationTask` from `ServerConfigurationConnectionEvents.BEFORE_CONFIGURE`,
+  `canSend` already works there, the answer calls `packetListener().completeTask(type)`. Fabric compares the registries in the same event and throws out clients that lack an id:
+  whatever has to come before needs its own phase before `Event.DEFAULT_PHASE`. Client handlers run on the network thread there.
 - Data of the whole server, also for players who are offline: `SavedDataType<>(id, New::new, CODEC, null)` (Fabric allows the missing data fixer),
   `server.getDataStorage().computeIfAbsent(TYPE)`, `setDirty()` after every change (`PhoneData`, test `phoneDataIsSaved` writes to the disk).
 - Teaching a vanilla villager something: a `Goal` without flags added in `ServerEntityEvents.ENTITY_LOAD` (`ArmedNpcs`), the goals run next to the brain. `ShowTradesToPlayer` empties his main

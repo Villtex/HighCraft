@@ -173,6 +173,15 @@ LANG = {
     'highcraft.configuration.phoneMessages': 'Messages between players',
     'highcraft.configuration.dealerMessages': 'Messages from dealers',
     'highcraft.configuration.customerMessages': 'Messages from customers',
+    'highcraft.configuration.updates': 'Updates',
+    'highcraft.configuration.autoUpdate': 'Update by itself when joining a server',
+    'gui.highcraft.update.title': 'HighCraft Update',
+    'gui.highcraft.update.loading': 'The server has HighCraft %1$s, you have %2$s.\nInstalling the new version: %3$s%%',
+    'gui.highcraft.update.done': 'HighCraft %s is installed.\nRestart the game and join again.',
+    'gui.highcraft.update.by_hand': 'The server has HighCraft %1$s, you have %2$s.\nThe new version could not be installed: %3$s\n\nPlease install it by hand. Joining again tries it with your version.',
+    'gui.highcraft.update.missing': 'there is no release %s',
+    'gui.highcraft.update.needs': 'it needs %s',
+    'gui.highcraft.update.failed': '%s',
 }
 
 

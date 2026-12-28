@@ -7,7 +7,7 @@
   "entrypoints": {
     "fabric-gametest": ["de.highcraft.gametest.ServerTests", "de.highcraft.gametest.CropTests", "de.highcraft.gametest.DrugTests", "de.highcraft.gametest.HelperItemTests", "de.highcraft.gametest.FurnitureTests", "de.highcraft.gametest.MachineTests",
       "de.highcraft.gametest.WorldTests", "de.highcraft.gametest.GunTests", "de.highcraft.gametest.PlantationTests",
-      "de.highcraft.gametest.StrainTests"],
+      "de.highcraft.gametest.StrainTests", "de.highcraft.gametest.UpdateTests"],
     "fabric-client-gametest": ["de.highcraft.gametest.ClientTests"]
   },
   "depends": {
