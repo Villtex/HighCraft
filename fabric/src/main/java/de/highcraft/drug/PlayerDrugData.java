@@ -1,7 +1,9 @@
 package de.highcraft.drug;
 
 import com.mojang.serialization.Codec;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Per-player state: addiction (0..100), tolerance (0..0.85), time since the last use and intoxication level.
@@ -24,6 +26,12 @@ public class PlayerDrugData {
     private long lastMessageTick;
     /** What the display of the client shows, only kept to send changes. */
     DrugPayloads.Craving shown = DrugPayloads.Craving.NONE;
+    /** Exhaling right now ({@link Breath}): ticks left and at all, and whether it is rings. Not saved. */
+    int breath, fullBreath;
+    boolean rings;
+    /** The hit from a bong the player is taking (BongBlock). Not saved. */
+    public @Nullable BlockPos bong;
+    public int bongTicks;
 
     public float addiction(DrugType t) { return addiction[t.ordinal()]; }
     public void setAddiction(DrugType t, float v) {

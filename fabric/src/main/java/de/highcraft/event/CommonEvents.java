@@ -1,7 +1,9 @@
 package de.highcraft.event;
 
 import de.highcraft.HighCraft;
+import de.highcraft.block.BongBlock;
 import de.highcraft.command.HighCraftCommand;
+import de.highcraft.drug.Breath;
 import de.highcraft.drug.DrugHandler;
 import de.highcraft.drug.PlayerDrugData;
 import de.highcraft.lab.LabSafety;
@@ -41,6 +43,8 @@ public final class CommonEvents {
 
     private static void onLevelTick(ServerLevel level) {
         for (ServerPlayer player : level.players()) {
+            BongBlock.tickHit(player);
+            Breath.tick(player);
             if (player.tickCount % 20 == 0) DrugHandler.tickPlayer(player);
         }
     }

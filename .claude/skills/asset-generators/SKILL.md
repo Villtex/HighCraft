@@ -18,6 +18,7 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 | `gen_assets.py` | textures, models, blockstates; uses `tex_plants.py`, `tex_blocks.py`, `tex_lab.py`, `models3d.py`, `tex_items_hd.py` + `hd.py` (32x32 icons), `geo_machines.py` + `geo.py` |
 | `plants3d.py` | crop models, their textures and blockstates **of the Fabric version** (called by `convert_data.py`, lies over the converted ones) |
 | `fabric_items.py` | everything of the items only Fabric has: icons, GUI, models, recipes, texts (called by `convert_data.py`; `preview <file.png>`). New ids also go into `FABRIC_ONLY` of `ServerTests` |
+| `smokables.py` | joints, cigarettes, cigars, pipes, lighter, bong and smoke **of the Fabric version** (called by `convert_data.py`) |
 | `gen_lang.py` | `en_us` |
 | `gen_data.py` | recipes, loot, tags, worldgen, advancements; calls `gen_structures.py` (village labs as NBT via `nbt.py`) |
 | `gen_plantation.py` | coca plantation (Fabric only, called by `convert_data.py`): skill `structures-264` |
@@ -45,6 +46,18 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
   is turned on its own by the blockstate.
 - At most about 400 faces per block, a plantation draws hundreds of them. Few faces: sheets instead of boxes, no hidden sides.
 - The wild plants and the grow tent (scaled to 0.66) draw the same models. The item of the wild poppy uses the texture `block/poppy_petal`.
+
+## Round things from JSON (`smokables.py`, Fabric only)
+
+- Look at it without the game (1 s): `python3 tools/smokables.py preview <folder>` (glass is drawn opaque there, judge it in the game: `-Pscene=smoke_bong`).
+- `Round.loft` (profile of distance and radius, slanted plates: smooth cones and bulbs, one side only), `drum` (cylinder with lids). Glass: never use the texture with the
+  reflections for a lid.
+- Things that glow: `light_emission` on the element **and** `shade_direction_override: up`, otherwise the sides are dark brown (blocks; items: see `client-render-264`).
+- Burning down: item definition `using_item` -> `range_dispatch` on `use_duration` (counts ticks upwards). A model with another `display` can sit at the mouth
+  while it is used. Texts that differ from 1.21.1: `LANG` in `fabric_items.py`.
+- Third-person `display` values are worked out, not tried: arm pivot (-5, 2, 0) px and its angles, then X -90, Y 180, translate (1, 2, -10) px, then the display
+  (translate, Rx Ry Rz, scale, minus 8). Solve for the point that has to touch the face. The left hand is mirrored by the game.
+- `item_frame` (`fixed`): `[90, 45, 0]` lays something that points along z diagonally into the frame.
 
 ## GeckoLib machine models (`geo_machines.py`)
 

@@ -93,6 +93,8 @@ LANG = {
     'jei.highcraft.info.drug_test': 'Opens a report: what is in your blood, and for each substance your addiction, your tolerance and how far a withdrawal has come.',
     'jei.highcraft.info.detox_tea': 'Ends overdose, crash and comedown and halves the intoxication. For 10 minutes a withdrawal is only half as strong and addictions fade twice as fast. It does not cure an addiction. Milk does not help against what follows a high.',
     'jei.highcraft.info.addiction': 'Regular use makes you addicted, a dose now and then far less. Without the drug a craving comes first, then the withdrawal: it gets worse quickly, reaches its peak and slowly fades, with symptoms of its own for each substance. After that the addiction only fades slowly, and whoever was addicted before relapses twice as fast. Tolerance shortens the effects and also counts half for related substances; after a break the old dose is stronger again. Intoxication above 100 is an overdose, above 170 it is lethal.',
+    'jei.highcraft.info.bong': 'Fill with water, pack with cannabis, tobacco or opium and take a hit with an empty hand (lighter in inventory). Stay close until the glass is full of smoke, that takes two seconds. The quality of the packed bowl counts.',
+    'jei.highcraft.info.lighter': 'Smokables, pipes and bongs need a lighter or flint and steel in your inventory. Sneak while you exhale to blow smoke rings.',
     'highcraft.configuration.cravingDisplay': 'Craving display',
     'report.highcraft.title': 'Drug Test',
     'report.highcraft.blood': 'In the blood',

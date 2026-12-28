@@ -51,6 +51,9 @@ def frame(y, z):
 
 def euler(R):
     """Angles for the model file: the game applies x, then y, then z."""
+    if abs(R[2, 0]) > 0.99999:      # y at 90 degrees: x and z turn around the same axis
+        up = -1 if R[2, 0] > 0 else 1
+        return [math.degrees(math.atan2(up * R[0, 1], R[1, 1])), 90.0 * up, 0.0]
     b = math.asin(max(-1, min(1, -R[2, 0])))
     return [math.degrees(math.atan2(R[2, 1], R[2, 2])), math.degrees(b), math.degrees(math.atan2(R[1, 0], R[0, 0]))]
 
@@ -813,7 +816,7 @@ def picture(models, tex, view, size, zoom=1.0, focus=(8, 7, 8)):
                 q = (w + np.array(off) - np.array(focus, float)) @ V.T
                 if (V @ n)[2] >= 0: continue
                 k = int(np.argmax(np.abs(n)))
-                light = (0.6, 1.0 if n[1] > 0 else 0.5, 0.8)[k]
+                light = 1.0 if 'light_emission' in e else (0.6, 1.0 if n[1] > 0 else 0.5, 0.8)[k]
                 s = np.column_stack([size / 2 - q[:, 0] * scale, size / 2 - q[:, 1] * scale, q[:, 2]])
                 e1, e2 = s[1] - s[0], s[2] - s[0]
                 det = e1[0] * e2[1] - e1[1] * e2[0]
@@ -825,8 +828,10 @@ def picture(models, tex, view, size, zoom=1.0, focus=(8, 7, 8)):
                 p, t = (X * e2[1] - Y * e2[0]) / det, (Y * e1[0] - X * e1[1]) / det
                 ok = (p >= 0) & (p < 1) & (t >= 0) & (t < 1)
                 u0, v0, u1, v1 = f['uv']
-                px = tex[m['textures'][f['texture'][1:]].split('/')[-1]]
-                col = px[np.clip((v0 + (v1 - v0) * t).astype(int), 0, 15), np.clip((u0 + (u1 - u0) * p).astype(int), 0, 15)].astype(float)
+                sprite = m['textures'][f['texture'][1:]]
+                px = tex[(sprite['sprite'] if isinstance(sprite, dict) else sprite).split('/')[-1]]
+                k = px.shape[0] / 16
+                col = px[np.clip(((v0 + (v1 - v0) * t) * k).astype(int), 0, px.shape[0] - 1), np.clip(((u0 + (u1 - u0) * p) * k).astype(int), 0, px.shape[1] - 1)].astype(float)
                 z = s[0][2] + p * e1[2] + t * e2[2]
                 reg = (slice(y0, y1 + 1), slice(x0, x1 + 1))
                 vis = ok & (col[..., 3] > 25) & (z < depth[reg])

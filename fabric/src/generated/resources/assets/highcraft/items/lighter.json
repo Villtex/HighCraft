@@ -14,8 +14,16 @@
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "highcraft:item/3d/lighter"
+      "type": "minecraft:condition",
+      "property": "minecraft:custom_model_data",
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "highcraft:item/3d/lighter_lit"
+      },
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "highcraft:item/3d/lighter"
+      }
     }
   }
 }

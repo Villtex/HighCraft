@@ -60,6 +60,7 @@ public class ClientTests implements FabricClientGameTest {
             plants(context, game);
             HelperScenes.run(context, game);
             addiction(context, game);
+            SmokeScenes.run(context, game);
             plantation(context, game);
             MachineScenes.run(context, game);
             EffectScenes.run(context, game);

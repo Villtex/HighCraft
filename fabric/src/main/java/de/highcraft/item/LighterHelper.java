@@ -36,7 +36,7 @@ public final class LighterHelper {
         return false;
     }
 
-    private static boolean isLighter(ItemStack s) {
+    public static boolean isLighter(ItemStack s) {
         return s.is(ModItems.LIGHTER.get()) || s.is(Items.FLINT_AND_STEEL);
     }
 

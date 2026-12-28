@@ -374,15 +374,36 @@ public class CropTests {
             player.getInventory().setItem(8, lighter);
             float health = player.getHealth();
             use(helper, player, ItemStack.EMPTY);
+            helper.assertBlockProperty(PLANT, BongBlock.SMOKE, 1);
+            use(helper, player, ItemStack.EMPTY); // a second click changes nothing
+            for (int i = 1; i < BongBlock.HIT; i++) BongBlock.tickHit(player);
+            helper.assertBlockProperty(PLANT, BongBlock.SMOKE, 3);
+            helper.assertBlockProperty(PLANT, BongBlock.LOAD, BongBlock.Load.CANNABIS);
+            helper.assertTrue(data.intoxication() == 0, "high before the hit is over");
+            BongBlock.tickHit(player);
             helper.assertBlockProperty(PLANT, BongBlock.LOAD, BongBlock.Load.EMPTY);
             helper.assertBlockProperty(PLANT, BongBlock.QUALITY, 0);
             helper.assertTrue(Math.abs(data.intoxication() - 32 * 1.6f) < 0.001f, "intoxication is " + data.intoxication());
             helper.assertValueEqual(lighter.getDamageValue(), 1, "damage of the lighter");
             helper.assertValueEqual(player.getHealth(), health, "health after smoking with water");
 
+            // packed again while there still is smoke: ready at once
+            use(helper, player, new ItemStack(ModItems.CUT_TOBACCO.get()));
+            helper.assertBlockProperty(PLANT, BongBlock.LOAD, BongBlock.Load.TOBACCO);
+            helper.assertBlockProperty(PLANT, BongBlock.SMOKE, 0);
+
             // without water it hurts
             helper.setBlock(PLANT, ModBlocks.BONG.get().defaultBlockState().setValue(BongBlock.LOAD, BongBlock.Load.OPIUM));
             use(helper, player, ItemStack.EMPTY);
+            // whoever walks away leaves the bowl for the next one
+            player.setPos(player.position().add(0, 9, 0));
+            for (int i = 0; i < BongBlock.HIT; i++) BongBlock.tickHit(player);
+            helper.assertBlockProperty(PLANT, BongBlock.LOAD, BongBlock.Load.OPIUM);
+            helper.assertValueEqual(data.doses(DrugType.OPIATES), 0, "doses of opium from afar");
+            player.setPos(player.position().add(0, -9, 0));
+            helper.setBlock(PLANT, helper.getBlockState(PLANT).setValue(BongBlock.SMOKE, 0));
+            use(helper, player, ItemStack.EMPTY);
+            for (int i = 0; i < BongBlock.HIT; i++) BongBlock.tickHit(player);
             helper.assertValueEqual(player.getHealth(), health - 1, "health after smoking without water");
             helper.assertTrue(player.hasEffect(MobEffects.NAUSEA), "no nausea");
             helper.assertValueEqual(data.doses(DrugType.OPIATES), 1, "doses of opium");

@@ -30,6 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import glock  # noqa: E402  (tools/glock.py)
 import fabric_items
 import plants3d
+import smokables
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.append(str(ROOT / 'tools'))
@@ -269,6 +270,7 @@ def convert():
     out.update(trades.files())
     out = {rel: j for rel, j in out.items() if not OLD_PLANTS.fullmatch(rel)}
     out.update(plants3d.files())
+    out.update(smokables.files())
     out.update(fabric_items.files())
     lang = out[f'assets/{NS}/lang/en_us.json']
     lang.update(fabric_items.LANG)

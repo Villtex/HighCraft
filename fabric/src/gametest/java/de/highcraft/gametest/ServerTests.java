@@ -69,7 +69,7 @@ public class ServerTests {
             "data_component_type highcraft:ammo", "data_component_type highcraft:glock_switch", "data_component_type highcraft:last_shot",
             "data_component_type highcraft:reload_start", "sound_event highcraft:glock.shot", "sound_event highcraft:glock.empty",
             "sound_event highcraft:glock.reload", "sound_event highcraft:glock.attach",
-            "recipe_book_category highcraft:machines", "recipe_display highcraft:machine");
+            "particle_type highcraft:smoke_ring", "recipe_book_category highcraft:machines", "recipe_display highcraft:machine");
 
     /** Expected values worked out by hand from DrugDoses and DrugType. Addiction differs from 1.21.1: the first dose counts half. */
     @GameTest

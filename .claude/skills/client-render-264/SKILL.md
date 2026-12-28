@@ -73,12 +73,17 @@ crumbling)` (call `super`/`BlockEntityRenderState.extractBase`, sets the light),
 - One key can have several mappings, all of them get the click: take it from vanilla in `START_CLIENT_TICK` with `consumeClick()` (`Inspect.tick`).
 - Moving a vanilla item in the first person: `FirstPersonHandsAndItemsRendererMixin`, keyframes with `Inspect.at`. Turn around the handle and keep it at the edge of the screen,
   or the item seems to float (feedback of the user). A flat side towards the camera is dark: lean it back.
+- An item while it is used: `FirstPersonHandsAndItemsRendererMixin.highcraft$smoke` before the second `ItemStackRenderState.submit` of `submitArmWithItem`; `SmokingHands` moves it with keyframes
+  and draws a second item (the lighter) with an own `ItemStackRenderState` filled by `mc.getItemModelResolver().updateForTopItem`. Variant of a stack for one picture:
+  `CUSTOM_MODEL_DATA` flag and the condition `minecraft:custom_model_data`.
+- Items are shaded by the nearest axis of each face (`BakedQuad.direction`), `shade_direction_override` only works for blocks and `light_emission` does not remove it: change the normal
+  matrix of the pose for something that glows (`SmokingHands.lighter`).
 - Holding an item with "use" slows the player: component `USE_EFFECTS`. Pose of the arms: `AvatarRendererMixin`; a `mannequin` with `equipment` shows it from the side in a scene.
 
 ## Particles (tried: `client/particle`)
 
 `TextureSheetParticle` -> `SingleQuadParticle(level, x, y, z, sprite)` with `getLayer()` (`Layer.TRANSLUCENT`); provider
-`createParticle(type, level, x, y, z, xd, yd, zd, random)`; `setSpriteFromAge(sprites)`; constructor argument `sprites.first()`; `getLightColor` -> `public getLightCoords`.
+`createParticle(type, level, x, y, z, xd, yd, zd, random)`; from the server with an exact speed: `sendParticles(type, x, y, z, 0, xd, yd, zd, 1)` (count 0); `setSpriteFromAge(sprites)`; constructor argument `sprites.first()`; `getLightColor` -> `public getLightCoords`.
 
 ## Drug shader (tried: `DrugPostEffect`, `GameRendererMixin`)
 

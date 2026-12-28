@@ -3,6 +3,7 @@ package de.highcraft.client;
 import de.highcraft.HighCraft;
 import de.highcraft.client.geo.GeoMachineRenderer;
 import de.highcraft.client.particle.SmokePuffParticle;
+import de.highcraft.client.particle.SmokeRingParticle;
 import de.highcraft.client.particle.TripSparkleParticle;
 import de.highcraft.client.render.DryingRackRenderer;
 import de.highcraft.client.render.GrowTentRenderer;
@@ -43,6 +44,7 @@ public class HighCraftClient implements ClientModInitializer {
 
         ParticleProviderRegistry particles = ParticleProviderRegistry.getInstance();
         particles.register(ModParticles.SMOKE_PUFF.get(), SmokePuffParticle.Provider::new);
+        particles.register(ModParticles.SMOKE_RING.get(), SmokeRingParticle.Provider::new);
         particles.register(ModParticles.TRIP_SPARKLE.get(), TripSparkleParticle.Provider::new);
         HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, HighCraft.id("drug_overlay"), DrugHudLayer::render);
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, HighCraft.id("craving"), CravingHud::render);

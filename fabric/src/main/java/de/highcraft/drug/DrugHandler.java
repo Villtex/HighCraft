@@ -4,7 +4,6 @@ import de.highcraft.HighCraft;
 import de.highcraft.config.HighCraftConfig;
 import de.highcraft.registry.ModAttachments;
 import de.highcraft.registry.ModEffects;
-import de.highcraft.registry.ModParticles;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -22,7 +21,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -236,15 +234,5 @@ public final class DrugHandler {
 
     public static DamageSource overdoseSource(ServerLevel level) {
         return level.damageSources().source(OVERDOSE_DAMAGE);
-    }
-
-    /** Exhaled smoke - sent from the server so other players see it too. */
-    public static void exhaleSmoke(LivingEntity entity, int count) {
-        if (entity.level() instanceof ServerLevel server) {
-            Vec3 look = entity.getLookAngle();
-            Vec3 mouth = entity.getEyePosition().add(look.scale(0.35)).add(0, -0.12, 0);
-            server.sendParticles(ModParticles.SMOKE_PUFF.get(), mouth.x, mouth.y, mouth.z, count,
-                    look.x * 0.05, 0.02, look.z * 0.05, 0.02);
-        }
     }
 }
