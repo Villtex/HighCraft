@@ -44,7 +44,7 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 - Leaves stand at the golden angle (`GOLDEN`), `Plant(seed)` makes every run the same.
 - Stems start at y -1: farmland is one pixel lower than a block. The tall cannabis needs its stem at 8/8 where the halves meet, because each half
   is turned on its own by the blockstate.
-- At most about 400 faces per block, a plantation draws hundreds of them. Few faces: sheets instead of boxes, no hidden sides.
+- At most about 400 faces per block, a plantation draws hundreds of them (ripe cannabis is above that: up to 520). Few faces: sheets instead of boxes, no hidden sides.
 - The wild plants and the grow tent (scaled to 0.66) draw the same models. The item of the wild poppy uses the texture `block/poppy_petal`.
 
 ### Cannabis (`strains.py`)
