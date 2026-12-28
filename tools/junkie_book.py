@@ -379,7 +379,10 @@ SECTIONS = [
             "* An old caravan in the desert or in the badlands",
             "* Look for the smoke",
             "* A cook with things to sell, or only what the bang has left",
-            "! I left a copy of this book down there. For whoever comes after me.",
+            "# Poppy terraces",
+            "* High up in meadows and among cherry trees",
+            "* Growers, a dealer in the tower and opium at its top",
+            "! I left a copy of this book in the grotto.",
         ]),
     ]),
 ]

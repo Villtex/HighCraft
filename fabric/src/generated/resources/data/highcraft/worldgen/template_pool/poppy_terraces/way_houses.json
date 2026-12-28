@@ -1,0 +1,53 @@
+{
+  "fallback": "highcraft:poppy_terraces/houses",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "highcraft:poppy_terraces/path_houses_0",
+        "processors": "minecraft:empty",
+        "projection": "terrain_matching",
+        "corner_constraint": [
+          {
+            "density_function": "minecraft:overworld/depth",
+            "acceptable_density": {
+              "min_inclusive": -0.09375,
+              "max_inclusive": 0.09375
+            },
+            "corners": "bottom",
+            "padding": 0,
+            "required_corners": {
+              "min_inclusive": 4,
+              "max_inclusive": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "highcraft:poppy_terraces/path_houses_1",
+        "processors": "minecraft:empty",
+        "projection": "terrain_matching",
+        "corner_constraint": [
+          {
+            "density_function": "minecraft:overworld/depth",
+            "acceptable_density": {
+              "min_inclusive": -0.09375,
+              "max_inclusive": 0.09375
+            },
+            "corners": "bottom",
+            "padding": 0,
+            "required_corners": {
+              "min_inclusive": 4,
+              "max_inclusive": 4
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

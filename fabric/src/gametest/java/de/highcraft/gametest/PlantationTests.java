@@ -20,11 +20,13 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.BedBlock;
@@ -97,6 +99,15 @@ public class PlantationTests {
     public void mushroomGrottoTemplates(GameTestHelper helper) {
         Piece grotto = new Piece(1, 1, 0, 1, 0, 1, List.of(4));
         checkTemplates(helper, "mushroom_grotto", Map.of("dark_forest", grotto, "swamp", grotto));
+    }
+
+    @GameTest(structure = "highcraft_gametest:empty_plantation", maxTicks = 400)
+    public void poppyTerracesTemplates(GameTestHelper helper) {
+        Piece path = PATH, field = new Piece(0, 0, 70, 0, 0, 0, List.of());
+        checkTemplates(helper, "poppy_terraces", Map.ofEntries(Map.entry("green", path), Map.entry("path_tower_0", path), Map.entry("path_houses_1", path),
+                Map.entry("up_a", field), Map.entry("up_b", field), Map.entry("down_a", field), Map.entry("down_b", field), Map.entry("level", field),
+                Map.entry("house_a", new Piece(1, 2, 0, 1, 0, 0, List.of(2))), Map.entry("house_b", new Piece(2, 2, 0, 2, 0, 0, List.of(2, 2))),
+                Map.entry("tower", new Piece(0, 1, 0, 0, 1, 1, List.of(3))), Map.entry("shelter", new Piece(2, 0, 0, 1, 0, 0, List.of(2))), Map.entry("spring", path)));
     }
 
     /** Every spot to stand on in the caves has light of its own, or monsters come up there. The ground of the world is 25 above the bottom of the template. */
@@ -251,6 +262,7 @@ public class PlantationTests {
      */
     @GameTest(maxTicks = 1500, environment = "highcraft_gametest:work_time")
     public void growerPicksCoca(GameTestHelper helper) {
+        morning(helper);
         for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) helper.setBlock(x, 1, z, Blocks.DIRT);
         BlockPos rackPos = new BlockPos(2, 2, 2), barrelPos = new BlockPos(1, 2, 2);
         helper.setBlock(rackPos, ModBlocks.DRYING_RACK.get().defaultBlockState());
@@ -286,6 +298,40 @@ public class PlantationTests {
             for (int x = 1; x < 6; x++) for (int z = 5; z < 7; z++) helper.assertBlockPresent(ModBlocks.COCA_BUSH.get(), new BlockPos(x, 2, z));
             villager.discard();
         });
+    }
+
+    /** Ripe poppies are cut and sown again, young ones stay, the pods end up in the barrel and not on the rack. In a batch of its own: the two growers would try to get to the field of the other. */
+    @GameTest(maxTicks = 1500, environment = "highcraft_gametest:work_time_poppies")
+    public void growerCutsPoppies(GameTestHelper helper) {
+        morning(helper);
+        for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) helper.setBlock(x, 1, z, z < 5 ? Blocks.DIRT : Blocks.FARMLAND);
+        BlockPos rackPos = new BlockPos(2, 2, 2), barrelPos = new BlockPos(1, 2, 2), young = new BlockPos(6, 2, 5);
+        helper.setBlock(rackPos, ModBlocks.DRYING_RACK.get().defaultBlockState());
+        helper.setBlock(barrelPos, Blocks.BARREL);
+        var poppy = ModBlocks.POPPY_CROP.get();
+        for (int x = 1; x < 6; x++) helper.setBlock(x, 2, 5, poppy.getStateForAge(poppy.getMaxAge()));
+        helper.setBlock(young, poppy.getStateForAge(4));
+        Villager villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(3, 2, 3));
+        villager.setVillagerXp(1);
+        become(helper, villager, ModVillagers.GROWER.getDelegate());
+        helper.onEachTick(() -> villager.getBrain().setMemory(MemoryModuleType.JOB_SITE, GlobalPos.of(helper.getLevel().dimension(), helper.absolutePos(rackPos))));
+        helper.succeedWhen(() -> {
+            for (int x = 1; x < 6; x++) {
+                BlockState state = helper.getBlockState(new BlockPos(x, 2, 5));
+                helper.assertTrue(state.is(poppy) && poppy.getAge(state) < 4, "not cut and sown again: " + state);
+            }
+            helper.assertTrue(helper.getBlockState(young).is(poppy) && poppy.getAge(helper.getBlockState(young)) >= 4, "a young poppy was cut");
+            BarrelBlockEntity barrel = helper.getBlockEntity(barrelPos, BarrelBlockEntity.class);
+            helper.assertTrue(barrel.countItem(ModItems.POPPY_POD.get()) >= 5, "pods in the barrel: " + barrel.countItem(ModItems.POPPY_POD.get()));
+            helper.assertTrue(helper.getBlockEntity(rackPos, DryingRackBlockEntity.class).items().stream().allMatch(ItemStack::isEmpty), "pods on the rack");
+            villager.discard();
+        });
+    }
+
+    /** The clock runs on while the server waits for the chunks of a batch, sometimes until the growers have finished work. */
+    private static void morning(GameTestHelper helper) {
+        var clocks = helper.getLevel().registryAccess().lookupOrThrow(Registries.WORLD_CLOCK);
+        helper.getLevel().getServer().clockManager().setTotalTicks(clocks.getOrThrow(WorldClocks.OVERWORLD), 3000);
     }
 
     private static void become(GameTestHelper helper, Villager villager, Holder<VillagerProfession> profession) {

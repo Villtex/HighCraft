@@ -52,6 +52,12 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). A ruin made
   `/locate structure #..` find any of them. `exclusion_zone` keeps a set away from **one** other set (villages).
 - **Farmland needs water within 4 blocks**, dry farmland turns to dirt and our crops drop off (`maintains_farmland` does not hold them). In frozen biomes water
   stays water only below a roof (`well()`, greenhouse). Sand and gravel in y 0 may fall into a cave: sandstone below fences.
+- **On a slope** (`tools/gen_terraces.py`): nothing levels the land; ways are `terrain_matching`, everything rigid hangs on them and gets the height of the ground at its entrance, stands on walls (`footing()`)
+  and digs into the hill. Several shapes of a piece (up, down, level), each with a `corner_constraint` on `overworld/depth` at the bottom corners: 2 of 4 corners higher or lower than the entrance.
+  The odd case goes into the `fallback` pool, it is tried last.
+- **Names of the jigsaws**: ways in and ways out need different names. With one name for all (as in the plantation) a path is also hung on by its side, and what belongs beside it has no room.
+- A piece inside of the box of another one must fit into it completely, in height as well: no tower on a flat start piece.
+- What was really placed: `structures.starts` in the chunk file lists every piece with box and rotation, faster than looking for it.
 - **At the water** (`tools/gen_cove.py`): the start piece is turned at random and only tried once, so it has a way out on all four sides and asks for two corners in the sea and two on
   land; the jetty hangs on it and only fits where its corners are in the water. `overworld/depth` x 128 = height of the land above the tested y, `padding` also moves that y down.
   Without `project_start_to_heightmap` the height is absolute (sea: y 62), so piles, hull and deck always fit. `terrain_adaptation` `none`, or `beard_thin` fills up the sea.
@@ -74,7 +80,7 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). A ruin made
 - In the template: `Xp: 1` keeps the profession until they have found the job site, `Offers` gives them trades of their own (levels above come from the profession).
   Offers must cost more than other villagers pay for the same goods.
 - They claim job site, bed and bell on their own. The job site has to be within 1.73 blocks of the centre of the block to their feet: nothing on a table without a step in front.
-- Work of their own: a `Behavior` added to the work package (`VillagerGoalPackagesMixin`, `CocaHarvest`). A running behaviour goes on when the activity changes or a
+- Work of their own: a `Behavior` added to the work package (`VillagerGoalPackagesMixin`, `GrowerHarvest`). A running behaviour goes on when the activity changes or a
   player trades, so ask for both in `canStillUse`. Set `WALK_TARGET` again every tick, others overwrite it. Remember all targets without a way
   (`CANT_REACH_WALK_TARGET_SINCE`), not only the last, or they walk to and fro between two.
 - What they got stuck on:
@@ -94,6 +100,7 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). A ruin made
 | in the sea beside the jetty | from the water they climb only onto a block level with the surface; a slab on the surface counts as two blocks | steps `stage()`: block at the surface, stair one higher, deck |
 | in the water below their house, or behind its back wall | right below the bed is the nearest spot, and the way round is too long to be found | no water below the floor (quay of stone), a door on every side they come from |
 | in a cave below his house | the way finding gives up after 768 cells, a cave or open land uses them up | short stairs near the house, no corner behind or below the bed, a fence gate (they cannot open it) where he must not go |
+| at the wall of a house | window sill of a closed trapdoor counts as a way | none |
 | at an azalea | smaller than a block, same as the barrels | none where they walk |
 | in a pit with water | they jump down 3 blocks but climb only 1 | `corner_constraint` |
 

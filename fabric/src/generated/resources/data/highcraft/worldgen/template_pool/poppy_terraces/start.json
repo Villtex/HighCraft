@@ -1,0 +1,29 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "highcraft:poppy_terraces/green",
+        "processors": "minecraft:empty",
+        "projection": "terrain_matching",
+        "corner_constraint": [
+          {
+            "density_function": "minecraft:overworld/depth",
+            "acceptable_density": {
+              "min_inclusive": -0.0546875,
+              "max_inclusive": 0.0546875
+            },
+            "corners": "bottom",
+            "padding": 0,
+            "required_corners": {
+              "min_inclusive": 4,
+              "max_inclusive": 4
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

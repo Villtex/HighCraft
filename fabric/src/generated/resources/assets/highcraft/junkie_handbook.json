@@ -5305,7 +5305,16 @@
               "fact": "junkie.highcraft.hideouts.9"
             },
             {
-              "note": "junkie.highcraft.hideouts.10"
+              "heading": "junkie.highcraft.hideouts.10"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.11"
+            },
+            {
+              "fact": "junkie.highcraft.hideouts.12"
+            },
+            {
+              "note": "junkie.highcraft.hideouts.13"
             }
           ]
         }

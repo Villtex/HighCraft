@@ -39,7 +39,8 @@ public final class LootInjection {
     public static final Set<ResourceKey<LootTable>> STASHES = Set.of(chest("abandoned_mineshaft"), chest("simple_dungeon"), chest("abandoned_camp_common_chest"),
             chest("shipwreck_supply"), chest("desert_pyramid"), chest("jungle_temple"), chest("igloo_chest"), chest("pillager_outpost"), chest("woodland_mansion"),
             chest("stronghold_library"), chest("stronghold_corridor"), chest("stronghold_crossing"), table(HighCraft.id("chests/village_drug_lab")), table(HighCraft.id("chests/coca_plantation")),
-            table(HighCraft.id("chests/smugglers_cove")), table(HighCraft.id("chests/caravan_lab")));
+            table(HighCraft.id("chests/smugglers_cove")), table(HighCraft.id("chests/caravan_lab")),
+            table(HighCraft.id("chests/poppy_terraces")));
 
     private LootInjection() {}
 

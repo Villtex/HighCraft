@@ -67,7 +67,7 @@ Tasks belong into `docs/TODO.md`.
 - **Tolerance and overdose** (user, 2026-12-28): the intoxication of a dose falls with 0.6 x tolerance (as its duration), 0.3 in 1.21.1. Highest tolerance = twice as much until an overdose.
 - **Plant models**: Fabric has its own ones (`tools/plants3d.py`, curved leaves, free angles, turned at random per block), 1.21.1 cannot display
   such models and keeps the old ones. Growth, shapes and drops are the same.
-- **Coca plantation** (`tools/gen_plantation.py`) and the coca harvest of the Growers (`villager/CocaHarvest`). No new ids: professions, blocks and items are the
+- **Coca plantation** (`tools/gen_plantation.py`) and the coca harvest of the Growers (`villager/GrowerHarvest`). No new ids: professions, blocks and items are the
   known ones. Not ported back to 1.21.1.
 - It needs fairly level ground (`corner_constraint`), so on steep land some pieces are missing or the whole plantation is. Distance to the next one in a
   test world: 400 to 1900 blocks.
@@ -84,6 +84,9 @@ Tasks belong into `docs/TODO.md`.
 - **Mushroom grotto** (user, 2026-12-28; `tools/gen_grotto.py`): one template with the tree and the cave below it, one structure per biome. 840 to 6250 blocks to the next one from eight positions
   in a test world. Five hermits checked for 1 to 3 days each: all alive, with bed and job; from a remote corner of the cave the way home is sometimes too long for them for one evening.
   The Junkie's Handbook is always in its chest (accepted draft), so the table is not in `LootInjection.STASHES`.
+- **Poppy terraces** (user, 2026-12-28; `tools/gen_terraces.py`): 710 to 4800 blocks to the next one from eight positions in a test world; three to four growers and the dealer at each of the eight places.
+  18 people at four places checked for 2 to 3 days each: all alive with a bed, one of them without a job at the end.
+  Growers cut ripe poppies and sow them again (`GrowerHarvest`, was `CocaHarvest`): pods only, as breaking the plant gives them, no opium, or a field would make emeralds by itself (opium brings 5 each).
 - **Furniture and machines block the way finding** (`isPathfindable` in `LabDecorBlock`, `ShapedDecorBlock`, `MachineBlock`), other than in 1.21.1: there villagers plan their way through a
   barrel and stand in front of it for days. Drying rack and precision scale are left as they were, nobody got stuck at them.
 

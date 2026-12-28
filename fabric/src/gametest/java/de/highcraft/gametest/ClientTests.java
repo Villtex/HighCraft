@@ -88,6 +88,7 @@ public class ClientTests implements FabricClientGameTest {
             growerHouses(context, game);
             caravans(context, game);
             grottos(context, game);
+            terraces(context, game);
             MachineScenes.run(context, game);
             EffectScenes.run(context, game);
             if (wanted("mods_jei") && FabricLoader.getInstance().isModLoaded("jei")) JeiScenes.run(context, game);
@@ -210,6 +211,23 @@ public class ClientTests implements FabricClientGameTest {
         scene(context, game, "plantation_field", "place template highcraft:coca_plantation/field_a 60 -61 100", "tp @a 73 -50 95 0 45");
         scene(context, game, "plantation_path", "place template highcraft:coca_plantation/path_a 60 -61 80", "tp @a 58 -56 84.5 -90 25");
         for (String command : List.of("kill @e[type=villager]", "gamemode creative @a")) game.getServer().runCommand(command);
+    }
+
+    /** The pieces of the poppy terraces in the air: their walls reach 7 blocks below the ground. */
+    private static void terraces(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (!wanted("terraces")) return;
+        game.getServer().runCommand("gamemode spectator @a");
+        game.getServer().runCommand("tp @a 740 40 620");
+        context.waitTicks(60);
+        String[] pieces = {"up_a 700", "down_a 725", "level 750", "house_a 775", "house_b 797", "tower 819", "shelter 836", "spring 853"};
+        game.getServer().runCommand("gamerule send_command_feedback false");
+        for (String piece : pieces) game.getServer().runCommand("place template highcraft:poppy_terraces/" + piece + " 20 600");
+        context.waitTicks(40);
+        context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
+        String[][] views = {{"up", "692 38 600 709 29 609"}, {"down", "718 40 594 734 28 608"}, {"up_close", "701 30 608.5 712 30 607"}, {"house_a", "769 33 599 784 30 607"}, {"house_b", "791 33 599 806 31 607"},
+                {"inside", "783 27.5 607 787 27.5 607"}, {"tower", "812 34 596 825 32 605"}, {"tower_room", "823 27.3 605 827 27 606"}, {"shelter", "831 31 598 842 29 605"}, {"spring", "850 31 601 860 28 605"}};
+        for (String[] view : views) scene(context, game, "terraces_" + view[0], "tp @a " + view[1].replaceFirst("^(\\S+ \\S+ \\S+) ", "$1 facing "));
+        game.getServer().runCommand("gamemode creative @a");
     }
 
     /** The mushroom grottos hang in the air here, the flat world is not deep enough: ground at y 45, the cave from 25 on. */
