@@ -14,7 +14,7 @@ Supports JEI and is compatible with Sodium and Iris.
 | Optional | JEI (tested: 32.5), Mod Menu for the config screen (22.0), Sodium (0.9.4), Iris (1.12.5 + MakeUp Ultra Fast 9.6b) | JEI 19.x, Sodium (tested: 0.6.13 and 0.8.x), Iris (tested: 1.8.12 + Complementary Reimagined r5.9.3) |
 | Add-on | none, Create has no version for 26.x | **HighCraft: Create** (separate jar) - requires Create 6.0.x (tested: 6.0.10) |
 
-Fabric is at 1.5.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, crack, mushroom chocolate, nicotine pouches, the pack of cigarettes, the rosin press, the strains, the handbooks, the furniture, beer, wine, spirits with hops, vines, the power supply, the coca plantation, the smugglers' cove, the lab in a caravan, the mushroom grotto, the poppy terraces and the homes of growers; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
+Fabric is at 1.5.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, crack, mushroom chocolate, nicotine pouches, the pack of cigarettes, the rosin press, the strains, the handbooks, the furniture, beer, wine and spirits with hops and vines, the power supply, the coca plantation, the smugglers' cove, the lab in a caravan, the mushroom grotto, the poppy terraces and the homes of growers; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
 Server and client both need the mod. Settings: `config/highcraft-common.toml` and `config/highcraft-client.toml`.
 
 **Updates (Fabric):** when the server has a newer version than you, the game installs it while you join and asks you to restart. It only loads
@@ -137,6 +137,7 @@ outposts, woodland mansions, strongholds, village labs, the coca plantation, the
 * Chemistry lab: 2x ergot + lab reagent + solvent -> **LSD solution**; with paper -> 6x **LSD blotter**
 * **Acid trip** effect: kaleidoscope at the screen edges, neon edges, colour cycles, a "breathing" world, strong camera drift, hallucinations.
   It lasts very long and is barely addictive, but tolerance builds quickly.
+* On Fabric **no two trips look alike**, see [below](#consumption-effects--addiction).
 
 ### Meth, ecstasy & drug labs
 All chemistry is fictional game chemistry with invented ingredients.
@@ -322,6 +323,12 @@ All GUI machines run on **fuel** (like a furnace) or **power** (FE, on Fabric Te
 * Smokables need a **lighter** (or flint and steel).
 * Visuals: full-screen shaders (waves, colour shifts, blur, chromatic aberration, vignettes), camera sway,
   FOV pulsing, hallucination particles and sounds, smoke puffs. Everything can be turned off in the client config.
+* **Trips on Fabric are different every time.** Each dose of mushrooms or LSD rolls its own trip: two of six forms that take turns, one of eleven palettes, tempo, size,
+  camera, sparks and sounds, never the form or the colours of the trip before. Mushrooms are organic (melting, breathing, mandala, swirl, ripples, lace), LSD is geometric
+  (kaleidoscope, tunnel, honeycomb, liquid, shards, echoes). The patterns stay where they are in the world when you turn your head. About one in eight is a dark, bad trip
+  (only looks and sounds). Another dose on top changes the trip.
+* The other drugs on Fabric change their colour and mood with every dose: haze when stoned, eyes that fall shut on opiates, rushing edges on cocaine, shadows in the corner of the eye on meth,
+  floating lights on ecstasy. Most of them leave **trails** behind things that move. Withdrawal, crash and comedown each have their own colour.
 * `/highcraft status`, `/highcraft reset`, `/highcraft addiction <player> <type> <value> [minutes since the last dose, Fabric]`
 
 ### Glock (Fabric only)
@@ -467,6 +474,8 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 * Changed: detox tea eases a withdrawal instead of curing the addiction.
 * New round models for joints, spliffs, cigarettes, cigars, both pipes, the lighter and the **bong**; they burn down while you smoke, with the lighter in the
   other hand, smoke from the tip, a real cloud when you exhale and smoke rings while sneaking.
+* New: **every trip looks different**: twelve forms, eleven palettes, own tempo, camera, sparks and sounds, now and then a bad one. The other drugs vary with each dose too,
+  and moving things leave trails.
 
 ### 1.4.0 for Fabric (Minecraft 26.4.1)
 * First version for Fabric: the complete content of 1.4.0 on Minecraft 26.4.1, without the Create add-on.

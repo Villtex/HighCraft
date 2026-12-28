@@ -105,7 +105,16 @@ A vanilla post effect: `fabric/src/main/resources/assets/highcraft/post_effect/d
 - `PostPass` fills its uniform buffers once from the JSON and creates them read-only. We replace ours in `customUniforms` (class tweaker) with a buffer with
   `USAGE_UNIFORM | USAGE_COPY_DST` once and call `createCommandEncoder().writeToBuffer(buffer.slice(), std140)` each frame. `PostPass.close()` closes whatever is in the map, so a
   resource reload needs no code.
-- A new value: field in `DrugsConfig` of the shader, entry in the JSON (same order and type) and in `DrugPostEffect.values` + `size()`.
+- A new value: field in `DrugsConfig` of the shader, entry in the JSON (same order and type) and in `DrugPostEffect.request`. Only whole `vec4` (or four floats in a row), then the
+  buffer is a plain list of floats. `values` holds one array per uniform block, a block may appear in several passes.
+- **Memory of the last frames**: a target with `"persistent": true` keeps its picture (`history`). A pass cannot read and write the same target, so: drugs -> `swap`,
+  `trail_keep` (`swap` + `history` -> `mixed`), blit `mixed` -> `history`, `trail_show` -> `minecraft:main`. The part of the old picture is `exp(-seconds / time)`, else it depends on the frame
+  rate; 0 after a gap of 0.5 s (the target still holds the last trip). Colours have 8 bits: a mean has to move by at least 1/255 per frame or a ghost stays for good.
+  Several inputs: `SamplerInfo` gets one size per input, in their order after `OutSize`.
+- A pattern that stays in the world: add yaw and minus pitch, both divided by `camera.getFov()`, to the place on the screen measured in heights (`View`).
+- A different look per dose: `TripStyle` (forms as weights, so they blend), `HighTint`. Anything rolled may only change while its strength is 0, or it jumps on the screen.
+- `glslangValidator -S frag <file>` (`apt-get install glslang-tools`) checks a shader in a second, before the client starts.
+- Tried with Sodium, Iris and a shader pack as well.
 - GLSL 330 with `layout(location = 0)`, sampler `InSampler`, block `SamplerInfo { vec2 OutSize; vec2 InSize; }` instead of `oneTexel`. Inputs are not filtered unless
   `"bilinear": true`, as in 1.21.1.
 - If it does not load, vanilla logs `Failed to load post effect` once and leaves it out until the next reload.

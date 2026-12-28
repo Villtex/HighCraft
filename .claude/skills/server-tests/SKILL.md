@@ -70,6 +70,8 @@ for `Rejecting|Missing|Unable`: broken models are only warnings there.
 `-Pworld="<seed> <x> <z>"` takes pictures of a place in a normal world instead (skill `structures-264`).
 A scene at a new place: `tp` first and `waitTicks(40)`, `setblock` does nothing where no chunk is loaded.
 A drug effect needs about 3 seconds to build up: `context.waitFor(mc -> DrugVisuals.get(..) > 0.75f, 400)`; `DrugVisuals.reset()` instead of waiting for it to fade.
+Trips are rolled: for a picture set one with `DrugVisuals.LSD.set(form, form, palette)` (`-Pscene=effect_form`). Frames of the software renderer are slow in real time, so anything that fades by the
+clock (trails) is gone on a picture: set its time to a fixed value to check it, and back.
 Compare with pictures of the 1.21.1 version (skill `neoforge-1211`).
 
 `context.getInput().holdMouse(..)`, `pressKey(..)`, `resizeWindow(w, h)` play like a person: `GunScenes` shoots and reloads that way and checks the result.
