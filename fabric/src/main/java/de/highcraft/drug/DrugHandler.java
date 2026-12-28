@@ -4,8 +4,8 @@ import de.highcraft.HighCraft;
 import de.highcraft.config.HighCraftConfig;
 import de.highcraft.registry.ModAttachments;
 import de.highcraft.registry.ModEffects;
-import de.highcraft.registry.ModParticles;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -14,13 +14,14 @@ import net.minecraft.network.protocol.game.ClientboundRecipeBookAddPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,7 +35,6 @@ public final class DrugHandler {
 
     public static final float OVERDOSE_THRESHOLD = 100f;
     public static final float LETHAL_THRESHOLD = 170f;
-    private static final float WITHDRAWAL_MIN_ADDICTION = 25f;
 
     private DrugHandler() {}
 
@@ -67,7 +67,7 @@ public final class DrugHandler {
         PlayerDrugData data = null;
         if (entity instanceof Player player) {
             data = player.getAttachedOrCreate(ModAttachments.DRUG_DATA);
-            tolerance = data.tolerance(dose.type());
+            tolerance = data.effectiveTolerance(dose.type());
         }
         float durationMult = qualityMult * (1f - tolerance * 0.6f) * HighCraftConfig.EFFECT_DURATION_MULTIPLIER.get().floatValue();
 
@@ -86,28 +86,33 @@ public final class DrugHandler {
 
         if (data != null) {
             Player player = (Player) entity;
-            long now = player.level().getGameTime();
             data.setIntoxication(data.intoxication() + dose.intoxication() * qualityMult * (1f - tolerance * 0.3f));
-            if (HighCraftConfig.ENABLE_ADDICTION.get()) {
-                float current = data.addiction(dose.type());
-                float gain = dose.addiction() * dose.type().addictiveness()
-                        * HighCraftConfig.ADDICTION_MULTIPLIER.get().floatValue()
-                        * (1f + current / 100f);
-                data.setAddiction(dose.type(), current + gain);
-            }
+            if (HighCraftConfig.ENABLE_ADDICTION.get()) addict(data, dose);
             data.setTolerance(dose.type(), data.tolerance(dose.type()) + dose.type().toleranceGain());
-            data.setLastUse(dose.type(), now);
+            data.setSober(dose.type(), 0);
             data.addDose(dose.type());
             if (player instanceof ServerPlayer server) unlockRecipes(server);
 
             // Consuming relieves withdrawal
-            if (player.hasEffect(ModEffects.WITHDRAWAL.getDelegate()) && !anyCraving(player, data, now)) {
+            if (player.hasEffect(ModEffects.WITHDRAWAL.getDelegate()) && worst(data) == null) {
                 player.removeEffect(ModEffects.WITHDRAWAL.getDelegate());
             }
             if (data.intoxication() > OVERDOSE_THRESHOLD * 0.8f && data.intoxication() <= OVERDOSE_THRESHOLD) {
                 player.sendOverlayMessage(Component.translatable("message.highcraft.dizzy").withStyle(ChatFormatting.YELLOW));
             }
         }
+    }
+
+    /** Regular use makes addicted, a dose now and then only half as much. Whoever was addicted before gets back there twice as fast. */
+    private static void addict(PlayerDrugData data, DrugDose dose) {
+        DrugType type = dose.type();
+        float current = data.addiction(type), peak = data.peak(type);
+        boolean regular = data.doses(type) > 0 && data.sober(type) < 2 * type.cravingDelay();
+        float gain = dose.addiction() * type.addictiveness() * HighCraftConfig.ADDICTION_MULTIPLIER.get().floatValue()
+                * (1f + current / 100f) * (regular ? 1f : 0.5f);
+        float value = current + gain;
+        if (peak >= Withdrawal.MIN_ADDICTION) value = Math.max(value, Math.min(peak, current + 2 * gain));
+        data.setAddiction(type, value);
     }
 
     /** Called every second (20 ticks) per player on the server. */
@@ -131,39 +136,16 @@ public final class DrugHandler {
             player.sendOverlayMessage(Component.translatable("message.highcraft.comedown").withStyle(ChatFormatting.GRAY));
         }
 
-        // Intoxication level decays
-        data.setIntoxication(data.intoxication() - 0.5f);
-
-        boolean inWithdrawal = player.hasEffect(ModEffects.WITHDRAWAL.getDelegate());
-        for (DrugType t : DrugType.values()) {
-            data.setTolerance(t, data.tolerance(t) - 0.0005f);
-            float decay = inWithdrawal ? 0.03f : 0.01f;
-            data.setAddiction(t, data.addiction(t) - decay);
-        }
-
-        // Withdrawal
+        // Time passes: intoxication, tolerance and addiction fall, withdrawals go on
+        Withdrawal.Phase[] before = new Withdrawal.Phase[DrugType.values().length];
+        for (DrugType t : DrugType.values()) before[t.ordinal()] = Withdrawal.phase(data, t);
+        data.tick();
         if (HighCraftConfig.ENABLE_ADDICTION.get() && HighCraftConfig.ENABLE_WITHDRAWAL.get()) {
-            DrugType worst = null;
-            float worstValue = 0;
-            for (DrugType t : DrugType.values()) {
-                if (isCraving(data, t, now) && data.addiction(t) > worstValue) {
-                    worst = t;
-                    worstValue = data.addiction(t);
-                }
-            }
-            if (worst != null) {
-                int amp = worstValue >= 75 ? 2 : worstValue >= 50 ? 1 : 0;
-                MobEffectInstance current = player.getEffect(ModEffects.WITHDRAWAL.getDelegate());
-                if (current == null || current.getDuration() < 60 || current.getAmplifier() < amp) {
-                    player.addEffect(new MobEffectInstance(ModEffects.WITHDRAWAL.getDelegate(), 20 * 30, amp, false, true, true));
-                }
-                if (now - data.lastMessageTick() > 20 * 90) {
-                    data.setLastMessageTick(now);
-                    player.sendOverlayMessage(Component.translatable("message.highcraft.craving", worst.displayName())
-                            .withStyle(ChatFormatting.RED));
-                }
-            }
-        }
+            for (DrugType t : DrugType.values()) announce(player, t, before[t.ordinal()], Withdrawal.phase(data, t));
+            DrugType worst = worst(data);
+            if (worst != null) suffer(player, worst, Withdrawal.severity(data, worst));
+            show(player, data, DrugPayloads.Craving.of(data, worst));
+        } else show(player, data, DrugPayloads.Craving.NONE);
 
         // Overdose
         if (HighCraftConfig.ENABLE_OVERDOSE.get()) {
@@ -183,28 +165,74 @@ public final class DrugHandler {
         }
     }
 
-    public static boolean isCraving(PlayerDrugData data, DrugType t, long now) {
-        return data.addiction(t) >= WITHDRAWAL_MIN_ADDICTION
-                && t.cravingDelay() != Integer.MAX_VALUE
-                && now - data.lastUse(t) > t.cravingDelay();
+    /** The substance with the strongest withdrawal right now. */
+    private static @Nullable DrugType worst(PlayerDrugData data) {
+        DrugType worst = null;
+        float worstValue = 0;
+        for (DrugType t : DrugType.values()) {
+            float severity = Withdrawal.severity(data, t);
+            if (severity <= worstValue) continue;
+            worst = t;
+            worstValue = severity;
+        }
+        return worst;
     }
 
-    private static boolean anyCraving(Player player, PlayerDrugData data, long now) {
-        for (DrugType t : DrugType.values()) if (isCraving(data, t, now)) return true;
-        return false;
+    /** Tells the player when the course of an addiction changes, and reminds him now and then of what he gave up. */
+    private static void announce(ServerPlayer player, DrugType type, Withdrawal.Phase before, Withdrawal.Phase now) {
+        String key = null;
+        if (before == now) {
+            if (now == Withdrawal.Phase.OVER && player.getRandom().nextInt(400) == 0) key = "craving";
+        } else {
+            key = switch (now) {
+                case CRAVING -> "craving";
+                case RISING -> "withdrawal_rising";
+                case WORST -> "withdrawal_worst";
+                case FADING -> "withdrawal_fading";
+                case OVER, NONE -> before.isWithdrawal() ? "withdrawal_over" : null;
+                case SATISFIED -> null;
+            };
+        }
+        if (key == null) return;
+        ChatFormatting color = now == Withdrawal.Phase.CRAVING || now == Withdrawal.Phase.OVER && before == now ? ChatFormatting.YELLOW
+                : now == Withdrawal.Phase.RISING || now == Withdrawal.Phase.WORST ? ChatFormatting.RED : ChatFormatting.GREEN;
+        player.sendOverlayMessage(Component.translatable("message.highcraft." + key, type.displayName()).withStyle(color));
+    }
+
+    /** The effect with its lasting weakness, and now and then a symptom that belongs to the substance. */
+    private static void suffer(ServerPlayer player, DrugType type, float severity) {
+        int amp = Withdrawal.amplifier(severity);
+        MobEffectInstance current = player.getEffect(ModEffects.WITHDRAWAL.getDelegate());
+        // a stronger one would hide the weaker one
+        if (current != null && current.getAmplifier() > amp) player.removeEffect(ModEffects.WITHDRAWAL.getDelegate());
+        // renewed before the picture starts to fade (the last 10 seconds)
+        if (current == null || current.getDuration() < 220 || current.getAmplifier() != amp) {
+            player.addEffect(new MobEffectInstance(ModEffects.WITHDRAWAL.getDelegate(), 20 * 30, amp, false, true, true));
+        }
+        if (player.getRandom().nextFloat() >= 0.01f + 0.04f * severity) return;
+        symptom(player, type, severity);
+        player.sendOverlayMessage(Component.translatable("message.highcraft.symptom." + type.id()).withStyle(ChatFormatting.GRAY));
+    }
+
+    static void symptom(ServerPlayer player, DrugType type, float severity) {
+        Holder<MobEffect> effect = switch (type) {
+            case CANNABIS -> MobEffects.HUNGER;
+            case NICOTINE -> MobEffects.MINING_FATIGUE;
+            case COCAINE -> MobEffects.SLOWNESS;
+            case METH -> MobEffects.DARKNESS;
+            case OPIATES -> MobEffects.NAUSEA;
+            default -> MobEffects.WEAKNESS;
+        };
+        player.addEffect(new MobEffectInstance(effect, Math.round(20 * (5 + 7 * severity)), 0, false, false, false));
+    }
+
+    private static void show(ServerPlayer player, PlayerDrugData data, DrugPayloads.Craving craving) {
+        if (craving.equals(data.shown)) return;
+        data.shown = craving;
+        DrugPayloads.send(player, craving);
     }
 
     public static DamageSource overdoseSource(ServerLevel level) {
         return level.damageSources().source(OVERDOSE_DAMAGE);
-    }
-
-    /** Exhaled smoke - sent from the server so other players see it too. */
-    public static void exhaleSmoke(LivingEntity entity, int count) {
-        if (entity.level() instanceof ServerLevel server) {
-            Vec3 look = entity.getLookAngle();
-            Vec3 mouth = entity.getEyePosition().add(look.scale(0.35)).add(0, -0.12, 0);
-            server.sendParticles(ModParticles.SMOKE_PUFF.get(), mouth.x, mouth.y, mouth.z, count,
-                    look.x * 0.05, 0.02, look.z * 0.05, 0.02);
-        }
     }
 }

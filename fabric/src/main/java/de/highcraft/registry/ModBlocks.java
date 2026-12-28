@@ -72,7 +72,8 @@ public final class ModBlocks {
                     .sound(BlockSoundSets.LANTERN).lightLevel(s -> 15).noOcclusion());
     public static final Reg<BongBlock> BONG = BLOCKS.registerBlock("bong", BongBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(0.3f)
-                    .sound(BlockSoundSets.GLASS).noOcclusion().pushReaction(PushReaction.POPPED));
+                    .sound(BlockSoundSets.GLASS).lightLevel(s -> s.getValue(BongBlock.SMOKE) > 0 && s.getValue(BongBlock.LOAD) != BongBlock.Load.EMPTY ? 5 : 0)
+                    .noOcclusion().pushReaction(PushReaction.POPPED));
     public static final Reg<ScaleBlock> PRECISION_SCALE = BLOCKS.registerBlock("precision_scale", ScaleBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.0f).sound(BlockSoundSets.METAL).noOcclusion());
 

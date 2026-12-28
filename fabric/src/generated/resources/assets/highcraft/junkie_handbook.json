@@ -213,12 +213,6 @@
               "fact": "junkie.highcraft.body.8"
             },
             {
-              "heading": "junkie.highcraft.body.9"
-            },
-            {
-              "fact": "junkie.highcraft.body.10"
-            },
-            {
               "next": true
             },
             {
@@ -251,7 +245,7 @@
               }
             },
             {
-              "text": "junkie.highcraft.body.13"
+              "text": "junkie.highcraft.body.11"
             },
             {
               "recipe": {
@@ -318,13 +312,13 @@
               }
             },
             {
-              "fact": "junkie.highcraft.body.16"
+              "fact": "junkie.highcraft.body.14"
             },
             {
-              "fact": "junkie.highcraft.body.17"
+              "fact": "junkie.highcraft.body.15"
             },
             {
-              "note": "junkie.highcraft.body.18"
+              "note": "junkie.highcraft.body.16"
             }
           ]
         }

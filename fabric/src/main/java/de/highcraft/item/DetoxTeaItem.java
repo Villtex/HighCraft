@@ -3,7 +3,6 @@ package de.highcraft.item;
 import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.function.Consumer;
 
-import de.highcraft.drug.DrugType;
 import de.highcraft.drug.PlayerDrugData;
 import de.highcraft.registry.ModAttachments;
 import de.highcraft.registry.ModEffects;
@@ -24,8 +23,10 @@ import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 
 
-/** Detox tea - halves addiction and tolerance, ends withdrawal and lowers intoxication. */
+/** Detox tea - ends overdose and hangover and makes a withdrawal easier for a while. It does not cure an addiction, only time does. */
 public class DetoxTeaItem extends Item {
+    private static final int RELIEF_SECONDS = 10 * 60;
+
     public DetoxTeaItem(Properties properties) { super(properties); }
 
     @Override
@@ -37,13 +38,8 @@ public class DetoxTeaItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (!level.isClientSide() && entity instanceof Player player) {
             PlayerDrugData data = player.getAttachedOrCreate(ModAttachments.DRUG_DATA);
-            for (DrugType t : DrugType.values()) {
-                data.setAddiction(t, data.addiction(t) * 0.5f);
-                data.setTolerance(t, data.tolerance(t) * 0.5f);
-                data.setLastUse(t, level.getGameTime());
-            }
+            data.setRelief(RELIEF_SECONDS);
             data.setIntoxication(data.intoxication() * 0.5f);
-            player.removeEffect(ModEffects.WITHDRAWAL.getDelegate());
             player.removeEffect(ModEffects.OVERDOSE.getDelegate());
             player.removeEffect(ModEffects.CRASH.getDelegate());
             player.removeEffect(ModEffects.COMEDOWN.getDelegate());

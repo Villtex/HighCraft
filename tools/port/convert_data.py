@@ -35,6 +35,7 @@ import fabric_items
 import furniture
 import plants3d
 import strains
+import smokables
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.append(str(ROOT / 'tools'))
@@ -276,6 +277,7 @@ def convert():
     out.update(trades.files())
     out = {rel: j for rel, j in out.items() if not OLD_PLANTS.fullmatch(rel)}
     out.update(plants3d.files())
+    out.update(smokables.files())
     out.update(fabric_items.files())
     out.update(strains.files(out))
     lang = out[f'assets/{NS}/lang/en_us.json']

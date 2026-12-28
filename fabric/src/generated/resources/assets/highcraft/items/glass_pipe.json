@@ -1,6 +1,42 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "highcraft:item/glass_pipe"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/glass_pipe"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:condition",
+      "property": "minecraft:using_item",
+      "on_true": {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:use_duration",
+        "entries": [
+          {
+            "threshold": 12,
+            "model": {
+              "type": "minecraft:model",
+              "model": "highcraft:item/3d/glass_pipe_lit"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/3d/glass_pipe_mouth"
+        }
+      },
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "highcraft:item/3d/glass_pipe"
+      }
+    }
   }
 }

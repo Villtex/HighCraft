@@ -1,0 +1,231 @@
+{
+  "textures": {
+    "particle": "highcraft:item/lighter",
+    "lighter_flame": {
+      "sprite": "highcraft:item/3d/lighter_flame",
+      "force_translucent": true
+    }
+  },
+  "elements": [
+    {
+      "from": [
+        5.1,
+        11.4,
+        2.8
+      ],
+      "to": [
+        9.5,
+        11.4,
+        8.0
+      ],
+      "rotation": {
+        "origin": [
+          7.3,
+          11.4,
+          8.0
+        ],
+        "x": -90.0,
+        "y": 0.0,
+        "z": 180.0
+      },
+      "faces": {
+        "up": {
+          "texture": "#lighter_flame",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        },
+        "down": {
+          "texture": "#lighter_flame",
+          "uv": [
+            0.0,
+            16.0,
+            16.0,
+            0.0
+          ]
+        }
+      },
+      "light_emission": 15,
+      "shade_direction_override": "up"
+    },
+    {
+      "from": [
+        5.1,
+        11.4,
+        2.8
+      ],
+      "to": [
+        9.5,
+        11.4,
+        8.0
+      ],
+      "rotation": {
+        "origin": [
+          7.3,
+          11.4,
+          8.0
+        ],
+        "x": -90.0,
+        "y": 38.0,
+        "z": 180.0
+      },
+      "faces": {
+        "up": {
+          "texture": "#lighter_flame",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        },
+        "down": {
+          "texture": "#lighter_flame",
+          "uv": [
+            0.0,
+            16.0,
+            16.0,
+            0.0
+          ]
+        }
+      },
+      "light_emission": 15,
+      "shade_direction_override": "up"
+    },
+    {
+      "from": [
+        5.1,
+        11.4,
+        2.8
+      ],
+      "to": [
+        9.5,
+        11.4,
+        8.0
+      ],
+      "rotation": {
+        "origin": [
+          7.3,
+          11.4,
+          8.0
+        ],
+        "x": -90.0,
+        "y": -38.0,
+        "z": 180.0
+      },
+      "faces": {
+        "up": {
+          "texture": "#lighter_flame",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        },
+        "down": {
+          "texture": "#lighter_flame",
+          "uv": [
+            0.0,
+            16.0,
+            16.0,
+            0.0
+          ]
+        }
+      },
+      "light_emission": 15,
+      "shade_direction_override": "up"
+    }
+  ],
+  "gui_light": "front",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        35,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        -1
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        90,
+        90,
+        0
+      ],
+      "translation": [
+        0,
+        0.2,
+        2
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        -9
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    }
+  }
+}

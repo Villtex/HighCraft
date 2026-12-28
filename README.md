@@ -223,11 +223,19 @@ All GUI machines run on **fuel** (like a furnace) or **power** (FE, on Fabric Te
   result to see the machine, the time and the ingredients. White frame = you have everything with you.
 * Effects: *Stoned, Munchies, Cocaine Rush -> Crash, Sedated, Psychedelic Trip, Acid Trip, Nicotine Buzz, Meth High, Euphoria -> Comedown, Toxic Fumes, Withdrawal, Overdose*
 * Every substance has its own addiction, tolerance and craving values. Tolerance shortens the effect, addiction leads to withdrawal.
+* **Addiction on Fabric** follows a course: regular use makes addicted, a dose now and then far less. Without the drug a craving comes first, then the withdrawal,
+  which gets worse quickly, peaks and slowly fades, with symptoms of its own for each substance (no sleep while it is bad). Afterwards the addiction fades
+  slowly, and whoever was addicted before relapses twice as fast. Related substances share half of their tolerance. Only time spent in the game counts.
+* **Craving display (Fabric)**: a slot left of the hotbar shows what you miss, how badly, and whether it gets worse or better. The **drug test** and
+  `/highcraft status` open a report with all substances and the course of the withdrawal.
+* Detox tea on Fabric does not cure an addiction, it makes a withdrawal easier for 10 minutes.
+* **Smoking on Fabric**: joints, spliffs, cigarettes, cigars and pipes go to the mouth, are lit with the lighter, glow and burn down; the smoke comes out as long as
+  the breath lasts, as rings while sneaking. A hit from the glass bong takes two seconds: the water bubbles and the smoke rises through the neck.
 * An intoxication level above 100 means overdose, above 170 it is lethal. Antidote: detox tea (milk doesn't help against crash and comedown).
 * Smokables need a **lighter** (or flint and steel).
 * Visuals: full-screen shaders (waves, colour shifts, blur, chromatic aberration, vignettes), camera sway,
   FOV pulsing, hallucination particles and sounds, smoke puffs. Everything can be turned off in the client config.
-* `/highcraft status`, `/highcraft reset`, `/highcraft addiction <player> <type> <value>`
+* `/highcraft status`, `/highcraft reset`, `/highcraft addiction <player> <type> <value> [minutes since the last dose, Fabric]`
 
 ### Glock (Fabric only)
 A Glock 17 as a real 3D mesh (about 5,600 faces, 2048x2048 texture with baked shadows and wear) instead of blocks: the slide moves with every shot and stays open when
@@ -334,6 +342,12 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 * New: Ctrl+F also inspects **swords**.
 * New: **furniture** to sit on: sofa and bean bag in 16 colours, park bench, lab stool, and a pallet table.
 * New: some dealers, growers and chemists carry a Glock and defend themselves, and very rarely a junkie robs you at a meeting.
+
+* New: **realistic addiction** with craving, a withdrawal that rises and fades, symptoms per substance, relapses and shared tolerance.
+* New: **craving display** next to the hotbar, and the drug test opens a **report** with the course of the withdrawal instead of writing into the chat.
+* Changed: detox tea eases a withdrawal instead of curing the addiction.
+* New round models for joints, spliffs, cigarettes, cigars, both pipes, the lighter and the **bong**; they burn down while you smoke, with the lighter in the
+  other hand, smoke from the tip, a real cloud when you exhale and smoke rings while sneaking.
 
 ### 1.4.0 for Fabric (Minecraft 26.4.1)
 * First version for Fabric: the complete content of 1.4.0 on Minecraft 26.4.1, without the Create add-on.

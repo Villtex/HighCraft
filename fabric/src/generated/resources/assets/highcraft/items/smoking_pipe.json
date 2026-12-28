@@ -14,8 +14,29 @@
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "highcraft:item/3d/smoking_pipe"
+      "type": "minecraft:condition",
+      "property": "minecraft:using_item",
+      "on_true": {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:use_duration",
+        "entries": [
+          {
+            "threshold": 12,
+            "model": {
+              "type": "minecraft:model",
+              "model": "highcraft:item/3d/smoking_pipe_lit"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/3d/smoking_pipe_mouth"
+        }
+      },
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "highcraft:item/3d/smoking_pipe"
+      }
     }
   }
 }

@@ -70,6 +70,9 @@ Compare with pictures of the 1.21.1 version (skill `neoforge-1211`).
 
 `context.getInput().holdMouse(..)`, `pressKey(..)`, `resizeWindow(w, h)` play like a person: `GunScenes` shoots and reloads that way and checks the result.
 Server and client tests can run at the same time (two `gradlew` calls, compile first).
+Things from outside, close up: `attribute @p minecraft:camera_distance base set 1.6` and `CameraType.THIRD_PERSON_FRONT` (`SmokeScenes`). Chat and toasts out of the picture:
+`mc.gui.hud.getChat().clearMessages(false)`, `mc.gui.toastManager().clear()`. `give` fills slot 0, which is the hand: put the item into the hand first.
+Addiction at any point of its course: `highcraft addiction @p opiates 90 14` (14 minutes since the last dose).
 Real keys and clicks, and a second player who answers: `HelperScenes` (`-Pscene=helper`); GUI coordinates times `window.getGuiScale()` give the cursor position.
 The use key acts on whoever stands in the crosshair before the item in the hand: move the player away first.
 

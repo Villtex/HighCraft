@@ -328,6 +328,7 @@ public class StrainTests {
         player.getInventory().setItem(8, new ItemStack(ModItems.LIGHTER.get()));
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         helper.useBlock(PLANT, player);
+        for (int i = 0; i < BongBlock.HIT; i++) BongBlock.tickHit(player);
         helper.assertTrue(player.hasEffect(MobEffects.HASTE), "no effect of Durban Poison");
         // the next bowl is ordinary hemp again
         player.removeAllEffects();
@@ -335,6 +336,7 @@ public class StrainTests {
         helper.useBlock(PLANT, player);
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         helper.useBlock(PLANT, player);
+        for (int i = 0; i < BongBlock.HIT; i++) BongBlock.tickHit(player);
         helper.assertTrue(player.hasEffect(ModEffects.STONED.getDelegate()) && !player.hasEffect(MobEffects.HASTE), "the last strain is still in the bong");
         // and from the pipe
         player.removeAllEffects();

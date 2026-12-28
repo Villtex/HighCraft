@@ -21,6 +21,7 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 | `fabric_items.py` | everything of the items only Fabric has: icons, GUI, models, recipes, texts (called by `convert_data.py`; `preview <file.png>`). New ids also go into `FABRIC_ONLY` of `ServerTests` |
 | `junkie_book.py` | the Junkie's Handbook (Fabric only): chapters and texts, recipes from the recipe files, icon, GUI; runs last in `convert_data.py` |
 | `furniture.py` | furniture (Fabric only, called by `convert_data.py`): textures, models, blockstates, recipes, loot, tags, texts; `preview <file.png>`. The model for new blocks of the Fabric version |
+| `smokables.py` | joints, cigarettes, cigars, pipes, lighter, bong and smoke **of the Fabric version** (called by `convert_data.py`) |
 | `gen_lang.py` | `en_us` |
 | `gen_data.py` | recipes, loot, tags, worldgen, advancements; calls `gen_structures.py` (village labs as NBT via `nbt.py`) |
 | `gen_plantation.py` | coca plantation (Fabric only, called by `convert_data.py`): skill `structures-264` |
@@ -69,6 +70,18 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 - `box()` works out the uv from the place in the block, so a texture is a plain picture of the block from above, the front or the side. `mirrored()` for right ends, `drum()` for round parts.
 - Colours: one model per shape, a child model per colour that only changes the texture. `sofa_<shape>_<colour>` are 96 small files and need no client code.
 - Round things of a few flat layers look like a pile. A round bottom (`drum`) and a leaning back that gets narrower in five or more steps looked like a bean bag.
+
+## Round things from JSON (`smokables.py`, Fabric only)
+
+- Look at it without the game (1 s): `python3 tools/smokables.py preview <folder>` (glass is drawn opaque there, judge it in the game: `-Pscene=smoke_bong`).
+- `Round.loft` (profile of distance and radius, slanted plates: smooth cones and bulbs, one side only), `drum` (cylinder with lids). Glass: never use the texture with the
+  reflections for a lid.
+- Things that glow: `light_emission` on the element **and** `shade_direction_override: up`, otherwise the sides are dark brown (blocks; items: see `client-render-264`).
+- Burning down: item definition `using_item` -> `range_dispatch` on `use_duration` (counts ticks upwards). A model with another `display` can sit at the mouth
+  while it is used. Texts that differ from 1.21.1: `LANG` in `fabric_items.py`.
+- Third-person `display` values are worked out, not tried: arm pivot (-5, 2, 0) px and its angles, then X -90, Y 180, translate (1, 2, -10) px, then the display
+  (translate, Rx Ry Rz, scale, minus 8). Solve for the point that has to touch the face. The left hand is mirrored by the game.
+- `item_frame` (`fixed`): `[90, 45, 0]` lays something that points along z diagonally into the frame.
 
 ## GeckoLib machine models (`geo_machines.py`)
 

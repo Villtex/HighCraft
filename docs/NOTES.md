@@ -31,7 +31,7 @@ Tasks belong into `docs/TODO.md`.
 - **Furniture** (user, 2026-12-28): `tools/furniture.py`, `SeatBlock` (sitting, colour, rows), `Seat` (the entity below the player). One id per piece, the colour is a block state
   that the item keeps in `minecraft:block_state`. Nothing can stand on the pallet table: it is half a block high, things above it would float. Villagers do not sit.
   In the world only two benches in the yard of the plantation and two stools in every village lab (user, 2026-12-28); the labs of 1.21.1 stay without.
-- **Everyday helpers** (user, 2026-12-27): fanny pack, dealer phone and eye drops exist only on Fabric. The phone and the reload key need packets, the only ones of the mod.
+- **Everyday helpers** (user, 2026-12-27): fanny pack, dealer phone and eye drops exist only on Fabric. The phone and the reload key need packets, besides them only the craving display and the drug report.
   Messages are not signed and not part of the chat report system; blocked players and accounts without chat are respected on the client.
 - **Meetings** (user, 2026-12-27): whoever waits at a meeting point is `highcraft:meeting_villager`, a villager of our own that is never saved. The deal is
   saved with the messages and brings him back. A real villager would stay behind as a free one, or lose his village.
@@ -48,6 +48,13 @@ Tasks belong into `docs/TODO.md`.
   tells where the book is found. It shows the recipes the mod comes with, not what a data pack makes of them. Chests: `LootInjection.STASHES`.
 - An automatic harvester that sets a young plant into the upper half gets the harvest, but the plant falls back to stage 3 instead of 5 (it was like that before the strains).
   No mod for 26.4 is known that does this.
+- **Addiction** (user, 2026-12-28: more realistic, other display): `Withdrawal` (course), `PlayerDrugData`, `DrugHandler`, `CravingHud`, `DrugReportScreen`. Other than in 1.21.1: a dose
+  after a break counts half; nothing is lost while still using; the withdrawal has a length per substance (`DrugType`) and a curve instead of lasting until the
+  addiction is below 25; former addicts gain double; related drugs share half of the tolerance; detox tea eases instead of halving; time counts only in the game
+  (`sober`, seconds) and not by the clock of the world; serious withdrawal prevents sleep. Doses, tolerance per dose, intoxication and overdose are unchanged.
+- **Smoking** (user, 2026-12-28: nicer and more immersive): models, textures and item definitions in `tools/smokables.py`, the course in `Smokable`, first person in
+  `SmokingHands`, smoke in `Breath`. Durations and doses as before, only a hit from the bong takes 42 ticks (`BongBlock.tickHit`) instead of none. Icons in the
+  inventory are the old ones. New id: particle `smoke_ring`.
 - **Plant models**: Fabric has its own ones (`tools/plants3d.py`, curved leaves, free angles, turned at random per block), 1.21.1 cannot display
   such models and keeps the old ones. Growth, shapes and drops are the same.
 - **Coca plantation** (`tools/gen_plantation.py`) and the coca harvest of the Growers (`villager/CocaHarvest`). No new ids: professions, blocks and items are the
