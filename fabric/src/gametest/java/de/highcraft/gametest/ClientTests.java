@@ -140,14 +140,20 @@ public class ClientTests implements FabricClientGameTest {
         context.getInput().resizeWindow(1600, 900);
         scene(context, game, "drinks_load", "gamemode creative @a", "time set 6000", "clear @a", "tp @a 200.5 -60 -5 0 0");
         context.waitTicks(40);
-        List<String> frames = new ArrayList<>(List.of("tp @a 200.5 -60 -2.2 0 4", "fill 197 -60 1 204 -57 1 minecraft:smooth_quartz"));
+        List<String> frames = new ArrayList<>(List.of("tp @a 200.5 -60 -2.2 0 4", "advancement grant @a everything", "fill 197 -60 1 201 -57 1 minecraft:smooth_quartz"));
         String[] bottles = {"schnapps", "vodka", "wine", "beer"};
         for (int i = 0; i < 4; i++) {
-            frames.add("summon item_frame " + (199 + i) + " -59 0 {Facing:2b,Item:{id:\"highcraft:" + bottles[i] + "\"}}");
-            frames.add("summon item " + (199.5 + i) + " -60 -0.7 {Item:{id:\"highcraft:" + bottles[i] + "\"},PickupDelay:32767}");
+            frames.add("summon item_frame " + (198 + i) + " -59 0 {Facing:2b,Item:{id:\"highcraft:" + bottles[i] + "\"}}");
+            frames.add("summon item " + (198.5 + i) + " -60 -0.7 {Item:{id:\"highcraft:" + bottles[i] + "\"},PickupDelay:32767}");
         }
-        scene(context, game, "drinks_frames", frames.toArray(String[]::new));
-        scene(context, game, "drinks_close", "tp @a 201.5 -60 -0.9 0 6");
+        for (String command : frames) game.getServer().runCommand(command);
+        context.waitTicks(20);
+        context.runOnClient(mc -> {
+            mc.gui.hud.getChat().clearMessages(false);
+            mc.gui.toastManager().clear();
+        });
+        scene(context, game, "drinks_frames");
+        scene(context, game, "drinks_close", "tp @a 200 -60 -0.9 0 6");
         scene(context, game, "drinks_hand", "kill @e[type=!player]", "tp @a 200.5 -60 -5 180 0", "item replace entity @a weapon.mainhand with highcraft:beer", "item replace entity @a weapon.offhand with highcraft:vodka");
         scene(context, game, "drinks_hand_2", "item replace entity @a weapon.mainhand with highcraft:wine", "item replace entity @a weapon.offhand with highcraft:schnapps");
         scene(context, game, "drinks_stand", "clear @a", "tp @a 200.5 -60 -6.5 180 15", "summon armor_stand 200.5 -60 -8.7 {ShowArms:1b,equipment:{mainhand:{id:\"highcraft:beer\"},offhand:{id:\"highcraft:vodka\"}}}");

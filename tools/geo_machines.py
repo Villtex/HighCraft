@@ -637,9 +637,9 @@ def oak_cask():
     # tap and a glass
     m.box('base', (7.5, 5, -0.5), (8.5, 6, 1.25), tube('z', (8, 5.5), BRASS)).box('base', (7.65, 4, -0.5), (8.35, 5, 0.2), solid(BRASS)).box('base', (7.6, 6, -0.2), (8.4, 7.2, 0.3), solid('6b4526'))
     g = (8, -0.15 + 0.6)
-    m.round('base', 'y', g, 1.5, 0.05, 0.9, liquid('8c1f35', top='b8405a'), step=0.5).round('base', 'y', g, 2, 0, 2, glass('e2f1f5', 50), solid=False, step=0.5)
+    m.round('base', 'y', g, 1.5, 0.05, 0.9, liquid('5e1226', top='74182f'), step=0.5).round('base', 'y', g, 2, 0, 2, glass('e2f1f5', 50), solid=False, step=0.5)
     m.bone('lit_drop', (8, 3.9, 0), moving=True)
-    m.box('lit_drop', (7.85, 3.6, -0.3), (8.15, 4, 0), solid('b8405a', 0))
+    m.box('lit_drop', (7.85, 3.6, -0.3), (8.15, 4, 0), solid('6e162c', 0))
     m.anim('run', 4.0, {'lit_drop': {'position': {0: (0, 0, 0), 2: (0, 0, 0), 2.4: (0, -2.6, 0), 4: (0, -2.6, 0)},
                                      'scale': {0: (0, 0, 0), 2: (1, 1, 1), 2.39: (1, 1, 1), 2.4: (0, 0, 0), 4: (0, 0, 0)}}}, n=16)
     return m

@@ -4447,10 +4447,10 @@
               "fact": "junkie.highcraft.brewing.9"
             },
             {
-              "heading": "junkie.highcraft.brewing.10"
+              "fact": "junkie.highcraft.brewing.10"
             },
             {
-              "fact": "junkie.highcraft.brewing.11"
+              "heading": "junkie.highcraft.brewing.11"
             },
             {
               "fact": "junkie.highcraft.brewing.12"
@@ -4491,32 +4491,6 @@
                   },
                   {
                     "options": [
-                      "minecraft:string"
-                    ],
-                    "count": 1
-                  },
-                  {
-                    "options": [
-                      "minecraft:stick"
-                    ],
-                    "count": 1
-                  },
-                  {
-                    "options": [],
-                    "count": 1
-                  },
-                  {
-                    "options": [
-                      "minecraft:stick"
-                    ],
-                    "count": 1
-                  },
-                  {
-                    "options": [],
-                    "count": 1
-                  },
-                  {
-                    "options": [
                       "minecraft:stick"
                     ],
                     "count": 1
@@ -4524,18 +4498,12 @@
                   {
                     "options": [
                       "minecraft:string"
-                    ],
-                    "count": 1
-                  },
-                  {
-                    "options": [
-                      "minecraft:stick"
                     ],
                     "count": 1
                   }
                 ],
                 "result": "highcraft:hop_trellis",
-                "count": 4
+                "count": 2
               }
             },
             {

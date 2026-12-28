@@ -39,6 +39,14 @@ Tasks belong into `docs/TODO.md`.
 - **Placed cans and rolls** (user, 2026-12-28): one block without an item (`SnusCansBlock`), its block entity holds the stacks with position and angle, the shape is made of them
   (`dynamicShape`). Sneaking is needed, because a normal right-click on the ground has to take a pouch.
 - The pipes look into the off hand first (1.21.1 ignores it), because the glass pipe has two fillings now.
+- **Beer, wine, vodka, schnapps** (user, 2026-12-28: with realistic steps): `tools/alcohol.py` (everything), `tools/bottles.py` (bottles), plants in `tools/plants3d.py`, machines in
+  `geo_machines.FABRIC`, `BreweryTests`. Brewing is everyday kitchen knowledge, so unlike the drug chemistry it uses real ingredients, but amounts and times are those of a game. The malt is wheat malt: vanilla has no barley.
+  Vat and cask are `MachineType.isPassive`, what they think of their place is in `lab/Cellar`. A vat without any stars in it starts at 2; only recipes with yeast ask for the temperature.
+  Kettle and vat have a second output for the empty bucket, or it would block the slot for the next batch.
+- **Bayreuther Hell and Vodka Gorbatschow** (user, 2026-12-28) carry the names and the look of the real brands because the user asked for it; labels are drawn by the generator, no picture of the makers is used.
+  Bottles are placed with the block of the snus cans (`SnusCansBlock`, id `snus_cans`), at 0.8 of the size of the item model.
+- **Hop trellis** (user, 2026-12-28: hops several blocks high): `HopCropBlock.CLIMBING` = a block further up, its trellis is part of the state and drops with it. Soil, water and light quality count from the
+  foot (`HighCropBlock.rootPos`). Hops tick at random even when ripe, to notice a trellis that is added later.
 - **Meetings** (user, 2026-12-27): whoever waits at a meeting point is `highcraft:meeting_villager`, a villager of our own that is never saved. The deal is
   saved with the messages and brings him back. A real villager would stay behind as a free one, or lose his village.
 - **Recipe book** (user, 2026-12-28): the first dose unlocks all recipes; in 1.21.1 a recipe only gets there once it was crafted, and those of the machines never.

@@ -291,9 +291,9 @@ def model(name):
     if not b.get('clear'):                                        # closes the pinholes between the plates of the shoulders
         for e in p.els: e['from'][0], e['to'][0] = round(e['from'][0] - 0.02, 3), round(e['to'][0] + 0.02, 3)
     # the front of the label looks north; turned a little so that it is read in the hand
-    third = {'rotation': [0, 180, 0], 'translation': [0, 3.2, 1], 'scale': [0.62] * 3}
-    first = {'rotation': [0, 175, 6], 'translation': [0, 3.4, 0], 'scale': [0.68] * 3}
-    left = {**first, 'rotation': [0, 175, -6]}
+    third = {'rotation': [78, 0, 0], 'translation': [0, 1.0, 1.2], 'scale': [0.62] * 3}
+    first = {'rotation': [0, 172, 6], 'translation': [0.4, 6.2, -1], 'scale': [0.68] * 3}
+    left = {**first, 'rotation': [0, 172, -6]}
     clear = {'sprite': ref(''), 'force_translucent': True}
     return {'textures': {'particle': f'{NS}:item/{name}', 'glass': clear if b.get('clear') else ref(''), 'cap': ref('_cap'), **{part: ref('_' + part) for part, *_ in b['labels']}}, 'elements': p.els,
             'gui_light': 'front',

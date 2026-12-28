@@ -419,8 +419,8 @@ def files(converted):
         out[f'{a}/models/item/{name}.json'] = {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:block/{plant}'}}
 
     # the trellis; model and states: plants3d.py
-    out[f'{d}/recipe/hop_trellis.json'] = {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['STS', ' S ', 'STS'], 'key': {'S': 'minecraft:stick', 'T': 'minecraft:string'},
-                                          'result': {'id': f'{NS}:hop_trellis', 'count': 4}}
+    out[f'{d}/recipe/hop_trellis.json'] = {'type': 'minecraft:crafting_shapeless', 'category': 'misc', 'ingredients': ['minecraft:stick', 'minecraft:stick', 'minecraft:string'],
+                                          'result': {'id': f'{NS}:hop_trellis', 'count': 2}}
     out[f'{d}/loot_table/blocks/hop_trellis.json'] = renamed(out[f'{d}/loot_table/blocks/oak_cask.json'], (('oak_cask', 'hop_trellis'),))
     out[f'{a}/items/hop_trellis.json'] = {'model': {'type': 'minecraft:model', 'model': f'{NS}:block/hop_trellis'}}
 
