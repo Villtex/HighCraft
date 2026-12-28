@@ -143,6 +143,7 @@ final class PowerScenes {
         game.getServer().runCommand(look(70, 3, 40, 0, 20));
         context.waitTicks(40);
         scene(context, game, "power_greenhouse", "place template highcraft:grower_house/forest " + (X + 60) + " " + (Y - 1) + " " + (Z + 40), look(75, 9, 38, 0, 40));
+        scene(context, game, "power_greenhouse_inside", look(79.5, 1.9, 44.3, -10, -8));
         game.getServer().runCommand("gamemode creative @a");
     }
 }

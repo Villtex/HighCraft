@@ -71,22 +71,9 @@ def hc(name, facing=None, lit=None):
 
 DIRECTIONS = {'down': (0, -1, 0), 'up': (0, 1, 0), 'north': (0, 0, -1), 'south': (0, 0, 1), 'west': (-1, 0, 0), 'east': (1, 0, 0)}
 
-def wire(t, cells, devices=()):
-    """Power cables (Fabric only): {(x, y, z): face it lies on}. Works out the arms like PowerCableBlock.look, because templates get no updates.
-    devices: places of the machines they are plugged into."""
-    add = lambda p, d: tuple(a + b for a, b in zip(p, DIRECTIONS[d]))
-    back = lambda d: next(k for k, v in DIRECTIONS.items() if v == tuple(-c for c in DIRECTIONS[d]))
-    for p, face in cells.items():
-        along = [d for d in DIRECTIONS if d not in (face, back(face))]
-        arms = {}
-        for name, d in zip('abcd', along):
-            n = add(p, d)
-            joined = cells.get(n) in (face, d) or n in devices or cells.get(add(n, face)) == back(d)
-            arms[f'arm_{name}'] = 'up' if cells.get(add(p, back(face))) == d else 'side' if joined else 'none'
-        t.set(*p, S('highcraft:power_cable', facing=face, **arms))
-
-# Where a hanging cable is plugged in, as HangingCable.anchor finds it: height of the shape in pixels, for the fuse box its lower edge
-PLUGS = {'generator': 13, 'crystallizer': 11, 'chemical_reactor': 16, 'lab_station': 16, 'fuse_box': 1.5}
+# Where a hanging cable is plugged in, as HangingCable.anchor finds it: upper edge of the shape in pixels, or the lower one for what hangs
+PLUGS = {'generator': 13, 'crystallizer': 11, 'chemical_reactor': 16, 'lab_station': 16, 'battery': 16}
+PLUGS_BELOW = {'fuse_box': 1.5, 'grow_lamp': 11.5}
 
 def plug(t, p):
     name, props = parse(t.get(*p))
@@ -95,7 +82,8 @@ def plug(t, p):
     if name == 'fuse_box':                                # hangs at the wall behind it
         ox, _, oz = DIRECTIONS[props['facing']]
         dx, dz = -6 * ox, -6 * oz
-    return p[0] + (8 + dx) / 16, p[1] + PLUGS[name] / 16 + (0.03 if name == 'fuse_box' else -0.03), p[2] + (8 + dz) / 16
+    y = PLUGS_BELOW[name] / 16 + 0.03 if name in PLUGS_BELOW else PLUGS[name] / 16 - 0.03
+    return p[0] + (8 + dx) / 16, p[1] + y, p[2] + (8 + dz) / 16
 
 def hang(t, a, b):
     """Hanging cable (Fabric only) between the blocks at a and b, an entity in a."""

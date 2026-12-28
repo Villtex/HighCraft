@@ -70,7 +70,7 @@ Tasks belong into `docs/TODO.md`.
   Ours get at most a quarter more than they use (25 FE/t), machines of other mods 100. Machines do not pass power on, only cables, sources, batteries and fuse boxes do; hanging cables do at every plug.
   Generators of other mods do not feed our cables (nothing there accepts energy), they need one of our batteries next to them. Unloaded chunks are not part of a grid.
   The fuse box is optional; without one there is no overload. `HangingCable` is an entity in the block of the first plug and turns with a structure.
-  Village labs use hanging cables from a fuse box high on the back wall (user, 2026-12-28: no cable blocks there), greenhouses still have blocks.
+  Village labs use hanging cables from a fuse box high on the back wall (user, 2026-12-28: no cable blocks there), greenhouses one from the lamp to the battery.
 - **Grow lamp** (user, 2026-12-28): needs 5 FE/t, other than in 1.21.1, also where it already stood. Dark lamps count neither for quality nor for tents.
 - **Lightning catcher** (user, 2026-12-28: tall and slender): its upper half is registered as `minecraft:lightning_rod` point of interest, vanilla does the rest.
 - **Plant models**: Fabric has its own ones (`tools/plants3d.py`, curved leaves, free angles, turned at random per block), 1.21.1 cannot display

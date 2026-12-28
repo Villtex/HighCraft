@@ -342,59 +342,75 @@ public class PowerTests {
     }
 
     // ---------------- Structures ----------------
-    /** Cables turn with the building, and the generator writes the same arms as the game (tools/gen_structures.py wire). */
-    @GameTest(structure = "highcraft_gametest:empty_plantation", maxTicks = 100)
-    public void cablesInStructures(GameTestHelper helper) {
-        var level = helper.getLevel();
-        for (String name : List.of("grower_house/forest", "grower_house/grove")) {
-            for (Rotation rotation : List.of(Rotation.NONE, Rotation.CLOCKWISE_90)) {
-                for (Mirror mirror : List.of(Mirror.NONE, Mirror.FRONT_BACK)) {
-                    var template = level.getServer().getStructureTemplateManager().get(HighCraft.id(name)).orElseThrow();
-                    var settings = new StructurePlaceSettings().setRotation(rotation).setMirror(mirror).setKnownShape(true).setIgnoreEntities(true);
-                    BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
-                    BlockPos start = template.getZeroPositionWithTransform(origin, mirror, rotation);
-                    template.placeInWorld(level, start, start, settings, level.getRandom(), 2);
-                    int cables = 0;
-                    for (BlockPos p : BlockPos.betweenClosed(origin, origin.offset(31, 9, 31))) {
-                        BlockState state = level.getBlockState(p);
-                        if (!(state.getBlock() instanceof PowerCableBlock)) continue;
-                        cables++;
-                        helper.assertValueEqual(Block.updateFromNeighbourShapes(state, level, p), state, name + " " + rotation + " " + mirror + " cable at " + p.subtract(origin));
-                    }
-                    helper.assertValueEqual(cables, 7, "cables in " + name);
-                }
+    /** A turned cable block has its arms where the turned neighbours are. */
+    @GameTest
+    public void cableBlockTurns(GameTestHelper helper) {
+        for (Direction face : Direction.values()) {
+            for (int i = 0; i < 4; i++) {
+                BlockState state = ModBlocks.POWER_CABLE.get().defaultBlockState().setValue(PowerCableBlock.FACE, face).setValue(PowerCableBlock.ARMS.get(i), Arm.UP);
+                for (Rotation rotation : Rotation.values()) turned(helper, state.rotate(rotation), rotation.rotate(face), rotation.rotate(PowerCableBlock.arm(face, i)));
+                for (Mirror mirror : Mirror.values()) turned(helper, state.mirror(mirror), mirror.mirror(face), mirror.mirror(PowerCableBlock.arm(face, i)));
             }
         }
         helper.succeed();
     }
 
-    /** The cables of the labs hang where the game would hang them, however the lab is turned. */
+    private static void turned(GameTestHelper helper, BlockState state, Direction face, Direction arm) {
+        helper.assertValueEqual(state.getValue(PowerCableBlock.FACE), face, "face");
+        for (int i = 0; i < 4; i++) helper.assertValueEqual(state.getValue(PowerCableBlock.ARMS.get(i)), PowerCableBlock.arm(face, i) == arm ? Arm.UP : Arm.NONE, "arm " + i + " of " + state);
+    }
+
     @GameTest(structure = "highcraft_gametest:empty_16", maxTicks = 100)
     public void hangingCablesInLabs(GameTestHelper helper) {
+        for (String type : List.of("plains", "desert", "savanna", "snowy", "taiga")) {
+            for (Mirror mirror : Mirror.values()) hangingCables(helper, "village/" + type + "/drug_lab", mirror, 4, new BlockPos(12, 9, 12));
+        }
+        helper.succeed();
+    }
+
+    @GameTest(structure = "highcraft_gametest:empty_plantation", maxTicks = 100)
+    public void hangingCablesInGreenhouses(GameTestHelper helper) {
+        for (String biome : List.of("forest", "dappled_forest", "dark_forest", "snowy_taiga", "snowy_plains", "grove", "sparse_jungle", "swamp")) hangingCables(helper, "grower_house/" + biome, Mirror.NONE, 1, new BlockPos(31, 20, 31));
+        helper.succeed();
+    }
+
+    /** They hang where the game would hang them (tools/gen_structures.py hang), however the building is turned. */
+    private static void hangingCables(GameTestHelper helper, String building, Mirror mirror, int count, BlockPos size) {
         var level = helper.getLevel();
         BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
-        AABB area = new AABB(origin).expandTowards(12, 9, 12);
-        for (String type : List.of("plains", "desert", "savanna", "snowy", "taiga")) {
-            for (Rotation rotation : Rotation.values()) {
-                for (Mirror mirror : Mirror.values()) {
-                    String name = type + " " + rotation + " " + mirror;
-                    level.getEntitiesOfClass(HangingCable.class, area).forEach(HangingCable::discard);
-                    var template = level.getServer().getStructureTemplateManager().get(HighCraft.id("village/" + type + "/drug_lab")).orElseThrow();
-                    BlockPos start = template.getZeroPositionWithTransform(origin, mirror, rotation);
-                    template.placeInWorld(level, start, start, new StructurePlaceSettings().setRotation(rotation).setMirror(mirror).setKnownShape(true), level.getRandom(), 2);
-                    var cables = level.getEntitiesOfClass(HangingCable.class, area);
-                    helper.assertValueEqual(cables.size(), 4, "hanging cables in " + name);
-                    for (HangingCable cable : cables) {
-                        helper.assertTrue(level.getBlockState(cable.from()).is(ModBlocks.FUSE_BOX.get()) && PowerGrid.isPlug(level, cable.to()), "no plug in " + name + " at " + cable.to());
-                        Vec3 a = HangingCable.anchor(level, cable.from()), b = HangingCable.anchor(level, cable.to());
-                        helper.assertTrue(a.distanceTo(cable.position()) < 0.01 && b.distanceTo(cable.position().add(new Vec3(cable.end()))) < 0.01,
-                                name + ": hangs from " + cable.position() + " by " + cable.end() + ", should be " + a + " to " + b);
-                    }
-                }
+        AABB area = new AABB(origin).expandTowards(size.getX(), size.getY(), size.getZ());
+        var template = level.getServer().getStructureTemplateManager().get(HighCraft.id(building)).orElseThrow();
+        for (Rotation rotation : Rotation.values()) {
+            String name = building + " " + rotation + " " + mirror;
+            BlockPos start = template.getZeroPositionWithTransform(origin, mirror, rotation);
+            template.placeInWorld(level, start, start, new StructurePlaceSettings().setRotation(rotation).setMirror(mirror).setKnownShape(true), level.getRandom(), 2);
+            var cables = level.getEntitiesOfClass(HangingCable.class, area);
+            helper.assertValueEqual(cables.size(), count, "hanging cables in " + name);
+            for (HangingCable cable : cables) {
+                helper.assertTrue(PowerGrid.isPlug(level, cable.from()) && PowerGrid.isPlug(level, cable.to()), "no plug in " + name + " at " + cable.from() + " or " + cable.to());
+                Vec3 a = HangingCable.anchor(level, cable.from()), b = HangingCable.anchor(level, cable.to());
+                helper.assertTrue(a.distanceTo(cable.position()) < 0.01 && b.distanceTo(cable.position().add(new Vec3(cable.end()))) < 0.01,
+                        name + ": hangs from " + cable.position() + " by " + cable.end() + ", should be " + a + " to " + b);
+                cable.discard();
             }
+            level.getEntitiesOfClass(Villager.class, area).forEach(Villager::discard);
         }
-        level.getEntitiesOfClass(Villager.class, area).forEach(Villager::discard);
-        helper.succeed();
+    }
+
+    /** The lamp in a greenhouse lives on the battery, and the panels charge it. */
+    @GameTest(structure = "highcraft_gametest:empty_plantation", maxTicks = 300)
+    public void greenhouseLampHasPower(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
+        level.getServer().getStructureTemplateManager().get(HighCraft.id("grower_house/forest")).orElseThrow()
+                .placeInWorld(level, origin, origin, new StructurePlaceSettings().setKnownShape(true), level.getRandom(), 2);
+        helper.runAfterDelay(260, () -> {        // the lamp alone lasts for 200 ticks
+            BlockPos lamp = BlockPos.betweenClosedStream(origin, origin.offset(31, 9, 31)).filter(p -> level.getBlockState(p).is(ModBlocks.GROW_LAMP.get())).findFirst().orElseThrow().immutable();
+            level.getEntitiesOfClass(Villager.class, new AABB(origin).expandTowards(31, 20, 31)).forEach(Villager::discard);
+            helper.assertTrue(level.getBlockState(lamp).getValue(GrowLampBlock.LIT), "the lamp is dark");
+            helper.assertValueEqual(PowerGrid.of(level).cablesAt(lamp).size(), 1, "cables at the lamp");
+            helper.succeed();
+        });
     }
 
     /** The machines of a village lab have power without anybody doing anything. */
