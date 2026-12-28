@@ -159,6 +159,45 @@
       "apply": {
         "model": "highcraft:block/bong_water"
       }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "load": "rosin"
+      },
+      "apply": {
+        "model": "highcraft:block/bong_load_rosin"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "load": "rosin"
+      },
+      "apply": {
+        "model": "highcraft:block/bong_load_rosin",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "load": "rosin"
+      },
+      "apply": {
+        "model": "highcraft:block/bong_load_rosin",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "load": "rosin"
+      },
+      "apply": {
+        "model": "highcraft:block/bong_load_rosin",
+        "y": 270
+      }
     }
   ]
 }

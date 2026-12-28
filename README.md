@@ -150,10 +150,10 @@ tablet press, flames, bubbles and pressure gauges. Screens, LEDs and burners glo
 | **Extractor** | with solvent: resin, coca paste, raw opium |
 | **Chemistry lab** | 3 inputs: cocaine, morphine, LSD |
 | **Hydraulic press** | resin -> hashish, hemp fiber -> paper |
-| **Rosin press** (Fabric only) | 4 dried buds or 2 hashish + rolling paper -> **rosin**, stronger and longer than hashish; needs no solvent. Dealers pay 5 emeralds. Recipe: 2 iron ingots, lever, 2 copper ingots, piston, 2 smooth stone, redstone |
+| **Rosin press** (Fabric only) | 4 dried buds or 2 hashish + rolling paper -> **rosin**, stronger and longer than hashish; needs no solvent. Hits harder in a wooden or glass pipe and hardest in the bong. Dealers pay 5 emeralds. Recipe: 2 iron ingots, lever, 2 copper ingots, piston, 2 smooth stone, redstone |
 | **Grow tent** | two blocks tall; weather-independent growing with water, fertilizer and light (power, lamp or sun); the plant visibly grows inside (cannabis to full height). Hoppers, cables and water pipes work on both halves |
 | **Grow lamp** | light level 15, speeds up crops up to 5 blocks below |
-| **Bong** | fill with water, pack, smoke |
+| **Bong** | fill with water, pack (cannabis, tobacco, opium, on Fabric also rosin), smoke |
 | **Precision scale** | the dealer's workstation, shows weight and quality |
 | **Chemical reactor** | 3 reagents + heat; needs ventilation (see above) |
 | **Crystallizer** | crystallizes raw batches; needs cold |
@@ -258,7 +258,8 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 * New: **Glock 17** with a detailed animated model, 9mm rounds and a **switch** that makes it fully automatic; Ctrl+F inspects it.
 * New: Ctrl+F also inspects **swords**.
 * New: some dealers, growers and chemists carry a Glock and defend themselves, and very rarely a junkie robs you at a meeting.
-* New: **rosin press** and **rosin**: buds or hashish between two hot plates, sold to dealers and over the phone.
+* New: **rosin press** and **rosin**: buds or hashish between two hot plates, sold to dealers and over the phone. Pure, in the pipe, in the glass pipe or in the bong.
+* The pipes smoke first what you hold in your other hand.
 
 ### 1.4.0 for Fabric (Minecraft 26.4.1)
 * First version for Fabric: the complete content of 1.4.0 on Minecraft 26.4.1, without the Create add-on.

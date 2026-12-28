@@ -34,6 +34,17 @@ public final class DrugDoses {
             .effect(ModEffects.STONED.getDelegate(), 330, 2)
             .effect(ModEffects.MUNCHIES.getDelegate(), 220, 1)
             .build());
+    /** Rosin in a pipe (wooden or glass) and in the bong, each stronger than the step before. */
+    public static final Supplier<DrugDose> PIPE_ROSIN = memo(() -> DrugDose.builder(DrugType.CANNABIS)
+            .intoxication(44).addiction(9)
+            .effect(ModEffects.STONED.getDelegate(), 390, 2)
+            .effect(ModEffects.MUNCHIES.getDelegate(), 260, 2)
+            .build());
+    public static final Supplier<DrugDose> BONG_ROSIN = memo(() -> DrugDose.builder(DrugType.CANNABIS)
+            .intoxication(52).addiction(11)
+            .effect(ModEffects.STONED.getDelegate(), 450, 3)
+            .effect(ModEffects.MUNCHIES.getDelegate(), 300, 2)
+            .build());
     public static final Supplier<DrugDose> SPACE_COOKIE = memo(() -> DrugDose.builder(DrugType.CANNABIS)
             .intoxication(30).addiction(3)
             .effect(ModEffects.STONED.getDelegate(), 420, 1)

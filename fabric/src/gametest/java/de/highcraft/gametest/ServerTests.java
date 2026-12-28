@@ -22,6 +22,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -180,6 +181,30 @@ public class ServerTests {
         helper.assertValueEqual(player.getInventory().getItem(5).getCount(), 1, "meth left");
         helper.assertValueEqual(player.getInventory().getItem(6).getCount(), 1, "opium left");
         helper.assertValueEqual(player.getMainHandItem().getDamageValue(), 1, "damage of the pipe");
+        helper.succeed();
+    }
+
+    /** Only in the Fabric version: both pipes take rosin, what is in the other hand goes before the usual order. */
+    @GameTest
+    public void pipesSmokeRosin(GameTestHelper helper) {
+        for (Item pipe : new Item[] {ModItems.SMOKING_PIPE.get(), ModItems.GLASS_PIPE.get()}) {
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            PlayerDrugData data = player.getAttachedOrCreate(ModAttachments.DRUG_DATA);
+            player.getInventory().setItem(5, new ItemStack(ModItems.GROUND_CANNABIS.get(), 2));
+            player.getInventory().setItem(6, new ItemStack(ModItems.CRYSTAL_METH.get(), 2));
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.ROSIN.get(), 2));
+            drink(player, new ItemStack(pipe));
+            near(helper, data.intoxication(), 44f, "intoxication from rosin in " + pipe);
+            helper.assertValueEqual(player.getOffhandItem().getCount(), 1, "rosin left");
+            helper.assertValueEqual(player.getInventory().getItem(5).getCount() + player.getInventory().getItem(6).getCount(), 4, "weed and meth left");
+
+            player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            player.getInventory().setItem(5, new ItemStack(ModItems.ROSIN.get()));
+            player.getInventory().setItem(6, ItemStack.EMPTY);
+            drink(player, new ItemStack(pipe));
+            helper.assertValueEqual(data.doses(DrugType.CANNABIS), 2, "doses of cannabis");
+            helper.assertTrue(player.getInventory().getItem(5).isEmpty(), "the rosin in the inventory was not used");
+        }
         helper.succeed();
     }
 

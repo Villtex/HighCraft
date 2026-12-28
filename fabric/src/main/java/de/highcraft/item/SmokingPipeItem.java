@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Pipe - automatically smokes weed, tobacco or opium from the inventory (in that order).
+ * Pipe - automatically smokes weed, tobacco, opium or rosin from the inventory (in that order); what lies in the other hand goes first.
  */
 public class SmokingPipeItem extends Item {
     public record Fill(Supplier<? extends Item> item, Supplier<DrugDose> dose) {}
@@ -39,9 +39,12 @@ public class SmokingPipeItem extends Item {
     public static final List<Fill> PIPE_FILLS = List.of(
             new Fill(() -> ModItems.GROUND_CANNABIS.get(), DrugDoses.PIPE_CANNABIS),
             new Fill(() -> ModItems.CUT_TOBACCO.get(), DrugDoses.PIPE_TOBACCO),
-            new Fill(() -> ModItems.OPIUM.get(), DrugDoses.PIPE_OPIUM));
-    /** Glass pipe: crystal meth only. */
-    public static final List<Fill> GLASS_PIPE_FILLS = List.of(new Fill(() -> ModItems.CRYSTAL_METH.get(), DrugDoses.GLASS_PIPE_METH));
+            new Fill(() -> ModItems.OPIUM.get(), DrugDoses.PIPE_OPIUM),
+            new Fill(() -> ModItems.ROSIN.get(), DrugDoses.PIPE_ROSIN));
+    /** Glass pipe: crystal meth or rosin. */
+    public static final List<Fill> GLASS_PIPE_FILLS = List.of(
+            new Fill(() -> ModItems.CRYSTAL_METH.get(), DrugDoses.GLASS_PIPE_METH),
+            new Fill(() -> ModItems.ROSIN.get(), DrugDoses.PIPE_ROSIN));
 
     private final List<Fill> fills;
     private final String key;
@@ -57,6 +60,15 @@ public class SmokingPipeItem extends Item {
     }
 
     private ItemStack findFill(Player player, Fill[] out) {
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack held = player.getItemInHand(hand);
+            for (Fill f : fills) {
+                if (held.is(f.item().get())) {
+                    out[0] = f;
+                    return held;
+                }
+            }
+        }
         for (Fill f : fills) {
             for (ItemStack s : player.getInventory().getNonEquipmentItems()) {
                 if (s.is(f.item().get())) {

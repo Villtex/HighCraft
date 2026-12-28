@@ -45,7 +45,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.function.Supplier;
 
 /**
- * Glass bong. Fill with water (water bottle/bucket), pack the bowl (weed, tobacco or opium),
+ * Glass bong. Fill with water (water bottle/bucket), pack the bowl (weed, tobacco, opium or rosin),
  * then take a hit with an empty hand and a lighter in your inventory. Without water it scratches your throat ...
  */
 public class BongBlock extends HorizontalDirectionalBlock {
@@ -57,7 +57,9 @@ public class BongBlock extends HorizontalDirectionalBlock {
 
     public enum Load implements StringRepresentable {
         EMPTY("empty", null), CANNABIS("cannabis", DrugDoses.BONG_CANNABIS),
-        TOBACCO("tobacco", DrugDoses.BONG_TOBACCO), OPIUM("opium", DrugDoses.BONG_OPIUM);
+        TOBACCO("tobacco", DrugDoses.BONG_TOBACCO), OPIUM("opium", DrugDoses.BONG_OPIUM),
+        /** Only in the Fabric version (model: tools/fabric_items.py). */
+        ROSIN("rosin", DrugDoses.BONG_ROSIN);
 
         private final String name;
         private final Supplier<DrugDose> dose;
@@ -94,6 +96,7 @@ public class BongBlock extends HorizontalDirectionalBlock {
         if (stack.is(ModItems.GROUND_CANNABIS.get())) return Load.CANNABIS;
         if (stack.is(ModItems.CUT_TOBACCO.get())) return Load.TOBACCO;
         if (stack.is(ModItems.OPIUM.get())) return Load.OPIUM;
+        if (stack.is(ModItems.ROSIN.get())) return Load.ROSIN;
         return Load.EMPTY;
     }
 

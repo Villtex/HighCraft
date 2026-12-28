@@ -30,9 +30,16 @@ LANG = {
     'message.highcraft.eye_drops': "I'm completely sober, officer.",
     'block.highcraft.rosin_press': 'Rosin Press',
     'item.highcraft.rosin': 'Rosin',
+    # rosin goes into them as well, 1.21.1 has other texts
+    'tooltip.highcraft.pipe': 'Smokes cannabis, tobacco, opium or rosin from your inventory, what is in your other hand first',
+    'tooltip.highcraft.glass_pipe': 'Smokes crystal meth or rosin from your inventory, what is in your other hand first (needs a lighter)',
+    'message.highcraft.glass_pipe_empty': 'No crystal meth or rosin in your inventory.',
+    'jei.highcraft.info.smoking_pipe': 'Automatically smokes cannabis, tobacco, opium or rosin from your inventory, in this order. What you hold in your other hand goes first.',
+    'jei.highcraft.info.bong': 'Fill with water, pack with cannabis, tobacco, opium or rosin and take a hit with an empty hand (lighter in inventory). '
+                               'The quality of the packed bowl counts.',
     'jei.highcraft.category.rosin_pressing': 'Rosin Press',
     'jei.highcraft.info.rosin_press': 'Squeezes the gold out of dried buds or hashish between two hot plates, on a sheet of rolling paper and without any solvent. '
-                                      'Rosin is the strongest thing to smoke that a hemp plant gives; the quality of the buds carries over.',
+                                      'Rosin is the strongest thing to smoke that a hemp plant gives; the quality of the buds carries over. It hits harder in a wooden or glass pipe, and hardest in a bong.',
     'phone.highcraft.title': 'Dealer Phone',
     'phone.highcraft.tab.market': 'Prices',
     'phone.highcraft.tab.chats': 'Chats',
@@ -249,6 +256,17 @@ def rosin_press():
     out[f'data/{NS}/tags/item/quality_goods.json'] = {'values': [f'{NS}:rosin']}
     out['data/minecraft/tags/block/mineable/pickaxe.json'] = {'values': [name]}
     return out
+
+
+def bong(out):
+    """Rosin in the bowl: one more model in the converted blockstate."""
+    amber, name = Canvas(16, 16), f'{NS}:block/rosin'
+    noisy('#f0a21a', 5, 0.25)(amber, 0, 0, 16, 16)
+    out[f'assets/{NS}/textures/block/rosin.png'] = png(amber)
+    path = f'assets/{NS}/models/block/bong_load_%s.json'
+    out[path % 'rosin'] = {**out[path % 'opium'], 'textures': {'particle': name, 'fill': name}}
+    parts = out[f'assets/{NS}/blockstates/bong.json']['multipart']
+    parts += [{'when': {**p['when'], 'load': 'rosin'}, 'apply': {**p['apply'], 'model': f'{NS}:block/bong_load_rosin'}} for p in parts if p['when'].get('load') == 'opium']
 
 
 def add(out, new):
