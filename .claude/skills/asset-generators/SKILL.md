@@ -119,7 +119,8 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 
 ## Village labs (`gen_structures.py`)
 
-`wire(t, {(x, y, z): face}, devices)` lays power cables with their final arms (same rules as `PowerCableBlock.look`, test `cablesInStructures`), `generator()` puts one with coal. Both only for Fabric templates.
+`wire(t, {(x, y, z): face}, devices)` lays power cables with their final arms (same rules as `PowerCableBlock.look`, test `cablesInStructures`), `generator()` puts one with coal,
+`hang(t, a, b)` a hanging cable as an entity (heights of the plugs: `PLUGS`, test `hangingCablesInLabs`; it sags, so look at a picture for what it goes through). All only for Fabric templates.
 
 Pieces are placed with "known shape" (no neighbour updates): every pane, stair and fence state must already be final. `/place template` does
 update shapes, so it can look better than a real village.

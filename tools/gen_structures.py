@@ -85,6 +85,25 @@ def wire(t, cells, devices=()):
             arms[f'arm_{name}'] = 'up' if cells.get(add(p, back(face))) == d else 'side' if joined else 'none'
         t.set(*p, S('highcraft:power_cable', facing=face, **arms))
 
+# Where a hanging cable is plugged in, as HangingCable.anchor finds it: height of the shape in pixels, for the fuse box its lower edge
+PLUGS = {'generator': 13, 'crystallizer': 11, 'chemical_reactor': 16, 'lab_station': 16, 'fuse_box': 1.5}
+
+def plug(t, p):
+    name, props = parse(t.get(*p))
+    name = name.split(':')[1]
+    dx, dz = 0, 0
+    if name == 'fuse_box':                                # hangs at the wall behind it
+        ox, _, oz = DIRECTIONS[props['facing']]
+        dx, dz = -6 * ox, -6 * oz
+    return p[0] + (8 + dx) / 16, p[1] + PLUGS[name] / 16 + (0.03 if name == 'fuse_box' else -0.03), p[2] + (8 + dz) / 16
+
+def hang(t, a, b):
+    """Hanging cable (Fabric only) between the blocks at a and b, an entity in a."""
+    pa, pb = plug(t, a), plug(t, b)
+    t.entities.append({'pos': list(pa), 'blockPos': list(a), 'nbt': {
+        'id': 'highcraft:hanging_cable', 'distance': nbt.Tag(nbt.INT_ARRAY, [v - u for u, v in zip(a, b)]),
+        **{f'end_{k}': nbt.Tag(nbt.FLOAT, v - u) for k, u, v in zip('xyz', pa, pb)}}})
+
 def generator(t, x, y, z, facing, coal=4):
     t.set(x, y, z, hc('generator', facing, False), {'id': 'highcraft:generator', 'Items': [{'Slot': nbt.Tag(nbt.BYTE, 0), 'id': 'minecraft:coal', 'count': coal}]})
 

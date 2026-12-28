@@ -312,8 +312,7 @@ public class WorldTests {
                     stools++;
                     Direction front = state.getValue(SeatBlock.FACING);
                     helper.assertTrue(level.getBlockState(pos.relative(front.getOpposite())).is(ModBlocks.LAB_COUNTER.get()), "stool without counter in " + type);
-                    BlockPos exit = pos.relative(front);      // a cable on the floor is in nobody's way
-                    helper.assertTrue(level.getBlockState(exit).getCollisionShape(level, exit).isEmpty() && level.getBlockState(pos.above()).isAir(), "no room at the stool in " + type);
+                    helper.assertTrue(level.getBlockState(pos.relative(front)).isAir() && level.getBlockState(pos.above()).isAir(), "no room at the stool in " + type);
                 }
                 if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest && chest.getLootTable() != null) {
                     chests++;

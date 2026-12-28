@@ -312,7 +312,7 @@ Sources, cables and batteries of its own; other mods can use them too (Team Rebo
 * **Hanging cable**: click one device, then the other, up to 16 blocks; sneak-click takes it down
 * Sources, batteries and fuse boxes also supply what stands right next to them
 * The **grow lamp needs power** on Fabric. Lamps in old worlds stay dark until they are connected
-* New village labs and the coca plantation have a generator, greenhouses of growers have solar panels, a battery and cables
+* New village labs have a generator, a fuse box and hanging cables, the coca plantation has a generator, greenhouses of growers have solar panels, a battery and cables
 
 ### Furniture (Fabric only)
 

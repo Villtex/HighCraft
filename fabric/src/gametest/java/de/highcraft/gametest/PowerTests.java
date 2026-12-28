@@ -19,6 +19,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.ai.village.poi.PoiTypeIds;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -342,10 +343,10 @@ public class PowerTests {
 
     // ---------------- Structures ----------------
     /** Cables turn with the building, and the generator writes the same arms as the game (tools/gen_structures.py wire). */
-    @GameTest(structure = "highcraft_gametest:empty_16", maxTicks = 100)
+    @GameTest(structure = "highcraft_gametest:empty_plantation", maxTicks = 100)
     public void cablesInStructures(GameTestHelper helper) {
         var level = helper.getLevel();
-        for (String name : List.of("village/plains/drug_lab", "village/desert/drug_lab")) {
+        for (String name : List.of("grower_house/forest", "grower_house/grove")) {
             for (Rotation rotation : List.of(Rotation.NONE, Rotation.CLOCKWISE_90)) {
                 for (Mirror mirror : List.of(Mirror.NONE, Mirror.FRONT_BACK)) {
                     var template = level.getServer().getStructureTemplateManager().get(HighCraft.id(name)).orElseThrow();
@@ -354,16 +355,45 @@ public class PowerTests {
                     BlockPos start = template.getZeroPositionWithTransform(origin, mirror, rotation);
                     template.placeInWorld(level, start, start, settings, level.getRandom(), 2);
                     int cables = 0;
-                    for (BlockPos p : BlockPos.betweenClosed(origin, origin.offset(12, 9, 12))) {
+                    for (BlockPos p : BlockPos.betweenClosed(origin, origin.offset(31, 9, 31))) {
                         BlockState state = level.getBlockState(p);
                         if (!(state.getBlock() instanceof PowerCableBlock)) continue;
                         cables++;
                         helper.assertValueEqual(Block.updateFromNeighbourShapes(state, level, p), state, name + " " + rotation + " " + mirror + " cable at " + p.subtract(origin));
                     }
-                    helper.assertValueEqual(cables, 9, "cables in " + name);
+                    helper.assertValueEqual(cables, 7, "cables in " + name);
                 }
             }
         }
+        helper.succeed();
+    }
+
+    /** The cables of the labs hang where the game would hang them, however the lab is turned. */
+    @GameTest(structure = "highcraft_gametest:empty_16", maxTicks = 100)
+    public void hangingCablesInLabs(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
+        AABB area = new AABB(origin).expandTowards(12, 9, 12);
+        for (String type : List.of("plains", "desert", "savanna", "snowy", "taiga")) {
+            for (Rotation rotation : Rotation.values()) {
+                for (Mirror mirror : Mirror.values()) {
+                    String name = type + " " + rotation + " " + mirror;
+                    level.getEntitiesOfClass(HangingCable.class, area).forEach(HangingCable::discard);
+                    var template = level.getServer().getStructureTemplateManager().get(HighCraft.id("village/" + type + "/drug_lab")).orElseThrow();
+                    BlockPos start = template.getZeroPositionWithTransform(origin, mirror, rotation);
+                    template.placeInWorld(level, start, start, new StructurePlaceSettings().setRotation(rotation).setMirror(mirror).setKnownShape(true), level.getRandom(), 2);
+                    var cables = level.getEntitiesOfClass(HangingCable.class, area);
+                    helper.assertValueEqual(cables.size(), 4, "hanging cables in " + name);
+                    for (HangingCable cable : cables) {
+                        helper.assertTrue(level.getBlockState(cable.from()).is(ModBlocks.FUSE_BOX.get()) && PowerGrid.isPlug(level, cable.to()), "no plug in " + name + " at " + cable.to());
+                        Vec3 a = HangingCable.anchor(level, cable.from()), b = HangingCable.anchor(level, cable.to());
+                        helper.assertTrue(a.distanceTo(cable.position()) < 0.01 && b.distanceTo(cable.position().add(new Vec3(cable.end()))) < 0.01,
+                                name + ": hangs from " + cable.position() + " by " + cable.end() + ", should be " + a + " to " + b);
+                    }
+                }
+            }
+        }
+        level.getEntitiesOfClass(Villager.class, area).forEach(Villager::discard);
         helper.succeed();
     }
 
@@ -373,7 +403,7 @@ public class PowerTests {
         var level = helper.getLevel();
         BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
         level.getServer().getStructureTemplateManager().get(HighCraft.id("village/plains/drug_lab")).orElseThrow()
-                .placeInWorld(level, origin, origin, new StructurePlaceSettings().setKnownShape(true).setIgnoreEntities(true), level.getRandom(), 2);
+                .placeInWorld(level, origin, origin, new StructurePlaceSettings().setKnownShape(true), level.getRandom(), 2);
         helper.runAfterDelay(60, () -> {
             int machines = 0;
             for (BlockPos p : BlockPos.betweenClosed(origin, origin.offset(11, 9, 11))) {

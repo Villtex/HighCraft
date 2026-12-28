@@ -138,6 +138,8 @@ final class PowerScenes {
         for (String command : List.of("gamemode spectator @a", look(40, 3, 40, 0, 20))) game.getServer().runCommand(command);
         context.waitTicks(40);
         scene(context, game, "power_lab", "place template highcraft:village/plains/drug_lab " + (X + 40) + " " + (Y - 1) + " " + (Z + 40), look(42.6, 1.6, 45.2, -75, 25));
+        scene(context, game, "power_lab_fuse", look(44.2, 1.7, 46.6, -115, 12));
+        scene(context, game, "power_lab_back", look(47, 1.7, 43.2, 40, 20));
         game.getServer().runCommand(look(70, 3, 40, 0, 20));
         context.waitTicks(40);
         scene(context, game, "power_greenhouse", "place template highcraft:grower_house/forest " + (X + 60) + " " + (Y - 1) + " " + (Z + 40), look(75, 9, 38, 0, 40));
