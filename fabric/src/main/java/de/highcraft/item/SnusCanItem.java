@@ -48,6 +48,14 @@ public class SnusCanItem extends DrugItem {
         can.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(pouches));
     }
 
+    public static ItemStack full() {
+        ItemStack can = new ItemStack(ModItems.SNUS_CAN.get());
+        ItemStack pouches = new ItemStack(ModItems.NICOTINE_POUCH.get());
+        // stack by stack: contents above the stack size are invalid and read as empty
+        for (int left = SIZE; left > 0; left -= pouches.getMaxStackSize()) fill(can, pouches.copyWithCount(Math.min(left, pouches.getMaxStackSize())));
+        return can;
+    }
+
     public static int count(ItemStack can) {
         return contents(can).stream().mapToInt(ItemStack::getCount).sum();
     }

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP"
+  ],
+  "key": {
+    "P": "highcraft:plastic_sheeting"
+  },
+  "result": {
+    "id": "highcraft:shrink_wrap",
+    "count": 2
+  }
+}

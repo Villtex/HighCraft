@@ -14,6 +14,7 @@ import de.highcraft.phone.MeetingVillager;
 import de.highcraft.phone.PhonePayloads.Action;
 import de.highcraft.phone.Stranger;
 import de.highcraft.item.SnusCanItem;
+import de.highcraft.item.SnusRollItem;
 import de.highcraft.registry.ModAttachments;
 import de.highcraft.registry.ModEffects;
 import de.highcraft.registry.ModItems;
@@ -53,7 +54,7 @@ public class HelperItemTests {
 
     @GameTest
     public void recipesExist(GameTestHelper helper) {
-        for (String name : List.of("fanny_pack", "dealer_phone", "eye_drops", "mushroom_chocolate", "nicotine_pouch", "snus_can", "lab/crack", "extracting/nicotine_extract")) {
+        for (String name : List.of("fanny_pack", "dealer_phone", "eye_drops", "mushroom_chocolate", "nicotine_pouch", "snus_can", "shrink_wrap", "lab/crack", "extracting/nicotine_extract")) {
             var key = ResourceKey.create(Registries.RECIPE, de.highcraft.HighCraft.id(name));
             helper.assertTrue(helper.getLevel().getServer().getRecipeManager().byKey(key).isPresent(), "no recipe " + name);
         }
@@ -106,6 +107,41 @@ public class HelperItemTests {
             helper.assertValueEqual(data.doses(DrugType.NICOTINE), 28, "doses with the loose one");
         });
     }
+
+    /** Ten cans become a roll and come out of it as they were. */
+    @GameTest
+    public void tenCansMakeARoll(GameTestHelper helper) {
+        DrugTests.withPlayer(helper, "hc_roll", player -> {
+            Inventory inv = player.getInventory();
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SHRINK_WRAP.get(), 2));
+            for (int i = 1; i <= 9; i++) inv.setItem(i, SnusCanItem.full());
+            use(player);
+            helper.assertTrue(player.getMainHandItem().getCount() == 2 && inv.countItem(ModItems.SNUS_CAN.get()) == 9, "wrapped with nine cans");
+            inv.setItem(10, new ItemStack(ModItems.SNUS_CAN.get()));
+            ItemStack good = new ItemStack(ModItems.SNUS_CAN.get());
+            SnusCanItem.fill(good, pouches(3, 5));
+            inv.setItem(11, good);
+            use(player);
+            helper.assertValueEqual(player.getMainHandItem().getCount(), 1, "wrap left");
+            helper.assertValueEqual(inv.countItem(ModItems.SNUS_ROLL.get()), 1, "rolls");
+            helper.assertValueEqual(inv.countItem(ModItems.SNUS_CAN.get()), 1, "cans left");
+            helper.assertValueEqual(SnusCanItem.count(inv.getItem(10)), 0, "the empty can is left over");
+            int slot = inv.findSlotMatchingItem(inv.getNonEquipmentItems().stream().filter(s -> s.is(ModItems.SNUS_ROLL.get())).findFirst().orElseThrow());
+            ItemStack roll = inv.getItem(slot);
+            inv.setItem(slot, ItemStack.EMPTY);
+            inv.setItem(10, ItemStack.EMPTY);
+            player.setItemInHand(InteractionHand.MAIN_HAND, roll);
+            use(player);
+            helper.assertValueEqual(inv.countItem(ModItems.SNUS_ROLL.get()), 0, "rolls after opening");
+            List<ItemStack> cans = inv.getNonEquipmentItems().stream().filter(s -> s.is(ModItems.SNUS_CAN.get())).toList();
+            helper.assertValueEqual(cans.size(), 10, "cans from the roll");
+            helper.assertValueEqual(cans.stream().mapToInt(SnusCanItem::count).sum(), 9 * 27 + 3, "pouches from the roll");
+            helper.assertTrue(cans.stream().anyMatch(can -> ItemStack.isSameItemSameComponents(can, good) || SnusCanItem.count(can) == 3), "the can with three");
+            helper.assertValueEqual(SnusRollItem.cans(new ItemStack(ModItems.SNUS_ROLL.get())).stream().mapToInt(SnusCanItem::count).sum(), 270, "pouches in a new roll");
+        });
+    }
+
+    private static void use(ServerPlayer player) { player.getMainHandItem().use(player.level(), player, InteractionHand.MAIN_HAND); }
 
     /** The glass pipe takes meth first as ever, unless the crack lies in the off hand. */
     @GameTest

@@ -2,6 +2,7 @@ package de.highcraft.registry;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.item.equipment.ArmorType;
 import de.highcraft.drug.DrugDoses;
@@ -18,6 +19,9 @@ import net.minecraft.world.level.block.Block;
 public final class ModItems {
     public static final Registrar.Items ITEMS = new Registrar.Items();
 
+
+    /** The item tells itself what is in it. */
+    private static final TooltipDisplay OWN_CONTENTS = TooltipDisplay.DEFAULT.withHidden(DataComponents.CONTAINER, true);
 
     private static Reg<Item> tip(String name) {
         return ITEMS.registerItem(name, p -> new TooltipItem(p, name));
@@ -49,7 +53,9 @@ public final class ModItems {
     public static final Reg<Item> NICOTINE_EXTRACT = ITEMS.registerItem("nicotine_extract", p -> new TooltipItem(p.stacksTo(16), "nicotine_extract"));
     /** Loose pouches take a lot of room, the can holds 27 (tools/snus.py). */
     public static final Reg<Item> NICOTINE_POUCH = ITEMS.registerItem("nicotine_pouch", p -> new DrugItem(p.stacksTo(9), DrugDoses.NICOTINE_POUCH, Style.TAB));
-    public static final Reg<Item> SNUS_CAN = ITEMS.registerItem("snus_can", p -> new SnusCanItem(p.stacksTo(1)));
+    public static final Reg<Item> SNUS_CAN = ITEMS.registerItem("snus_can", p -> new SnusCanItem(p.stacksTo(1).component(DataComponents.TOOLTIP_DISPLAY, OWN_CONTENTS)));
+    public static final Reg<Item> SHRINK_WRAP = ITEMS.registerItem("shrink_wrap", SnusRollItem.Wrap::new);
+    public static final Reg<Item> SNUS_ROLL = ITEMS.registerItem("snus_roll", p -> new SnusRollItem(p.stacksTo(1).component(DataComponents.TOOLTIP_DISPLAY, OWN_CONTENTS)));
 
     // ---------------- Coca ----------------
     public static final Reg<Item> COCA_SEEDS = ITEMS.registerItem("coca_seeds", p -> new BlockItem(ModBlocks.COCA_BUSH.get(), p));

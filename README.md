@@ -129,6 +129,8 @@ All chemistry is fictional game chemistry with invented ingredients.
 | **Nicotine Extract** | Extractor: 3 cut tobacco + solvent -> 2 | the substance the pouches are filled with |
 | **Nicotine Pouch** | nicotine extract, hemp fiber, paper -> 9 | strong nicotine buzz without lighter and smoke; loose ones stack only to 9 |
 | **Garant Extreme Can** | 3 dried kelp, gold nugget | carries 27 pouches. Right-click takes one; in the inventory a right-click puts pouches in or takes them out. Detailed 3D model |
+| **Shrink Wrap** | 3 plastic sheeting -> 2 | right-click with 10 cans in the inventory packs them into a roll |
+| **Garant Extreme Roll** | 10 cans + shrink wrap (see above) | 10 cans, up to 270 pouches, in one slot; right-click tears it open, the cans keep their contents |
 
 Dealers, junkies and unemployed villagers also trade them over the dealer phone.
 
@@ -263,7 +265,7 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 
 ### 1.5.0 for Fabric (Minecraft 26.4.1)
 * New: **fanny pack, dealer phone (prices, contacts and chats between players, meetings with dealers, junkies and unemployed villagers) and eye drops**.
-* New: **crack** for the glass pipe, **mushroom chocolate**, and **nicotine pouches** with a **Garant Extreme can** for 27 of them.
+* New: **crack** for the glass pipe, **mushroom chocolate**, and **nicotine pouches** with a **Garant Extreme can** for 27 of them and a **roll** of ten cans.
 * New: the first drug unlocks all recipes of the mod in the recipe book, and the book has a tab for the machines.
 * New models and textures for all five crops.
 * New: a **coca plantation** in the jungle with growers who really harvest.

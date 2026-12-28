@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The snus can (Fabric only): round model with 32 sides, rounded edges and thumb notch, label and icon, all drawn here. Called by fabric_items.py.
+"""The snus can and the roll of ten cans (Fabric only): round model with 32 sides, rounded edges and thumb notch, label and icon, all drawn here. Called by fabric_items.py.
 
 The look follows the "Garant Extreme" can: black, golden peak and slabs, white wordmark, red stamp.
 Look at it without the game: python3 tools/snus.py preview <file.png>
@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from hd import Icon, Mat, ellipse, hx, inter, rbox
+from hd import Icon, Mat, ellipse, hx, inter, poly, rbox
 
 NS = 'highcraft'
 BLACK, SEAM, WHITE, RED = (36, 36, 40, 255), (10, 10, 12, 255), (250, 250, 250, 255), (255, 56, 60, 255)
@@ -225,6 +225,72 @@ def model():
                 'fixed': {'rotation': [-90, 180, 0], 'translation': [0, 0, -8.7], 'scale': [1.15, 1.15, 1.15]}}}
 
 
+# the roll: ten cans on top of each other in shrink wrap
+CANS, ROLL_N, ROLL_R = 10, 24, 2.62
+
+
+def film(folded):
+    """clear foil: hardly visible, with bright streaks; folded = the crinkled end, round"""
+    n, rng = 128, np.random.default_rng(21)
+    y, x = np.mgrid[0:n, 0:n] / n
+    if folded:
+        d, a = np.hypot(x - 0.5, y - 0.5) * 2, np.arctan2(y - 0.5, x - 0.5)
+        streak = np.clip(np.sin(a * 11 + 3 * np.sin(d * 5)) * np.sin(a * 5 + 1), 0, 1) ** 3 * d
+        alpha = np.where(d <= 1, 10 + 110 * streak, 0)
+    else:
+        streak = sum(k * np.exp(-((x - at - 0.02 * np.sin(y * 9 + at * 20)) / w) ** 2) for at, w, k in ((0.1, 0.012, 0.7), (0.17, 0.035, 0.5), (0.45, 0.01, 0.5), (0.62, 0.03, 0.6), (0.68, 0.008, 0.8), (0.9, 0.015, 0.5)))
+        crease = np.clip(np.sin(y * 60 + 8 * x + rng.random() * 6), 0.93, 1) - 0.93
+        alpha = 8 + 95 * np.clip(streak, 0, 1) + 300 * crease
+    a = np.full((n, n, 4), 255.0)
+    a[:, :, :3], a[:, :, 3] = (226, 236, 250), np.clip(alpha, 0, 150)
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
+
+
+def roll_model():
+    k, els = ROLL_R / R, []
+    high = TOP * k
+    y0 = 8 - high * CANS / 2
+    def ring(r, low, top, tex, uv):
+        """one element carries two opposite sides"""
+        w = r * math.tan(math.pi / ROLL_N)
+        for i in range(ROLL_N // 2):
+            a = i * 360 / ROLL_N
+            els.append({'from': [8 - w, low, 8 - r], 'to': [8 + w, top, 8 + r], 'rotation': {'origin': [8, 8, 8], 'axis': 'y', 'angle': a},
+                        'faces': {f: {'uv': uv(i + d), 'texture': '#' + tex} for f, d in (('north', 0), ('south', ROLL_N // 2))}})
+    def disc(y, r, face, tex): els.append({'from': [8 - r, y, 8 - r], 'to': [8 + r, y, 8 + r], 'faces': {face: {'uv': [0, 0, 16, 16], 'texture': '#' + tex}}})
+    seam = 16 * (1 - SEAM_Y / TOP)
+    for c in range(CANS):
+        y = y0 + c * high
+        shift = (c * 5) % 3 - 1                      # nobody lines the cans up perfectly
+        def strip(v0, v1):
+            def uv(i):
+                u = ((i + shift + ROLL_N / 2) % ROLL_N) * 16 / ROLL_N
+                return [u, v0, u + 16 / ROLL_N, v1]
+            return uv
+        bevel = 0.09
+        ring(BODY * k - bevel, y, y + bevel, 'edge', lambda i: [0, 12, 16, 16])
+        ring(BODY * k, y + bevel, y + SEAM_Y * k, 'side', strip(seam, 16 * (1 - bevel / high)))
+        ring(ROLL_R, y + SEAM_Y * k, y + high - bevel, 'side', strip(16 * bevel / high, seam))
+        ring(ROLL_R - bevel, y + high - bevel, y + high, 'edge', lambda i: [0, 0, 16, 4])
+        disc(y + high - bevel, ROLL_R, 'up', 'disc')
+        disc(y + SEAM_Y * k, ROLL_R, 'down', 'disc')
+        if c: disc(y + bevel, BODY * k, 'down', 'disc')
+    top = y0 + CANS * high
+    disc(top, ROLL_R, 'up', 'ring'); disc(top - SUNK * k, ROLL_R, 'up', 'top'); disc(y0, BODY * k, 'down', 'disc')
+    ring(ROLL_R + 0.1, y0 - 0.06, top + 0.06, 'film', lambda i: [(i % 6) * 16 / 6, 0, (i % 6 + 1) * 16 / 6, 16])
+    disc(top + 0.08, ROLL_R + 0.1, 'up', 'film_end'); disc(y0 - 0.08, ROLL_R + 0.1, 'down', 'film_end')
+    for e in els:
+        for key in ('from', 'to'): e[key] = [round(v, 4) for v in e[key]]
+    hand = {'rotation': [75, 0, 0], 'translation': [0, 3, 0.5], 'scale': [0.62, 0.62, 0.62]}
+    eye = {'rotation': [34, 0, 8], 'translation': [-1.6, 4.4, -1.5], 'scale': [0.56, 0.56, 0.56]}
+    clear = lambda name: {'sprite': f'{NS}:item/3d/snus_{name}', 'force_translucent': True}
+    return {'textures': {t: f'{NS}:item/3d/snus_{t}' for t in ('side', 'top', 'ring', 'edge', 'disc')} | {'film': clear('film'), 'film_end': clear('film_end'), 'particle': f'{NS}:item/snus_roll'},
+            'elements': els, 'display': {
+                'thirdperson_righthand': hand, 'thirdperson_lefthand': hand, 'firstperson_righthand': eye, 'firstperson_lefthand': eye,
+                'ground': {'translation': [0, 4, 0], 'scale': [0.7, 0.7, 0.7]}, 'head': {'translation': [0, 14, 0], 'scale': [0.8, 0.8, 0.8]},
+                'fixed': {'rotation': [0, 180, 0], 'translation': [0, 0, -3], 'scale': [0.9, 0.9, 0.9]}}}
+
+
 # ---------------------------------------------------------------- icon
 FONT = {'G': ('111', '100', '101', '101', '111'), 'A': ('010', '101', '111', '101', '101'), 'R': ('110', '101', '110', '101', '101'),
         'N': ('1001', '1101', '1111', '1011', '1001'), 'T': ('111', '010', '010', '010', '010')}
@@ -254,6 +320,36 @@ def icon():
     return ic
 
 
+def roll_icon():
+    ic = Icon()
+    can = Mat('#2c2c31', dark=0.6, light=0.35)
+    white, red, gold, seam = hx('#ffffff'), hx('#ee262c'), hx('#f2c03c'), hx('#050507')
+    ic.shape(rbox(16, 18, 8.4, 12.6, 2.4), can, r=5, spec=0.25)
+    for y in range(9, 30, 3):                                # one can every three pixels
+        for x in range(8, 24):
+            ic.px(x, y + (1 if 10 < x < 21 else 0), seam)
+        for x in (12, 13, 15, 16): ic.px(x, y + 2, white)
+        ic.px(10, y + 2, gold); ic.px(18, y + 2, red); ic.px(19, y + 2, red)
+    ic.shape(ellipse(16, 5.6, 8.4, 3.6), can, r=1.4, spec=0.3)
+    ic.shape(ellipse(16, 5.5, 6.8, 2.5), Mat('#232327', dark=0.4, light=0.3), r=1, outline=False, flat=True)
+    for x in range(12, 20): ic.px(x, 5, white)
+    ic.px(15, 3, gold); ic.px(16, 3, gold)
+    for x in range(15, 20): ic.px(x, 6, red)
+    ic.line(9.5, 9, 9.5, 27, (226, 236, 250, 150)); ic.line(22.5, 12, 22.5, 24, (226, 236, 250, 90))    # foil
+    return ic
+
+
+def wrap_icon():
+    ic = Icon()
+    clear, tube = Mat('#cfe0f2', dark=0.4, light=0.9), Mat('#c89a62')
+    ic.shape(poly([(12, 15), (28, 9), (30, 24), (25, 23), (21, 28), (15, 27)]), clear, r=1.5, alpha=130, out_alpha=230, amb=0.5)      # loose end
+    ic.shape(rbox(12, 14, 5.0, 11.0, 1.6, 20), clear, r=4.5, spec=0.5, amb=0.35)
+    ic.shape(ellipse(15.6, 4.2, 4.8, 2.3, 20), clear, r=1.2, tone=0.1)
+    ic.shape(ellipse(15.6, 4.2, 2.6, 1.2, 20), tube, r=0.8, outline=False, tone=-0.1)
+    ic.line(11, 7, 6.5, 20, (255, 255, 255, 230)); ic.line(23, 13, 25, 21, (255, 255, 255, 210)); ic.line(19, 15, 20, 24, (255, 255, 255, 150))
+    return ic
+
+
 def _png(im):
     out = io.BytesIO()
     im.save(out, 'PNG')
@@ -262,10 +358,11 @@ def _png(im):
 
 def files():
     """{path below resources: JSON object or bytes}"""
-    tex = {'top': label_top(), 'ring': lid_ring(), 'side': label_side(), 'edge': edge(), 'disc': _round(_plastic(Image.new('RGBA', (256, 256), BLACK), np.zeros((256, 256))), 1.0)}
+    tex = {'film': film(False), 'film_end': film(True), 'top': label_top(), 'ring': lid_ring(), 'side': label_side(), 'edge': edge(), 'disc': _round(_plastic(Image.new('RGBA', (256, 256), BLACK), np.zeros((256, 256))), 1.0)}
     out = {f'assets/{NS}/textures/item/3d/snus_{k}.png': _png(im) for k, im in tex.items()}
     out[f'assets/{NS}/textures/item/snus_can.png'] = _png(icon().image())
     out[f'assets/{NS}/models/item/3d/snus_can.json'] = model()
+    out[f'assets/{NS}/models/item/3d/snus_roll.json'] = roll_model()
     return out
 
 
