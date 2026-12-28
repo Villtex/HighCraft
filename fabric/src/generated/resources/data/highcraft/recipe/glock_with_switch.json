@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "highcraft:glock",
+  "material": "highcraft:glock_switch",
+  "result": {
+    "id": "highcraft:glock",
+    "components": {
+      "highcraft:glock_switch": {}
+    }
+  }
+}

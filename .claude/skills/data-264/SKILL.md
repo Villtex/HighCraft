@@ -46,6 +46,7 @@ One recipe with an unknown type or a broken codec stops the server. `allRecipesA
 
 ## Not converted from JSON
 
+- **Structures, template pools, `corner_constraint`**: skill `structures-264`.
 - **Trades** (26.x has no event): `tools/port/trades.py` reads `ModTrades.java` of 1.21.1 and is called by `convert_data.py`, so change a trade there. It writes `data/highcraft/villager_trade/<profession>/<level>/<name>.json`
   (`wants`, `gives`, `max_uses`, `xp`, `reputation_discount` 0.05), tag `data/highcraft/tags/villager_trade/<profession>/level_<n>.json`,
   `data/highcraft/trade_set/<profession>/level_<n>.json` (`amount`, `trades: "#.."`). `amount` 2 equals the old "two random

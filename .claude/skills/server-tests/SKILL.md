@@ -44,6 +44,8 @@ grow tent halves. The behaviour checks of the old `DevTest` mode `fixes` are the
   16 s each) and find the cause. In part 2 one of three was a real mistake in the mod (order of listeners). Random tests need so many tries that
   a failure by chance is out of the question.
 - Finish using an item: `setItemInHand`, `startUsingItem`, `stack.finishUsingItem(level, player)`, `stopUsingItem` (`drink` in `ServerTests`).
+- Villagers live by the clock and look for job sites, beds and crops in other tests too: `environment = "highcraft_gametest:work_time"` (morning, own batch). A villager
+  without `setVillagerXp(1)` changes its profession for the next workstation; `getOffers()` before `setTradingPlayer`, or the trade ends at once.
 - Coordinates are relative to the structure. A mock player starts at 0/0/0 outside of it: `setPos(helper.absoluteVec(..))` first.
 - Offers of a villager are rolled, and only for its current level: a summoned dealer of level 3 may buy nothing. Tests that need a price clear `getOffers()` and add their own.
 - No `ItemStack` in static fields of test classes.
@@ -51,15 +53,18 @@ grow tent halves. The behaviour checks of the old `DevTest` mode `fixes` are the
 - Villages by hand: `forceload add`, `place structure minecraft:village_<type> x -60 z` in the flat world, then look for
   `@e[type=villager,nbt={VillagerData:{profession:"highcraft:chemist"}}]`. A lab comes about every third village, in deserts far less often.
 
-## Client tests (`ClientTests.java`, `MachineScenes`, `EffectScenes`, `JeiScenes`)
+## Client tests (`ClientTests.java`, `MachineScenes`, `EffectScenes`, `GunScenes`, `JeiScenes`)
 
-`scene(context, game, "name", commands...)` runs commands in a flat creative world, waits for the client and takes a picture. Limit a run while working: `-Pscene=crops`, or a group by its first letters (`geo`, `screen`, `effect`). One scene per
+`scene(context, game, "name", commands...)` runs commands in a flat creative world, waits for the client and takes a picture. Limit a run while working: `-Pscene=crops`, or a group by its first letters (`geo`, `screen`, `effect`), several with commas (`-Pscene=glock,helper`: one scene can leave something behind for the next). One scene per
 machine (off/on), crop stages, screens, each drug effect, items in hand. Ground level of the test world: y -60.
 `creativeTab` opens the inventory on our tab (`setSelectedTab` of Fabric API) and scrolls through it; `-Pscene=tab`. Afterwards grep the log
 for `Rejecting|Missing|Unable`: broken models are only warnings there.
+`-Pworld="<seed> <x> <z>"` takes pictures of a place in a normal world instead (skill `structures-264`).
 A drug effect needs about 3 seconds to build up: `context.waitFor(mc -> DrugVisuals.get(..) > 0.75f, 400)`; `DrugVisuals.reset()` instead of waiting for it to fade.
 Compare with pictures of the 1.21.1 version (skill `neoforge-1211`).
 
+`context.getInput().holdMouse(..)`, `pressKey(..)`, `resizeWindow(w, h)` play like a person: `GunScenes` shoots and reloads that way and checks the result.
+Server and client tests can run at the same time (two `gradlew` calls, compile first).
 Real keys and clicks, and a second player who answers: `HelperScenes` (`-Pscene=helper`); GUI coordinates times `window.getGuiScale()` give the cursor position.
 The use key acts on whoever stands in the crosshair before the item in the hand: move the player away first.
 
@@ -85,6 +90,7 @@ level-type=minecraft\:flat
   call), exact: `tick freeze`, `tick step <n>`.
 - `data get block x y z`, `data merge block x y z {Items:[{Slot:0b,id:"..",count:1}]}`, `loot spawn x y z mine bx by bz <tool>`,
   `place feature highcraft:<id> x y z`, `execute as @e[type=item] run data get entity @s Item`.
+- Structures at real places, days of village life: `tools/structure_check.py`, skill `structures-264`.
 - Game rules have new names: `advance_time`, `spawn_mobs`, `advance_weather`.
 - Never compile while server or client run: classes are loaded late, the game crashes with `ClassNotFoundException`.
 - After removing ids from the mod start with a new world (`rm -rf run/server/world`, server stopped), or the log is full of old ones.

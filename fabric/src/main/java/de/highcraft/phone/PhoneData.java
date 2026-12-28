@@ -96,7 +96,8 @@ public class PhoneData extends SavedData {
                 Message.CODEC.listOf().fieldOf("messages").forGetter(t -> t.messages),
                 Codec.INT.optionalFieldOf("unread_first", 0).forGetter(t -> t.unreadFirst),
                 Codec.INT.optionalFieldOf("unread_second", 0).forGetter(t -> t.unreadSecond),
-                Deal.CODEC.optionalFieldOf("deal").forGetter(t -> Optional.ofNullable(t.deal))
+                Deal.CODEC.optionalFieldOf("deal").forGetter(t -> Optional.ofNullable(t.deal)),
+                Codec.BOOL.optionalFieldOf("trap", false).forGetter(t -> t.trap)
         ).apply(i, Talk::new));
 
         /** Who asked. */
@@ -109,10 +110,12 @@ public class PhoneData extends SavedData {
         private int unreadFirst, unreadSecond;
         /** Only with strangers: what is on the table. */
         public @Nullable Deal deal;
+        /** He does not want to buy, he wants to rob. Never sent to the client. */
+        public boolean trap;
 
-        public Talk(UUID first, UUID second, State state) { this(first, second, state, false, List.of(), 0, 0, Optional.empty()); }
+        public Talk(UUID first, UUID second, State state) { this(first, second, state, false, List.of(), 0, 0, Optional.empty(), false); }
 
-        private Talk(UUID first, UUID second, State state, boolean withdrawn, List<Message> messages, int unreadFirst, int unreadSecond, Optional<Deal> deal) {
+        private Talk(UUID first, UUID second, State state, boolean withdrawn, List<Message> messages, int unreadFirst, int unreadSecond, Optional<Deal> deal, boolean trap) {
             this.first = first;
             this.second = second;
             this.state = state;
@@ -121,6 +124,7 @@ public class PhoneData extends SavedData {
             this.unreadFirst = unreadFirst;
             this.unreadSecond = unreadSecond;
             this.deal = deal.orElse(null);
+            this.trap = trap;
         }
 
         public boolean has(UUID player) { return first.equals(player) || second.equals(player); }

@@ -1,6 +1,8 @@
 package de.highcraft.registry;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.item.equipment.ArmorType;
 import de.highcraft.drug.DrugDoses;
 import de.highcraft.geo.GeoBlockItem;
@@ -113,6 +115,12 @@ public final class ModItems {
     public static final Reg<Item> HAZMAT_SUIT = ITEMS.registerItem("hazmat_suit", p -> new GearItem(ModArmorMaterials.HAZMAT, ArmorType.CHESTPLATE, p, "hazmat_suit"));
     public static final Reg<Item> HAZMAT_PANTS = ITEMS.registerItem("hazmat_pants", p -> new GearItem(ModArmorMaterials.HAZMAT, ArmorType.LEGGINGS, p, "hazmat_pants"));
     public static final Reg<Item> HAZMAT_BOOTS = ITEMS.registerItem("hazmat_boots", p -> new GearItem(ModArmorMaterials.HAZMAT, ArmorType.BOOTS, p, "hazmat_boots"));
+
+    // ---------------- Glock (tools/glock.py) ----------------
+    public static final Reg<Item> GLOCK = ITEMS.registerItem("glock", p -> new GunItem(p.stacksTo(1).rarity(Rarity.UNCOMMON)
+            .component(DataComponents.USE_EFFECTS, new UseEffects(true, false, 1f))));
+    public static final Reg<Item> GLOCK_SWITCH = ITEMS.registerItem("glock_switch", p -> new TooltipItem(p.stacksTo(16).rarity(Rarity.RARE), "glock_switch"));
+    public static final Reg<Item> PISTOL_AMMO = tip("pistol_ammo");
 
     // ---------------- Block items ----------------
     /** Machines: the item shows the GeckoLib model. */

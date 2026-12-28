@@ -14,7 +14,7 @@ Supports JEI and is compatible with Sodium and Iris.
 | Optional | JEI (tested: 32.5), Mod Menu for the config screen (22.0), Sodium (0.9.4), Iris (1.12.5 + MakeUp Ultra Fast 9.6b) | JEI 19.x, Sodium (tested: 0.6.13 and 0.8.x), Iris (tested: 1.8.12 + Complementary Reimagined r5.9.3) |
 | Add-on | none, Create has no version for 26.x | **HighCraft: Create** (separate jar) - requires Create 6.0.x (tested: 6.0.10) |
 
-Fabric is at 1.5.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the fanny pack, the dealer phone and the eye drops; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
+Fabric is at 1.5.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops and the coca plantation; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
 Server and client both need the mod. Settings: `config/highcraft-common.toml` and `config/highcraft-client.toml`.
 
 ## Building
@@ -120,6 +120,17 @@ All chemistry is fictional game chemistry with invented ingredients.
   chemist working at the chemical reactor.
   Frequency: config `villageLabWeight` (default 2; vanilla houses use 1-5, 0 turns village labs off).
 
+### Coca plantation in the jungle (Fabric only)
+A settlement in jungle, sparse jungle and bamboo jungle (`/locate structure highcraft:coca_plantation`), put together from pieces like a village,
+so that every one looks different and follows the land:
+* **Yard** with an open drying hall, a stone drying patio, a pond and a jungle giant with a platform (ladder, loot chest)
+* **Winding paths** to coca **fields** on the slopes, with shade trees in between, and to **huts on stilts** in three designs
+* **Workers:** two to six **Growers** and a **Dealer** as foreman, with offers of their own: leaves, dried leaves, seeds, coca tea and fertilizer from the
+  Growers; the Dealer buys coca paste and cocaine, and sells solvent and cocaine
+* The Growers really work: by day they pick the ripe bushes, hang the leaves on their drying rack and put the rest into the barrel beside it;
+  a hopper below the rack collects what is dry. Every Grower with a drying rack does this, on your own coca field as well (needs the game rule `mob_griefing`,
+  like the harvest of the vanilla farmer)
+
 ### Item icons & 3D item models
 All 2D items (including the add-on's intermediate items) have hand-designed **32x32 icons** with consistent lighting,
 hue-shifted shading and outlines.
@@ -161,6 +172,26 @@ All GUI machines run on **fuel** (like a furnace) or **power** (FE, on Fabric Te
   FOV pulsing, hallucination particles and sounds, smoke puffs. Everything can be turned off in the client config.
 * `/highcraft status`, `/highcraft reset`, `/highcraft addiction <player> <type> <value>`
 
+### Glock (Fabric only)
+A Glock 17 as a real 3D mesh (about 5,600 faces, 2048x2048 texture with baked shadows and wear) instead of blocks: the slide moves with every shot and stays open when
+the magazine is empty, cases fly, the magazine is changed by hand, trigger and muzzle flash move along. Others see you aim with both hands.
+
+| Item | Recipe | |
+|---|---|---|
+| **Glock 17** | 3 iron ingots, 2 black concrete, tripwire hook, piston | 17 rounds, 5 damage per hit, range 80 blocks; one shot per right-click |
+| **9mm rounds** | copper ingot + gunpowder + gold nugget -> 12 | |
+| **Glock switch** | 3 gold ingots, repeater, lever | makes it **fully automatic** (20 shots per second while right-click is held, wider spread), visible as a golden block at the back of the slide |
+
+* **R** reloads (key can be changed), pulling the trigger of an empty pistol too. Creative mode needs no rounds.
+* **Ctrl+F** inspects it: the left side, then the right one with a look into the chamber. Shooting or reloading ends it.
+* Switch on: craft it together with the Glock, or right-click the Glock with it in the inventory. Off: right-click the Glock with an empty cursor.
+* Every bullet counts (no pause after a hit), armour and Projectile Protection help. Shots do not break blocks. Sneaking halves the spread.
+
+**Armed NPCs:** about a quarter of the dealers, growers and chemists carries a Glock (config `npcGlockChance`). They shoot at zombies, raiders and whoever hurts them; bystanders are never hit.
+
+### Looking at swords (Fabric only)
+**Ctrl+F** also works with every sword, those of other mods included: the blade comes up, shows one side, turns over and goes back. A blow or changing the item ends it.
+
 ### Everyday helpers (Fabric only)
 
 | Item | Recipe | What it does |
@@ -172,7 +203,9 @@ All GUI machines run on **fuel** (like a furnace) or **power** (FE, on Fabric Te
 **Meetings:** while you carry the phone in the overworld, somebody writes every few minutes. Dealers nearby tell what they buy, other dealers have something to
 sell, junkies want the hard stuff and unemployed villagers the light one. Tap **Deal** and you get coordinates 35 to 75 blocks away; the phone (in the hand also the
 line above the hotbar) shows the way, and a small pin that shines through blocks marks where he stands. He waits there for 10 minutes, makes one trade with you and leaves. Customers pay more than a village and more again for
-4 and 5 stars: the one trade they show is the best price for what you carry. Two deals can be open at once. For testing: `/highcraft text <dealer|junkie|jobless> [player]`.
+4 and 5 stars: the one trade they show is the best price for what you carry. Two deals can be open at once.
+**Careful:** very rarely (3 %, config `junkieRobberyChance`) a junkie wants to rob you. He draws a Glock when you are close and shoots until one of you is dead or you have got away. From then on
+he can be hurt, and he drops the Glock. For testing: `/highcraft text <dealer|junkie|jobless|robber> [player]`.
 
 Contacts and messages belong to the player, not to the phone, and are saved with the world. Whoever is blocked in the social menu of Minecraft stays silent
 here too. Servers can switch the messages off: `phoneMessages`, `dealerMessages` and `customerMessages` in `highcraft-common.toml`.
@@ -220,6 +253,12 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 * New: **fanny pack, dealer phone (prices, contacts and chats between players, meetings with dealers, junkies and unemployed villagers) and eye drops**.
 * New: the first drug unlocks all recipes of the mod in the recipe book, and the book has a tab for the machines.
 * New models and textures for all five crops.
+* New: a **coca plantation** in the jungle with growers who really harvest.
+* New: **Glock 17** with a detailed animated model, 9mm rounds and a **switch** that makes it fully automatic; Ctrl+F inspects it.
+* New: Ctrl+F also inspects **swords**.
+* New: some dealers, growers and chemists carry a Glock and defend themselves, and very rarely a junkie robs you at a meeting.
+
+### 1.4.0 for Fabric (Minecraft 26.4.1)
 * First version for Fabric: the complete content of 1.4.0 on Minecraft 26.4.1, without the Create add-on.
 * The config screen opens through Mod Menu. Villager trades are data files and can be changed by data packs.
 

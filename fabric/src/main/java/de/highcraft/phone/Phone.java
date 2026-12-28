@@ -59,7 +59,7 @@ public final class Phone {
                 if (player.tickCount % 20 == 0) Deals.tick(player);
                 if (player.tickCount % TEXT_INTERVAL != 0) continue;
                 if (level.getRandom().nextInt(DEALER_CHANCE) == 0) dealerWrites(player);
-                if (level.getRandom().nextInt(DEAL_CHANCE) == 0) Deals.propose(player, Stranger.Kind.values()[level.getRandom().nextInt(Stranger.Kind.values().length)]);
+                if (level.getRandom().nextInt(DEAL_CHANCE) == 0) somebodyWrites(player, level.getRandom());
             }
         });
     }
@@ -147,6 +147,11 @@ public final class Phone {
             gone(server, data, other, me);
         }
         gone(server, data, me, other);
+    }
+
+    private static void somebodyWrites(ServerPlayer player, RandomSource random) {
+        Stranger.Kind kind = Stranger.Kind.values()[random.nextInt(Stranger.Kind.values().length)];
+        Deals.propose(player, kind, kind == Stranger.Kind.JUNKIE && random.nextDouble() < HighCraftConfig.JUNKIE_ROBBERY_CHANCE.get());
     }
 
     static void write(MinecraftServer server, PhoneData data, Talk talk, UUID from, Component text) {

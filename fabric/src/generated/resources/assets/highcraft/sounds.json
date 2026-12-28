@@ -102,5 +102,29 @@
     "sounds": [
       "highcraft:machine_fan"
     ]
+  },
+  "glock.shot": {
+    "subtitle": "subtitles.highcraft.glock.shot",
+    "sounds": [
+      "highcraft:glock/shot"
+    ]
+  },
+  "glock.empty": {
+    "subtitle": "subtitles.highcraft.glock.empty",
+    "sounds": [
+      "highcraft:glock/empty"
+    ]
+  },
+  "glock.reload": {
+    "subtitle": "subtitles.highcraft.glock.reload",
+    "sounds": [
+      "highcraft:glock/reload"
+    ]
+  },
+  "glock.attach": {
+    "subtitle": "subtitles.highcraft.glock.attach",
+    "sounds": [
+      "highcraft:glock/attach"
+    ]
   }
 }

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "highcraft:overdose"
+    "highcraft:overdose",
+    "highcraft:gunshot"
   ]
 }

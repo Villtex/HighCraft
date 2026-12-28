@@ -151,7 +151,7 @@ class Template:
     def size(self):
         return [max(p[i] for p in self.blocks) + 1 for i in range(3)]
 
-    def save(self, path):
+    def root(self):
         palette, index, blocks = [], {}, []
         for (x, y, z), (state, data) in sorted(self.blocks.items(), key=lambda kv: (kv[0][1], kv[0][2], kv[0][0])):
             if state not in index:
@@ -165,8 +165,11 @@ class Template:
             if data:
                 b['nbt'] = data
             blocks.append(b)
-        nbt.write(path, {'size': self.size(), 'entities': Tag(LIST, self.entities, elem=COMPOUND), 'blocks': blocks,
-                         'palette': palette, 'DataVersion': DATA_VERSION})
+        return {'size': self.size(), 'entities': Tag(LIST, self.entities, elem=COMPOUND), 'blocks': blocks,
+                'palette': palette, 'DataVersion': DATA_VERSION}
+
+    def save(self, path):
+        nbt.write(path, self.root())
 
 # ---------------------------------------------------------------- roof profiles
 def roof_profile(kind):

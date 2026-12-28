@@ -1,0 +1,71 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "fixed"
+        ],
+        "model": {
+          "type": "minecraft:special",
+          "base": "highcraft:item/glock",
+          "model": {
+            "type": "highcraft:gun",
+            "parts": [
+              "slide",
+              "barrel",
+              "frame",
+              "trigger",
+              "magazine"
+            ],
+            "texture": "highcraft:textures/gun/glock_small.png",
+            "animated": false,
+            "first_person": false
+          }
+        }
+      },
+      {
+        "when": [
+          "firstperson_righthand",
+          "firstperson_lefthand"
+        ],
+        "model": {
+          "type": "minecraft:special",
+          "base": "highcraft:item/glock",
+          "model": {
+            "type": "highcraft:gun",
+            "parts": [
+              "slide",
+              "barrel",
+              "frame",
+              "trigger",
+              "magazine"
+            ],
+            "texture": "highcraft:textures/gun/glock.png",
+            "animated": true,
+            "first_person": true
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:special",
+      "base": "highcraft:item/glock",
+      "model": {
+        "type": "highcraft:gun",
+        "parts": [
+          "slide",
+          "barrel",
+          "frame",
+          "trigger",
+          "magazine"
+        ],
+        "texture": "highcraft:textures/gun/glock_small.png",
+        "animated": true,
+        "first_person": false
+      }
+    }
+  }
+}

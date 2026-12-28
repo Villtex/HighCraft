@@ -1,0 +1,167 @@
+package de.highcraft.gametest;
+
+import de.highcraft.HighCraft;
+import de.highcraft.block.CocaBushBlock;
+import de.highcraft.block.entity.DryingRackBlockEntity;
+import de.highcraft.drug.Quality;
+import de.highcraft.registry.ModBlocks;
+import de.highcraft.registry.ModItems;
+import de.highcraft.registry.ModVillagers;
+import de.highcraft.registry.Reg;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.HopperBlock;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.phys.AABB;
+
+import java.util.List;
+import java.util.Map;
+
+/** The coca plantation of the jungle and the growers who work there (Fabric version only). */
+public class PlantationTests {
+    /** What a template must hold. Offers: how many each of its people has, sorted. */
+    private record Piece(int racks, int beds, int minBushes, int growers, int dealers, int chests, List<Integer> offers) {}
+
+    private static final Piece FIELD = new Piece(0, 0, 120, 0, 0, 0, List.of()), HUT = new Piece(1, 2, 0, 1, 0, 0, List.of(3)),
+            PATH = new Piece(0, 0, 0, 0, 0, 0, List.of());
+    private static final Map<String, Piece> PIECES = Map.of("yard", new Piece(2, 0, 0, 2, 1, 1, List.of(3, 3, 4)), "hut_a", HUT, "hut_b", HUT, "hut_c", HUT,
+            "field_a", FIELD, "field_b", FIELD, "field_c", FIELD, "path_a", PATH, "path_b", PATH, "path_c", PATH);
+
+    /** Every template: nothing was lost in the conversion, its people have their profession and their own offers, the chest has loot. */
+    @GameTest(structure = "highcraft_gametest:empty_plantation")
+    public void plantationTemplates(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
+        PIECES.forEach((name, expected) -> {
+            StructureTemplate template = level.getServer().getStructureTemplateManager().get(HighCraft.id("coca_plantation/" + name)).orElseThrow();
+            template.placeInWorld(level, origin, origin, new StructurePlaceSettings().setKnownShape(true), level.getRandom(), Block.UPDATE_CLIENTS);
+            BlockPos end = origin.offset(template.getSize()).offset(-1, -1, -1);
+            List<Villager> people = level.getEntitiesOfClass(Villager.class, AABB.encapsulatingFullBlocks(origin, end));
+            int racks = 0, bushes = 0, bedHalves = 0, chests = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(origin, end)) {
+                BlockState state = level.getBlockState(pos);
+                if (state.getBlock() instanceof BedBlock) bedHalves++;
+                if (state.getBlock() instanceof DoorBlock) {             // both halves: free in front and behind, or nobody gets to the beds
+                    for (Direction side : List.of(state.getValue(DoorBlock.FACING), state.getValue(DoorBlock.FACING).getOpposite())) {
+                        BlockState beside = level.getBlockState(pos.relative(side));
+                        helper.assertTrue(beside.getCollisionShape(level, pos.relative(side)).isEmpty(), beside + " blocks the door of " + name);
+                    }
+                }
+                if (state.is(ModBlocks.COCA_BUSH.get())) {
+                    bushes++;
+                    helper.assertTrue(state.canSurvive(level, pos), "coca on wrong soil at " + pos.subtract(origin) + " in " + name);
+                }
+                if (level.getBlockEntity(pos) instanceof DryingRackBlockEntity rack) {
+                    racks++;
+                    helper.assertFalse(rack.items().getFirst().isEmpty(), "empty rack in " + name);
+                    BlockState hopper = level.getBlockState(pos.below());
+                    helper.assertTrue(hopper.is(Blocks.HOPPER), "rack without hopper in " + name);
+                    helper.assertTrue(level.getBlockState(pos.below().relative(hopper.getValue(HopperBlock.FACING))).is(Blocks.BARREL), "hopper without barrel in " + name);
+                }
+                if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest) {
+                    chests++;
+                    chest.unpackLootTable(null);
+                    helper.assertFalse(chest.isEmpty(), "empty chest in " + name);
+                }
+            }
+            Piece found = new Piece(racks, bedHalves / 2, Math.min(bushes, expected.minBushes), count(people, ModVillagers.GROWER), count(people, ModVillagers.DEALER),
+                    chests, people.stream().map(v -> v.getOffers().size()).sorted().toList());
+            people.forEach(Villager::discard);
+            for (BlockPos pos : BlockPos.betweenClosed(origin, end)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
+            helper.assertValueEqual(found, expected, name);
+        });
+        helper.succeed();
+    }
+
+    private static int count(List<Villager> people, Reg<VillagerProfession> profession) {
+        return (int) people.stream().filter(v -> v.getVillagerData().profession().is(profession.getId())).count();
+    }
+
+    /** The structure is registered for the three jungles and nothing else. */
+    @GameTest
+    public void plantationBiomes(GameTestHelper helper) {
+        var access = helper.getLevel().registryAccess();
+        Structure structure = access.lookupOrThrow(Registries.STRUCTURE).getValue(HighCraft.id("coca_plantation"));
+        helper.assertValueEqual(structure.biomes().size(), 3, "biomes");
+        for (var biome : List.of(Biomes.JUNGLE, Biomes.SPARSE_JUNGLE, Biomes.BAMBOO_JUNGLE)) {
+            helper.assertTrue(structure.biomes().contains(access.lookupOrThrow(Registries.BIOME).getOrThrow(biome)), "not in " + biome);
+        }
+        helper.assertTrue(access.lookupOrThrow(Registries.STRUCTURE_SET).containsKey(HighCraft.id("coca_plantation")), "no structure set");
+        helper.succeed();
+    }
+
+    private static BlockState ripe() {
+        return ModBlocks.COCA_BUSH.get().defaultBlockState().setValue(CocaBushBlock.AGE, 4);
+    }
+
+    private static int ripeBushes(GameTestHelper helper) {
+        int n = 0;
+        for (int x = 1; x < 6; x++) for (int z = 5; z < 7; z++) if (helper.getBlockState(new BlockPos(x, 2, z)).equals(ripe())) n++;
+        return n;
+    }
+
+    /**
+     * A grower with a rack, a barrel beside it and ten ripe bushes: as a dealer it does not pick (200 ticks), nor while a player trades
+     * with it (200 ticks). Then it picks, hangs four leaves on the rack and puts the rest into the barrel, with quality.
+     * Its environment is the morning (growers work by the clock) and a batch of its own: growers also find the bushes of other tests nearby.
+     */
+    @GameTest(maxTicks = 1500, environment = "highcraft_gametest:work_time")
+    public void growerPicksCoca(GameTestHelper helper) {
+        for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) helper.setBlock(x, 1, z, Blocks.DIRT);
+        BlockPos rackPos = new BlockPos(2, 2, 2), barrelPos = new BlockPos(1, 2, 2);
+        helper.setBlock(rackPos, ModBlocks.DRYING_RACK.get().defaultBlockState());
+        helper.setBlock(barrelPos, Blocks.BARREL);
+        for (int x = 1; x < 6; x++) for (int z = 5; z < 7; z++) helper.setBlock(x, 2, z, ripe());
+        Villager villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(3, 2, 3));
+        villager.setVillagerXp(1);                              // or the dealer without a scale takes the rack and becomes a grower
+        become(helper, villager, ModVillagers.DEALER.getDelegate());
+        Player customer = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.onEachTick(() -> {
+            long tick = helper.getTick();
+            if (tick == 200) {
+                become(helper, villager, ModVillagers.GROWER.getDelegate());
+                villager.getOffers();                           // without offers the villager ends the trade at once
+                villager.setTradingPlayer(customer);
+            }
+            if (tick <= 400) helper.assertValueEqual(ripeBushes(helper), 10, "ripe bushes in tick " + tick);
+            if (tick == 400) villager.setTradingPlayer(null);
+            villager.getBrain().setMemory(MemoryModuleType.JOB_SITE, GlobalPos.of(helper.getLevel().dimension(), helper.absolutePos(rackPos)));
+        });
+        helper.succeedWhen(() -> {
+            DryingRackBlockEntity rack = helper.getBlockEntity(rackPos, DryingRackBlockEntity.class);
+            BarrelBlockEntity barrel = helper.getBlockEntity(barrelPos, BarrelBlockEntity.class);
+            helper.assertTrue(rack.items().stream().allMatch(s -> s.is(ModItems.COCA_LEAVES.get()) && Quality.get(s) > 0), "rack: " + rack.items());
+            helper.assertTrue(barrel.countItem(ModItems.COCA_LEAVES.get()) >= 8, "leaves in the barrel");
+            helper.assertTrue(ripeBushes(helper) < 8, "ripe bushes left: " + ripeBushes(helper));
+            for (int x = 1; x < 6; x++) for (int z = 5; z < 7; z++) helper.assertBlockPresent(ModBlocks.COCA_BUSH.get(), new BlockPos(x, 2, z));
+            villager.discard();
+        });
+    }
+
+    private static void become(GameTestHelper helper, Villager villager, Holder<VillagerProfession> profession) {
+        villager.setVillagerData(villager.getVillagerData().withProfession(profession));
+        villager.refreshBrain(helper.getLevel());
+    }
+}

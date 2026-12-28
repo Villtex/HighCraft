@@ -9,4 +9,4 @@ None open.
 ## Tasks
 
 - Publish the Fabric jar 1.5.0 (Modrinth, CurseForge): needs the accounts of the user.
-- Listen to the sounds once in a real client: the cloud has no sound device. The files themselves are fine (mono, no clipping, similar loudness).
+- Listen to the sounds (also the four of the Glock) once in a real client: the cloud has no sound device. The files themselves are fine (mono, no clipping, similar loudness).

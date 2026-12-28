@@ -41,7 +41,7 @@ public class ServerTests {
         helper.succeed();
     }
 
-    /** Same ids as in 1.21.1, none missing and none new (list: tools/port/ids_1211.py). */
+    /** Same ids as in 1.21.1 (list: tools/port/ids_1211.py) plus the new ones, no others. */
     @GameTest
     public void allIdsExist(GameTestHelper helper) throws IOException {
         Set<String> expected;
@@ -58,14 +58,18 @@ public class ServerTests {
         missing.removeAll(found);
         extra.removeAll(expected);
         extra.removeAll(FABRIC_ONLY);
-        helper.assertTrue(missing.isEmpty() && extra.isEmpty(), "missing: " + missing + ", not in 1.21.1: " + extra);
+        helper.assertTrue(missing.isEmpty() && extra.isEmpty(), "missing: " + missing + ", not expected: " + extra);
         helper.succeed();
     }
 
-    /** What the Fabric version has on top (tools/fabric_items.py). */
+    /** What the Fabric version has on top (tools/fabric_items.py, tools/glock.py). */
     private static final Set<String> FABRIC_ONLY = Set.of("item highcraft:fanny_pack", "item highcraft:dealer_phone", "item highcraft:eye_drops",
-            "menu highcraft:fanny_pack", "mob_effect highcraft:clear_eyes", "entity_type highcraft:meeting_villager", "villager_profession highcraft:junkie", "recipe_book_category highcraft:machines",
-            "recipe_display highcraft:machine");
+            "menu highcraft:fanny_pack", "mob_effect highcraft:clear_eyes", "entity_type highcraft:meeting_villager", "villager_profession highcraft:junkie",
+            "item highcraft:glock", "item highcraft:glock_switch", "item highcraft:pistol_ammo",
+            "data_component_type highcraft:ammo", "data_component_type highcraft:glock_switch", "data_component_type highcraft:last_shot",
+            "data_component_type highcraft:reload_start", "sound_event highcraft:glock.shot", "sound_event highcraft:glock.empty",
+            "sound_event highcraft:glock.reload", "sound_event highcraft:glock.attach",
+            "recipe_book_category highcraft:machines", "recipe_display highcraft:machine");
 
     /** Expected values worked out by hand from DrugHandler, DrugType and DrugDoses of the 1.21.1 version. */
     @GameTest

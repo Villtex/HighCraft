@@ -311,6 +311,29 @@ public class HelperItemTests {
         });
     }
 
+    /** A trap: he draws when the player is there, shoots, can be killed and leaves the Glock behind. */
+    @GameTest(maxTicks = 500)
+    public void junkieRobsThePlayer(GameTestHelper helper) {
+        for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) helper.setBlock(x, 1, z, net.minecraft.world.level.block.Blocks.STONE);
+        ServerPlayer player = caller(helper, "hc_robbed");
+        BlockPos pos = meet(helper, player, Stranger.TOOTH, new ItemStack(ModItems.COCAINE.get()), 9, false, 2000);
+        talk(player, Stranger.TOOTH).trap = true;
+        boolean[] shot = new boolean[1];
+        helper.succeedWhen(() -> {
+            if (!shot[0]) {
+                helper.assertTrue(player.getHealth() < player.getMaxHealth(), "nobody shoots");
+                MeetingVillager tooth = stranger(helper, pos).orElseThrow(() -> helper.assertionException("he is gone"));
+                helper.assertTrue(tooth.getMainHandItem().is(ModItems.GLOCK.get()) && talk(player, Stranger.TOOTH).deal == null, "Glock or deal");
+                tooth.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 100);
+                helper.assertFalse(tooth.isAlive(), "he cannot be killed");
+                shot[0] = true;
+                DrugTests.leave(helper, "hc_robbed");
+            }
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(4),
+                    e -> e.getItem().is(ModItems.GLOCK.get())).size() == 1, "no Glock left behind");
+        });
+    }
+
     /** One trade, at the best price for what the player has: enough of one quality is needed. */
     @GameTest(maxTicks = 80)
     public void strangerPaysForWhatIsThere(GameTestHelper helper) {

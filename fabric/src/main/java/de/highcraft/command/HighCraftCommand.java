@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Locale;
+import java.util.stream.Stream;
 
 /**
  * /highcraft status [player]           - show addiction/tolerance/intoxication
@@ -52,7 +53,7 @@ public final class HighCraftCommand {
                 .then(Commands.literal("text")
                         .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("who", StringArgument.word())
-                                .suggests(SuggestionProviders.serverOnly((s, c, b) -> SuggestionContext.suggest(Arrays.stream(Stranger.Kind.values()).map(k -> k.name().toLowerCase(Locale.ROOT)), b)))
+                                .suggests(SuggestionProviders.serverOnly((s, c, b) -> SuggestionContext.suggest(Stream.concat(Arrays.stream(Stranger.Kind.values()).map(k -> k.name().toLowerCase(Locale.ROOT)), Stream.of("robber")), b)))
                                 .executes(ctx -> text(ctx.getSource(), StringArgument.getString(ctx, "who"), ctx.getSource().getPlayerOrException()))
                                 .then(Commands.argument("target", EntityArgument.player())
                                         .executes(ctx -> text(ctx.getSource(), StringArgument.getString(ctx, "who"), EntityArgument.getPlayer(ctx, "target"))))))
@@ -78,6 +79,7 @@ public final class HighCraftCommand {
 
     /** Somebody writes to the player at once, instead of waiting for it. */
     private static int text(CommandSourceStack source, String who, ServerPlayer target) {
+        if (who.equals("robber") && Deals.propose(target, Stranger.Kind.JUNKIE, true)) return 1;
         for (Stranger.Kind kind : Stranger.Kind.values()) {
             if (kind.name().equalsIgnoreCase(who) && Deals.propose(target, kind)) return 1;
         }

@@ -67,7 +67,10 @@ public final class Deals {
     private Deals() {}
 
     /** Somebody of this kind writes. False if it cannot be: no phone, not in the overworld, enough open deals. */
-    public static boolean propose(ServerPlayer player, Stranger.Kind kind) {
+    public static boolean propose(ServerPlayer player, Stranger.Kind kind) { return propose(player, kind, false); }
+
+    /** @param trap he comes with a Glock instead of emeralds */
+    public static boolean propose(ServerPlayer player, Stranger.Kind kind, boolean trap) {
         if (!kind.enabled() || !Phone.hasPhone(player) || player.level().dimension() != Level.OVERWORLD) return false;
         MinecraftServer server = player.level().getServer();
         PhoneData data = PhoneData.get(server);
@@ -82,6 +85,7 @@ public final class Deals {
         Deal deal = roll(kind, random, player.level().getGameTime() + OFFER_TIME);
         Talk talk = data.talk(stranger, player.getUUID());
         talk.deal = deal;
+        talk.trap = trap;
         Phone.write(server, data, talk, stranger.id, text(deal.selling() ? "dealer.sell" : kind.name().toLowerCase(Locale.ROOT), random,
                 deal.goods().getCount(), deal.goods().getItemName(), deal.emeralds()));
         return true;
@@ -228,6 +232,22 @@ public final class Deals {
         if (owner == null || stranger == null || level.getServer().getPlayerList().getPlayer(owner) == null) return false;
         Deal deal = deal(level, owner, stranger);
         return deal != null && deal.meet().orElseThrow().closerToCenterThan(villager.position(), STRAY);
+    }
+
+    static boolean isTrap(ServerLevel level, UUID owner, Stranger stranger) {
+        Talk talk = PhoneData.get(level.getServer()).find(owner, stranger.id);
+        return talk != null && talk.deal != null && talk.trap;
+    }
+
+    /** He has drawn: there is no deal any more, whatever happens now. */
+    static void robbed(ServerPlayer player, Stranger stranger) {
+        MinecraftServer server = player.level().getServer();
+        PhoneData data = PhoneData.get(server);
+        Talk talk = data.find(player.getUUID(), stranger.id);
+        if (talk == null) return;
+        talk.deal = null;
+        talk.trap = false;
+        Phone.write(server, data, talk, stranger.id, Component.translatable("phone.highcraft.robbery"));
     }
 
     static void done(ServerPlayer player, Stranger stranger) {
