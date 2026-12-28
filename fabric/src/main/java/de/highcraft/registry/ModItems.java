@@ -45,6 +45,8 @@ public final class ModItems {
     public static final Reg<Item> CUT_TOBACCO = tip("cut_tobacco");
     public static final Reg<Item> CIGARETTE = ITEMS.registerItem("cigarette", p -> new DrugItem(p.stacksTo(20), DrugDoses.CIGARETTE, Style.SMOKE));
     public static final Reg<Item> CIGAR = ITEMS.registerItem("cigar", p -> new DrugItem(p.stacksTo(16).rarity(Rarity.UNCOMMON), DrugDoses.CIGAR, Style.SMOKE));
+    /** From the extractor, goes into the pouches. */
+    public static final Reg<Item> NICOTINE_EXTRACT = ITEMS.registerItem("nicotine_extract", p -> new TooltipItem(p.stacksTo(16), "nicotine_extract"));
     /** Loose pouches take a lot of room, the can holds 27 (tools/snus.py). */
     public static final Reg<Item> NICOTINE_POUCH = ITEMS.registerItem("nicotine_pouch", p -> new DrugItem(p.stacksTo(9), DrugDoses.NICOTINE_POUCH, Style.TAB));
     public static final Reg<Item> SNUS_CAN = ITEMS.registerItem("snus_can", p -> new SnusCanItem(p.stacksTo(1)));

@@ -75,7 +75,7 @@ public class ClientTests implements FabricClientGameTest {
         scene(context, game, "snus_hand", "tp @a 20.5 -60 -5 0 0", "item replace entity @a weapon.mainhand with highcraft:snus_can", "item replace entity @a weapon.offhand with highcraft:mushroom_chocolate");
         scene(context, game, "snus_world", "item replace entity @a weapon.mainhand with air", "item replace entity @a weapon.offhand with air", "tp @a 20.5 -60 -2.2 0 20", "fill 18 -60 1 22 -58 1 minecraft:smooth_quartz",
                 "summon item_frame 21 -59 0 {Facing:2b,Item:{id:\"highcraft:snus_can\"}}", "summon item_frame 20 -59 0 {Facing:2b,Item:{id:\"highcraft:mushroom_chocolate\"}}",
-                "summon item_frame 19 -59 0 {Facing:2b,Item:{id:\"highcraft:crack\"}}", "summon item_frame 18 -59 0 {Facing:2b,Item:{id:\"highcraft:nicotine_pouch\"}}", "summon item 21.2 -60 -0.6 {Item:{id:\"highcraft:snus_can\"},PickupDelay:32767}",
+                "summon item_frame 19 -59 0 {Facing:2b,Item:{id:\"highcraft:crack\"}}", "summon item_frame 18 -59 0 {Facing:2b,Item:{id:\"highcraft:nicotine_pouch\"}}", "summon item_frame 22 -59 0 {Facing:2b,Item:{id:\"highcraft:nicotine_extract\"}}", "summon item 21.2 -60 -0.6 {Item:{id:\"highcraft:snus_can\"},PickupDelay:32767}",
                 "summon item 19.8 -60 -0.6 {Item:{id:\"highcraft:mushroom_chocolate\"},PickupDelay:32767}");
         scene(context, game, "snus_stand", "tp @a 20.5 -60 -6.5 180 25", "summon armor_stand 20.5 -60 -8.7 {ShowArms:1b,equipment:{mainhand:{id:\"highcraft:snus_can\"},offhand:{id:\"highcraft:mushroom_chocolate\"}}}");
         game.getServer().runCommand("kill @e[type=!player]");

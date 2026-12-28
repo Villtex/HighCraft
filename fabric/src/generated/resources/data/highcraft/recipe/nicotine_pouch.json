@@ -2,8 +2,8 @@
   "type": "highcraft:quality_shapeless",
   "category": "misc",
   "ingredients": [
-    "highcraft:cut_tobacco",
-    "highcraft:cut_tobacco",
+    "highcraft:nicotine_extract",
+    "highcraft:hemp_fiber",
     "minecraft:paper"
   ],
   "result": {

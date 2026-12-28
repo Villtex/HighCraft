@@ -108,7 +108,7 @@ public class MachineTests {
     @GameTest
     public void allRecipesAreLoaded(GameTestHelper helper) {
         var recipes = helper.getLevel().recipeAccess();
-        Map<RecipeType<MachineRecipe>, Integer> expected = Map.of(ModRecipes.CRYSTALLIZING.get(), 2, ModRecipes.DRYING.get(), 5, ModRecipes.EXTRACTING.get(), 5,
+        Map<RecipeType<MachineRecipe>, Integer> expected = Map.of(ModRecipes.CRYSTALLIZING.get(), 2, ModRecipes.DRYING.get(), 5, ModRecipes.EXTRACTING.get(), 6,
                 ModRecipes.GRINDING.get(), 6, ModRecipes.LAB.get(), 5, ModRecipes.PILL_PRESSING.get(), 4, ModRecipes.PRESSING.get(), 2, ModRecipes.REACTING.get(), 2);
         expected.forEach((type, n) -> helper.assertValueEqual(recipes.getAllOfType(type).size(), n, "recipes of " + type));
         helper.assertValueEqual(recipes.getAllOfType(ModRecipes.GROWING.get()).size(), 5, "growing recipes");

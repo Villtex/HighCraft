@@ -126,7 +126,8 @@ All chemistry is fictional game chemistry with invented ingredients.
 |---|---|---|
 | **Crack** | Chemistry lab: cocaine + catalyst + solvent -> 2 | smoked in the **glass pipe**: a stronger rush than cocaine, but only 40 seconds, a longer crash and very addictive. With meth and crack in the inventory the pipe takes what lies in the off hand first |
 | **Mushroom Chocolate** | 2 dried magic mushrooms, 2 cocoa beans, sugar -> 3 | a mild but long trip that also feeds |
-| **Nicotine Pouch** | 2 cut tobacco, paper -> 9 | strong nicotine buzz without lighter and smoke; loose ones stack only to 9 |
+| **Nicotine Extract** | Extractor: 3 cut tobacco + solvent -> 2 | the substance the pouches are filled with |
+| **Nicotine Pouch** | nicotine extract, hemp fiber, paper -> 9 | strong nicotine buzz without lighter and smoke; loose ones stack only to 9 |
 | **Garant Extreme Can** | 3 dried kelp, gold nugget | carries 27 pouches. Right-click takes one; in the inventory a right-click puts pouches in or takes them out. Detailed 3D model |
 
 Dealers, junkies and unemployed villagers also trade them over the dealer phone.

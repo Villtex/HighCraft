@@ -27,7 +27,10 @@ LANG = {
     'message.highcraft.eye_drops': "I'm completely sober, officer.",
     'item.highcraft.mushroom_chocolate': 'Mushroom Chocolate',
     'item.highcraft.crack': 'Crack',
+    'item.highcraft.nicotine_extract': 'Nicotine Extract',
     'item.highcraft.nicotine_pouch': 'Nicotine Pouch',
+    'tooltip.highcraft.nicotine_extract': 'Fill it into pouches with hemp fiber and paper',
+    'tooltip.highcraft.cut_tobacco': 'For cigarettes, spliffs, pipes and bongs, or the extractor (nicotine extract)',
     'item.highcraft.snus_can': 'Garant Extreme Can',
     'tooltip.highcraft.crack': 'Smoke it in a glass pipe. Short, violent, very addictive',
     'tooltip.highcraft.snus_can.pouches': 'Pouches: %s of %s',
@@ -172,6 +175,20 @@ def crack():
     return ic
 
 
+def nicotine_extract():
+    ic = Icon()
+    glass, leaf = Mat('#cfe6ee', dark=0.45, light=0.9), Mat('#7a9a3c', shift=0.06)
+    flask = smooth(1.5, poly([(13, 9), (19, 9), (27, 26), (25, 29), (7, 29), (5, 26)]), rbox(16, 7, 3.0, 4.0, 0.5))
+    ic.shape(flask, glass, r=2.5, alpha=140, out_alpha=255, amb=0.45)
+    ic.shape(inter(lambda x, y: flask(x, y) + 1.3, lambda x, y: 17.5 - y), Mat('#a8661e', shift=0.07, light=0.6), r=2.5, alpha=235, outline=False, spec=0.3)
+    ic.shape(ellipse(16, 23.6, 2.6, 4.6, 40), leaf, r=1.6, outline=False)                      # tobacco leaf
+    ic.line(13, 27, 19, 20.5, leaf[5])
+    for x, y in ((12, 19), (20, 20), (22, 24), (10, 25)): ic.px(x, y, hx('#e8b45c'))          # bubbles
+    ic.shape(rbox(16, 3.4, 3.4, 1.9, 0.6), Mat('#b98a58'), r=1.2)                              # cork
+    ic.line(13.5, 10.5, 9, 20, (255, 255, 255, 200))
+    return ic
+
+
 def nicotine_pouch():
     ic = Icon()
     pouch = Mat('#eceff4', dark=0.42, light=0.9)
@@ -267,7 +284,7 @@ def png(picture):
     return out.getvalue()
 
 
-ICONS = {'fanny_pack': fanny_pack, 'dealer_phone': dealer_phone, 'eye_drops': eye_drops, 'mushroom_chocolate': mushroom_chocolate, 'crack': crack, 'nicotine_pouch': nicotine_pouch, 'snus_can': snus.icon}
+ICONS = {'fanny_pack': fanny_pack, 'dealer_phone': dealer_phone, 'eye_drops': eye_drops, 'mushroom_chocolate': mushroom_chocolate, 'crack': crack, 'nicotine_extract': nicotine_extract, 'nicotine_pouch': nicotine_pouch, 'snus_can': snus.icon}
 
 
 def files():
@@ -300,10 +317,14 @@ def files():
     def quality(name, ingredients, count=1):
         out[f'data/{NS}/recipe/{name}.json'] = {'type': f'{NS}:quality_shapeless', 'category': 'misc', 'ingredients': ingredients, 'result': {'id': f'{NS}:{name}', 'count': count}}
     quality('mushroom_chocolate', [f'{NS}:dried_magic_mushroom'] * 2 + ['minecraft:cocoa_beans'] * 2 + ['minecraft:sugar'], 3)
-    quality('nicotine_pouch', [f'{NS}:cut_tobacco'] * 2 + ['minecraft:paper'], 9)
+    quality('nicotine_pouch', [f'{NS}:nicotine_extract', f'{NS}:hemp_fiber', 'minecraft:paper'], 9)
     shaped('snus_can', ['KGK', ' K '], {'K': 'minecraft:dried_kelp', 'G': 'minecraft:gold_nugget'})
-    out[f'data/{NS}/recipe/lab/crack.json'] = {'type': f'{NS}:lab', 'processing_time': 240, 'result': {'id': f'{NS}:crack', 'count': 2},
-                                              'ingredients': [{'ingredient': f'{NS}:{name}', 'count': 1} for name in ('cocaine', 'catalyst', 'solvent')]}
+
+    def machine(kind, name, time, count, **ingredients):
+        out[f'data/{NS}/recipe/{kind}/{name}.json'] = {'type': f'{NS}:{kind}', 'processing_time': time, 'result': {'id': f'{NS}:{name}', 'count': count},
+                                                      'ingredients': [{'ingredient': f'{NS}:{item}', 'count': n} for item, n in ingredients.items()]}
+    machine('lab', 'crack', 240, 2, cocaine=1, catalyst=1, solvent=1)
+    machine('extracting', 'nicotine_extract', 280, 2, cut_tobacco=3, solvent=1)
     return out
 
 
@@ -313,7 +334,7 @@ QUALITY_GOODS = ['crack', 'mushroom_chocolate', 'nicotine_pouch']     # villager
 if __name__ == '__main__':
     if sys.argv[1:2] != ['preview'] or len(sys.argv) != 3: sys.exit(__doc__)
     from PIL import Image
-    sheet = Image.new('RGBA', (8 * 264, 264 + 320), (139, 139, 139, 255))
+    sheet = Image.new('RGBA', ((len(ICONS) + 1) * 264, 264 + 320), (139, 139, 139, 255))
     for i, im in enumerate([f().image() for f in ICONS.values()] + [clear_eyes().image()]):
         sheet.alpha_composite(im.convert('RGBA').resize((256, 256), Image.NEAREST), (i * 264 + 4, 4))
     sheet.alpha_composite(pack_gui().image().crop((0, 0, 176, 150)).resize((352, 300), Image.NEAREST), (4, 270))
