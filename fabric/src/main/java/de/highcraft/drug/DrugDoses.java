@@ -28,6 +28,29 @@ public final class DrugDoses {
             .effect(ModEffects.STONED.getDelegate(), 240, 1)
             .effect(ModEffects.MUNCHIES.getDelegate(), 160, 1)
             .build());
+    /** Only in the Fabric version: the strongest thing to smoke that cannabis gives. */
+    public static final Supplier<DrugDose> ROSIN = memo(() -> DrugDose.builder(DrugType.CANNABIS)
+            .intoxication(38).addiction(8)
+            .effect(ModEffects.STONED.getDelegate(), 330, 2)
+            .effect(ModEffects.MUNCHIES.getDelegate(), 220, 1)
+            .build());
+    /** A joint with rosin on it: a little more than rosin on its own, less than in a pipe. */
+    public static final Supplier<DrugDose> ROSIN_JOINT = memo(() -> DrugDose.builder(DrugType.CANNABIS)
+            .intoxication(41).addiction(8.5f)
+            .effect(ModEffects.STONED.getDelegate(), 360, 2)
+            .effect(ModEffects.MUNCHIES.getDelegate(), 240, 1)
+            .build());
+    /** Rosin in a pipe (wooden or glass) and in the bong, each stronger than the step before. */
+    public static final Supplier<DrugDose> PIPE_ROSIN = memo(() -> DrugDose.builder(DrugType.CANNABIS)
+            .intoxication(44).addiction(9)
+            .effect(ModEffects.STONED.getDelegate(), 390, 2)
+            .effect(ModEffects.MUNCHIES.getDelegate(), 260, 2)
+            .build());
+    public static final Supplier<DrugDose> BONG_ROSIN = memo(() -> DrugDose.builder(DrugType.CANNABIS)
+            .intoxication(52).addiction(11)
+            .effect(ModEffects.STONED.getDelegate(), 450, 3)
+            .effect(ModEffects.MUNCHIES.getDelegate(), 300, 2)
+            .build());
     public static final Supplier<DrugDose> SPACE_COOKIE = memo(() -> DrugDose.builder(DrugType.CANNABIS)
             .intoxication(30).addiction(3)
             .effect(ModEffects.STONED.getDelegate(), 420, 1)
@@ -63,6 +86,12 @@ public final class DrugDoses {
             .effect(ModEffects.NICOTINE_BUZZ.getDelegate(), 120, 1)
             .build());
 
+    /** Only Fabric. */
+    public static final Supplier<DrugDose> NICOTINE_POUCH = memo(() -> DrugDose.builder(DrugType.NICOTINE)
+            .intoxication(7).addiction(8)
+            .effect(ModEffects.NICOTINE_BUZZ.getDelegate(), 200, 1)
+            .build());
+
     // ---------- Coca ----------
     public static final Supplier<DrugDose> COCA_TEA = memo(() -> DrugDose.builder(DrugType.COCAINE)
             .intoxication(4).addiction(1)
@@ -72,6 +101,12 @@ public final class DrugDoses {
     public static final Supplier<DrugDose> COCAINE = memo(() -> DrugDose.builder(DrugType.COCAINE)
             .intoxication(35).addiction(9)
             .effect(ModEffects.RUSH.getDelegate(), 90, 1)
+            .build());
+
+    /** Hits harder than cocaine, is over in no time and asks for the next one. Only Fabric. */
+    public static final Supplier<DrugDose> GLASS_PIPE_CRACK = memo(() -> DrugDose.builder(DrugType.COCAINE)
+            .intoxication(42).addiction(16)
+            .effect(ModEffects.RUSH.getDelegate(), 40, 2)
             .build());
 
     // ---------- Poppy ----------
@@ -106,6 +141,13 @@ public final class DrugDoses {
             .intoxication(40).addiction(0.5f)
             .effect(ModEffects.TRIP.getDelegate(), 480, 1)
             .effect(MobEffects.NIGHT_VISION, 480, 0)
+            .build());
+
+    /** Milder than the dried mushroom, but lasts longer. Only Fabric. */
+    public static final Supplier<DrugDose> MUSHROOM_CHOCOLATE = memo(() -> DrugDose.builder(DrugType.PSILOCYBIN)
+            .intoxication(28).addiction(0.5f)
+            .effect(ModEffects.TRIP.getDelegate(), 420, 0)
+            .effect(MobEffects.NIGHT_VISION, 420, 0)
             .build());
 
     // ---------- LSD ----------

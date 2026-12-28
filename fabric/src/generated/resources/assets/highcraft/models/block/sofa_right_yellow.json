@@ -1,0 +1,7 @@
+{
+  "parent": "highcraft:block/sofa_right",
+  "textures": {
+    "particle": "highcraft:block/upholstery_yellow",
+    "cloth": "highcraft:block/upholstery_yellow"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "parent": "highcraft:item/3d/strain/bud",
+  "textures": {
+    "particle": "highcraft:item/strain/dried_cannabis_bud_cookies",
+    "bud": "highcraft:item/3d/strain/dried_cannabis_bud_cookies_bud",
+    "calyx": "highcraft:item/3d/strain/dried_cannabis_bud_cookies_calyx",
+    "sugar": "highcraft:item/3d/strain/dried_cannabis_bud_cookies_sugar",
+    "stem": "highcraft:item/3d/strain/dried_cannabis_bud_cookies_stem"
+  }
+}

@@ -1,9 +1,11 @@
 package de.highcraft.block.entity;
 
+import de.highcraft.block.CannabisCropBlock;
 import de.highcraft.block.CropQuality;
 import de.highcraft.block.GrowTentBlock;
 import de.highcraft.block.MachineType;
 import de.highcraft.drug.Quality;
+import de.highcraft.drug.Strain;
 import de.highcraft.recipe.GrowingRecipe;
 import de.highcraft.recipe.MachineRecipeInput;
 import de.highcraft.registry.ModBlockEntities;
@@ -82,11 +84,14 @@ public class GrowTentBlockEntity extends AbstractMachineBlockEntity {
 
     // Client rendering
     private Block displayBlock = Blocks.AIR;
+    /** Strain of the plant in the tent, also what the progress belongs to. */
+    private Strain strain = Strain.HEMP;
     private float displayProgress;
     @Nullable
     private BlockState renderState;
     @Nullable
     private Block renderBlock;
+    private Strain renderStrain = Strain.HEMP;
     private float renderProgress = -1f;
 
     public GrowTentBlockEntity(BlockPos pos, BlockState state) {
@@ -193,13 +198,20 @@ public class GrowTentBlockEntity extends AbstractMachineBlockEntity {
             lightState = newLight;
             markUnsaved();
         }
+        boolean newStrain = false;
+        if (holder != null && strain != Strain.get(inventory.getItem(SLOT_SEED))) {
+            strain = Strain.get(inventory.getItem(SLOT_SEED));
+            progress = 0;                                       // like other seeds: from zero
+            newStrain = true;
+            markUnsaved();
+        }
         Block newDisplay = holder == null ? Blocks.AIR : holder.value().displayBlock();
 
         boolean canRun = holder != null && lightState != LIGHT_NONE && water() >= holder.value().water()
                 && hasOutputSpace(holder.value());
         if (canRun) {
             GrowingRecipe recipe = holder.value();
-            maxProgress = Math.max(20, recipe.growthTime());
+            maxProgress = Math.max(20, Math.round(recipe.growthTime() / strain.growth()));
             if (progress == 0) {
                 ItemStack fert = inventory.getItem(SLOT_FERTILIZER);
                 fertilizedCycle = !fert.isEmpty();
@@ -222,7 +234,7 @@ public class GrowTentBlockEntity extends AbstractMachineBlockEntity {
         }
         float shown = holder == null ? 0f : Math.min(1f, progress / (float) (maxProgress * 2));
         // Only send to clients on a visible change (8 stages)
-        if (newDisplay != displayBlock || (int) (shown * 8) != (int) (displayProgress * 8)) {
+        if (newStrain || newDisplay != displayBlock || (int) (shown * 8) != (int) (displayProgress * 8)) {
             displayBlock = newDisplay;
             displayProgress = shown;
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
@@ -237,13 +249,15 @@ public class GrowTentBlockEntity extends AbstractMachineBlockEntity {
             boolean fits = false;
             for (int s = machine.firstOutputSlot(); s < machine.slotCount() && !fits; s++) {
                 ItemStack existing = inventory.getItem(s);
-                fits = existing.isEmpty()
-                        || (existing.is(out.item()) && existing.getCount() + out.count() <= existing.getMaxStackSize());
+                fits = existing.isEmpty() || existing.is(out.item()) && existing.getCount() + out.count() + extraBuds(existing) <= existing.getMaxStackSize()
+                        && (!existing.is(Strain.GOODS) || Strain.get(existing) == strain);
             }
             if (!fits) return false;
         }
         return true;
     }
+
+    private int extraBuds(ItemStack stack) { return stack.is(ModItems.CANNABIS_BUD.get()) ? strain.extraBuds() : 0; }
 
     private void harvest(GrowingRecipe recipe) {
         addWater(-recipe.water());
@@ -260,6 +274,8 @@ public class GrowTentBlockEntity extends AbstractMachineBlockEntity {
         for (GrowingRecipe.Output o : recipe.outputs()) {
             if (level.getRandom().nextFloat() <= o.chance()) {
                 ItemStack out = o.stack().create();
+                out.grow(extraBuds(out));
+                Strain.set(out, strain);
                 if (!out.is(ItemTags.VILLAGER_PLANTABLE_SEEDS) && !isSeed(out)) Quality.set(out, quality);
                 // hasOutputSpace can't know the rolled quality (different qualities don't stack) - never delete the rest
                 dropOverflow(insertOutput(out));
@@ -283,8 +299,9 @@ public class GrowTentBlockEntity extends AbstractMachineBlockEntity {
     @Nullable
     public BlockState renderState() {
         if (displayBlock == Blocks.AIR) return null;
-        if (renderBlock != displayBlock || renderProgress != displayProgress) {
+        if (renderBlock != displayBlock || renderStrain != strain || renderProgress != displayProgress) {
             renderBlock = displayBlock;
+            renderStrain = strain;
             renderProgress = displayProgress;
             BlockState state = displayBlock.defaultBlockState();
             if (displayBlock.getStateDefinition().getProperty("age") instanceof IntegerProperty age) {
@@ -292,6 +309,7 @@ public class GrowTentBlockEntity extends AbstractMachineBlockEntity {
                 for (int v : age.getPossibleValues()) max = Math.max(max, v);
                 state = state.setValue(age, Math.min(max, (int) Math.floor(displayProgress * (max + 1))));
             }
+            if (state.hasProperty(CannabisCropBlock.STRAIN)) state = state.setValue(CannabisCropBlock.STRAIN, strain);
             renderState = state;
         }
         return renderState;
@@ -304,6 +322,7 @@ public class GrowTentBlockEntity extends AbstractMachineBlockEntity {
         out.putBoolean("Fertilized", fertilizedCycle);
         out.putString("Display", BuiltInRegistries.BLOCK.getKey(displayBlock).toString());
         out.putFloat("DisplayProgress", displayProgress);
+        out.store("Strain", Strain.CODEC, strain);
     }
 
     @Override
@@ -315,6 +334,7 @@ public class GrowTentBlockEntity extends AbstractMachineBlockEntity {
         Identifier id = Identifier.tryParse(in.getStringOr("Display", ""));
         displayBlock = id == null ? Blocks.AIR : BuiltInRegistries.BLOCK.getValue(id);
         displayProgress = in.getFloatOr("DisplayProgress", 0);
+        strain = in.read("Strain", Strain.CODEC).orElse(Strain.HEMP);
     }
 
     @Override
@@ -322,6 +342,7 @@ public class GrowTentBlockEntity extends AbstractMachineBlockEntity {
         CompoundTag tag = new CompoundTag();
         tag.putString("Display", BuiltInRegistries.BLOCK.getKey(displayBlock).toString());
         tag.putFloat("DisplayProgress", displayProgress);
+        tag.putString("Strain", strain.getSerializedName());
         return tag;
     }
 

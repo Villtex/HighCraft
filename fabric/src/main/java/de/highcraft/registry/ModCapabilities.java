@@ -17,7 +17,7 @@ public final class ModCapabilities {
 
     public static void register() {
         for (var type : List.of(ModBlockEntities.GRINDER, ModBlockEntities.EXTRACTOR, ModBlockEntities.LAB_STATION, ModBlockEntities.PRESS,
-                ModBlockEntities.CHEMICAL_REACTOR, ModBlockEntities.CRYSTALLIZER, ModBlockEntities.PILL_PRESS)) {
+                ModBlockEntities.CHEMICAL_REACTOR, ModBlockEntities.CRYSTALLIZER, ModBlockEntities.PILL_PRESS, ModBlockEntities.ROSIN_PRESS)) {
             ItemStorage.SIDED.registerForBlockEntity((be, side) -> be.itemStorage(), type.get());
             EnergyStorage.SIDED.registerForBlockEntity((be, side) -> be.energyStorage(), type.get());
         }

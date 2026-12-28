@@ -1,0 +1,36 @@
+{
+  "display": {
+    "icon": {
+      "id": "highcraft:cannabis_bud",
+      "components": {
+        "highcraft:strain": "northern_berry"
+      }
+    },
+    "title": {
+      "translate": "advancements.highcraft.strain/northern_berry.title"
+    },
+    "description": {
+      "translate": "advancements.highcraft.strain/northern_berry.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "highcraft:strain/first",
+  "criteria": {
+    "northern_berry": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "northern_berry"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

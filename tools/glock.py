@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+import fabric_items
 from mesh import Mesh, bake, ccw, circle, fillet, obj, render
 
 RES = Path(__file__).resolve().parents[1] / 'fabric/src/main/resources/assets/highcraft'
@@ -414,11 +415,7 @@ def files():
 
 def merge(out):
     """Adds everything to the converted files; tags, texts and the list of sounds exist there already."""
-    for path, j in files().items():
-        if '/tags/' in path and path in out:
-            j = {**out[path], 'values': out[path]['values'] + j['values']}
-        assert path not in out or '/tags/' in path, path
-        out[path] = j
+    fabric_items.add(out, files())
     out['assets/highcraft/lang/en_us.json'] = dict(sorted({**out['assets/highcraft/lang/en_us.json'], **LANG}.items()))
     out['assets/highcraft/sounds.json'].update({f'glock.{k}': {'subtitle': f'subtitles.highcraft.glock.{k}', 'sounds': [f'highcraft:glock/{k}']} for k in SOUNDS})
 

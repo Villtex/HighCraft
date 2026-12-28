@@ -28,19 +28,54 @@ Tasks belong into `docs/TODO.md`.
 - **Armed NPCs** (user, 2026-12-27): a quarter of the dealers, growers and chemists carries a Glock and defends himself (`ArmedNpcs`, config `npcGlockChance`); chosen by the
   UUID, nothing is saved. Very few meetings with a junkie are a robbery (`junkieRobberyChance`, 3 %): `Talk.trap`, only known to the server, `MeetingVillager.rob`.
 - The ids are listed in `ServerTests.FABRIC_ONLY`, everything else still has to equal 1.21.1.
-- **Everyday helpers** (user, 2026-12-27): fanny pack, dealer phone and eye drops exist only on Fabric. The phone and the reload key need packets, the only ones of the mod.
+- **Furniture** (user, 2026-12-28): `tools/furniture.py`, `SeatBlock` (sitting, colour, rows), `Seat` (the entity below the player). One id per piece, the colour is a block state
+  that the item keeps in `minecraft:block_state`. Nothing can stand on the pallet table: it is half a block high, things above it would float. Villagers do not sit.
+  In the world only two benches in the yard of the plantation and two stools in every village lab (user, 2026-12-28); the labs of 1.21.1 stay without.
+- **Everyday helpers** (user, 2026-12-27): fanny pack, dealer phone and eye drops exist only on Fabric. The phone and the reload key need packets, besides them only the craving display and the drug report.
   Messages are not signed and not part of the chat report system; blocked players and accounts without chat are respected on the client.
+- **Crack, mushroom chocolate, nicotine pouches and their can** (user, 2026-12-28): `tools/fabric_items.py`, the can `tools/snus.py`, `SnusCanItem`. The can shows the real brand
+  Garant Extreme because the user asked for it, drawn by the generator, no picture of the maker is used. Ten cans become a roll by using shrink wrap, because a
+  crafting grid has nine slots and cans with contents do not stack (`SnusRollItem`). Villages do not trade these goods, only the strangers on the phone.
+- **Placed cans and rolls** (user, 2026-12-28): one block without an item (`SnusCansBlock`), its block entity holds the stacks with position and angle, the shape is made of them
+  (`dynamicShape`). Sneaking is needed, because a normal right-click on the ground has to take a pouch.
+- The pipes look into the off hand first (1.21.1 ignores it), because the glass pipe has two fillings now.
 - **Meetings** (user, 2026-12-27): whoever waits at a meeting point is `highcraft:meeting_villager`, a villager of our own that is never saved. The deal is
   saved with the messages and brings him back. A real villager would stay behind as a free one, or lose his village.
 - **Recipe book** (user, 2026-12-28): the first dose unlocks all recipes; in 1.21.1 a recipe only gets there once it was crafted, and those of the machines never.
   Machine recipes are only to look at there, a click does nothing. The grow tent shows its main harvest.
+- **Cannabis strains** (user, 2026-12-28): `drug/Strain.java` (behaviour), `tools/strains.py` (looks, texts, biomes, advancements), test `StrainTests`. Item component `strain`,
+  property `strain` of the plant, block entity of the bong (as a property 4800 block states); nothing or `hemp` = no strain, so old worlds and all recipes and trades work as before. Leaves carry no strain, or they would hardly stack.
+  Wild cannabis also grows in the biomes of the strains (jungles, taigas, swamps, mountains, snowy plains).
+- **Prices of strains** (user, 2026-12-28: the more exotic the cross, the more people pay): `Strain.PRICES` by generation. A trade can only ask for exact components, so
+  `QualityOffers.addStrains` adds offers for what the customer carries and removes the unused ones of the last customer. Used ones stay until the villager restocks.
+- **Breeder's Handbook** (user, 2026-12-28): `StrainHandbookScreen`; `BookScreen` is what both handbooks share (bookmarks, items, notes, turning pages). What the player knows comes from the criteria of the advancement `strain/all`, no packet of our own.
+- **Junkie's Handbook** (user, 2026-12-28: a reference for the whole mod, sometimes found in structures): `tools/junkie_book.py` writes `assets/highcraft/junkie_handbook.json` from its texts
+  and our recipe files, `JunkieHandbookScreen` lays it out. The user wants it clear and pretty: one topic = one look at two pages (the client test checks it), no page that
+  tells where the book is found. It shows the recipes the mod comes with, not what a data pack makes of them. Chests: `LootInjection.STASHES`.
+- An automatic harvester that sets a young plant into the upper half gets the harvest, but the plant falls back to stage 3 instead of 5 (it was like that before the strains).
+  No mod for 26.4 is known that does this.
+- **Addiction** (user, 2026-12-28: more realistic, other display): `Withdrawal` (course), `PlayerDrugData`, `DrugHandler`, `CravingHud`, `DrugReportScreen`. Other than in 1.21.1: a dose
+  after a break counts half; nothing is lost while still using; the withdrawal has a length per substance (`DrugType`) and a curve instead of lasting until the
+  addiction is below 25; former addicts gain double; related drugs share half of the tolerance; detox tea eases instead of halving; time counts only in the game
+  (`sober`, seconds) and not by the clock of the world; serious withdrawal prevents sleep. Doses and tolerance per dose are unchanged.
+- **Smoking** (user, 2026-12-28: nicer and more immersive): models, textures and item definitions in `tools/smokables.py`, the course in `Smokable`, first person in
+  `SmokingHands`, smoke in `Breath`. Durations and doses as before, only a hit from the bong takes 42 ticks (`BongBlock.tickHit`) instead of none. Icons in the
+  inventory are the old ones. New id: particle `smoke_ring`.
+- **Rosin press and rosin** (user, 2026-12-28): `fabric_items.rosin_press`, model in `geo_machines.FABRIC`. Only the paper is an extra ingredient, no temperatures or pressures
+  (the 420 on its display is a joke). It uses the slots of the extractor and the sound of the hydraulic press. The Dealer buys rosin at level 3, so that level has one offer more to draw from than in 1.21.1.
+  Rosin joint, both pipes and the bong (new value `rosin` of `load`) take it, each step stronger (user, 2026-12-28). So that it can be chosen over weed or meth, the pipes look into the other hand first.
+- **Tolerance and overdose** (user, 2026-12-28): the intoxication of a dose falls with 0.6 x tolerance (as its duration), 0.3 in 1.21.1. Highest tolerance = twice as much until an overdose.
 - **Plant models**: Fabric has its own ones (`tools/plants3d.py`, curved leaves, free angles, turned at random per block), 1.21.1 cannot display
   such models and keeps the old ones. Growth, shapes and drops are the same.
 - **Coca plantation** (`tools/gen_plantation.py`) and the coca harvest of the Growers (`villager/CocaHarvest`). No new ids: professions, blocks and items are the
   known ones. Not ported back to 1.21.1.
 - It needs fairly level ground (`corner_constraint`), so on steep land some pieces are missing or the whole plantation is. Distance to the next one in a
   test world: 400 to 1900 blocks.
-- Villagers walk around freely as in a village. Checked with 25 people at five places (one in bamboo jungle) for 1 to 3 days each: all alive, nobody stuck.
+- **Homes of growers** (user, 2026-12-28; `tools/gen_grower_house.py`): one template and one structure per biome, 34 in all. Not in oceans, rivers, beaches, caves, on the snowy slopes and
+  peaks (too steep) and outside of the overworld. Two structure sets, because a set can keep away from only one other: villages, and in the jungle the coca plantation.
+  Distance to the next one in two test worlds: 400 to 2000 blocks. No new ids of blocks, items or professions, normal offers of a Grower.
+- Their growers were checked for one to two days: all 34 on a flat world, six places in a real one (ice spikes, desert, swamp, mangrove swamp, jungle, snowy taiga).
+- Villagers of the plantation walk around freely as in a village. Checked with 25 people at five places (one in bamboo jungle) for 1 to 3 days each: all alive, nobody stuck.
 
 ## Measurements
 

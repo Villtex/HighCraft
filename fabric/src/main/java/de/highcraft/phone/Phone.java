@@ -1,5 +1,6 @@
 package de.highcraft.phone;
 
+import de.highcraft.drug.Strain;
 import de.highcraft.config.HighCraftConfig;
 import de.highcraft.phone.PhoneData.Talk;
 import de.highcraft.registry.ModItems;
@@ -177,27 +178,27 @@ public final class Phone {
     }
 
     public static List<Buyer> buyers(ServerPlayer player) {
-        return traders(player).stream().map(v -> new Buyer(v.getDisplayName(), v.blockPosition(), offers(v).stream()
+        return traders(player).stream().map(v -> new Buyer(v.getDisplayName(), v.blockPosition(), offers(v, player).stream()
                 .map(o -> new Buyer.Offer(o.getCostA(), o.getResult().getCount(), o.isOutOfStock())).toList())).filter(b -> !b.offers().isEmpty()).toList();
     }
 
-    /** What he buys, with the better prices for good quality. */
-    private static List<MerchantOffer> offers(Villager villager) {
-        QualityOffers.refresh(villager);
+    /** What he buys, with the better prices for good quality and for the strains the customer has. */
+    private static List<MerchantOffer> offers(Villager villager, ServerPlayer customer) {
+        QualityOffers.refresh(villager, customer);
         return villager.getOffers().stream().filter(QualityOffers::buysAnything).toList();
     }
 
     /** A dealer nearby asks for something he really buys. Nobody near, no message. */
     public static boolean dealerWrites(ServerPlayer player) {
         if (!HighCraftConfig.DEALER_MESSAGES.get() || !hasPhone(player)) return false;
-        List<MerchantOffer> wanted = traders(player).stream().flatMap(v -> offers(v).stream()).filter(o -> !o.isOutOfStock()).toList();
+        List<MerchantOffer> wanted = traders(player).stream().flatMap(v -> offers(v, player).stream()).filter(o -> !o.isOutOfStock()).toList();
         if (wanted.isEmpty()) return false;
         RandomSource random = player.getRandom();
         MerchantOffer offer = wanted.get(random.nextInt(wanted.size()));
         ItemStack goods = offer.getCostA();
         PhoneData data = PhoneData.get(player.level().getServer());
         write(player.level().getServer(), data, data.talk(Stranger.DEALER, player.getUUID()), Stranger.DEALER.id, Component.translatable("phone.highcraft.dealer." + random.nextInt(DEALER_TEXTS),
-                goods.getCount(), goods.getItemName(), offer.getResult().getCount()));
+                goods.getCount(), Strain.nameWithStrain(goods), offer.getResult().getCount()));
         return true;
     }
 

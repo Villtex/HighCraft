@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Plant models of the Fabric version: curved, folded leaves, branches at any angle, round pods and caps.
+"""Plant models of the Fabric version (cannabis: strains.py): curved, folded leaves, branches at any angle, round pods and caps.
 
 26.x lets a model element turn freely around all three axes; 1.21.1 only knows one axis in steps of 22.5 degrees and keeps its
 models from models3d.py. convert_data.py puts files() over the converted ones: same model names, so nothing in the Java code changes.
 
-Look at it without the game: python3 tools/plants3d.py preview <folder> [cannabis|tobacco|poppy|coca|mushroom ..]
+Look at it without the game: python3 tools/plants3d.py preview <folder> [tobacco|poppy|coca|mushroom ..]
 """
 import io
 import json
@@ -51,6 +51,9 @@ def frame(y, z):
 
 def euler(R):
     """Angles for the model file: the game applies x, then y, then z."""
+    if abs(R[2, 0]) > 0.99999:      # y at 90 degrees: x and z turn around the same axis
+        up = -1 if R[2, 0] > 0 else 1
+        return [math.degrees(math.atan2(up * R[0, 1], R[1, 1])), 90.0 * up, 0.0]
     b = math.asin(max(-1, min(1, -R[2, 0])))
     return [math.degrees(math.atan2(R[2, 1], R[2, 2])), math.degrees(b), math.degrees(math.atan2(R[1, 0], R[0, 0]))]
 
@@ -166,33 +169,6 @@ def each(cv):
             yield x, y
 
 
-HEMP = [hexc(c) for c in ('#1f4a18', '#2f6a22', '#43862d', '#5ea33c', '#82bf57')]
-HEMP_YOUNG = [hexc(c) for c in ('#346b22', '#4a8c2e', '#62a83b', '#82c452', '#a6dc78')]
-
-
-def fan(pal):
-    """Fan leaf: seven toothed leaflets, light midribs, left halves in the light."""
-    cv = Canvas()
-    bx, by = 8.0, 11.6
-    for a, length, width in ((-128, 5.2, 1.7), (128, 5.2, 1.7), (-84, 7.6, 2.3), (84, 7.6, 2.3), (-42, 10.2, 2.9), (42, 10.2, 2.9), (0, 11.6, 3.2)):
-        ang = math.radians(a)
-        ax, ay = math.sin(ang), -math.cos(ang)
-        for x, y in each(cv):
-            dx, dy = x + 0.5 - bx, y + 0.5 - by
-            t, d = dx * ax + dy * ay, dx * -ay + dy * ax
-            if not 0 <= t <= length: continue
-            u = t / length
-            w = width / 2 * math.sin(math.pi * u ** 0.75) ** 0.8 + 0.22
-            if int(t + 0.5 + (d > 0)) % 2 and u > 0.25: w *= 0.78       # teeth
-            if abs(d) > w: continue
-            c = 3 if d < 0 else 2
-            if abs(d) > w - 0.55: c -= 1
-            if abs(d) < 0.42 and u < 0.85: c = 4
-            if u < 0.16: c = 1
-            cv.set(x, y, pal[c])
-    for y in range(12, 16): cv.set(7 if y % 2 else 8, y, pal[1])
-    cv.set(8, 12, pal[2]); cv.set(7, 13, pal[2])
-    return cv
 
 
 def fibres(cols, seed, bands=()):
@@ -204,47 +180,6 @@ def fibres(cols, seed, bands=()):
             c = base if rnd.random() < 0.8 else rnd.choice(cols)
             if y % 8 in bands: c = shade(c, 0.82)
             cv.set(x, y, c)
-    return cv
-
-
-def bracts(cols, seed, hair, frost, hairs=9, frosts=10):
-    """Surface of a flower bud: overlapping scales with dark gaps, hairs and a little frost."""
-    cv, rnd = Canvas(fill=cols[0]), random.Random(seed)
-    for row in range(-1, 6):
-        for k in range(-1, 6):
-            cx, cy = k * 4 + (row % 2) * 2 + rnd.uniform(-0.6, 0.6), row * 3.2 + rnd.uniform(-0.5, 0.5)
-            tone = rnd.choice((0, 0, 1))
-            for x, y in each(cv):
-                dx, dy = x + 0.5 - cx, y + 0.5 - cy
-                w = 1.9 * (1 - max(0, -dy) / 2.6) if dy < 0 else 1.9 * math.sqrt(max(0, 1 - (dy / 2) ** 2))
-                if -2.6 < dy < 2 and abs(dx) < w:
-                    c = 3 if dx < -0.2 and dy < 0.8 else 2
-                    if dy > 1 or dx > w - 0.7: c = 1
-                    cv.set(x, y, cols[max(0, min(len(cols) - 1, c + tone - (c == 1) * tone))])
-    for _ in range(hairs):
-        x, y, s = rnd.randrange(1, 15), rnd.randrange(2, 15), rnd.choice((-1, 1))
-        cv.set(x, y, hair[1]); cv.set(x + s, y - 1, hair[0])
-        if rnd.random() < 0.6: cv.set(x + s, y - 2, hair[0])
-    for _ in range(frosts): cv.set(rnd.randrange(16), rnd.randrange(16), frost)
-    return cv
-
-
-def bud_hairs():
-    """Cut-out picture that breaks the outline of a bud: thin sugar leaves and orange hairs."""
-    cv, rnd = Canvas(), random.Random(12)
-    for i in range(11):
-        y0 = 15 - i * 1.25
-        s = 1 if i % 2 else -1
-        reach = (7.4 - i * 0.42) * rnd.uniform(0.82, 1)
-        for k in range(int(reach) + 1):
-            x = 7.5 + s * (k + 0.5)
-            cv.set(x, y0 - k * 0.62, HEMP_YOUNG[1 + (k > reach * 0.45) + (k > reach * 0.8)])
-            if k < reach * 0.6: cv.set(x, y0 - k * 0.62 + 1, HEMP[2])
-    for i in range(12):
-        y0, s = 14 - i * 1.05, -1 if i % 2 else 1
-        r = rnd.uniform(3.2, 5.8) * (1 - i * 0.035)
-        for k in range(int(r) - 1, int(r) + 1):
-            cv.set(7.5 + s * (k + 0.5), y0 - k * 0.9 + 1, hexc('#e08a34') if k == int(r) else hexc('#b9611f'))
     return cv
 
 
@@ -461,15 +396,8 @@ def berry():
     return cv
 
 
-BUD = [hexc(c) for c in ('#4f8a30', '#78ae44', '#9cc95c', '#bcdf78', '#d9ef9e')]
-
-
 def textures():
     return {
-        'cannabis_fan': fan(HEMP), 'cannabis_fan_young': fan(HEMP_YOUNG),
-        'cannabis_stem': fibres([hexc(c) for c in ('#4a7428', '#5d8a34', '#729e44', '#3e6522')], 1, bands=(7,)),
-        'cannabis_cola': bracts(BUD, 5, (hexc('#e5943c'), hexc('#b9611f')), hexc('#f0f6d6'), 4, 4),
-        'cannabis_hairs': bud_hairs(),
         'tobacco_leaf': tobacco_leaf(),
         'tobacco_stem': fibres([hexc(c) for c in ('#7da648', '#8fb858', '#6c953c', '#a3c66e')], 2),
         'tobacco_flower': star(5, hexc('#fbd7e6'), hexc('#dd6d9f'), hexc('#e6e3a4')),
@@ -493,97 +421,6 @@ def curve(base, yaw, pitch, length, bend=0.0, parts=2):
         at = at + heading(yaw, pitch + bend * i) * (length / parts)
         out.append(at)
     return out
-
-
-def hemp_leaf(p, tex, stem_r, h, yaw, size, petiole, rise=38.0, hang=-30.0):
-    """Leaf stalk and the folded fan leaf at its end."""
-    a = vec(8, h, 8) + heading(yaw, 0) * stem_r * 0.6
-    b = a + heading(yaw, rise) * petiole
-    if petiole > 1: p.limb('stem', a, b, 0.17)
-    p.leaf(tex, b - heading(yaw, hang) * size * 0.24, yaw + p.jitter(8), hang + p.jitter(9), size, size, fold=14, roll=p.jitter(8))
-
-
-def hemp_bud(p, at, direction, size):
-    """Small flower cluster at the end of a branch."""
-    d = unit(np.array(direction, float))
-    t = p.rnd.uniform(0, 90)
-    p.block(at + d * size * 0.75, (size, size * 1.5, size), 'cola', 'cola', axis=d, turn=t)
-    p.block(at + d * size * 1.65, (size * 0.62, size * 1.0, size * 0.62), 'cola', 'cola', axis=d, turn=t + 40)
-    p.card('hairs', at - d * size * 0.1, d, size * 2.7, size * 2.5, turns=(t + 20, t + 110))
-
-
-def cola(p, base, top, r):
-    """Main flower: a stack of turned, uneven clusters, tapering to the top."""
-    y, i = base, 0
-    while y < top - 0.8:
-        u = (y - base) / (top - base)
-        rr = r * (0.8 + 0.35 * math.sin(math.pi * min(1, u * 1.1 + 0.2))) * (1 - 0.55 * u ** 2)
-        h = rr * 1.5
-        p.block(vec(8 + p.jitter(0.15), y + h / 2, 8 + p.jitter(0.15)), (rr * 1.75, h, rr * 1.75), 'cola', 'cola', axis=vec(p.jitter(0.1), 1, p.jitter(0.1)), turn=i * 34)
-        if i % 2 == 0:
-            p.card('hairs', vec(8, y - 0.3, 8), UP, h * 2.1, rr * 4.0, turns=(i * 34 + 22, i * 34 + 112))
-        y += h * 0.82
-        i += 1
-
-
-def cannabis():
-    tex = {'stem': 'cannabis_stem', 'fan': 'cannabis_fan', 'young': 'cannabis_fan_young', 'cola': 'cannabis_cola', 'hairs': 'cannabis_hairs'}
-    out = {}
-
-    def crown(p, leaf, h, size, pitch=52):
-        for i in range(4): p.leaf(leaf, vec(8, h - 0.4, 8), 20 + i * 90 + p.jitter(10), pitch + p.jitter(8), size, size, fold=20)
-
-    def tier(p, leaf, h, yaw, size, petiole, branch=0.0, bud=0.0, r=0.45, hang=-30.0):
-        """Two opposite leaves and, on older plants, the two side shoots above them."""
-        for k in (0, 180):
-            hemp_leaf(p, leaf, r, h + p.jitter(0.3), yaw + k + p.jitter(9), size, petiole, hang=hang)
-            if branch:
-                y = yaw + k + 24 + p.jitter(8)
-                pts = curve(vec(8, h + 0.5, 8), y, 34, branch, bend=16)
-                p.path('stem', pts, 0.26, 0.2)
-                tip, d = pts[-1], heading(y, 56)
-                small = size * 0.72
-                p.leaf(leaf, tip - heading(y, 12) * small * 0.2, y + p.jitter(12), 12 + p.jitter(8), small, small, fold=16, roll=p.jitter(10))
-                p.leaf('young', tip - heading(y + 70, 30) * small * 0.15, y + 95 + p.jitter(15), 30, small * 0.75, small * 0.75, fold=16)
-                if bud: hemp_bud(p, tip - d * 0.3, d, bud)
-
-    # stage 0 to 3: one block tall
-    for s, (h, tiers) in enumerate((
-            (2.6, []),
-            (5, [(2.8, 5.0, 0.8)]),
-            (8.5, [(2.8, 6.4, 1.6), (6, 5.4, 1.0)]),
-            (12.5, [(2.8, 8.0, 2.2), (6.2, 7.6, 1.9), (9.6, 6.0, 1.2)]))):
-        p = Plant(100 + s)
-        leaf = 'young' if s < 2 else 'fan'
-        p.limb('stem', vec(8, -1, 8), vec(8, h, 8), 0.22 + s * 0.07, cap=True)
-        if s == 0:
-            for k in (0, 180): p.leaf('young', vec(8, 1.4, 8), 90 + k, 14, 2.6, 2.6, uv=(4, 0, 12, 9))      # seed leaves
-            for k in (0, 180): p.leaf('young', vec(8, 2.4, 8), k, 34, 3.6, 3.6, fold=18)
-        for i, (th, size, pet) in enumerate(tiers): tier(p, leaf, th, 25 + i * 90, size, pet, branch=1.8 if s == 3 and i < 2 else 0)
-        if s: crown(p, 'young', h, 3.4 + s * 0.5)
-        out[f'cannabis_stage{s}'] = p
-    # lower half of the tall plant
-    for s in range(4, 8):
-        p = Plant(110)
-        p.limb('stem', vec(8, -1, 8), vec(8, 16, 8), 0.56 if s > 5 else 0.48)
-        for i, (th, size, pet, br) in enumerate(((2.6, 9.4, 2.8, 3.6), (6.4, 9.6, 2.6, 4.2), (10.2, 9.2, 2.4, 4.0), (13.8, 8.8, 2.2, 3.4))):
-            tier(p, 'fan', th, 25 + i * 90 + i * 6, size, pet, branch=br, r=0.7)
-        out[f'cannabis_stage{s}'] = p
-    # upper half
-    tops = {4: (5, [(1.6, 7.6, 1.8, 0, 0)]),
-            5: (9.5, [(1.4, 8.4, 2.0, 2.4, 0), (5.2, 6.8, 1.4, 0, 0)]),
-            6: (13, [(1.4, 8.6, 2.0, 3.2, 1.0), (4.8, 7.4, 1.6, 2.6, 0.9), (7.8, 5.6, 1.0, 0, 0)]),
-            7: (15.6, [(1.2, 8.8, 2.0, 3.8, 1.5), (4.4, 7.6, 1.7, 3.2, 1.35), (7.4, 6.0, 1.2, 2.2, 1.15)])}
-    for s, (h, tiers) in tops.items():
-        p = Plant(120 + s)
-        p.limb('stem', vec(8, 0, 8), vec(8, h - 0.2, 8), 0.4)
-        for i, (th, size, pet, br, bud) in enumerate(tiers): tier(p, 'fan', th, 35 + i * 90, size, pet, br, bud)
-        if s < 6: crown(p, 'young', h, 5)
-        else:
-            cola(p, h - (5 if s == 6 else 7), h, 1.15 if s == 6 else 1.65)
-            for i in range(5): p.leaf('young', vec(8, h - 5.6 + i * 0.9, 8) + heading(i * GOLDEN, 0) * 0.8, i * GOLDEN, 38, 3.6, 3.0, fold=18)
-        out[f'cannabis_top_stage{s}'] = p
-    return {n: (p, 'cannabis_fan', tex) for n, p in out.items()}
 
 
 def tobacco():
@@ -739,7 +576,7 @@ def mushroom():
     return {n: (p, 'magic_mushroom_cap', tex) for n, p in out.items()}
 
 
-PLANTS = {'cannabis': cannabis, 'tobacco': tobacco, 'poppy': poppy, 'coca': coca, 'mushroom': mushroom}
+PLANTS = {'tobacco': tobacco, 'poppy': poppy, 'coca': coca, 'mushroom': mushroom}
 
 
 # =====================================================================
@@ -769,11 +606,6 @@ def files():
         out[f'assets/{NS}/textures/block/{name}.png'] = png.getvalue()
     for block, name, ages in (('tobacco_crop', 'tobacco', 8), ('poppy_crop', 'poppy', 8), ('coca_bush', 'coca', 5), ('magic_mushroom', 'magic_mushroom', 3)):
         out[f'assets/{NS}/blockstates/{block}.json'] = {'variants': {f'age={s}': turned(f'{name}_stage{s}') for s in range(ages)}}
-    hemp = {}
-    for s in range(8):
-        hemp[f'age={s},half=lower'] = turned(f'cannabis_stage{s}')
-        hemp[f'age={s},half=upper'] = turned(f'cannabis_top_stage{s}') if s >= 4 else {'model': f'{NS}:block/empty'}
-    out[f'assets/{NS}/blockstates/cannabis_crop.json'] = {'variants': hemp}
     return out
 
 
@@ -785,8 +617,8 @@ CORNERS = {     # face -> corner with the smallest u and v, direction of u, dire
     'west': ((0, 1, 0), 2, 1), 'east': ((1, 1, 1), 2, 1)}
 
 
-def picture(models, tex, view, size, zoom=1.0, focus=(8, 7, 8)):
-    """models: list of (model JSON, offset). Light by direction as the game does it for blocks."""
+def picture(models, tex, view, size, zoom=1.0, focus=(8, 7, 8), cut_out=False):
+    """models: list of (model JSON, offset). cut_out: transparent background. Light by direction as the game does it for blocks."""
     yaw, pitch = (math.radians(a) for a in view)
     V = np.array([[1, 0, 0], [0, math.cos(pitch), math.sin(pitch)], [0, -math.sin(pitch), math.cos(pitch)]]) @ \
         np.array([[math.cos(yaw), 0, math.sin(yaw)], [0, 1, 0], [-math.sin(yaw), 0, math.cos(yaw)]])
@@ -813,7 +645,7 @@ def picture(models, tex, view, size, zoom=1.0, focus=(8, 7, 8)):
                 q = (w + np.array(off) - np.array(focus, float)) @ V.T
                 if (V @ n)[2] >= 0: continue
                 k = int(np.argmax(np.abs(n)))
-                light = (0.6, 1.0 if n[1] > 0 else 0.5, 0.8)[k]
+                light = 1.0 if 'light_emission' in e else (0.6, 1.0 if n[1] > 0 else 0.5, 0.8)[k]
                 s = np.column_stack([size / 2 - q[:, 0] * scale, size / 2 - q[:, 1] * scale, q[:, 2]])
                 e1, e2 = s[1] - s[0], s[2] - s[0]
                 det = e1[0] * e2[1] - e1[1] * e2[0]
@@ -825,12 +657,15 @@ def picture(models, tex, view, size, zoom=1.0, focus=(8, 7, 8)):
                 p, t = (X * e2[1] - Y * e2[0]) / det, (Y * e1[0] - X * e1[1]) / det
                 ok = (p >= 0) & (p < 1) & (t >= 0) & (t < 1)
                 u0, v0, u1, v1 = f['uv']
-                px = tex[m['textures'][f['texture'][1:]].split('/')[-1]]
-                col = px[np.clip((v0 + (v1 - v0) * t).astype(int), 0, 15), np.clip((u0 + (u1 - u0) * p).astype(int), 0, 15)].astype(float)
+                sprite = m['textures'][f['texture'][1:]]
+                px = tex[(sprite['sprite'] if isinstance(sprite, dict) else sprite).split('/')[-1]]
+                k = px.shape[0] / 16
+                col = px[np.clip(((v0 + (v1 - v0) * t) * k).astype(int), 0, px.shape[0] - 1), np.clip(((u0 + (u1 - u0) * p) * k).astype(int), 0, px.shape[1] - 1)].astype(float)
                 z = s[0][2] + p * e1[2] + t * e2[2]
                 reg = (slice(y0, y1 + 1), slice(x0, x1 + 1))
                 vis = ok & (col[..., 3] > 25) & (z < depth[reg])
                 img[reg] = np.where(vis[..., None], col[..., :3] * light, img[reg]); depth[reg] = np.where(vis, z, depth[reg])
+    if cut_out: return Image.fromarray(np.dstack([np.clip(img, 0, 255), np.where(depth < np.inf, 255, 0)]).astype(np.uint8), 'RGBA')
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
 
 

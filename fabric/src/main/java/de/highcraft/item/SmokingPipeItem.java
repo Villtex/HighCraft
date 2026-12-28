@@ -3,16 +3,15 @@ package de.highcraft.item;
 import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.function.Consumer;
 
+import de.highcraft.drug.Breath;
 import de.highcraft.drug.DrugDose;
 import de.highcraft.drug.DrugDoses;
 import de.highcraft.drug.DrugHandler;
 import de.highcraft.drug.Quality;
+import de.highcraft.drug.Strain;
 import de.highcraft.registry.ModItems;
-import de.highcraft.registry.ModParticles;
-import de.highcraft.registry.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,13 +22,12 @@ import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Pipe - automatically smokes weed, tobacco or opium from the inventory (in that order).
+ * Pipe - automatically smokes weed, tobacco, opium or rosin from the inventory (in that order); what lies in the other hand goes first.
  */
 public class SmokingPipeItem extends Item {
     public record Fill(Supplier<? extends Item> item, Supplier<DrugDose> dose) {}
@@ -39,9 +37,13 @@ public class SmokingPipeItem extends Item {
     public static final List<Fill> PIPE_FILLS = List.of(
             new Fill(() -> ModItems.GROUND_CANNABIS.get(), DrugDoses.PIPE_CANNABIS),
             new Fill(() -> ModItems.CUT_TOBACCO.get(), DrugDoses.PIPE_TOBACCO),
-            new Fill(() -> ModItems.OPIUM.get(), DrugDoses.PIPE_OPIUM));
-    /** Glass pipe: crystal meth only. */
-    public static final List<Fill> GLASS_PIPE_FILLS = List.of(new Fill(() -> ModItems.CRYSTAL_METH.get(), DrugDoses.GLASS_PIPE_METH));
+            new Fill(() -> ModItems.OPIUM.get(), DrugDoses.PIPE_OPIUM),
+            new Fill(() -> ModItems.ROSIN.get(), DrugDoses.PIPE_ROSIN));
+    /** Glass pipe: crystal meth, crack or rosin. */
+    public static final List<Fill> GLASS_PIPE_FILLS = List.of(
+            new Fill(() -> ModItems.CRYSTAL_METH.get(), DrugDoses.GLASS_PIPE_METH),
+            new Fill(() -> ModItems.CRACK.get(), DrugDoses.GLASS_PIPE_CRACK),
+            new Fill(() -> ModItems.ROSIN.get(), DrugDoses.PIPE_ROSIN));
 
     private final List<Fill> fills;
     private final String key;
@@ -57,6 +59,13 @@ public class SmokingPipeItem extends Item {
     }
 
     private ItemStack findFill(Player player, Fill[] out) {
+        ItemStack offhand = player.getOffhandItem();
+        for (Fill f : fills) {
+            if (offhand.is(f.item().get())) {
+                out[0] = f;
+                return offhand;
+            }
+        }
         for (Fill f : fills) {
             for (ItemStack s : player.getInventory().getNonEquipmentItems()) {
                 if (s.is(f.item().get())) {
@@ -86,14 +95,7 @@ public class SmokingPipeItem extends Item {
 
     @Override
     public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remaining) {
-        if (level.isClientSide() && remaining % 5 == 0) {
-            Vec3 look = entity.getLookAngle();
-            Vec3 tip = entity.getEyePosition().add(look.scale(0.55)).add(0, -0.1, 0);
-            level.addParticle(ModParticles.SMOKE_PUFF.get(), tip.x, tip.y, tip.z, 0, 0.02, 0);
-        }
-        if (!level.isClientSide() && remaining == DrugItem.INHALE_TICK) {
-            level.playSound(null, entity.blockPosition(), ModSounds.INHALE.get(), SoundSource.PLAYERS, 0.7f, 0.9f);
-        }
+        Smokable.tick(level, entity, remaining, 0.9f);
     }
 
     @Override
@@ -103,10 +105,10 @@ public class SmokingPipeItem extends Item {
             ItemStack fill = findFill(player, f);
             if (!fill.isEmpty()) {
                 float mult = Quality.multiplier(fill);
+                DrugDose dose = Strain.get(fill).apply(f[0].dose().get());
                 if (!player.getAbilities().instabuild) fill.shrink(1);
-                DrugHandler.consume(player, f[0].dose().get(), mult);
-                DrugHandler.exhaleSmoke(player, 8);
-                level.playSound(null, player.blockPosition(), ModSounds.EXHALE.get(), SoundSource.PLAYERS, 0.7f, 1.0f);
+                DrugHandler.consume(player, dose, mult);
+                Breath.exhale(player, 14);
                 stack.hurtAndBreak(1, player, player.getUsedItemHand());
             }
         }
@@ -114,7 +116,7 @@ public class SmokingPipeItem extends Item {
     }
 
     @Override
-    public int getUseDuration(ItemStack stack, LivingEntity entity) { return 48; }
+    public int getUseDuration(ItemStack stack, LivingEntity entity) { return Smokable.END; }
 
     @Override
     public ItemUseAnimation getUseAnimation(ItemStack stack) { return ItemUseAnimation.TOOT_HORN; }

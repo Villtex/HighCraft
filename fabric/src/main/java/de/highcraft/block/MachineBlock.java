@@ -61,6 +61,7 @@ public class MachineBlock extends BaseEntityBlock {
             case REACTOR -> Shapes.or(Block.box(0.5, 0, 0.5, 15.5, 1.5, 15.5), Block.box(1.5, 1.5, 1.5, 14.5, 12, 14.5), Block.box(4, 12, 4, 12, 16, 12));
             case CRYSTALLIZER -> Block.box(0.5, 0, 0.5, 15.5, 11, 15.5);
             case PILL_PRESS -> Shapes.or(Block.box(1, 0, 1, 15, 14, 15), Block.box(5.5, 14, 5.5, 10.5, 16, 10.5));
+            case ROSIN_PRESS -> Shapes.or(Block.box(0.5, 0, 0.5, 15.5, 4, 15.5), Block.box(0.75, 4, 5, 15.25, 16, 13));
             case GROW_TENT -> Shapes.block();
         };
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
@@ -110,6 +111,7 @@ public class MachineBlock extends BaseEntityBlock {
             case REACTOR -> new ProcessingMachineBlockEntity(ModBlockEntities.CHEMICAL_REACTOR.get(), pos, state, machine);
             case CRYSTALLIZER -> new ProcessingMachineBlockEntity(ModBlockEntities.CRYSTALLIZER.get(), pos, state, machine);
             case PILL_PRESS -> new ProcessingMachineBlockEntity(ModBlockEntities.PILL_PRESS.get(), pos, state, machine);
+            case ROSIN_PRESS -> new ProcessingMachineBlockEntity(ModBlockEntities.ROSIN_PRESS.get(), pos, state, machine);
             case GROW_TENT -> new GrowTentBlockEntity(pos, state);
         };
     }
@@ -203,6 +205,10 @@ public class MachineBlock extends BaseEntityBlock {
             case PILL_PRESS -> {
                 if (random.nextInt(10) == 0) hum(level, pos, ModSounds.PILL_PRESS.get(), 0.4f, random);
                 if (random.nextInt(6) == 0) particle(level, ParticleTypes.WHITE_ASH, onModel(state, pos, 8, 17, 8), random, 0.1, 0.02);
+            }
+            case ROSIN_PRESS -> {
+                if (random.nextInt(5) == 0) particle(level, ParticleTypes.WHITE_SMOKE, onModel(state, pos, 8, 7, 5), random, 0.12, 0.02);
+                if (random.nextInt(12) == 0) hum(level, pos, ModSounds.PRESS.get(), 0.4f, random);
             }
             case GROW_TENT -> {
                 if (random.nextInt(6) == 0) level.addParticle(ParticleTypes.HAPPY_VILLAGER, x + random.nextGaussian() * 0.25, y + 0.6, z + random.nextGaussian() * 0.25, 0, 0.02, 0);

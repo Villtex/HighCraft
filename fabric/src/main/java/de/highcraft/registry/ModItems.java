@@ -1,7 +1,12 @@
 package de.highcraft.registry;
 
+import de.highcraft.block.SeatBlock;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.item.equipment.ArmorType;
 import de.highcraft.drug.DrugDoses;
@@ -10,14 +15,20 @@ import de.highcraft.item.*;
 import de.highcraft.item.DrugItem.Style;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
 
+import java.util.List;
+
 public final class ModItems {
     public static final Registrar.Items ITEMS = new Registrar.Items();
 
+
+    /** The item tells itself what is in it. */
+    private static final TooltipDisplay OWN_CONTENTS = TooltipDisplay.DEFAULT.withHidden(DataComponents.CONTAINER, true);
 
     private static Reg<Item> tip(String name) {
         return ITEMS.registerItem(name, p -> new TooltipItem(p, name));
@@ -33,6 +44,9 @@ public final class ModItems {
     public static final Reg<Item> HEMP_FIBER = tip("hemp_fiber");
     public static final Reg<Item> ROLLING_PAPER = tip("rolling_paper");
     public static final Reg<Item> HASHISH = ITEMS.registerItem("hashish", p -> new DrugItem(p, DrugDoses.HASHISH, Style.SMOKE));
+    /** Only in the Fabric version, like the machine that makes it (tools/fabric_items.py). */
+    public static final Reg<Item> ROSIN = ITEMS.registerItem("rosin", p -> new DrugItem(p.rarity(Rarity.UNCOMMON), DrugDoses.ROSIN, Style.SMOKE));
+    public static final Reg<Item> ROSIN_JOINT = ITEMS.registerItem("rosin_joint", p -> new DrugItem(p.stacksTo(16).rarity(Rarity.UNCOMMON), DrugDoses.ROSIN_JOINT, Style.SMOKE));
     public static final Reg<Item> JOINT = ITEMS.registerItem("joint", p -> new DrugItem(p.stacksTo(16), DrugDoses.JOINT, Style.SMOKE));
     public static final Reg<Item> SPLIFF = ITEMS.registerItem("spliff", p -> new DrugItem(p.stacksTo(16), DrugDoses.SPLIFF, Style.SMOKE));
     public static final Reg<Item> SPACE_COOKIE = ITEMS.registerItem("space_cookie", p -> new DrugItem(p.food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3f).alwaysEdible().build()),
@@ -45,6 +59,13 @@ public final class ModItems {
     public static final Reg<Item> CUT_TOBACCO = tip("cut_tobacco");
     public static final Reg<Item> CIGARETTE = ITEMS.registerItem("cigarette", p -> new DrugItem(p.stacksTo(20), DrugDoses.CIGARETTE, Style.SMOKE));
     public static final Reg<Item> CIGAR = ITEMS.registerItem("cigar", p -> new DrugItem(p.stacksTo(16).rarity(Rarity.UNCOMMON), DrugDoses.CIGAR, Style.SMOKE));
+    /** From the extractor, goes into the pouches. */
+    public static final Reg<Item> NICOTINE_EXTRACT = ITEMS.registerItem("nicotine_extract", p -> new TooltipItem(p.stacksTo(16), "nicotine_extract"));
+    /** Loose pouches take a lot of room, the can holds 27 (tools/snus.py). */
+    public static final Reg<Item> NICOTINE_POUCH = ITEMS.registerItem("nicotine_pouch", p -> new DrugItem(p.stacksTo(9), DrugDoses.NICOTINE_POUCH, Style.TAB));
+    public static final Reg<Item> SNUS_CAN = ITEMS.registerItem("snus_can", p -> new SnusCanItem(p.stacksTo(1).component(DataComponents.TOOLTIP_DISPLAY, OWN_CONTENTS)));
+    public static final Reg<Item> SHRINK_WRAP = ITEMS.registerItem("shrink_wrap", SnusRollItem.Wrap::new);
+    public static final Reg<Item> SNUS_ROLL = ITEMS.registerItem("snus_roll", p -> new SnusRollItem(p.stacksTo(1).component(DataComponents.TOOLTIP_DISPLAY, OWN_CONTENTS)));
 
     // ---------------- Coca ----------------
     public static final Reg<Item> COCA_SEEDS = ITEMS.registerItem("coca_seeds", p -> new BlockItem(ModBlocks.COCA_BUSH.get(), p));
@@ -53,6 +74,7 @@ public final class ModItems {
     public static final Reg<Item> COCA_PASTE = tip("coca_paste");
     public static final Reg<Item> COCAINE = ITEMS.registerItem("cocaine", p -> new DrugItem(p.rarity(Rarity.UNCOMMON), DrugDoses.COCAINE, Style.SNORT));
     public static final Reg<Item> COCA_TEA = ITEMS.registerItem("coca_tea", p -> new DrugItem(p.stacksTo(16), DrugDoses.COCA_TEA, Style.DRINK, () -> Items.GLASS_BOTTLE));
+    public static final Reg<Item> CRACK = ITEMS.registerItem("crack", p -> new TooltipItem(p.rarity(Rarity.UNCOMMON), "crack"));
 
     // ---------------- Poppy ----------------
     public static final Reg<Item> POPPY_SEEDS = ITEMS.registerItem("poppy_seeds", p -> new BlockItem(ModBlocks.POPPY_CROP.get(), p));
@@ -70,6 +92,8 @@ public final class ModItems {
     public static final Reg<Item> DRIED_MAGIC_MUSHROOM = ITEMS.registerItem("dried_magic_mushroom", p -> new DrugItem(p.food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.1f).alwaysEdible().build(), Consumables.defaultFood().consumeSeconds(0.8f).build()),
                     DrugDoses.DRIED_MAGIC_MUSHROOM, Style.EAT));
     public static final Reg<Item> MUSHROOM_TEA = ITEMS.registerItem("mushroom_tea", p -> new DrugItem(p.stacksTo(16).rarity(Rarity.UNCOMMON), DrugDoses.MUSHROOM_TEA, Style.DRINK, () -> Items.GLASS_BOTTLE));
+    public static final Reg<Item> MUSHROOM_CHOCOLATE = ITEMS.registerItem("mushroom_chocolate", p -> new DrugItem(p.food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.3f).alwaysEdible().build()),
+                    DrugDoses.MUSHROOM_CHOCOLATE, Style.EAT));
 
     // ---------------- LSD ----------------
     public static final Reg<Item> ERGOT = tip("ergot");
@@ -89,6 +113,8 @@ public final class ModItems {
     // ---------------- Everyday helpers (only in the Fabric version, tools/fabric_items.py) ----------------
     public static final Reg<Item> FANNY_PACK = ITEMS.registerItem("fanny_pack", p -> new FannyPackItem(p.stacksTo(1)));
     public static final Reg<Item> DEALER_PHONE = ITEMS.registerItem("dealer_phone", p -> new DealerPhoneItem(p.stacksTo(1)));
+    public static final Reg<Item> STRAIN_HANDBOOK = ITEMS.registerItem("strain_handbook", p -> new StrainHandbookItem(p.stacksTo(1)));
+    public static final Reg<Item> JUNKIE_HANDBOOK = ITEMS.registerItem("junkie_handbook", p -> new JunkieHandbookItem(p.stacksTo(1)));
     public static final Reg<Item> EYE_DROPS = ITEMS.registerItem("eye_drops", p -> new EyeDropsItem(p.durability(8)));
 
     // ---------------- Meth & ecstasy ----------------
@@ -144,6 +170,7 @@ public final class ModItems {
     public static final Reg<GeoBlockItem> CHEMICAL_REACTOR = geo(ModBlocks.CHEMICAL_REACTOR);
     public static final Reg<GeoBlockItem> CRYSTALLIZER = geo(ModBlocks.CRYSTALLIZER);
     public static final Reg<GeoBlockItem> PILL_PRESS = geo(ModBlocks.PILL_PRESS);
+    public static final Reg<GeoBlockItem> ROSIN_PRESS = geo(ModBlocks.ROSIN_PRESS);
     public static final Reg<GeoBlockItem> FUME_HOOD = geo(ModBlocks.FUME_HOOD);
     public static final Reg<GeoBlockItem> EXHAUST_FAN = geo(ModBlocks.EXHAUST_FAN);
     public static final Reg<BlockItem> LAB_TILES = ITEMS.registerSimpleBlockItem(ModBlocks.LAB_TILES);
@@ -158,6 +185,18 @@ public final class ModItems {
     public static final Reg<BlockItem> PLASTIC_SHEETING = ITEMS.registerSimpleBlockItem(ModBlocks.PLASTIC_SHEETING);
     public static final Reg<BlockItem> HAZARD_SIGN = ITEMS.registerSimpleBlockItem(ModBlocks.HAZARD_SIGN);
     public static final Reg<BlockItem> LAB_LIGHT = ITEMS.registerSimpleBlockItem(ModBlocks.LAB_LIGHT);
+
+    // ---------------- Furniture (only in the Fabric version, tools/furniture.py) ----------------
+    private static Reg<BlockItem> dyeable(Reg<? extends Block> block) {
+        return ITEMS.registerBlockItem(block, p -> new BlockItem(block.get(), p.component(DataComponents.BLOCK_STATE, SeatBlock.itemColor(DyeColor.BROWN))
+                .component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("tooltip.highcraft.dyeable").withStyle(s -> s.withColor(ChatFormatting.GRAY).withItalic(false)))))));
+    }
+
+    public static final Reg<BlockItem> SOFA = dyeable(ModBlocks.SOFA);
+    public static final Reg<BlockItem> BEAN_BAG = dyeable(ModBlocks.BEAN_BAG);
+    public static final Reg<BlockItem> PARK_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.PARK_BENCH);
+    public static final Reg<BlockItem> PALLET_TABLE = ITEMS.registerSimpleBlockItem(ModBlocks.PALLET_TABLE);
+    public static final Reg<BlockItem> LAB_STOOL = ITEMS.registerSimpleBlockItem(ModBlocks.LAB_STOOL);
 
     private ModItems() {}
 }

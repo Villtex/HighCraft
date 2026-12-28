@@ -72,7 +72,8 @@ public final class ModBlocks {
                     .sound(BlockSoundSets.LANTERN).lightLevel(s -> 15).noOcclusion());
     public static final Reg<BongBlock> BONG = BLOCKS.registerBlock("bong", BongBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(0.3f)
-                    .sound(BlockSoundSets.GLASS).noOcclusion().pushReaction(PushReaction.POPPED));
+                    .sound(BlockSoundSets.GLASS).lightLevel(s -> s.getValue(BongBlock.SMOKE) > 0 && s.getValue(BongBlock.LOAD) != BongBlock.Load.EMPTY ? 5 : 0)
+                    .noOcclusion().pushReaction(PushReaction.POPPED));
     public static final Reg<ScaleBlock> PRECISION_SCALE = BLOCKS.registerBlock("precision_scale", ScaleBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.0f).sound(BlockSoundSets.METAL).noOcclusion());
 
@@ -94,6 +95,9 @@ public final class ModBlocks {
             machine(MapColor.COLOR_LIGHT_BLUE).noOcclusion());
     public static final Reg<MachineBlock> PILL_PRESS = BLOCKS.registerBlock("pill_press", p -> new MachineBlock(p, MachineType.PILL_PRESS),
             machine(MapColor.COLOR_GRAY).noOcclusion());
+    /** Only in the Fabric version (tools/fabric_items.py). */
+    public static final Reg<MachineBlock> ROSIN_PRESS = BLOCKS.registerBlock("rosin_press", p -> new MachineBlock(p, MachineType.ROSIN_PRESS),
+            machine(MapColor.COLOR_GREEN).noOcclusion());
 
     public static final Reg<LabDeviceBlock> FUME_HOOD =
             BLOCKS.registerBlock("fume_hood", p -> new LabDeviceBlock(p, false, b(0, 0, 0, 16, 16, 16)),
@@ -127,6 +131,9 @@ public final class ModBlocks {
     public static final Reg<LabDecorBlock> GLASSWARE_SHELF =
             BLOCKS.registerBlock("glassware_shelf", p -> new LabDecorBlock(p, true, b(0, 2, 8, 16, 15, 16)),
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5f).sound(BlockSoundSets.WOOD).noOcclusion());
+    /** Placed cans and rolls, without an item of its own. */
+    public static final Reg<SnusCansBlock> SNUS_CANS = BLOCKS.registerBlock("snus_cans", SnusCansBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(0.2f).sound(BlockSoundSets.WOOD).noOcclusion().dynamicShape().noLootTable().pushReaction(PushReaction.POPPED));
     public static final Reg<IronBarsBlock> PLASTIC_SHEETING = BLOCKS.registerBlock("plastic_sheeting", IronBarsBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(0.4f).sound(BlockSoundSets.WOOL).noOcclusion().ignitedByLava());
     public static final Reg<LabDecorBlock> HAZARD_SIGN =
@@ -137,6 +144,23 @@ public final class ModBlocks {
             BLOCKS.registerBlock("lab_light", p -> new ShapedDecorBlock(p, b(1, 14, 3, 15, 16, 13)),
             BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(0.6f)
                     .sound(BlockSoundSets.GLASS).lightLevel(s -> 15).noOcclusion());
+
+    // ---------------- Furniture (only in the Fabric version, tools/furniture.py) ----------------
+    private static BlockBehaviour.Properties furniture(MapColor color) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(1.0f).sound(BlockSoundSets.WOOD).noOcclusion().ignitedByLava();
+    }
+
+    public static final Reg<SeatBlock.Sofa> SOFA = BLOCKS.registerBlock("sofa", p -> new SeatBlock.Sofa(p, 9, b(0, 0, 1, 16, 9, 16), b(0, 9, 11, 16, 15, 16), b(0, 9, 0.5, 3, 12.5, 11)),
+            furniture(MapColor.WOOL));
+    public static final Reg<SeatBlock.BeanBag> BEAN_BAG = BLOCKS.registerBlock("bean_bag",
+            p -> new SeatBlock.BeanBag(p, 6, b(1, 0, 1, 15, 6, 15), b(1.5, 6, 9.5, 14.5, 13, 16)), furniture(MapColor.WOOL).sound(BlockSoundSets.WOOL));
+    public static final Reg<SeatBlock.Bench> PARK_BENCH = BLOCKS.registerBlock("park_bench",
+            p -> new SeatBlock.Bench(p, 8, b(0, 0, 1.5, 16, 8, 13), b(0, 8, 11.5, 16, 15, 14)), furniture(MapColor.WOOD));
+    public static final Reg<LabDecorBlock> PALLET_TABLE = BLOCKS.registerBlock("pallet_table", p -> new LabDecorBlock(p, false, b(0.5, 0, 0.5, 15.5, 8, 15.5)),
+            furniture(MapColor.WOOD));
+    public static final Reg<SeatBlock> LAB_STOOL = BLOCKS.registerBlock("lab_stool",
+            p -> new SeatBlock(p, 11.5, false, b(3, 0, 3, 13, 2, 13), b(6.5, 2, 6.5, 9.5, 9, 9.5), b(3, 9, 3, 13, 11.5, 13)),
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0f).sound(BlockSoundSets.METAL).noOcclusion());
 
     private ModBlocks() {}
 }

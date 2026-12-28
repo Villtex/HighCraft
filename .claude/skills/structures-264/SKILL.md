@@ -5,7 +5,8 @@ description: "Design, build and check generated structures (jigsaw, NBT template
 
 # Structures for 26.4.1
 
-Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Village labs: `tools/gen_structures.py` (both versions). No Java is needed for a structure.
+Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Many small variants from few parts: the homes of growers,
+`tools/gen_grower_house.py` (house shape x garden x style of the biome, `mirror`). Village labs: `tools/gen_structures.py` (both versions). No Java is needed for a structure.
 
 ## Order of work
 
@@ -47,6 +48,12 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Village lab
 - "Known shape": there are no neighbour updates, fences, vines, panes and stairs need their final state (`connect_fences()`, `vine()`).
 - **Trees and bushes come afterwards** and grow on every open grass, dirt, mud or moss block; bushes reach 2 blocks further with their leaves. Open ground: dirt path,
   packed mud, gravel, stone. A dirt path or farmland below a full block turns to dirt.
+- **Different look per biome**: one structure per biome (`biomes` takes a single id) with its own start pool, all in one structure set; a structure tag makes
+  `/locate structure #..` find any of them. `exclusion_zone` keeps a set away from **one** other set (villages).
+- **Farmland needs water within 4 blocks**, dry farmland turns to dirt and our crops drop off (`maintains_farmland` does not hold them). In frozen biomes water
+  stays water only below a roof (`well()`, greenhouse). Sand and gravel in y 0 may fall into a cave: sandstone below fences.
+- An unknown block in a template silently becomes air. `convert_data.py --check` compares the names with the block states of the game; newer woods (`pale_oak`, `poplar`) work
+  although the templates carry the data version of 1.21.1.
 - Fixed seeds (`random.Random(n)`, `nbt.dumps` without a time stamp), so that a file only changes when the design does.
 
 ## Villagers in a structure
@@ -65,6 +72,11 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Village lab
 | on the porch, nobody has a bed | flower box right in front of the door; three huts had it and the pictures did not show it | test: both sides of every door are free |
 | on the bed, at the wall | window 2 high with an open trapdoor counts as a way out | opening 1 high |
 | on the desk, at the railing | from something half a block high they want to climb the fence, a beam is above | wall instead of a fence, or nothing to stand on beside it |
+| at a window, pushing | two glass panes on top of each other count as a way out | whole `glass` for windows 2 high, panes only 1 high |
+| on a shelf at the wall | wants to the job site behind that wall | something on top of it (pot) |
+| beside the house, no job | a post in front of the rack | rack: one side free at the height of the floor |
+| on the rack below low eaves | on the rack the head is half a block higher | eaves at least 5 above the ground of the piece |
+| beside a stool in the lab, for hours | blocks that are not full count as free: the way leads through them | `isPathfindable` returns false (`SeatBlock`), as for vanilla slabs and stairs |
 | in a pit with water | they jump down 3 blocks but climb only 1 | `corner_constraint` |
 
 - A fence does not hold them: leaves that grow over it are a staircase. Let them walk like in a village.
@@ -75,14 +87,18 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Village lab
 |---|---|
 | Sizes of the pieces | `python3 tools/gen_plantation.py` |
 | Vanilla ids | `python3 tools/port/convert_data.py --check` |
-| Pieces on flat ground | client scenes `plantation_*` in `ClientTests` (`place template`), `-Pscene=plantation` |
+| Pieces on flat ground | client scenes `plantation_*` in `ClientTests` (`place template`), `-Pscene=plantation`; `-Pscene=grower` or `grower_<biome>` for the homes |
 | **At a real place** | `./gradlew runClientGameTest -Pworld="<seed> <x> <z>"` (five views, about a minute); close up `"-Pviews=<x y z of the camera> <x y z it looks at>; .."` |
 | Where they are | dev server with the same `level-seed`: `rcon.py 'execute positioned 0 70 0 run locate structure highcraft:<name>'`, from several positions. `[x, ~, z]` is the place |
+| All templates of a folder at once | `tools/structure_check.py templates grower_house 55` on a flat dev server (`level-type=minecraft\:flat`, `generate-structures=false`, or villagers and jobs of generated villages get in the way): bed, job, stuck, dropped crops. Before the real places, it finds more |
 | Do the people cope | `tools/structure_check.py people <x> <z>`: 20 seconds are 1 to 3 days; "STUCK?" from half of the working time at one spot. Then who has a bed: `execute as @e[type=villager] run data get entity @s Brain.memories."minecraft:home".value.pos` |
 | What stands in their way | `tools/structure_check.py blocks <x> <z> <y0> <y1>` |
-| Templates | `PlantationTests.plantationTemplates`: counts racks, beds, people, offers, crops on the right soil, free doors, chest loot |
+| Templates | `PlantationTests.plantationTemplates`: `growerHouseTemplates`: counts racks, beds, people, offers, crops on the right soil, water near farmland, free doors, chest loot. One template per few ticks: the light of the last one is still there in the same tick, and crops in the dark disappear |
 
 - After a change of worldgen the dev server needs a new world, old chunks stay: other `level-name` in `server.properties` (or another `level-seed` for new places). Environment of the client tests and the server: skill `server-tests`.
 - Someone who sleeps, waits at the rack or cannot reach the last ripe bush also stays at one place: look at where it is before repairing anything.
+- "STUCK?" in a village is often old behaviour (same spots without the change): run the same seed with and without it. The world is made new for that, `gamerule spawn_mobs false`,
+  `villageLabWeight = 50` in `run/server/config/highcraft-common.toml` for villages with labs. Then compare how long somebody stays in one cell next to the new blocks.
+- Village labs with things only Fabric has: `furniture.labs()` adds them to the template of `gen_structures.py`.
 - One place proves nothing: the first one was fairly flat, the next a slope 38 blocks high, the fault with the doors only showed at the seventh.
 - Follow villagers by UUID (the script does). By their place in the list they get mixed up from call to call, and somebody who is stuck disappears in the average.

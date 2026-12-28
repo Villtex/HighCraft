@@ -1,0 +1,36 @@
+{
+  "display": {
+    "icon": {
+      "id": "highcraft:cannabis_bud",
+      "components": {
+        "highcraft:strain": "shiva_skunk"
+      }
+    },
+    "title": {
+      "translate": "advancements.highcraft.strain/shiva_skunk.title"
+    },
+    "description": {
+      "translate": "advancements.highcraft.strain/shiva_skunk.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "highcraft:strain/first",
+  "criteria": {
+    "shiva_skunk": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#highcraft:strain_goods",
+            "components": {
+              "highcraft:strain": "shiva_skunk"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

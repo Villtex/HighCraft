@@ -1,0 +1,12 @@
+{
+  "parent": "highcraft:block/cannabis/indica_top_stage4",
+  "textures": {
+    "particle": "highcraft:block/cannabis_blue_cheese_fan",
+    "fan": "highcraft:block/cannabis_blue_cheese_fan",
+    "young": "highcraft:block/cannabis_blue_cheese_young",
+    "bud": "highcraft:block/cannabis_blue_cheese_bud",
+    "calyx": "highcraft:block/cannabis_blue_cheese_calyx",
+    "sugar": "highcraft:block/cannabis_blue_cheese_sugar",
+    "stem": "highcraft:block/cannabis_blue_cheese_stem"
+  }
+}

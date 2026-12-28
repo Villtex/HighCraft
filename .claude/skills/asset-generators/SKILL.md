@@ -16,15 +16,23 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 | File | Makes |
 |---|---|
 | `gen_assets.py` | textures, models, blockstates; uses `tex_plants.py`, `tex_blocks.py`, `tex_lab.py`, `models3d.py`, `tex_items_hd.py` + `hd.py` (32x32 icons), `geo_machines.py` + `geo.py` |
-| `plants3d.py` | crop models, their textures and blockstates **of the Fabric version** (called by `convert_data.py`, lies over the converted ones) |
-| `fabric_items.py` | everything of the items only Fabric has: icons, GUI, models, recipes, texts (called by `convert_data.py`; `preview <file.png>`). New ids also go into `FABRIC_ONLY` of `ServerTests` |
+| `plants3d.py` | crop models except cannabis, their textures and blockstates **of the Fabric version** (called by `convert_data.py`, lies over the converted ones) |
+| `strains.py` | cannabis of the Fabric version: strains, plants, textures, icons, bud in the hand, tags, advancements, texts (called by `convert_data.py`) |
+| `fabric_items.py` | everything of the items only Fabric has: icons, GUI, models, recipes, texts (called by `convert_data.py`; `preview <file.png>`). New ids also go into `FABRIC_ONLY` of `ServerTests`. Tags: only the new values, `add` appends them |
+| `junkie_book.py` | the Junkie's Handbook (Fabric only): chapters and texts, recipes from the recipe files, icon, GUI; runs last in `convert_data.py` |
+| `furniture.py` | furniture (Fabric only, called by `convert_data.py`): textures, models, blockstates, recipes, loot, tags, texts; `preview <file.png>`. The model for new blocks of the Fabric version |
+| `smokables.py` | joints, cigarettes, cigars, pipes, lighter, bong and smoke **of the Fabric version** (called by `convert_data.py`) |
+| `snus.py` | the round Garant Extreme can (Fabric only, called by `fabric_items.py`; `preview <file.png>`): how to make round JSON item models |
 | `gen_lang.py` | `en_us` |
 | `gen_data.py` | recipes, loot, tags, worldgen, advancements; calls `gen_structures.py` (village labs as NBT via `nbt.py`) |
 | `gen_plantation.py` | coca plantation (Fabric only, called by `convert_data.py`): skill `structures-264` |
+| `gen_grower_house.py` | homes of single growers, one per biome (Fabric only, called by `convert_data.py`): skill `structures-264` |
 | `gen_addon.py` | Create add-on |
 | `glock.py` + `mesh.py` | the Glock, Fabric only: `model`, `sounds`, `preview <folder>`; its JSON files are merged by `convert_data.py` |
 | `gen_sounds.py` | .ogg files and `sounds.json`; needs ffmpeg, only to change a sound |
 
+- **A new item or recipe also belongs into `SECTIONS` of `junkie_book.py`**, otherwise `convert_data.py` stops with `missing in the junkie handbook`. Changed behaviour: check the texts there.
+  Every topic has to fit on two pages (`lengths()` is checked in the scene): short facts (`* `, one line is about 27 letters), jokes only on the yellow notes (`! `). Titles of chapters: at most 13 letters (checked). Look at it: `-Pscene=junkiebook` (pictures of all pages).
 - `gen_data.py` and `gen_assets.py` wipe their output folders first: regenerate, do not patch.
 - `gen_data.py` rewrites the village lab `.nbt` files with a new gzip timestamp: if their content did not change, `git checkout` them.
 - Item textures are 32x32, block textures 16x16. Item models come from `gen_items()`; 3D held models use `neoforge:separate_transforms`
@@ -36,26 +44,67 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 
 1.21.1 keeps the plants of `gen_assets.py`/`models3d.py`: its model format cannot do this (one axis, steps of 22.5 degrees).
 
-- Look at it without the game (2 s): `python3 tools/plants3d.py preview <folder> [cannabis|tobacco|poppy|coca|mushroom ..]` writes the
+- Look at it without the game (2 s): `python3 tools/plants3d.py preview <folder> [tobacco|poppy|coca|mushroom ..]` writes the
   textures, all stages, a close-up of the last one, and prints the number of faces. In the game: `-Pscene=plants`.
 - Building blocks of `Plant`: `leaf` (bent in parts **or** folded along the midrib, both together gape at the corners), `limb`/`path` (stems),
   `block`, `round` (eight-sided, four boxes with two sides each), `card` (crossed pictures), `sheet` (one flat piece, tip = top of the texture).
 - Leaves stand at the golden angle (`GOLDEN`), `Plant(seed)` makes every run the same.
 - Stems start at y -1: farmland is one pixel lower than a block. The tall cannabis needs its stem at 8/8 where the halves meet, because each half
   is turned on its own by the blockstate.
-- At most about 400 faces per block, a plantation draws hundreds of them. Few faces: sheets instead of boxes, no hidden sides.
+- At most about 400 faces per block, a plantation draws hundreds of them (ripe cannabis is above that: up to 520). Few faces: sheets instead of boxes, no hidden sides.
 - The wild plants and the grow tent (scaled to 0.66) draw the same models. The item of the wild poppy uses the texture `block/poppy_petal`.
+
+### Cannabis (`strains.py`)
+
+- `python3 tools/strains.py preview <folder> [strain ..]` (5 s): `strains.png` all ripe plants, `strain_textures.png` textures and icons; with up to three names also stages and close-ups.
+  In the game: `-Pscene=strains`.
+- One set of models per habit (`HABITS`: indica, hybrid, sativa) in `models/block/cannabis/`, the strains are children that only bring textures.
+- Handbook (icon, `textures/gui/strain_handbook.png`, recipe, texts) is in there too, and a picture of each plant for its page (`portrait`, `textures/gui/strain/<id>.png`, 7 KB each).
+  The screen has room for 8 strains per generation (row of the collection, bookmarks) and for 5 crosses per strain.
+- New strain: an entry in `STRAINS` and one with the same id in `Strain.java`; `StrainTests.generatedFilesMatch` compares them. Everything else is generated.
+- Flowers (`flower`) are a thin dark core clad in cut-out sheets like the scales of a cone. A thick core shows as boxes; random light pixels all over turn the texture into noise,
+  every calyx needs its dark edge.
+- Cannabis textures are 32x32 (narrow leaflets), the preview reads any size.
+
+## Furniture (`furniture.py`, Fabric only)
+
+- `box()` works out the uv from the place in the block, so a texture is a plain picture of the block from above, the front or the side. `mirrored()` for right ends, `drum()` for round parts.
+- Colours: one model per shape, a child model per colour that only changes the texture. `sofa_<shape>_<colour>` are 96 small files and need no client code.
+- Round things of a few flat layers look like a pile. A round bottom (`drum`) and a leaning back that gets narrower in five or more steps looked like a bean bag.
+
+## Round things from JSON (`smokables.py`, Fabric only)
+
+- Look at it without the game (1 s): `python3 tools/smokables.py preview <folder>` (glass is drawn opaque there, judge it in the game: `-Pscene=smoke_bong`).
+- `Round.loft` (profile of distance and radius, slanted plates: smooth cones and bulbs, one side only), `drum` (cylinder with lids). Glass: never use the texture with the
+  reflections for a lid.
+- Things that glow: `light_emission` on the element **and** `shade_direction_override: up`, otherwise the sides are dark brown (blocks; items: see `client-render-264`).
+- Burning down: item definition `using_item` -> `range_dispatch` on `use_duration` (counts ticks upwards). A model with another `display` can sit at the mouth
+  while it is used. Texts that differ from 1.21.1: `LANG` in `fabric_items.py`.
+- Third-person `display` values are worked out, not tried: arm pivot (-5, 2, 0) px and its angles, then X -90, Y 180, translate (1, 2, -10) px, then the display
+  (translate, Rx Ry Rz, scale, minus 8). Solve for the point that has to touch the face. The left hand is mirrored by the game.
+- `item_frame` (`fixed`): `[90, 45, 0]` lays something that points along z diagonally into the frame.
 
 ## GeckoLib machine models (`geo_machines.py`)
 
 - Output: `geo/block/<id>.geo.json`, `animations/block/<id>.animation.json`, `textures/geo/<id>.png` + `_glow` (additive, only while running) +
   `_glass` (translucent). Not in `textures/block`, or they end up in the atlas.
+- A machine only Fabric has: function in `geo_machines.FABRIC` instead of `MODELS` (so `gen_assets.py` leaves 1.21.1 alone); everything else (screen, block model, loot, recipes, trade, tags) as in
+  `fabric_items.rosin_press`. Java: the `switch`es over `MachineType` and `Kind` show up as compile errors, but `ModBlockEntities.processing` has a `default`, and the lists in `ModCapabilities`,
+  `HighCraftClient` (screen, renderer) and `HighCraftJeiPlugin` do not. Tests: `MachineScenes.GEO` and `RUNNING`, recipe counts in `MachineTests` and `JeiScenes`, offers in `WorldTests`.
+- `digits` needs a front at least 4 pixels high (8 texels), or the numbers are cut off.
 - Coordinates are block pixels as in vanilla models (front = north); `geo.py` mirrors x and flips rotation signs for GeckoLib.
 - Bones `lit_*` / `idle_*` are only visible while the machine runs / stands still; `*_fx` bones are created for glow and glass.
 - Style: clean plates with light upper edges, round parts as stepped boxes, only LEDs, screens and fire glow. No noise.
 - A model with glass must be listed in `GeoLayers.GLASS`. The blockstate model only carries the particle texture.
 - The grow tent model is drawn by the lower half; a lower half without an upper one is legal (old worlds) and drawn half as high.
 - Look at it without the game: `python3 tools/geo_machines.py preview <folder> [name ..]` (four views per model).
+
+## Round item models from JSON (`snus.py`)
+
+- Side: 32 flat panels turned around y (`rotation` with `axis`/`angle`), each shows its strip of one picture. Rounded edges: panels tilted with `x` and turned with `y` together.
+- Lid and bottom: one square face with a round, cut-out picture; two on different heights make a sunken label. Item pictures up to 1024 wide work and get mipmaps.
+- The game has no gloss: paint sheen, rim shadow and seam into the picture, and black not below about 36.
+- Pose in the item frame for something lying flat (top = lid): `fixed` rotation `[-90, 180, 0]`, translation z about -8 times the scale; without it the thing hides in the wall.
 
 ## Detailed meshes (`mesh.py`, used by `glock.py`)
 

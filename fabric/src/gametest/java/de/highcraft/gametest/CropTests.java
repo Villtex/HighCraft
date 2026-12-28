@@ -11,6 +11,7 @@ import de.highcraft.drug.PlayerDrugData;
 import de.highcraft.drug.Quality;
 import de.highcraft.registry.ModAttachments;
 import de.highcraft.registry.ModBlocks;
+import de.highcraft.registry.ModEffects;
 import de.highcraft.registry.ModItems;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -46,7 +47,7 @@ public class CropTests {
     private static final BlockPos SOIL = new BlockPos(3, 1, 3), PLANT = SOIL.above();
 
     /** Runs the test in the first tick in which the condition holds. The light engine works in the background, a fixed delay is not reliable. */
-    private static void when(GameTestHelper helper, BooleanSupplier condition, Runnable test) {
+    static void when(GameTestHelper helper, BooleanSupplier condition, Runnable test) {
         boolean[] done = {false};
         helper.onEachTick(() -> {
             if (done[0] || !condition.getAsBoolean()) return;
@@ -374,18 +375,55 @@ public class CropTests {
             player.getInventory().setItem(8, lighter);
             float health = player.getHealth();
             use(helper, player, ItemStack.EMPTY);
+            helper.assertBlockProperty(PLANT, BongBlock.SMOKE, 1);
+            use(helper, player, ItemStack.EMPTY); // a second click changes nothing
+            for (int i = 1; i < BongBlock.HIT; i++) BongBlock.tickHit(player);
+            helper.assertBlockProperty(PLANT, BongBlock.SMOKE, 3);
+            helper.assertBlockProperty(PLANT, BongBlock.LOAD, BongBlock.Load.CANNABIS);
+            helper.assertTrue(data.intoxication() == 0, "high before the hit is over");
+            BongBlock.tickHit(player);
             helper.assertBlockProperty(PLANT, BongBlock.LOAD, BongBlock.Load.EMPTY);
             helper.assertBlockProperty(PLANT, BongBlock.QUALITY, 0);
             helper.assertTrue(Math.abs(data.intoxication() - 32 * 1.6f) < 0.001f, "intoxication is " + data.intoxication());
             helper.assertValueEqual(lighter.getDamageValue(), 1, "damage of the lighter");
             helper.assertValueEqual(player.getHealth(), health, "health after smoking with water");
 
+            // packed again while there still is smoke: ready at once
+            use(helper, player, new ItemStack(ModItems.CUT_TOBACCO.get()));
+            helper.assertBlockProperty(PLANT, BongBlock.LOAD, BongBlock.Load.TOBACCO);
+            helper.assertBlockProperty(PLANT, BongBlock.SMOKE, 0);
+
             // without water it hurts
             helper.setBlock(PLANT, ModBlocks.BONG.get().defaultBlockState().setValue(BongBlock.LOAD, BongBlock.Load.OPIUM));
             use(helper, player, ItemStack.EMPTY);
+            // whoever walks away leaves the bowl for the next one
+            player.setPos(player.position().add(0, 9, 0));
+            for (int i = 0; i < BongBlock.HIT; i++) BongBlock.tickHit(player);
+            helper.assertBlockProperty(PLANT, BongBlock.LOAD, BongBlock.Load.OPIUM);
+            helper.assertValueEqual(data.doses(DrugType.OPIATES), 0, "doses of opium from afar");
+            player.setPos(player.position().add(0, -9, 0));
+            helper.setBlock(PLANT, helper.getBlockState(PLANT).setValue(BongBlock.SMOKE, 0));
+            use(helper, player, ItemStack.EMPTY);
+            for (int i = 0; i < BongBlock.HIT; i++) BongBlock.tickHit(player);
             helper.assertValueEqual(player.getHealth(), health - 1, "health after smoking without water");
             helper.assertTrue(player.hasEffect(MobEffects.NAUSEA), "no nausea");
             helper.assertValueEqual(data.doses(DrugType.OPIATES), 1, "doses of opium");
+        });
+    }
+
+    /** Only in the Fabric version: rosin is packed like the rest and hits hardest. */
+    @GameTest(maxTicks = 100)
+    public void bongWithRosin(GameTestHelper helper) {
+        field(helper, Blocks.STONE, ModBlocks.BONG.get().defaultBlockState().setValue(BongBlock.WATER, true), () -> {
+            Player player = player(helper);
+            player.getInventory().setItem(8, new ItemStack(ModItems.LIGHTER.get()));
+            use(helper, player, Quality.set(new ItemStack(ModItems.ROSIN.get()), 5));
+            helper.assertBlockProperty(PLANT, BongBlock.LOAD, BongBlock.Load.ROSIN);
+            use(helper, player, ItemStack.EMPTY);
+            for (int i = 0; i < BongBlock.HIT; i++) BongBlock.tickHit(player);
+            float intoxication = player.getAttachedOrCreate(ModAttachments.DRUG_DATA).intoxication();
+            helper.assertTrue(Math.abs(intoxication - 52 * 1.6f) < 0.001f, "intoxication is " + intoxication);
+            helper.assertValueEqual(player.getEffect(ModEffects.STONED.getDelegate()).getAmplifier(), 3, "amplifier of stoned");
         });
     }
 

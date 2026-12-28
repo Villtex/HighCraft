@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " W ",
+    "WHW",
+    " W "
+  ],
+  "key": {
+    "W": "#minecraft:wool",
+    "H": "highcraft:hemp_fiber"
+  },
+  "result": {
+    "id": "highcraft:bean_bag",
+    "count": 1
+  }
+}

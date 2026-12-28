@@ -30,6 +30,10 @@ Then *submit*: hand geometry to a collector, using only the state. No `MultiBuff
 - `mc.screen` -> `mc.gui.screen()`, `mc.setScreen` -> `mc.gui.setScreen(..)`, `options.hideGui` -> `mc.gui.hud.isHidden()`.
 - Own screen without a menu: `PhoneScreen` (drawn with `fill`/`text`, notes the tappable areas while drawing). Player heads: `PlayerFaceExtractor`. Text field: `setVisible`, the
   field `visible` is protected. Notifications: `SystemToast.addOrUpdate(mc.gui.toastManager(), id, title, text)`, `forceHide`.
+- Effect icon: `g.blitSprite(GuiPipeline.TEXTURED, Hud.getMobEffectSprite(effect), x, y, 9, 9)`. Own coordinates: `g.pose()` with translate/scale and the mouse converted the same way,
+  tooltips after `popMatrix` in window coordinates (`JunkieHandbookScreen`). Something on top of an item needs `g.nextStratum()`.
+- What the player has achieved: `connection.getAdvancements().progress()` with the criteria of an advancement (`StrainHandbookScreen.known`). The server only sends advancements
+  that are visible (two steps below a finished one).
 - Something at a place in the world, visible through blocks: HUD element with `mc.gameRenderer.projectPointToScreen(pos)` (-1 to 1, y upwards; check with
   `camera.forwardVector()` that it is not behind), see `MeetingMarker`.
 - Vanilla recipe book (`MachineRecipeDisplay`, five small mixins): own `RecipeDisplay.Type` and `RecipeBookCategory` in the registries, `Recipe.display()`, tab through the
@@ -51,6 +55,8 @@ crumbling)` (call `super`/`BlockEntityRenderState.extractBase`, sets the light),
 - Items (drying rack, scale): `ItemStackRenderState` in the state, filled with
   `context.itemModelResolver().updateForTopItem(itemState, stack, ItemDisplayContext.FIXED, level, null, seed)`, drawn with
   `itemState.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, 0)`.
+- Item models as things in the world (`SnusCansRenderer`): display context `NONE` gives the bare model without a pose, drawn around its middle (8, 8, 8). A block that is only
+  drawn by the renderer has `RenderShape.INVISIBLE` and a model with nothing but the particle texture.
 - Block models (plant in the grow tent): a `BlockModelRenderState` in the state, filled with `context.blockModelResolver().update(model, blockState, BlockDisplayContext.create())`
   (keep the context in a static field), drawn with `model.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, 0)`; an empty one draws nothing.
 - `BlockEntityRenderState.blockState` is private: copy what `submit` needs into fields of an own state class (it has to be public, the registration names it).
@@ -73,12 +79,17 @@ crumbling)` (call `super`/`BlockEntityRenderState.extractBase`, sets the light),
 - One key can have several mappings, all of them get the click: take it from vanilla in `START_CLIENT_TICK` with `consumeClick()` (`Inspect.tick`).
 - Moving a vanilla item in the first person: `FirstPersonHandsAndItemsRendererMixin`, keyframes with `Inspect.at`. Turn around the handle and keep it at the edge of the screen,
   or the item seems to float (feedback of the user). A flat side towards the camera is dark: lean it back.
+- An item while it is used: `FirstPersonHandsAndItemsRendererMixin.highcraft$smoke` before the second `ItemStackRenderState.submit` of `submitArmWithItem`; `SmokingHands` moves it with keyframes
+  and draws a second item (the lighter) with an own `ItemStackRenderState` filled by `mc.getItemModelResolver().updateForTopItem`. Variant of a stack for one picture:
+  `CUSTOM_MODEL_DATA` flag and the condition `minecraft:custom_model_data`.
+- Items are shaded by the nearest axis of each face (`BakedQuad.direction`), `shade_direction_override` only works for blocks and `light_emission` does not remove it: change the normal
+  matrix of the pose for something that glows (`SmokingHands.lighter`).
 - Holding an item with "use" slows the player: component `USE_EFFECTS`. Pose of the arms: `AvatarRendererMixin`; a `mannequin` with `equipment` shows it from the side in a scene.
 
 ## Particles (tried: `client/particle`)
 
 `TextureSheetParticle` -> `SingleQuadParticle(level, x, y, z, sprite)` with `getLayer()` (`Layer.TRANSLUCENT`); provider
-`createParticle(type, level, x, y, z, xd, yd, zd, random)`; `setSpriteFromAge(sprites)`; constructor argument `sprites.first()`; `getLightColor` -> `public getLightCoords`.
+`createParticle(type, level, x, y, z, xd, yd, zd, random)`; from the server with an exact speed: `sendParticles(type, x, y, z, 0, xd, yd, zd, 1)` (count 0); `setSpriteFromAge(sprites)`; constructor argument `sprites.first()`; `getLightColor` -> `public getLightCoords`.
 
 ## Drug shader (tried: `DrugPostEffect`, `GameRendererMixin`)
 

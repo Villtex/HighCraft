@@ -3,8 +3,15 @@ package de.highcraft.gametest;
 import de.highcraft.HighCraft;
 import de.highcraft.config.HighCraftConfig;
 import de.highcraft.drug.Quality;
+import de.highcraft.block.SeatBlock;
 import de.highcraft.registry.ModBlocks;
 import de.highcraft.registry.ModItems;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.LootParams;
+import de.highcraft.world.LootInjection;
 import de.highcraft.registry.ModVillagers;
 import de.highcraft.registry.Reg;
 import de.highcraft.villager.QualityOffers;
@@ -12,6 +19,7 @@ import de.highcraft.world.VillageLabs;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -103,7 +111,7 @@ public class WorldTests {
         trades(helper, ModVillagers.DEALER,
                 "s 8xrolling_paper 1 16 2 | s 1xlighter 2 8 2 | b 3xjoint 3 16 3 | b 6xcigarette 1 16 2",
                 "b 2xhashish 4 12 8 | s 1xsmoking_pipe 4 6 6 | s 1xdrug_test 3 6 5 | s 1xgas_mask 6 4 6 | s 1xglass_pipe 4 6 6",
-                "b 1xcocaine 7 10 15 | s 2xsolvent 3 12 10 | s 1xcoca_seeds 6 6 10 | b 8xecstasy_pill_pink 5 10 15 | b 8xecstasy_pill_blue 5 10 15 | s 4xcatalyst 5 8 12",
+                "b 1xcocaine 7 10 15 | b 1xrosin 5 10 12 | s 2xsolvent 3 12 10 | s 1xcoca_seeds 6 6 10 | b 8xecstasy_pill_pink 5 10 15 | b 8xecstasy_pill_blue 5 10 15 | s 4xcatalyst 5 8 12",
                 "b 1xopium 5 10 18 | s 1xreagent 4 12 15 | s 2xpoppy_seeds 5 6 12 | s 2xergot 5 6 15 | b 1xcrystal_meth 9 10 20 | s 2xprecursor 6 8 15",
                 "b 1xmorphine_syringe 10 8 30 | b 2xlsd_blotter 9 8 30 | s 2xmushroom_spores 10 4 30 | s 4xdried_cannabis_bud*5 12 4 30 | s 1xhazmat_suit 14 3 25");
     }
@@ -217,6 +225,29 @@ public class WorldTests {
         helper.succeed();
     }
 
+    /** In about every seventh chest of the right kind, never elsewhere, and there is no recipe for it. */
+    @GameTest
+    public void junkieHandbookInChests(GameTestHelper helper) {
+        var elsewhere = ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace("chests/village/village_plains_house"));
+        helper.assertValueEqual(handbooks(helper, elsewhere, 1000), 0, "books in village houses");
+        var registries = helper.getLevel().getServer().reloadableRegistries();
+        for (ResourceKey<LootTable> table : LootInjection.STASHES) {
+            helper.assertTrue(registries.getLootTable(table) != LootTable.EMPTY, "there is no " + table.identifier());
+            int n = handbooks(helper, table, 1000); // expected 150, deviation 11
+            helper.assertTrue(n > 90 && n < 210, n + " books in 1000 chests of " + table.identifier());
+        }
+        helper.assertTrue(helper.getLevel().getServer().getRecipeManager().getRecipes().stream().noneMatch(r -> r.id().identifier().getPath().contains("junkie")), "it can be crafted");
+        helper.succeed();
+    }
+
+    private static int handbooks(GameTestHelper helper, ResourceKey<LootTable> table, int times) {
+        LootParams params = new LootParams.Builder(helper.getLevel()).withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO)).create(LootContextParamSets.CHEST);
+        LootTable loot = helper.getLevel().getServer().reloadableRegistries().getLootTable(table);
+        int n = 0;
+        for (int i = 0; i < times; i++) n += (int) loot.getRandomItems(params).stream().filter(s -> s.is(ModItems.JUNKIE_HANDBOOK.get())).count();
+        return n;
+    }
+
     @GameTest
     public void wheatDropsErgot(GameTestHelper helper) {
         BlockState wheat = Blocks.WHEAT.defaultBlockState();
@@ -235,7 +266,10 @@ public class WorldTests {
         Map<String, String> expected = Map.of(
                 "magic_mushroom_patch", "dark_forest mangrove_swamp mushroom_fields old_growth_birch_forest old_growth_pine_taiga old_growth_spruce_taiga swamp",
                 "wild_cannabis_patch", "birch_forest dark_forest flower_forest forest meadow old_growth_birch_forest plains savanna savanna_plateau"
-                        + " sunflower_plains windswept_forest windswept_savanna dappled_forest pale_garden",
+                        + " sunflower_plains windswept_forest windswept_savanna dappled_forest pale_garden"
+                        // Fabric only: where the strains grow wild
+                        + " bamboo_jungle jungle sparse_jungle taiga snowy_taiga old_growth_pine_taiga old_growth_spruce_taiga snowy_plains swamp mangrove_swamp"
+                        + " cherry_grove frozen_peaks jagged_peaks snowy_slopes stony_peaks windswept_hills windswept_gravelly_hills",
                 "wild_coca_patch", "bamboo_jungle jungle sparse_jungle",
                 "wild_poppy_patch", "cherry_grove flower_forest meadow sunflower_plains windswept_hills",
                 "wild_tobacco_patch", "plains savanna savanna_plateau sunflower_plains windswept_savanna wooded_badlands");
@@ -270,10 +304,16 @@ public class WorldTests {
             StructureTemplate template = level.getServer().getStructureTemplateManager().get(HighCraft.id("village/" + type + "/drug_lab")).orElseThrow();
             BlockPos end = origin.offset(template.getSize()).offset(-1, -1, -1);
             template.placeInWorld(level, origin, origin, new StructurePlaceSettings().setKnownShape(true), level.getRandom(), Block.UPDATE_CLIENTS);
-            int reactors = 0, chests = 0;
+            int reactors = 0, chests = 0, stools = 0;
             for (BlockPos pos : BlockPos.betweenClosed(origin, end)) {
                 BlockState state = level.getBlockState(pos);
                 if (state.is(ModBlocks.CHEMICAL_REACTOR.get())) reactors++;
+                if (state.is(ModBlocks.LAB_STOOL.get())) {      // at the counter, with room to get up
+                    stools++;
+                    Direction front = state.getValue(SeatBlock.FACING);
+                    helper.assertTrue(level.getBlockState(pos.relative(front.getOpposite())).is(ModBlocks.LAB_COUNTER.get()), "stool without counter in " + type);
+                    helper.assertTrue(level.getBlockState(pos.relative(front)).isAir() && level.getBlockState(pos.above()).isAir(), "no room at the stool in " + type);
+                }
                 if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest && chest.getLootTable() != null) {
                     chests++;
                     helper.assertValueEqual(chest.getLootTable(), ResourceKey.create(Registries.LOOT_TABLE, HighCraft.id("chests/village_drug_lab")), "loot table");
@@ -282,6 +322,7 @@ public class WorldTests {
                 }
             }
             helper.assertValueEqual(reactors, 1, "reactors in " + type);
+            helper.assertValueEqual(stools, 2, "stools in " + type);
             helper.assertTrue(chests > 0, "no chest in " + type);
             AABB box = AABB.encapsulatingFullBlocks(origin, end);
             List<Villager> villagers = level.getEntitiesOfClass(Villager.class, box);

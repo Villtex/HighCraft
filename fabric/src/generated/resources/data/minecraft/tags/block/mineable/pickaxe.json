@@ -21,6 +21,8 @@
     "highcraft:hazard_barrel",
     "highcraft:gas_cylinder",
     "highcraft:hazard_sign",
-    "highcraft:lab_light"
+    "highcraft:lab_light",
+    "highcraft:rosin_press",
+    "highcraft:lab_stool"
   ]
 }

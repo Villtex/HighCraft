@@ -19,6 +19,7 @@ public final class ModMenus {
     public static final Reg<MenuType<MachineMenu>> CHEMICAL_REACTOR = menu(MachineType.REACTOR);
     public static final Reg<MenuType<MachineMenu>> CRYSTALLIZER = menu(MachineType.CRYSTALLIZER);
     public static final Reg<MenuType<MachineMenu>> PILL_PRESS = menu(MachineType.PILL_PRESS);
+    public static final Reg<MenuType<MachineMenu>> ROSIN_PRESS = menu(MachineType.ROSIN_PRESS);
 
     public static final Reg<MenuType<FannyPackMenu>> FANNY_PACK = MENUS.register("fanny_pack", () -> new MenuType<>(FannyPackMenu::new, FeatureFlags.VANILLA_SET));
 
@@ -40,6 +41,7 @@ public final class ModMenus {
             case REACTOR -> CHEMICAL_REACTOR;
             case CRYSTALLIZER -> CRYSTALLIZER;
             case PILL_PRESS -> PILL_PRESS;
+            case ROSIN_PRESS -> ROSIN_PRESS;
         };
     }
 
@@ -53,6 +55,7 @@ public final class ModMenus {
             case REACTOR -> ModBlocks.CHEMICAL_REACTOR.get();
             case CRYSTALLIZER -> ModBlocks.CRYSTALLIZER.get();
             case PILL_PRESS -> ModBlocks.PILL_PRESS.get();
+            case ROSIN_PRESS -> ModBlocks.ROSIN_PRESS.get();
         };
     }
 

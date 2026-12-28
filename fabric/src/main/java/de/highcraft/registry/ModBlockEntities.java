@@ -1,11 +1,13 @@
 package de.highcraft.registry;
 
+import de.highcraft.block.BongBlock;
 import de.highcraft.block.GrowLampBlock;
 import de.highcraft.block.MachineType;
 import de.highcraft.block.entity.DryingRackBlockEntity;
 import de.highcraft.block.entity.GrowTentBlockEntity;
 import de.highcraft.block.entity.LabDeviceBlockEntity;
 import de.highcraft.block.entity.ProcessingMachineBlockEntity;
+import de.highcraft.block.entity.SnusCansBlockEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
@@ -24,12 +26,16 @@ public final class ModBlockEntities {
     public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> CHEMICAL_REACTOR = processing("chemical_reactor", MachineType.REACTOR);
     public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> CRYSTALLIZER = processing("crystallizer", MachineType.CRYSTALLIZER);
     public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> PILL_PRESS = processing("pill_press", MachineType.PILL_PRESS);
+    public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> ROSIN_PRESS = processing("rosin_press", MachineType.ROSIN_PRESS);
 
     public static final Reg<BlockEntityType<GrowTentBlockEntity>> GROW_TENT = BLOCK_ENTITIES.register("grow_tent",
             () -> new BlockEntityType<>(GrowTentBlockEntity::new, Set.of(ModBlocks.GROW_TENT.get())));
 
     public static final Reg<BlockEntityType<GrowLampBlock.GrowLampBlockEntity>> GROW_LAMP = BLOCK_ENTITIES.register("grow_lamp",
             () -> new BlockEntityType<>(GrowLampBlock.GrowLampBlockEntity::new, Set.of(ModBlocks.GROW_LAMP.get())));
+
+    public static final Reg<BlockEntityType<BongBlock.BongBlockEntity>> BONG = BLOCK_ENTITIES.register("bong",
+            () -> new BlockEntityType<>(BongBlock.BongBlockEntity::new, Set.of(ModBlocks.BONG.get())));
 
     private static Reg<BlockEntityType<ProcessingMachineBlockEntity>> processing(String name, MachineType type) {
         // The type is only needed after registration - holder reference via array trick
@@ -44,6 +50,7 @@ public final class ModBlockEntities {
                     case REACTOR -> ModBlocks.CHEMICAL_REACTOR.get();
                     case CRYSTALLIZER -> ModBlocks.CRYSTALLIZER.get();
                     case PILL_PRESS -> ModBlocks.PILL_PRESS.get();
+                    case ROSIN_PRESS -> ModBlocks.ROSIN_PRESS.get();
                     default -> ModBlocks.PRESS.get();
                 })));
         return self[0];
@@ -52,6 +59,9 @@ public final class ModBlockEntities {
     /** Exhaust fan and fume hood (animated model only). */
     public static final Reg<BlockEntityType<LabDeviceBlockEntity>> LAB_DEVICE = BLOCK_ENTITIES.register("lab_device",
             () -> new BlockEntityType<>(LabDeviceBlockEntity::new, Set.of(ModBlocks.EXHAUST_FAN.get(), ModBlocks.FUME_HOOD.get())));
+
+    public static final Reg<BlockEntityType<SnusCansBlockEntity>> SNUS_CANS = BLOCK_ENTITIES.register("snus_cans",
+            () -> new BlockEntityType<>(SnusCansBlockEntity::new, Set.of(ModBlocks.SNUS_CANS.get())));
 
     private ModBlockEntities() {}
 }

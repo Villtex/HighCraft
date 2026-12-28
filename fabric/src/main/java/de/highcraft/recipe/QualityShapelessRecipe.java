@@ -1,6 +1,7 @@
 package de.highcraft.recipe;
 
 import de.highcraft.drug.Quality;
+import de.highcraft.drug.Strain;
 import de.highcraft.registry.ModRecipes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -8,7 +9,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 
 /**
- * Shapeless crafting recipe that carries the average quality of the ingredients over to the result.
+ * Shapeless crafting recipe that carries the average quality and the common strain of the ingredients over to the result.
  * Same JSON format as {@code minecraft:crafting_shapeless}, type {@code highcraft:quality_shapeless}.
  */
 public class QualityShapelessRecipe extends ShapelessRecipe {
@@ -24,7 +25,7 @@ public class QualityShapelessRecipe extends ShapelessRecipe {
 
     @Override
     public ItemStack assemble(CraftingInput input) {
-        ItemStack out = super.assemble(input);
+        ItemStack out = Strain.set(super.assemble(input), Strain.common(input.items()));
         int q = Quality.average(input.items());
         return q > 0 ? Quality.set(out, q) : out;
     }

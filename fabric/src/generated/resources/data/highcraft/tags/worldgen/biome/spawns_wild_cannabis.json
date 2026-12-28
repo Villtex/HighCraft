@@ -17,6 +17,12 @@
     {
       "id": "#c:is_tree/deciduous",
       "required": false
-    }
+    },
+    "#highcraft:wild_strain/afghan_kush",
+    "#highcraft:wild_strain/haze",
+    "#highcraft:wild_strain/durban_poison",
+    "#highcraft:wild_strain/northern_lights",
+    "#highcraft:wild_strain/blueberry",
+    "#highcraft:wild_strain/skunk"
   ]
 }

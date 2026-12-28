@@ -52,17 +52,19 @@ public final class Deals {
 
     /** A little above what dealers in villages pay for finished goods, below what they take for the rest. */
     private static final List<Good> DEALER_SELLS = List.of(
-            new Good(ModItems.JOINT, 6, 8, true), new Good(ModItems.HASHISH, 2, 6, true), new Good(ModItems.COCAINE, 1, 9, true),
+            new Good(ModItems.JOINT, 6, 8, true), new Good(ModItems.HASHISH, 2, 6, true), new Good(ModItems.ROSIN, 1, 7, true), new Good(ModItems.COCAINE, 1, 9, true),
             new Good(ModItems.CRYSTAL_METH, 1, 11, true), new Good(ModItems.ECSTASY_PILL_PINK, 8, 7, true),
             new Good(ModItems.COCA_SEEDS, 2, 9, false), new Good(ModItems.MUSHROOM_SPORES, 4, 15, false), new Good(ModItems.ERGOT, 4, 8, false),
+            new Good(ModItems.CRACK, 2, 11, true), new Good(ModItems.MUSHROOM_CHOCOLATE, 3, 8, true), new Good(ModItems.NICOTINE_POUCH, 9, 4, true),
             new Good(ModItems.PRECURSOR, 4, 9, false), new Good(ModItems.CATALYST, 8, 7, false), new Good(ModItems.SOLVENT, 4, 4, false));
     /** Better prices than in a village: the player has to go there. */
     private static final List<Good> JUNKIE_WANTS = List.of(
             new Good(ModItems.COCAINE, 1, 9, true), new Good(ModItems.CRYSTAL_METH, 1, 11, true), new Good(ModItems.OPIUM, 1, 7, true),
-            new Good(ModItems.MORPHINE_SYRINGE, 1, 12, true), new Good(ModItems.ECSTASY_PILL_BLUE, 4, 4, true));
+            new Good(ModItems.CRACK, 2, 11, true), new Good(ModItems.MORPHINE_SYRINGE, 1, 12, true), new Good(ModItems.ECSTASY_PILL_BLUE, 4, 4, true));
     private static final List<Good> JOBLESS_WANTS = List.of(
-            new Good(ModItems.JOINT, 3, 4, true), new Good(ModItems.CIGARETTE, 6, 2, true), new Good(ModItems.HASHISH, 2, 5, true),
-            new Good(ModItems.SPACE_COOKIE, 4, 4, false), new Good(ModItems.DRIED_CANNABIS_BUD, 6, 3, true));
+            new Good(ModItems.JOINT, 3, 4, true), new Good(ModItems.CIGARETTE, 6, 2, true), new Good(ModItems.NICOTINE_POUCH, 4, 2, true), new Good(ModItems.HASHISH, 2, 5, true),
+            new Good(ModItems.ROSIN, 1, 6, true), new Good(ModItems.ROSIN_JOINT, 1, 7, true),
+            new Good(ModItems.SPACE_COOKIE, 4, 4, false), new Good(ModItems.MUSHROOM_CHOCOLATE, 2, 4, true), new Good(ModItems.DRIED_CANNABIS_BUD, 6, 3, true));
 
     private Deals() {}
 
@@ -198,7 +200,7 @@ public final class Deals {
     }
 
     /**
-     * Always a single trade. Whoever buys pays more for four and five stars, as in a village: the best price for what the player has with him.
+     * Always a single trade. Whoever buys pays more for four and five stars and for exotic strains, as in a village: the best price for what the player has with him.
      */
     static MerchantOffers offers(Deal deal, Player player) {
         MerchantOffers offers = new MerchantOffers();
@@ -208,6 +210,7 @@ public final class Deals {
         } else {
             offers.add(new MerchantOffer(new ItemCost(goods.getItem(), goods.getCount()), new ItemStack(Items.EMERALD, deal.emeralds()), 1, 0, 0));
             QualityOffers.addTo(offers); // five stars, four stars, any
+            QualityOffers.addStrains(offers, player.getInventory());
             MerchantOffer best = offers.stream().filter(o -> has(player, o.getItemCostA())).findFirst().orElse(offers.getLast());
             offers.clear();
             offers.add(best);

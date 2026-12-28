@@ -1,21 +1,556 @@
 {
   "model": {
     "type": "minecraft:select",
-    "property": "minecraft:display_context",
+    "property": "minecraft:component",
+    "component": "highcraft:strain",
     "cases": [
       {
-        "when": [
-          "gui"
-        ],
+        "when": "afghan_kush",
         "model": {
-          "type": "minecraft:model",
-          "model": "highcraft:item/cannabis_bud"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_afghan_kush"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_afghan_kush"
+          }
+        }
+      },
+      {
+        "when": "haze",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_haze"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_haze"
+          }
+        }
+      },
+      {
+        "when": "durban_poison",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_durban_poison"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_durban_poison"
+          }
+        }
+      },
+      {
+        "when": "northern_lights",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_northern_lights"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_northern_lights"
+          }
+        }
+      },
+      {
+        "when": "blueberry",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_blueberry"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_blueberry"
+          }
+        }
+      },
+      {
+        "when": "skunk",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_skunk"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_skunk"
+          }
+        }
+      },
+      {
+        "when": "blue_dream",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_blue_dream"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_blue_dream"
+          }
+        }
+      },
+      {
+        "when": "cookies",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_cookies"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_cookies"
+          }
+        }
+      },
+      {
+        "when": "shiva_skunk",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_shiva_skunk"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_shiva_skunk"
+          }
+        }
+      },
+      {
+        "when": "super_skunk",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_super_skunk"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_super_skunk"
+          }
+        }
+      },
+      {
+        "when": "super_silver_haze",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_super_silver_haze"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_super_silver_haze"
+          }
+        }
+      },
+      {
+        "when": "blue_cookies",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_blue_cookies"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_blue_cookies"
+          }
+        }
+      },
+      {
+        "when": "blue_kush",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_blue_kush"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_blue_kush"
+          }
+        }
+      },
+      {
+        "when": "northern_berry",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_northern_berry"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_northern_berry"
+          }
+        }
+      },
+      {
+        "when": "super_haze",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_super_haze"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_super_haze"
+          }
+        }
+      },
+      {
+        "when": "blue_cheese",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_blue_cheese"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_blue_cheese"
+          }
+        }
+      },
+      {
+        "when": "sunset_sherbet",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_sunset_sherbet"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_sunset_sherbet"
+          }
+        }
+      },
+      {
+        "when": "granddaddy_purple",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_granddaddy_purple"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_granddaddy_purple"
+          }
+        }
+      },
+      {
+        "when": "gelato",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_gelato"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_gelato"
+          }
+        }
+      },
+      {
+        "when": "super_lemon_haze",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_super_lemon_haze"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_super_lemon_haze"
+          }
+        }
+      },
+      {
+        "when": "purple_punch",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_purple_punch"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_purple_punch"
+          }
+        }
+      },
+      {
+        "when": "cherry_pie",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_cherry_pie"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_cherry_pie"
+          }
+        }
+      },
+      {
+        "when": "wedding_cake",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_wedding_cake"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_wedding_cake"
+          }
+        }
+      },
+      {
+        "when": "ice_cream_cake",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": [
+                "gui"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "highcraft:item/strain/cannabis_bud_ice_cream_cake"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/3d/strain/cannabis_bud_ice_cream_cake"
+          }
         }
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "highcraft:item/3d/cannabis_bud"
+      "type": "minecraft:select",
+      "property": "minecraft:display_context",
+      "cases": [
+        {
+          "when": [
+            "gui"
+          ],
+          "model": {
+            "type": "minecraft:model",
+            "model": "highcraft:item/cannabis_bud"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "highcraft:item/3d/cannabis_bud"
+      }
     }
   }
 }

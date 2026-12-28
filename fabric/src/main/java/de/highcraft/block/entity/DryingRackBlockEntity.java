@@ -1,6 +1,7 @@
 package de.highcraft.block.entity;
 
 import de.highcraft.drug.Quality;
+import de.highcraft.drug.Strain;
 import de.highcraft.recipe.MachineRecipe;
 import de.highcraft.recipe.MachineRecipeInput;
 import de.highcraft.registry.ModBlockEntities;
@@ -187,6 +188,7 @@ public class DryingRackBlockEntity extends BlockEntity {
                 ItemStack result = r.value().result().create();
                 int q = Quality.get(stack);
                 if (q > 0) Quality.set(result, q);
+                Strain.set(result, Strain.get(stack));
                 progress[i] = 0;
                 total[i] = 0;
                 inventory.setItem(i, result);

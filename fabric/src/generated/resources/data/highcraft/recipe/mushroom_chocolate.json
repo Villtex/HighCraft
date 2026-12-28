@@ -1,0 +1,15 @@
+{
+  "type": "highcraft:quality_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "highcraft:dried_magic_mushroom",
+    "highcraft:dried_magic_mushroom",
+    "minecraft:cocoa_beans",
+    "minecraft:cocoa_beans",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "highcraft:mushroom_chocolate",
+    "count": 3
+  }
+}

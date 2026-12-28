@@ -14,8 +14,57 @@
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "highcraft:item/3d/joint"
+      "type": "minecraft:condition",
+      "property": "minecraft:using_item",
+      "on_true": {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:use_duration",
+        "entries": [
+          {
+            "threshold": 12,
+            "model": {
+              "type": "minecraft:model",
+              "model": "highcraft:item/3d/joint_lit_0"
+            }
+          },
+          {
+            "threshold": 19,
+            "model": {
+              "type": "minecraft:model",
+              "model": "highcraft:item/3d/joint_lit_1"
+            }
+          },
+          {
+            "threshold": 26,
+            "model": {
+              "type": "minecraft:model",
+              "model": "highcraft:item/3d/joint_lit_2"
+            }
+          },
+          {
+            "threshold": 33,
+            "model": {
+              "type": "minecraft:model",
+              "model": "highcraft:item/3d/joint_lit_3"
+            }
+          },
+          {
+            "threshold": 40,
+            "model": {
+              "type": "minecraft:model",
+              "model": "highcraft:item/3d/joint_lit_4"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/3d/joint_mouth"
+        }
+      },
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "highcraft:item/3d/joint"
+      }
     }
   }
 }

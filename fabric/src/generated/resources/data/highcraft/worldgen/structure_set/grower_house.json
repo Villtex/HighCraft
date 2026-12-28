@@ -1,0 +1,138 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 264140027,
+    "separation": 16,
+    "spacing": 44,
+    "exclusion_zone": {
+      "chunk_count": 7,
+      "other_set": "minecraft:villages"
+    }
+  },
+  "structures": [
+    {
+      "structure": "highcraft:grower_house/plains",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/sunflower_plains",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/meadow",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/cherry_grove",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/forest",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/flower_forest",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/birch_forest",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/old_growth_birch_forest",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/dappled_forest",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/dark_forest",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/pale_garden",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/taiga",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/old_growth_pine_taiga",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/old_growth_spruce_taiga",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/snowy_taiga",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/snowy_plains",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/ice_spikes",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/grove",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/windswept_hills",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/windswept_gravelly_hills",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/windswept_forest",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/savanna",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/savanna_plateau",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/windswept_savanna",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/desert",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/badlands",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/eroded_badlands",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/wooded_badlands",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/swamp",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/mangrove_swamp",
+      "weight": 1
+    },
+    {
+      "structure": "highcraft:grower_house/mushroom_fields",
+      "weight": 1
+    }
+  ]
+}

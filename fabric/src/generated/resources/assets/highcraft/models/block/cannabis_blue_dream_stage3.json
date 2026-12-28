@@ -1,0 +1,12 @@
+{
+  "parent": "highcraft:block/cannabis/sativa_stage3",
+  "textures": {
+    "particle": "highcraft:block/cannabis_blue_dream_fan",
+    "fan": "highcraft:block/cannabis_blue_dream_fan",
+    "young": "highcraft:block/cannabis_blue_dream_young",
+    "bud": "highcraft:block/cannabis_blue_dream_bud",
+    "calyx": "highcraft:block/cannabis_blue_dream_calyx",
+    "sugar": "highcraft:block/cannabis_blue_dream_sugar",
+    "stem": "highcraft:block/cannabis_blue_dream_stem"
+  }
+}

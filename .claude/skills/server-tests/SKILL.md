@@ -48,6 +48,9 @@ grow tent halves. The behaviour checks of the old `DevTest` mode `fixes` are the
   without `setVillagerXp(1)` changes its profession for the next workstation; `getOffers()` before `setTradingPlayer`, or the trade ends at once.
 - Coordinates are relative to the structure. A mock player starts at 0/0/0 outside of it: `setPos(helper.absoluteVec(..))` first.
 - Offers of a villager are rolled, and only for its current level: a summoned dealer of level 3 may buy nothing. Tests that need a price clear `getOffers()` and add their own.
+- The config in `build/run/gameTest/config` stays between runs: after changing a default value delete it, or the old one is tested.
+- Tests that fail now and then: copy `fabric/` (without `build`, `run`) to the scratchpad, print the state in the message there and loop it in the background while working on.
+  Found that way: villagers keep `CANT_REACH_WALK_TARGET_SINCE` of an older target, compare it with the time the target was chosen.
 - No `ItemStack` in static fields of test classes.
 - Bigger room than 8x8x8: `@GameTest(structure = "highcraft_gametest:empty_16")`, files in `data/<ns>/gametest/structure/*.snbt`.
 - Villages by hand: `forceload add`, `place structure minecraft:village_<type> x -60 z` in the flat world, then look for
@@ -57,14 +60,20 @@ grow tent halves. The behaviour checks of the old `DevTest` mode `fixes` are the
 
 `scene(context, game, "name", commands...)` runs commands in a flat creative world, waits for the client and takes a picture. Limit a run while working: `-Pscene=crops`, or a group by its first letters (`geo`, `screen`, `effect`), several with commas (`-Pscene=glock,helper`: one scene can leave something behind for the next). One scene per
 machine (off/on), crop stages, screens, each drug effect, items in hand. Ground level of the test world: y -60.
+A new area needs a scene that only teleports there first: `setblock` into chunks that are not loaded does nothing (`strains_load`).
+Before a screen that depends on the game mode call `game.getConnection().waitForClientboundPackets()`: opened too early the creative inventory crashes (`searchBox is null`).
 `creativeTab` opens the inventory on our tab (`setSelectedTab` of Fabric API) and scrolls through it; `-Pscene=tab`. Afterwards grep the log
 for `Rejecting|Missing|Unable`: broken models are only warnings there.
 `-Pworld="<seed> <x> <z>"` takes pictures of a place in a normal world instead (skill `structures-264`).
+A scene at a new place: `tp` first and `waitTicks(40)`, `setblock` does nothing where no chunk is loaded.
 A drug effect needs about 3 seconds to build up: `context.waitFor(mc -> DrugVisuals.get(..) > 0.75f, 400)`; `DrugVisuals.reset()` instead of waiting for it to fade.
 Compare with pictures of the 1.21.1 version (skill `neoforge-1211`).
 
 `context.getInput().holdMouse(..)`, `pressKey(..)`, `resizeWindow(w, h)` play like a person: `GunScenes` shoots and reloads that way and checks the result.
 Server and client tests can run at the same time (two `gradlew` calls, compile first).
+Things from outside, close up: `attribute @p minecraft:camera_distance base set 1.6` and `CameraType.THIRD_PERSON_FRONT` (`SmokeScenes`). Chat and toasts out of the picture:
+`mc.gui.hud.getChat().clearMessages(false)`, `mc.gui.toastManager().clear()`. `give` fills slot 0, which is the hand: put the item into the hand first.
+Addiction at any point of its course: `highcraft addiction @p opiates 90 14` (14 minutes since the last dose).
 Real keys and clicks, and a second player who answers: `HelperScenes` (`-Pscene=helper`); GUI coordinates times `window.getGuiScale()` give the cursor position.
 The use key acts on whoever stands in the crosshair before the item in the hand: move the player away first.
 

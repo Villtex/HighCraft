@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-"""Things that only the Fabric version has: fanny pack, dealer phone, eye drops, the strangers who write. Icons, item models, recipes and texts.
+"""Things that only the Fabric version has: fanny pack, dealer phone, eye drops, mushroom chocolate, crack, snus (can: snus.py), the strangers who write, rosin press and rosin. Icons, item models, recipes and texts.
 
-convert_data.py adds files() to the converted 1.21.1 resources and merges LANG into en_us.json.
+convert_data.py adds files() to the converted 1.21.1 resources (add: tags are extended) and merges LANG into en_us.json.
 Look at the pictures: python3 tools/fabric_items.py preview <file.png>
 """
 import io
+import json
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from hd import Icon, Mat, capsule, circle, ellipse, hx, rbox, smooth, stripes, sub
+import snus
+from hd import Icon, Mat, capsule, circle, ellipse, grain, hx, inter, poly, rbox, smooth, stripes, sub
+import geo_machines
+import tex_items_hd
 from px import Canvas, hexc
-from tex_blocks import box_uv, effect_icon, gui_panel, noisy, slot
+from tex_blocks import box_uv, effect_icon, gui_panel, gui_texture, noisy, slot
 
 NS = 'highcraft'
 
@@ -24,6 +29,36 @@ LANG = {
     'tooltip.highcraft.eye_drops': 'Clears your view for a minute. The high stays',
     'effect.highcraft.clear_eyes': 'Clear Eyes',
     'message.highcraft.eye_drops': "I'm completely sober, officer.",
+    'item.highcraft.mushroom_chocolate': 'Mushroom Chocolate',
+    'item.highcraft.crack': 'Crack',
+    'item.highcraft.nicotine_extract': 'Nicotine Extract',
+    'item.highcraft.nicotine_pouch': 'Nicotine Pouch',
+    'tooltip.highcraft.nicotine_extract': 'Fill it into pouches with hemp fiber and paper',
+    'tooltip.highcraft.cut_tobacco': 'For cigarettes, spliffs, pipes and bongs, or the extractor (nicotine extract)',
+    'item.highcraft.snus_can': 'Garant Extreme Can',
+    'tooltip.highcraft.crack': 'Smoke it in a glass pipe. Short, violent, very addictive',
+    'tooltip.highcraft.snus_can.pouches': 'Pouches: %s of %s',
+    'tooltip.highcraft.snus_can': 'Right-click in the inventory: put pouches in, take them out',
+    'item.highcraft.shrink_wrap': 'Shrink Wrap',
+    'item.highcraft.snus_roll': 'Garant Extreme Roll',
+    'tooltip.highcraft.shrink_wrap': 'Right-click with 10 snus cans in the inventory: packs them into a roll',
+    'tooltip.highcraft.snus_roll.contents': '%s cans with %s pouches',
+    'tooltip.highcraft.snus_roll': 'Right-click to tear it open',
+    'tooltip.highcraft.snus_place': 'Sneak + right-click to put it down, an empty hand picks it up',
+    'block.highcraft.snus_cans': 'Snus Cans',
+    'message.highcraft.shrink_wrap': 'Only %s of %s cans in your inventory.',
+    'message.highcraft.snus_can_empty': 'The can is empty. Put nicotine pouches in.',
+    'block.highcraft.rosin_press': 'Rosin Press',
+    'item.highcraft.rosin': 'Rosin',
+    'item.highcraft.rosin_joint': 'Rosin Joint',
+    # rosin goes into them as well, 1.21.1 has other texts
+    'tooltip.highcraft.pipe': 'Smokes cannabis, tobacco, opium or rosin from your inventory, what is in your other hand first',
+    'tooltip.highcraft.glass_pipe': 'Smokes crystal meth, crack or rosin from your inventory, what is in your other hand first (needs a lighter)',
+    'message.highcraft.glass_pipe_empty': 'No crystal meth, crack or rosin in your inventory.',
+    'jei.highcraft.info.smoking_pipe': 'Automatically smokes cannabis, tobacco, opium or rosin from your inventory, in this order. What you hold in your other hand goes first.',
+    'jei.highcraft.category.rosin_pressing': 'Rosin Press',
+    'jei.highcraft.info.rosin_press': 'Squeezes the gold out of dried buds or hashish between two hot plates, on a sheet of rolling paper and without any solvent. '
+                                      'Rosin is the strongest thing to smoke that a hemp plant gives; the quality of the buds carries over. It hits harder rolled into a joint, in a wooden or glass pipe, and hardest in a bong.',
     'phone.highcraft.title': 'Dealer Phone',
     'phone.highcraft.tab.market': 'Prices',
     'phone.highcraft.tab.chats': 'Chats',
@@ -74,6 +109,54 @@ LANG = {
     'phone.highcraft.button.yes': 'Deal',
     'phone.highcraft.button.no': 'Nah',
     'phone.highcraft.way': '%1$s waits %2$s',
+    # addiction (drug.Withdrawal, client.CravingHud, DrugReportScreen); some replace texts of 1.21.1, where it works differently
+    'message.highcraft.craving': 'You could really use some %s now…',
+    'message.highcraft.withdrawal_rising': '%s withdrawal sets in. It gets worse before it gets better.',
+    'message.highcraft.withdrawal_worst': 'This is the worst of it. Hold on.',
+    'message.highcraft.withdrawal_fading': 'The worst is behind you.',
+    'message.highcraft.withdrawal_over': 'You got through the %s withdrawal. Stay clean!',
+    'message.highcraft.symptom.cannabis': 'You are sweating and restless.',
+    'message.highcraft.symptom.nicotine': 'You are on edge, everything annoys you.',
+    'message.highcraft.symptom.cocaine': 'So tired. Every step is heavy.',
+    'message.highcraft.symptom.meth': 'Something moved in the corner of your eye…',
+    'message.highcraft.symptom.opiates': 'Cramps and cold shivers.',
+    'message.highcraft.symptom.mdma': 'Nothing is any fun.',
+    'message.highcraft.sleepless': 'You toss and turn. No sleep during a withdrawal this bad.',
+    'message.highcraft.detox': 'Your head feels clearer. The next minutes will be easier.',
+    'tooltip.highcraft.drug_test': 'Report on intoxication, addictions and withdrawals',
+    'tooltip.highcraft.detox_tea': 'Ends overdose, crash and comedown. Eases a withdrawal for 10 minutes',
+    'jei.highcraft.info.drug_test': 'Opens a report: what is in your blood, and for each substance your addiction, your tolerance and how far a withdrawal has come.',
+    'jei.highcraft.info.detox_tea': 'Ends overdose, crash and comedown and halves the intoxication. For 10 minutes a withdrawal is only half as strong and addictions fade twice as fast. It does not cure an addiction. Milk does not help against what follows a high.',
+    'jei.highcraft.info.addiction': 'Regular use makes you addicted, a dose now and then far less. Without the drug a craving comes first, then the withdrawal: it gets worse quickly, reaches its peak and slowly fades, with symptoms of its own for each substance. After that the addiction only fades slowly, and whoever was addicted before relapses twice as fast. Tolerance shortens the effects, lets you take up to twice as much until an overdose and also counts half for related substances; after a break the old dose is stronger again. Intoxication above 100 is an overdose, above 170 it is lethal.',
+    'jei.highcraft.info.bong': 'Fill with water, pack with cannabis, tobacco, opium or rosin and take a hit with an empty hand (lighter in inventory). Stay close until the glass is full of smoke, that takes two seconds. The quality of the packed bowl counts.',
+    'jei.highcraft.info.lighter': 'Smokables, pipes and bongs need a lighter or flint and steel in your inventory. Sneak while you exhale to blow smoke rings.',
+    'highcraft.configuration.cravingDisplay': 'Craving display',
+    'report.highcraft.title': 'Drug Test',
+    'report.highcraft.blood': 'In the blood',
+    'report.highcraft.overdose': 'Overdose',
+    'report.highcraft.level.clean': 'Clean',
+    'report.highcraft.level.occasional': 'Occasional use',
+    'report.highcraft.level.habit': 'Habit',
+    'report.highcraft.level.dependent': 'Addicted',
+    'report.highcraft.level.heavy': 'Severely addicted',
+    'report.highcraft.addiction': 'Addiction',
+    'report.highcraft.tolerance': 'Tolerance',
+    'report.highcraft.never': 'Never taken',
+    'report.highcraft.last': '%1$s doses, the last one %2$s ago',
+    'report.highcraft.now': 'Now',
+    'report.highcraft.no_withdrawal': 'No withdrawal expected',
+    'report.highcraft.harmless': 'Causes no withdrawal',
+    'report.highcraft.phase.satisfied': 'Still fine. Without a new dose the withdrawal starts in %s.',
+    'report.highcraft.phase.craving': 'Craving. The withdrawal starts in %s.',
+    'report.highcraft.phase.rising': 'Withdrawal, getting worse. Over in about %s.',
+    'report.highcraft.phase.worst': 'Withdrawal at its worst. Over in about %s.',
+    'report.highcraft.phase.fading': 'Withdrawal, fading. Over in about %s.',
+    'report.highcraft.phase.rising.relief': 'Withdrawal, getting worse, eased by detox tea. Over in at most %s.',
+    'report.highcraft.phase.worst.relief': 'Withdrawal at its worst, eased by detox tea. Over in at most %s.',
+    'report.highcraft.phase.fading.relief': 'Withdrawal, fading, eased by detox tea. Over in at most %s.',
+    'report.highcraft.phase.over': 'Withdrawal survived. The longing fades slowly, a single dose can start it all over.',
+    'report.highcraft.seconds': '%s s',
+    'report.highcraft.minutes': '%s min',
     'message.highcraft.wrong_guy': "I don't know you. Get lost.",
     'command.highcraft.no_text': 'Nobody can write: a dealer phone in the inventory, the overworld and less than two open deals are needed',
     'recipe_book_category.highcraft.machines': 'Machines',
@@ -134,6 +217,108 @@ def eye_drops():
     return ic
 
 
+def mushroom_chocolate():
+    ic = Icon()
+    choc, foil, wrap = Mat('#6b3d22', dark=0.6), Mat('#d9b45a', shift=0.05), Mat('#7a3fb0', shift=0.06)
+    ic.shape(rbox(18.6, 11.4, 6.6, 9.6, 1.0, 30), choc, r=1.6, spec=0.25)
+    ca, sa = 0.866, 0.5
+    for i in (-1, 1):
+        for j in (-1, 0):                                                                     # pieces
+            x, y = i * 3.1, j * 5.4 - 1.4
+            ic.shape(rbox(18.6 + x * ca - y * sa, 11.4 + x * sa + y * ca, 2.5, 2.2, 0.5, 30), choc, r=1.4, spec=0.4, tone=0.1, outline=False)
+    ic.shape(rbox(14.6, 18.4, 7.4, 2.6, 0.4, 30), foil, r=1.2, spec=0.5, tex=stripes(30, 2.0), tex_amt=0.3)
+    ic.shape(rbox(12.2, 22.6, 7.4, 5.0, 0.8, 30), wrap, r=2, spec=0.2)
+    ic.shape(rbox(12.2, 23.4, 1.1, 2.2, 0.6, 30), Mat('#f0e6d2'), r=1, outline=False)         # mushroom on the wrapper
+    ic.shape(inter(ellipse(12.9, 21.6, 3.5, 2.7, 30), lambda x, y: (y - 22.4) * ca - (x - 12.9) * sa), Mat('#e0903a'), r=1.6, outline=False)
+    return ic
+
+
+def crack():
+    ic = Icon()
+    rock = Mat('#efe6cc', dark=0.5, light=0.8, shift=0.05)
+    for i, pts in enumerate(([(15, 5), (21, 7), (23, 13), (18, 17), (11, 15), (10, 9)], [(5, 17), (11, 15), (16, 19), (15, 26), (8, 27), (4, 23)],
+                             [(18, 17), (24, 15), (28, 20), (27, 26), (20, 27), (16, 23)], [(24, 8), (27, 8), (28, 11), (25, 12)], [(4, 10), (7, 9), (8, 12), (5, 13)])):
+        ic.shape(poly(pts), rock, r=3, spec=0.35, tex=grain(20 + i), tex_amt=0.22)
+    for x0, y0, x1, y1 in ((14, 7, 17, 12), (17, 12, 21, 12), (8, 18, 10, 22), (10, 22, 14, 22), (22, 18, 23, 22), (23, 22, 19, 25)): ic.line(x0, y0, x1, y1, rock[2])
+    for x, y in ((14, 8), (8, 19), (22, 18)): ic.px(x, y, '#ffffff')
+    return ic
+
+
+def nicotine_extract():
+    ic = Icon()
+    glass, leaf = Mat('#cfe6ee', dark=0.45, light=0.9), Mat('#7a9a3c', shift=0.06)
+    flask = smooth(1.5, poly([(13, 9), (19, 9), (27, 26), (25, 29), (7, 29), (5, 26)]), rbox(16, 7, 3.0, 4.0, 0.5))
+    ic.shape(flask, glass, r=2.5, alpha=140, out_alpha=255, amb=0.45)
+    ic.shape(inter(lambda x, y: flask(x, y) + 1.3, lambda x, y: 17.5 - y), Mat('#a8661e', shift=0.07, light=0.6), r=2.5, alpha=235, outline=False, spec=0.3)
+    ic.shape(ellipse(16, 23.6, 2.6, 4.6, 40), leaf, r=1.6, outline=False)                      # tobacco leaf
+    ic.line(13, 27, 19, 20.5, leaf[5])
+    for x, y in ((12, 19), (20, 20), (22, 24), (10, 25)): ic.px(x, y, hx('#e8b45c'))          # bubbles
+    ic.shape(rbox(16, 3.4, 3.4, 1.9, 0.6), Mat('#b98a58'), r=1.2)                              # cork
+    ic.line(13.5, 10.5, 9, 20, (255, 255, 255, 200))
+    return ic
+
+
+def nicotine_pouch():
+    ic = Icon()
+    pouch = Mat('#eceff4', dark=0.42, light=0.9)
+    for cx, cy, ang, tone in ((19.5, 11, -28, -0.04), (13, 20.5, -28, 0.0)):
+        ic.shape(rbox(cx, cy, 10.2, 4.6, 1.2, ang), pouch, r=1, tone=-0.12 + tone)              # welded edge
+        ic.shape(rbox(cx, cy, 8.0, 3.8, 2.4, ang), pouch, r=3.4, spec=0.2, tone=tone, tex=grain(8), tex_amt=0.08, outline=False)
+        for t in (-9.2, 9.2):
+            for s in (-3, -1, 1, 3):
+                ic.px(cx + t * 0.883 + s * 0.469, cy - t * 0.469 + s * 0.883, pouch[2])
+    return ic
+
+
+def chocolate_model():
+    """the bar standing upright, half unpacked"""
+    def box(frm, to, tex): return {'from': frm, 'to': to, 'faces': {d: {'uv': [0, 0, 16, 16], 'texture': '#' + tex} for d in ('north', 'south', 'east', 'west', 'up', 'down')}}
+    els = [box([4.6, 1.2, 7.3], [11.4, 14, 8.5], 'choc'), box([4.3, 1, 7], [11.7, 7, 8.8], 'wrap'), box([4.4, 7, 7.1], [11.6, 7.7, 8.7], 'foil')]
+    for x in (4.9, 8.2):
+        for y in (8.0, 11.1): els += [box([x, y, 6.9], [x + 2.9, y + 2.6, 7.3], 'choc'), box([x, y, 8.5], [x + 2.9, y + 2.6, 8.9], 'choc')]
+    third = {'rotation': [0, 0, 0], 'translation': [0, 3, 1], 'scale': [0.55, 0.55, 0.55]}
+    first = {'rotation': [0, -20, 10], 'translation': [0, 4.6, 0], 'scale': [0.5, 0.5, 0.5]}
+    return {'textures': {k: f'{NS}:item/3d/chocolate_{k}' for k in ('choc', 'wrap', 'foil')} | {'particle': f'{NS}:item/mushroom_chocolate'}, 'elements': els,
+            'display': {'thirdperson_righthand': third, 'thirdperson_lefthand': third, 'firstperson_righthand': first, 'firstperson_lefthand': first,
+                        'ground': {'translation': [0, 2, 0], 'scale': [0.5, 0.5, 0.5]}, 'fixed': {'rotation': [0, 180, 0], 'scale': [1.1, 1.1, 1.1]}}}
+
+
+def chocolate_textures():
+    choc, foil, wrap = Canvas(), Canvas(), Canvas()
+    for y in range(16):
+        for x in range(16):
+            edge = x in (0, 15) or y in (0, 15)
+            choc.set(x, y, hexc('#7d4a2b' if y == 0 or x == 0 else '#4a2814' if edge else '#6b3d22'))
+            foil.set(x, y, hexc('#f0d488' if (x + y) % 5 == 0 else '#b8913e' if (x + y) % 5 == 3 else '#d9b45a'))
+            wrap.set(x, y, hexc('#5c2c8a' if y in (0, 15) else '#7a3fb0'))
+    for y, row in enumerate(('..oooo..', '.owooow.', 'ooooowoo', 'oowooooo', '...cc...', '...cc...', '..cccc..')):
+        for x, c in enumerate(row):
+            if c != '.': wrap.set(4 + x, 4 + y, hexc({'o': '#e0903a', 'w': '#fff2d8', 'c': '#f0e6d2'}[c]))
+    return {'choc': choc, 'foil': foil, 'wrap': wrap}
+
+
+def rosin():
+    """An open glass jar with a honey-coloured heap and a dab tool stuck in it."""
+    ic = Icon()
+    gold, glass = Mat('#f0a21a', shift=0.08, light=0.7), Mat('#cfe6ee', light=0.7)
+    ic.shape(rbox(16, 22, 10.6, 7.2, 3.0), glass, r=3, spec=0.6, alpha=150)
+    ic.shape(rbox(16, 23, 9.0, 5.0, 2.4), gold, r=4, spec=0.5, outline=False)
+    ic.shape(smooth(2.5, ellipse(15, 15.5, 8.4, 4.2), circle(12, 12.6, 3.0), circle(18.6, 13.4, 2.6)), gold, r=4, spec=0.3, gloss=14, tone=-0.08)
+    ic.shape(capsule(19.5, 13.5, 27, 3.5, 1.0, 1.3), Mat('#aab4be'), r=1, spec=0.5)
+    ic.glint(12, 12, '#fff6d8', 2); ic.px(18, 13, '#ffe8b0')
+    for y in range(18, 27): ic.px(7, y, hx('#ffffff'))
+    return ic
+
+
+def rosin_joint():
+    """The joint with three golden rings of rosin around it."""
+    ic = tex_items_hd.joint()
+    gold = Mat('#f0a21a', shift=0.08, light=0.7)
+    for x, y in ((14.0, 18.0), (17.8, 14.2), (21.6, 10.4)):                                  # three rings, the paper shows in between
+        ic.shape(capsule(x - 2.2, y - 2.2, x + 2.2, y + 2.2, 1.3), gold, r=1.4, spec=0.6, gloss=12)
+    return ic
+
+
 def clear_eyes():
     return effect_icon([
         "................", "................", "......ssssss....", "....sswwwwwwss..", "...swwwiiiwwwws.", "..swwwiipiiwwwws",
@@ -190,7 +375,55 @@ def png(picture):
     return out.getvalue()
 
 
-ICONS = {'fanny_pack': fanny_pack, 'dealer_phone': dealer_phone, 'eye_drops': eye_drops}
+# same as minecraft:block/block
+BLOCK_DISPLAY = json.loads((Path(__file__).resolve().parents[1] / 'src/main/resources/assets/highcraft/models/item/press.json').read_text())['display']
+ICONS = {'fanny_pack': fanny_pack, 'dealer_phone': dealer_phone, 'eye_drops': eye_drops, 'mushroom_chocolate': mushroom_chocolate, 'crack': crack, 'nicotine_extract': nicotine_extract, 'nicotine_pouch': nicotine_pouch, 'snus_can': snus.icon, 'shrink_wrap': snus.wrap_icon, 'snus_roll': snus.roll_icon, 'rosin': rosin, 'rosin_joint': rosin_joint}
+
+
+def rosin_press():
+    """The machine: model of tools/geo_machines.py, screen, recipes, drop and the tags of machine and product."""
+    name, out = f'{NS}:rosin_press', {}
+    with tempfile.TemporaryDirectory() as folder:
+        geo_machines.build_fabric(folder)
+        for p in sorted(q for q in Path(folder).rglob('*') if q.is_file()):
+            rel = p.relative_to(folder).as_posix()
+            out[f'assets/{NS}/' + (rel if rel.startswith('textures/') else 'geckolib/' + rel.replace('geo/', 'models/', 1))] = \
+                json.loads(p.read_text(encoding='utf-8')) if p.suffix == '.json' else p.read_bytes()
+    particle = {'textures': {'particle': 'minecraft:block/iron_block'}}
+    out[f'assets/{NS}/textures/gui/rosin_press.png'] = png(gui_texture('extractor'))         # same slots
+    out[f'assets/{NS}/models/block/rosin_press.json'] = particle
+    out[f'assets/{NS}/blockstates/rosin_press.json'] = {'variants': {'': {'model': f'{NS}:block/rosin_press'}}}
+    out[f'assets/{NS}/models/item/rosin_press.json'] = {**particle, 'display': BLOCK_DISPLAY}
+    out[f'assets/{NS}/items/rosin_press.json'] = {'model': {'type': 'minecraft:special', 'base': f'{NS}:item/rosin_press', 'model': {'type': 'geckolib:geckolib'}}}
+    out[f'data/{NS}/loot_table/blocks/rosin_press.json'] = {
+        'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': name}], 'condition': {'type': 'minecraft:survives_explosion'}}],
+        'random_sequence': f'{NS}:blocks/rosin_press'}
+    out[f'data/{NS}/recipe/rosin_press.json'] = {
+        'type': 'minecraft:crafting_shaped', 'category': 'building', 'pattern': ['ILI', 'CPC', 'SRS'],
+        'key': {'I': 'minecraft:iron_ingot', 'L': 'minecraft:lever', 'C': 'minecraft:copper_ingot', 'P': 'minecraft:piston', 'S': 'minecraft:smooth_stone',
+                'R': 'minecraft:redstone'}, 'result': {'id': name, 'count': 1}}
+    for source, count in (('dried_cannabis_bud', 4), ('hashish', 2)):
+        out[f'data/{NS}/recipe/rosin_pressing/rosin_from_{source}.json'] = {
+            'type': f'{NS}:rosin_pressing', 'ingredients': [{'ingredient': f'{NS}:{source}', 'count': count}, {'ingredient': f'{NS}:rolling_paper', 'count': 1}],
+            'result': {'id': f'{NS}:rosin', 'count': 1}, 'processing_time': 240}
+    out[f'data/{NS}/recipe/rosin_joint.json'] = {
+        'type': f'{NS}:quality_shapeless', 'category': 'misc', 'ingredients': [f'{NS}:{i}' for i in ('rolling_paper', 'ground_cannabis', 'ground_cannabis', 'rosin')],
+        'result': {'id': f'{NS}:rosin_joint', 'count': 1}}
+    out[f'data/{NS}/villager_trade/dealer/3/rosin_emerald.json'] = {
+        'wants': {'count': 1, 'id': f'{NS}:rosin'}, 'gives': {'count': 5, 'id': 'minecraft:emerald'}, 'max_uses': 10, 'xp': 12, 'reputation_discount': 0.05}
+    out[f'data/{NS}/tags/villager_trade/dealer/level_3.json'] = {'values': [f'{NS}:dealer/3/rosin_emerald']}
+    out[f'data/{NS}/tags/item/quality_goods.json'] = {'values': [f'{NS}:rosin', f'{NS}:rosin_joint']}
+    out['data/minecraft/tags/block/mineable/pickaxe.json'] = {'values': [name]}
+    return out
+
+
+def add(out, new):
+    """Adds new files to the converted ones; the values of a tag that is there already are appended."""
+    for path, j in new.items():
+        if '/tags/' in path and path in out:
+            j = {**out[path], 'values': out[path]['values'] + j['values']}
+        assert path not in out or '/tags/' in path, path
+        out[path] = j
 
 
 def files():
@@ -203,6 +436,17 @@ def files():
         out[f'assets/{NS}/items/{name}.json'] = {'model': {'type': 'minecraft:model', 'model': f'{NS}:item/{name}'}}
         out[f'assets/{NS}/models/item/{name}.json'] = {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/{name}'}}
 
+    out.update(snus.files())
+    out[f'assets/{NS}/blockstates/snus_cans.json'] = {'variants': {'': {'model': f'{NS}:block/snus_cans'}}}      # drawn by SnusCansRenderer, this is for the particles
+    out[f'assets/{NS}/models/block/snus_cans.json'] = {'textures': {'particle': 'minecraft:block/black_concrete'}}
+    out[f'assets/{NS}/models/item/3d/mushroom_chocolate.json'] = chocolate_model()
+    out.update({f'assets/{NS}/textures/item/3d/chocolate_{k}.png': png(cv) for k, cv in chocolate_textures().items()})
+    for name in ('mushroom_chocolate', 'snus_can', 'snus_roll'):                  # 2D icon in the inventory, 3D everywhere else
+        model = {'type': 'minecraft:model', 'model': f'{NS}:item/{name}'}
+        out[f'assets/{NS}/items/{name}.json'] = {'model': {'type': 'minecraft:select', 'property': 'minecraft:display_context', 'cases': [{'when': ['gui'], 'model': model}],
+                                                           'fallback': {'type': 'minecraft:model', 'model': f'{NS}:item/3d/{name}'}}}
+    out.update(rosin_press())
+
     def shaped(name, pattern, key):
         out[f'data/{NS}/recipe/{name}.json'] = {'type': 'minecraft:crafting_shaped', 'category': 'equipment', 'pattern': pattern, 'key': key,
                                                'result': {'id': f'{NS}:{name}', 'count': 1}}
@@ -211,13 +455,30 @@ def files():
     out[f'data/{NS}/recipe/eye_drops.json'] = {'type': 'minecraft:crafting_shapeless', 'category': 'equipment',
                                               'ingredients': ['minecraft:glass_bottle', 'minecraft:cornflower', 'minecraft:snowball', 'minecraft:slime_ball'],
                                               'result': {'id': f'{NS}:eye_drops', 'count': 1}}
+
+    def quality(name, ingredients, count=1):
+        out[f'data/{NS}/recipe/{name}.json'] = {'type': f'{NS}:quality_shapeless', 'category': 'misc', 'ingredients': ingredients, 'result': {'id': f'{NS}:{name}', 'count': count}}
+    quality('mushroom_chocolate', [f'{NS}:dried_magic_mushroom'] * 2 + ['minecraft:cocoa_beans'] * 2 + ['minecraft:sugar'], 3)
+    quality('nicotine_pouch', [f'{NS}:nicotine_extract', f'{NS}:hemp_fiber', 'minecraft:paper'], 9)
+    shaped('snus_can', ['KGK', ' K '], {'K': 'minecraft:dried_kelp', 'G': 'minecraft:gold_nugget'})
+    out[f'data/{NS}/recipe/shrink_wrap.json'] = {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['PPP'], 'key': {'P': f'{NS}:plastic_sheeting'},
+                                                'result': {'id': f'{NS}:shrink_wrap', 'count': 2}}
+
+    def machine(kind, name, time, count, **ingredients):
+        out[f'data/{NS}/recipe/{kind}/{name}.json'] = {'type': f'{NS}:{kind}', 'processing_time': time, 'result': {'id': f'{NS}:{name}', 'count': count},
+                                                      'ingredients': [{'ingredient': f'{NS}:{item}', 'count': n} for item, n in ingredients.items()]}
+    machine('lab', 'crack', 240, 2, cocaine=1, catalyst=1, solvent=1)
+    machine('extracting', 'nicotine_extract', 280, 2, cut_tobacco=3, solvent=1)
     return out
+
+
+QUALITY_GOODS = ['crack', 'mushroom_chocolate', 'nicotine_pouch']     # villagers and customers pay more for four and five stars
 
 
 if __name__ == '__main__':
     if sys.argv[1:2] != ['preview'] or len(sys.argv) != 3: sys.exit(__doc__)
     from PIL import Image
-    sheet = Image.new('RGBA', (4 * 264, 264 + 320), (139, 139, 139, 255))
+    sheet = Image.new('RGBA', ((len(ICONS) + 1) * 264, 264 + 320), (139, 139, 139, 255))
     for i, im in enumerate([f().image() for f in ICONS.values()] + [clear_eyes().image()]):
         sheet.alpha_composite(im.convert('RGBA').resize((256, 256), Image.NEAREST), (i * 264 + 4, 4))
     sheet.alpha_composite(pack_gui().image().crop((0, 0, 176, 150)).resize((352, 300), Image.NEAREST), (4, 270))

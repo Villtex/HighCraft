@@ -1,0 +1,12 @@
+{
+  "parent": "highcraft:block/cannabis/hybrid_stage2",
+  "textures": {
+    "particle": "highcraft:block/cannabis_sunset_sherbet_fan",
+    "fan": "highcraft:block/cannabis_sunset_sherbet_fan",
+    "young": "highcraft:block/cannabis_sunset_sherbet_young",
+    "bud": "highcraft:block/cannabis_sunset_sherbet_bud",
+    "calyx": "highcraft:block/cannabis_sunset_sherbet_calyx",
+    "sugar": "highcraft:block/cannabis_sunset_sherbet_sugar",
+    "stem": "highcraft:block/cannabis_sunset_sherbet_stem"
+  }
+}

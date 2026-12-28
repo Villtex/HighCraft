@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "ILI",
+    "CPC",
+    "SRS"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "L": "minecraft:lever",
+    "C": "minecraft:copper_ingot",
+    "P": "minecraft:piston",
+    "S": "minecraft:smooth_stone",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "highcraft:rosin_press",
+    "count": 1
+  }
+}

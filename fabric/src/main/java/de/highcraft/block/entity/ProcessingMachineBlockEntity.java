@@ -3,6 +3,7 @@ package de.highcraft.block.entity;
 import de.highcraft.block.MachineType;
 import de.highcraft.config.HighCraftConfig;
 import de.highcraft.drug.Quality;
+import de.highcraft.drug.Strain;
 import de.highcraft.lab.LabSafety;
 import de.highcraft.recipe.MachineRecipe;
 import de.highcraft.recipe.MachineRecipeInput;
@@ -127,11 +128,12 @@ public class ProcessingMachineBlockEntity extends AbstractMachineBlockEntity {
         return 0;
     }
 
-    /** Result including the carried-over quality (and lab conditions for reactor / crystallizer). */
+    /** Result including the carried-over strain and quality (and lab conditions for reactor / crystallizer). */
     private ItemStack predictResult(MachineRecipe recipe, int[] match) {
         ItemStack result = recipe.result().create();
         List<ItemStack> used = new ArrayList<>(match.length);
         for (int slot : match) used.add(inventory.getItem(slot));
+        Strain.set(result, Strain.common(used));
         int q = Quality.average(used);
         if (machine == MachineType.REACTOR) {
             q = (q > 0 ? q : 2) + (environment == 1 ? 1 : -1);

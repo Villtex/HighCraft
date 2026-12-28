@@ -9,6 +9,7 @@ import de.highcraft.block.entity.GrowTentBlockEntity;
 import de.highcraft.drug.Quality;
 import de.highcraft.menu.MachineMenu;
 import de.highcraft.recipe.MachineRecipe;
+import de.highcraft.villager.QualityOffers;
 import de.highcraft.registry.ModBlocks;
 import de.highcraft.registry.ModEffects;
 import de.highcraft.registry.ModItems;
@@ -108,12 +109,13 @@ public class MachineTests {
     @GameTest
     public void allRecipesAreLoaded(GameTestHelper helper) {
         var recipes = helper.getLevel().recipeAccess();
-        Map<RecipeType<MachineRecipe>, Integer> expected = Map.of(ModRecipes.CRYSTALLIZING.get(), 2, ModRecipes.DRYING.get(), 5, ModRecipes.EXTRACTING.get(), 5,
-                ModRecipes.GRINDING.get(), 6, ModRecipes.LAB.get(), 4, ModRecipes.PILL_PRESSING.get(), 4, ModRecipes.PRESSING.get(), 2, ModRecipes.REACTING.get(), 2);
+        Map<RecipeType<MachineRecipe>, Integer> expected = Map.of(ModRecipes.CRYSTALLIZING.get(), 2, ModRecipes.DRYING.get(), 5, ModRecipes.EXTRACTING.get(), 6,
+                ModRecipes.GRINDING.get(), 6, ModRecipes.LAB.get(), 5, ModRecipes.PILL_PRESSING.get(), 4, ModRecipes.PRESSING.get(), 2, ModRecipes.REACTING.get(), 2,
+                ModRecipes.ROSIN_PRESSING.get(), 2);
         expected.forEach((type, n) -> helper.assertValueEqual(recipes.getAllOfType(type).size(), n, "recipes of " + type));
         helper.assertValueEqual(recipes.getAllOfType(ModRecipes.GROWING.get()).size(), 5, "growing recipes");
         long shapeless = recipes.getRecipes().stream().filter(r -> r.value().getSerializer() == ModRecipes.QUALITY_SHAPELESS.get()).count();
-        helper.assertValueEqual(shapeless, 9L, "recipes that carry the quality over");
+        helper.assertValueEqual(shapeless, 12L, "recipes that carry the quality over");
         helper.succeed();
     }
 
@@ -151,6 +153,26 @@ public class MachineTests {
         helper.succeed();
     }
 
+    /** Only in the Fabric version. The paper has no stars and does not count, the press drops itself. */
+    @GameTest
+    public void rosinPress(GameTestHelper helper) {
+        AbstractMachineBlockEntity be = machine(helper, MachineType.ROSIN_PRESS);
+        be.energyStorage().setStored(20000);
+        be.inventory().setItem(0, stack(ModItems.DRIED_CANNABIS_BUD.get(), 4, 5));
+        tick(be, 20);
+        helper.assertValueEqual(progress(helper, be), 0, "progress without paper");
+        be.inventory().setItem(1, new ItemStack(ModItems.ROLLING_PAPER.get()));
+        tick(be, 240);
+        ItemStack out = be.inventory().getItem(be.machine().firstOutputSlot());
+        helper.assertTrue(out.is(ModItems.ROSIN.get()) && Quality.get(out) == 5, "made " + out + " with quality " + Quality.get(out));
+        helper.assertTrue(out.is(QualityOffers.QUALITY_GOODS), "no premium prices for rosin");
+        ItemStack pickaxe = new ItemStack(Items.IRON_PICKAXE);
+        helper.assertTrue(pickaxe.isCorrectToolForDrops(helper.getBlockState(POS)), "a pickaxe is the wrong tool");
+        var drops = Block.getDrops(helper.getBlockState(POS), helper.getLevel(), helper.absolutePos(POS), be, null, pickaxe);
+        helper.assertTrue(drops.size() == 1 && drops.getFirst().is(ModItems.ROSIN_PRESS.get()), "drops " + drops);
+        helper.succeed();
+    }
+
     /** Joints and the like take the average quality of their ingredients. */
     @GameTest
     public void craftingKeepsQuality(GameTestHelper helper) {
@@ -162,6 +184,20 @@ public class MachineTests {
         ItemStack out = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel()).orElseThrow().value().assemble(input);
         helper.assertTrue(out.is(ModItems.JOINT.get()), "crafted " + out);
         helper.assertValueEqual(Quality.get(out), 4, "quality of the joint"); // 3.5 rounded
+        helper.succeed();
+    }
+
+    /** Only in the Fabric version: the joint with rosin is another recipe than the one without. */
+    @GameTest
+    public void rosinJoint(GameTestHelper helper) {
+        List<ItemStack> items = NonNullList.withSize(9, ItemStack.EMPTY);
+        items.set(0, new ItemStack(ModItems.ROLLING_PAPER.get()));
+        items.set(1, stack(ModItems.GROUND_CANNABIS.get(), 1, 5));
+        items.set(2, stack(ModItems.GROUND_CANNABIS.get(), 1, 5));
+        items.set(3, stack(ModItems.ROSIN.get(), 1, 5));
+        CraftingInput input = CraftingInput.of(3, 3, items);
+        ItemStack out = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel()).orElseThrow().value().assemble(input);
+        helper.assertTrue(out.is(ModItems.ROSIN_JOINT.get()) && Quality.get(out) == 5, "crafted " + out);
         helper.succeed();
     }
 
