@@ -40,6 +40,7 @@ import smokables
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.append(str(ROOT / 'tools'))
 import gen_grower_house  # noqa: E402
+import gen_cove  # noqa: E402
 import gen_plantation  # noqa: E402
 SRC = ROOT / 'src/main/resources'
 OUT = ROOT / 'fabric/src/generated/resources'
@@ -287,6 +288,7 @@ def convert():
     glock.merge(out)
     furniture.merge(out)
     out.update(gen_plantation.files())
+    out.update(gen_cove.files())
     out.update(junkie_book.files(out))      # last: it knows all recipes and items
     lang = out[f'assets/{NS}/lang/en_us.json']
     lang.update(junkie_book.LANG)
@@ -309,7 +311,7 @@ def check(files):
     ids = {n.split('/')[-1].rsplit('.', 1)[0] for n in names if n.startswith(('data/minecraft/', 'assets/minecraft/'))}
     missing = {}
     renamed = {'chain': 'iron_chain'}                                               # the game converts the old templates; an unknown block silently becomes air
-    for piece, t in {**gen_plantation.pieces(), **gen_grower_house.pieces()}.items():
+    for piece, t in {**gen_plantation.pieces(), **gen_cove.pieces(), **gen_grower_house.pieces()}.items():
         for name in {state.split('[')[0] for state, _ in t.blocks.values()}:
             space, block = name.split(':')
             if space == 'minecraft' and f'assets/minecraft/blockstates/{renamed.get(block, block)}.json' not in names:

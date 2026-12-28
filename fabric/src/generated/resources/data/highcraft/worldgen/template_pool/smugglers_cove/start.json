@@ -1,0 +1,50 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "highcraft:smugglers_cove/shore",
+        "processors": {
+          "processors": [
+            {
+              "processor_type": "minecraft:gravity",
+              "heightmap": "OCEAN_FLOOR_WG",
+              "offset": -1
+            }
+          ]
+        },
+        "projection": "rigid",
+        "corner_constraint": [
+          {
+            "density_function": "minecraft:overworld/depth",
+            "acceptable_density": {
+              "min_inclusive": -0.3125,
+              "max_inclusive": 0.03515625
+            },
+            "corners": "bottom",
+            "padding": 8,
+            "required_corners": {
+              "min_inclusive": 2,
+              "max_inclusive": 2
+            }
+          },
+          {
+            "density_function": "minecraft:overworld/depth",
+            "acceptable_density": {
+              "min_inclusive": 0.0546875,
+              "max_inclusive": 0.109375
+            },
+            "corners": "bottom",
+            "padding": 8,
+            "required_corners": {
+              "min_inclusive": 2,
+              "max_inclusive": 2
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

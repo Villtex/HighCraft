@@ -52,6 +52,10 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Many small 
   `/locate structure #..` find any of them. `exclusion_zone` keeps a set away from **one** other set (villages).
 - **Farmland needs water within 4 blocks**, dry farmland turns to dirt and our crops drop off (`maintains_farmland` does not hold them). In frozen biomes water
   stays water only below a roof (`well()`, greenhouse). Sand and gravel in y 0 may fall into a cave: sandstone below fences.
+- **At the water** (`tools/gen_cove.py`): the start piece is turned at random and only tried once, so it has a way out on all four sides and asks for two corners in the sea and two on
+  land; the jetty hangs on it and only fits where its corners are in the water. `overworld/depth` x 128 = height of the land above the tested y, `padding` also moves that y down.
+  Without `project_start_to_heightmap` the height is absolute (sea: y 62), so piles, hull and deck always fit. `terrain_adaptation` `none`, or `beard_thin` fills up the sea.
+- A `rigid` element with the processor `minecraft:gravity` (`OCEAN_FLOOR_WG`, offset -1) follows the ground and still keeps an absolute height for its jigsaws.
 - An unknown block in a template silently becomes air. `convert_data.py --check` compares the names with the block states of the game; newer woods (`pale_oak`, `poplar`) work
   although the templates carry the data version of 1.21.1.
 - Fixed seeds (`random.Random(n)`, `nbt.dumps` without a time stamp), so that a file only changes when the design does.
