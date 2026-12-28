@@ -5,7 +5,7 @@ description: "Fit generated structures into the real land of 26.4.1: slopes, bea
 
 # Structures and the land
 
-Tried with five structures (cove, caravan, grotto, terraces, plantation). The code is in `tools/gen_*.py`, each `files()` shows its constraints.
+Tried with six structures (cove, caravan, grotto, terraces, plantation, villa). The code is in `tools/gen_*.py`, each `files()` shows its constraints.
 
 ## Where it may stand
 
@@ -18,12 +18,16 @@ Tried with five structures (cove, caravan, grotto, terraces, plantation). The co
 - **At the water** (`tools/gen_cove.py`): the start piece is turned at random and only tried once, so it has a way out on all four sides and asks for two corners in the sea and two on
   land; the jetty hangs on it and only fits where its corners are in the water. `overworld/depth` x 128 = height of the land above the tested y, `padding` also moves that y down.
   Without `project_start_to_heightmap` the height is absolute (sea: y 62), so piles, hull and deck always fit. `terrain_adaptation` `none`, or `beard_thin` fills up the sea.
+- **A cellar below a house on levelled land** (`tools/gen_villa.py`): a second rigid piece, hung on with vertical jigsaws (`down_south` in the ground layer of the house, `up_south` in the top layer of the cellar,
+  `joint` `aligned`, so both are turned the same way). A rigid child takes over the ground level of its parent (`ground_level_delta` 9 in the chunk file), so `beard_thin` levels at the ground of the house and digs nothing around the cellar.
+  It also holds everything of the house that lies below its y 0, a deep pool for example. Same x and z in both pieces, the cellar must lie completely below the box of the house.
 - **Below the ground** (`tools/gen_grotto.py`): one template with the entrance on top, `start_height` minus the depth of the ground layer, `terrain_adaptation` `none`. `overworld/depth` at the bottom corners
   keeps the cave below the land. Every open cell gets a shell of two blocks. `liquid_settings` `ignore_waterlogging`, or fences, slabs and roots that replace ground water become springs.
   Springs of water and **lava** are set after the structures, into open stone, granite, diorite, andesite, tuff, deepslate, calcite or dirt: use moss, mud, rooted dirt, cobblestone for what is seen.
   Light at least 1 on every spot to stand on (`light()` works it out and adds glow lichen), or monsters come up. `shell()` twice when something is built into the wall.
 - **No rivers**: `level_ground()` only looks at the corners, a river ran right through a camp. `overworld/ridges` at the four corners (`padding` 8) below -0.07: rivers run where it changes its sign.
-  Above 0 the same land is `eroded_badlands` instead of `badlands`.
+  Above 0 the same land is `eroded_badlands` instead of `badlands`, and the **sparse jungle** only exists there: with this rule 0 of 28 villas stood in it. For both signs use `overworld/ridges_folded` above -0.79
+  (rivers at -1, the same distance of 0.07), as in `gen_villa.py`. Such "variant" biomes: `MIDDLE_BIOMES_VARIANT` in `OverworldBiomeBuilder`. Always check with `locate` that every biome of the tag really has the structure.
 - A `rigid` element with the processor `minecraft:gravity` (`WORLD_SURFACE_WG`, offset -1 minus the layers below the ground) follows the ground and still keeps an absolute height for its jigsaws.
   Two layers of sand on sandstone below it make a bank where the beach is flooded.
 - **Magma in ponds**: after the structures the game puts magma blocks into the beds of all water that lies more than 2 below the land (feature `underwater_magma`), a hermit burned in his own pond.
@@ -37,6 +41,7 @@ Tried with five structures (cove, caravan, grotto, terraces, plantation). The co
 | hills, a village | `beard_thin` | rigid yard and huts, `terrain_matching` paths and fields | plantation |
 | slope | `none` | `terrain_matching` ways, rigid pieces with walls of their own, several shapes | terraces |
 | beach and sea | `none` | absolute heights | cove |
+| house with a cellar | `beard_thin` | rigid house, rigid cellar below it | villa |
 | below the ground | `none` | one template, entrance and cave | grotto |
 
 `beard_thin` and a piece of several levels do not go together: the land is levelled to the lowest ground of the box, behind it a ditch stays.

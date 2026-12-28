@@ -14,7 +14,7 @@ Supports JEI and is compatible with Sodium and Iris.
 | Optional | JEI (tested: 32.5), Mod Menu for the config screen (22.0), Sodium (0.9.4), Iris (1.12.5 + MakeUp Ultra Fast 9.6b) | JEI 19.x, Sodium (tested: 0.6.13 and 0.8.x), Iris (tested: 1.8.12 + Complementary Reimagined r5.9.3) |
 | Add-on | none, Create has no version for 26.x | **HighCraft: Create** (separate jar) - requires Create 6.0.x (tested: 6.0.10) |
 
-Fabric is at 1.5.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, crack, mushroom chocolate, nicotine pouches, the pack of cigarettes, the rosin press, the strains, the handbooks, the furniture, beer, wine and spirits with hops and vines, the power supply, the coca plantation, the smugglers' cove, the lab in a caravan, the mushroom grotto, the poppy terraces and the homes of growers; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
+Fabric is at 1.6.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, crack, mushroom chocolate, nicotine pouches, the pack of cigarettes, the rosin press, the strains, the handbooks, the furniture, beer, wine and spirits with hops and vines, the power supply, the coca plantation, the smugglers' cove, the lab in a caravan, the mushroom grotto, the poppy terraces, the cartel villa and the homes of growers; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
 Server and client both need the mod. Settings: `config/highcraft-common.toml` and `config/highcraft-client.toml`.
 
 **Updates (Fabric):** when the server has a newer version than you, the game installs it while you join and asks you to restart. It only loads
@@ -130,7 +130,7 @@ A worn book by somebody who has tried everything. It explains the whole mod: eve
 The first pages show all topics as tiles, bookmarks lead to the five sections and their topics, and nearly every topic fits on two pages: facts, recipes with machine and time, the effects as symbols.
 A click on any item opens the page that tells where it comes from; the last pages show everything there is, with a search field. Arrow keys and the mouse wheel turn the pages.
 It cannot be crafted, only **found**: with 15 % chance (config `junkieHandbookChance`) in the chests of mineshafts, dungeons, abandoned camps, shipwrecks, desert and jungle temples, igloos, pillager
-outposts, woodland mansions, strongholds, village labs, the coca plantation, the smugglers' cove, the lab in a caravan and the poppy terraces. One always lies on the altar of the mushroom grotto.
+outposts, woodland mansions, strongholds, village labs, the coca plantation, the smugglers' cove, the lab in a caravan, the poppy terraces and the lab of the cartel villa. One always lies on the altar of the mushroom grotto.
 
 ### LSD
 * **Ergot** sometimes infests mature wheat (about 5 % when harvesting) and is rarely sold by the wandering trader and the dealer.
@@ -263,6 +263,14 @@ Very rarely a hamlet lies on the slopes of a meadow or a cherry grove (`/locate 
 * **three to five Growers** and a **Dealer** who lives in the tower, with first offers of their own: pods, seeds, raw opium and opium; the Dealer buys opium
 * The Growers work: by day they cut the ripe poppies, sow them again and put the pods into the barrel beside their rack. They do that on every poppy field nearby, on yours as well
   (needs the game rule `mob_griefing`). Scoring the pods for opium is left to you: be there first with the knife
+
+### Cartel villa (Fabric only)
+Very rarely a white villa with a tower stands in the savanna or in a sparse jungle (`/locate structure highcraft:cartel_villa`). Nobody there trades, everybody shoots:
+* a house with salon, club room, bedroom and office, a roof terrace and a balcony above a deep **pool**, a garage, a **helicopter** and a **golden hippo** in the fountain
+* **nine pillagers** guard it, three of them with a **Glock** (none with `npcGlockChance` 0). New ones come up now and then, as at an outpost
+* in the cellar, down the stairs in the salon, the **lab**: its window looks into the pool
+* next to it the **vault** behind a steel door with a lever: gold and three chests with cocaine, meth, emeralds, gold, diamonds and rounds, each with one special piece, for example a Glock, a switch or a phone
+* the boss has a **second way out** of the vault, with a minecart on powered rails. Whoever finds its other end gets in without meeting the guards
 
 ### Homes of growers (Fabric only)
 Rarely, a single **Grower** lives out in the country in a cosy little house with a chimney, a porch with a drying rack and a garden with a few plants
@@ -441,6 +449,9 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 * **Large modpacks:** tested in a 200+ mod Fantasy pack (ModernFix, More Culling, Sinytra Connector, Sable/Veil, FancyMenu, Sodium 0.8, Iris 1.8).
 
 ## Changelog
+
+### 1.6.0 for Fabric (Minecraft 26.4.1)
+* New: a very rare **cartel villa** in the savanna and the sparse jungle, with a lab below the pool, a vault, and guards of whom some carry a Glock.
 
 ### 1.5.0 for Fabric (Minecraft 26.4.1)
 * New: **power supply**: generator, biogas tank, solar panel, wind turbine, exercise bike, lightning catcher, two batteries, fuse box, cables that lie and cables that hang. The grow lamp needs power now.

@@ -22,6 +22,7 @@ import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.monster.illager.Pillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
@@ -200,6 +201,32 @@ public class GunTests {
             helper.assertTrue(husk.getHealth() < 970, "the husk was not hit: " + husk.getHealth());
             helper.assertTrue(seen[0] && GunItem.ammo(dealer.getMainHandItem()) > 0, "not reloaded");
             helper.assertValueEqual(farmer.getHealth(), farmer.getMaxHealth(), "health of the farmer in between");
+        });
+    }
+
+    /** A guard of the cartel villa: the crossbow becomes a Glock when he is loaded, he shoots, reloads and leaves the other guard alone. */
+    @GameTest(maxTicks = 900)
+    public void villaGuardShoots(GameTestHelper helper) {
+        for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) helper.setBlock(x, 1, z, Blocks.STONE);
+        Pillager guard = EntityTypes.PILLAGER.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+        guard.addTag(ArmedNpcs.GUARD);
+        guard.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
+        guard.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(4, 2, 1))));
+        helper.getLevel().addFreshEntity(guard);
+        helper.assertTrue(guard.getMainHandItem().is(ModItems.GLOCK.get()), "no Glock but " + guard.getMainHandItem());
+        LivingEntity other = helper.spawnWithNoFreeWill(EntityTypes.PILLAGER, new BlockPos(4, 2, 4));
+        LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(4, 2, 7));
+        golem.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+        golem.setHealth(1000);
+        boolean[] seen = new boolean[1];
+        helper.onEachTick(() -> {
+            guard.setTarget(golem);
+            seen[0] |= GunItem.isReloading(guard.getMainHandItem());
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(golem.getHealth() < 970, "the golem was not hit: " + golem.getHealth());
+            helper.assertTrue(seen[0] && GunItem.ammo(guard.getMainHandItem()) > 0, "not reloaded");
+            helper.assertValueEqual(other.getHealth(), other.getMaxHealth(), "health of the guard in between");
         });
     }
 

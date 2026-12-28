@@ -115,6 +115,10 @@ Tasks belong into `docs/TODO.md`.
 - **Poppy terraces** (user, 2026-12-28; `tools/gen_terraces.py`): 710 to 4800 blocks to the next one from eight positions in a test world; three to four growers and the dealer at each of the eight places.
   18 people at four places checked for 2 to 3 days each: all alive with a bed, one of them without a job at the end.
   Growers cut ripe poppies and sow them again (`GrowerHarvest`, was `CocaHarvest`): pods only, as breaking the plant gives them, no opium, or a field would make emeralds by itself (opium brings 5 each).
+- **Cartel villa** (user, 2026-12-28: shape shown first, then helicopter, tunnel, golden hippo and guards with a Glock; `tools/gen_villa.py`): 900 to 3900 blocks to the next one from eight positions in one test world.
+  Seven guards in the villa, two in the cellar, three of the nine with a Glock. The template can only carry the tag `highcraft.glock`: `finalizeSpawn` gives every pillager of a new chunk a crossbow, `ArmedNpcs` changes it when he is
+  loaded. Those that come up later (`spawn_overrides` like the outpost) have crossbows. They shoot less exactly than the dealers (`GuardGoal.SPREAD`).
+  The hippo holds 24 real gold blocks. The tunnel starts behind two barrels in the vault. Its powered rails (user, 2026-12-28) were tried with a cart in both directions; from the ladder the button is not enough, the rider has to press forward.
 - **Furniture and machines block the way finding** (`isPathfindable` in `LabDecorBlock`, `ShapedDecorBlock`, `MachineBlock`), other than in 1.21.1: there villagers plan their way through a
   barrel and stand in front of it for days. Drying rack and precision scale are left as they were, nobody got stuck at them.
 

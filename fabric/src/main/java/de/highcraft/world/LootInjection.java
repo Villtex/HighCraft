@@ -40,7 +40,7 @@ public final class LootInjection {
             chest("shipwreck_supply"), chest("desert_pyramid"), chest("jungle_temple"), chest("igloo_chest"), chest("pillager_outpost"), chest("woodland_mansion"),
             chest("stronghold_library"), chest("stronghold_corridor"), chest("stronghold_crossing"), table(HighCraft.id("chests/village_drug_lab")), table(HighCraft.id("chests/coca_plantation")),
             table(HighCraft.id("chests/smugglers_cove")), table(HighCraft.id("chests/caravan_lab")),
-            table(HighCraft.id("chests/poppy_terraces")));
+            table(HighCraft.id("chests/poppy_terraces")), table(HighCraft.id("chests/cartel_villa")));
 
     private LootInjection() {}
 

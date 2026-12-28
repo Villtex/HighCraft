@@ -162,6 +162,7 @@ SOLID = {f'minecraft:{name}' for name in ('stone', 'dirt', 'cobblestone', 'mossy
 
 
 # ---------------------------------------------------------------- roofs
+FULL_BLOCK = {'cobbled_deepslate': 'cobbled_deepslate', 'bamboo_mosaic': 'bamboo_mosaic', 'waxed_cut_copper': 'waxed_cut_copper', 'brick': 'bricks'}      # roofs that are not of planks
 THATCH = ('spruce', 'spruce', 'spruce', 'dark_oak')
 
 
@@ -179,7 +180,7 @@ def roof(t, heights, seed, moss=0.2, wood=THATCH, trim=None):
         for y in range(low // 2, (h - 1) // 2 + 1):
             lower, upper = low <= 2 * y < h, low <= 2 * y + 1 < h
             if lower and upper:
-                t.set(x, y, z, kind if kind in ('cobbled_deepslate', 'bamboo_mosaic') else kind + '_planks')
+                t.set(x, y, z, FULL_BLOCK.get(kind, kind + '_planks'))
             elif lower or upper:
                 t.set(x, y, z, slab(kind + '_slab', 'bottom' if lower else 'top'))
         if h % 2 == 0 and rnd.random() < moss:
