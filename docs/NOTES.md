@@ -51,7 +51,11 @@ Tasks belong into `docs/TODO.md`.
   known ones. Not ported back to 1.21.1.
 - It needs fairly level ground (`corner_constraint`), so on steep land some pieces are missing or the whole plantation is. Distance to the next one in a
   test world: 400 to 1900 blocks.
-- Villagers walk around freely as in a village. Checked with 25 people at five places (one in bamboo jungle) for 1 to 3 days each: all alive, nobody stuck.
+- **Homes of growers** (user, 2026-12-28; `tools/gen_grower_house.py`): one template and one structure per biome, 34 in all. Not in oceans, rivers, beaches, caves, on the snowy slopes and
+  peaks (too steep) and outside of the overworld. Two structure sets, because a set can keep away from only one other: villages, and in the jungle the coca plantation.
+  Distance to the next one in two test worlds: 400 to 2000 blocks. No new ids of blocks, items or professions, normal offers of a Grower.
+- Their growers were checked for one to two days: all 34 on a flat world, six places in a real one (ice spikes, desert, swamp, mangrove swamp, jungle, snowy taiga).
+- Villagers of the plantation walk around freely as in a village. Checked with 25 people at five places (one in bamboo jungle) for 1 to 3 days each: all alive, nobody stuck.
 
 ## Measurements
 
