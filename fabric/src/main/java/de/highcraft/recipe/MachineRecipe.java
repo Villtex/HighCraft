@@ -37,7 +37,7 @@ public class MachineRecipe implements Recipe<MachineRecipeInput> {
 
     public enum Kind {
         DRYING(1200, 1), GRINDING(160, 1), EXTRACTING(240, 2), LAB(320, 3), PRESSING(200, 1),
-        REACTING(400, 3), CRYSTALLIZING(600, 1), PILL_PRESSING(120, 3);
+        REACTING(400, 3), CRYSTALLIZING(600, 1), PILL_PRESSING(120, 3), ROSIN_PRESSING(240, 2);
 
         public final int defaultTime;
         public final int maxIngredients;
@@ -57,6 +57,7 @@ public class MachineRecipe implements Recipe<MachineRecipeInput> {
                 case REACTING -> ModRecipes.REACTING.get();
                 case CRYSTALLIZING -> ModRecipes.CRYSTALLIZING.get();
                 case PILL_PRESSING -> ModRecipes.PILL_PRESSING.get();
+                case ROSIN_PRESSING -> ModRecipes.ROSIN_PRESSING.get();
             };
         }
 
@@ -71,6 +72,7 @@ public class MachineRecipe implements Recipe<MachineRecipeInput> {
                 case REACTING -> ModItems.CHEMICAL_REACTOR.get();
                 case CRYSTALLIZING -> ModItems.CRYSTALLIZER.get();
                 case PILL_PRESSING -> ModItems.PILL_PRESS.get();
+                case ROSIN_PRESSING -> ModItems.ROSIN_PRESS.get();
             };
         }
 
@@ -84,6 +86,7 @@ public class MachineRecipe implements Recipe<MachineRecipeInput> {
                 case REACTING -> ModRecipes.REACTING_SERIALIZER.get();
                 case CRYSTALLIZING -> ModRecipes.CRYSTALLIZING_SERIALIZER.get();
                 case PILL_PRESSING -> ModRecipes.PILL_PRESSING_SERIALIZER.get();
+                case ROSIN_PRESSING -> ModRecipes.ROSIN_PRESSING_SERIALIZER.get();
             };
         }
     }

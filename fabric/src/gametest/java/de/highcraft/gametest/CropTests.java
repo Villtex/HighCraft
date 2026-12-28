@@ -11,6 +11,7 @@ import de.highcraft.drug.PlayerDrugData;
 import de.highcraft.drug.Quality;
 import de.highcraft.registry.ModAttachments;
 import de.highcraft.registry.ModBlocks;
+import de.highcraft.registry.ModEffects;
 import de.highcraft.registry.ModItems;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -407,6 +408,22 @@ public class CropTests {
             helper.assertValueEqual(player.getHealth(), health - 1, "health after smoking without water");
             helper.assertTrue(player.hasEffect(MobEffects.NAUSEA), "no nausea");
             helper.assertValueEqual(data.doses(DrugType.OPIATES), 1, "doses of opium");
+        });
+    }
+
+    /** Only in the Fabric version: rosin is packed like the rest and hits hardest. */
+    @GameTest(maxTicks = 100)
+    public void bongWithRosin(GameTestHelper helper) {
+        field(helper, Blocks.STONE, ModBlocks.BONG.get().defaultBlockState().setValue(BongBlock.WATER, true), () -> {
+            Player player = player(helper);
+            player.getInventory().setItem(8, new ItemStack(ModItems.LIGHTER.get()));
+            use(helper, player, Quality.set(new ItemStack(ModItems.ROSIN.get()), 5));
+            helper.assertBlockProperty(PLANT, BongBlock.LOAD, BongBlock.Load.ROSIN);
+            use(helper, player, ItemStack.EMPTY);
+            for (int i = 0; i < BongBlock.HIT; i++) BongBlock.tickHit(player);
+            float intoxication = player.getAttachedOrCreate(ModAttachments.DRUG_DATA).intoxication();
+            helper.assertTrue(Math.abs(intoxication - 52 * 1.6f) < 0.001f, "intoxication is " + intoxication);
+            helper.assertValueEqual(player.getEffect(ModEffects.STONED.getDelegate()).getAmplifier(), 3, "amplifier of stoned");
         });
     }
 

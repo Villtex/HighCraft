@@ -22,6 +22,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -66,6 +67,8 @@ public class ServerTests {
     private static final Set<String> FABRIC_ONLY = Set.of("item highcraft:fanny_pack", "item highcraft:dealer_phone", "item highcraft:eye_drops",
             "item highcraft:mushroom_chocolate", "item highcraft:crack", "item highcraft:nicotine_extract", "item highcraft:nicotine_pouch", "item highcraft:snus_can", "item highcraft:shrink_wrap", "item highcraft:snus_roll",
             "block highcraft:snus_cans", "block_entity_type highcraft:snus_cans",
+            "block highcraft:rosin_press", "item highcraft:rosin_press", "block_entity_type highcraft:rosin_press", "menu highcraft:rosin_press",
+            "item highcraft:rosin", "item highcraft:rosin_joint", "recipe_type highcraft:rosin_pressing", "recipe_serializer highcraft:rosin_pressing",
             "menu highcraft:fanny_pack", "mob_effect highcraft:clear_eyes", "entity_type highcraft:meeting_villager", "villager_profession highcraft:junkie",
             "block highcraft:sofa", "block highcraft:bean_bag", "block highcraft:park_bench", "block highcraft:pallet_table", "block highcraft:lab_stool",
             "item highcraft:sofa", "item highcraft:bean_bag", "item highcraft:park_bench", "item highcraft:pallet_table", "item highcraft:lab_stool",
@@ -92,7 +95,7 @@ public class ServerTests {
         float quality = Quality.multiplier(5);
         near(helper, quality, 1.6f, "multiplier of quality 5");
         DrugHandler.consume(player, DrugDoses.JOINT.get(), quality);
-        near(helper, data.intoxication(), 18f + 18f * 1.6f * (1 - 0.06f * 0.3f), "intoxication after two joints");
+        near(helper, data.intoxication(), 18f + 18f * 1.6f * (1 - 0.06f * 0.6f), "intoxication after two joints");
         near(helper, data.addiction(DrugType.CANNABIS), 0.9f + 1.8f * 1.009f, "addiction after two joints");
         near(helper, data.tolerance(DrugType.CANNABIS), 0.12f, "tolerance after two joints");
         int duration = Math.round(3000 * 1.6f * (1 - 0.06f * 0.6f));
@@ -104,6 +107,25 @@ public class ServerTests {
         near(helper, data.tolerance(DrugType.CANNABIS), 0.85f, "highest tolerance");
         near(helper, data.addiction(DrugType.CANNABIS), 100f, "highest addiction");
         near(helper, data.intoxication(), 0f, "lowest intoxication");
+        helper.succeed();
+    }
+
+    /** Only in the Fabric version: with the highest tolerance it takes twice as much for an overdose. */
+    @GameTest
+    public void toleranceProtectsFromOverdose(GameTestHelper helper) {
+        int[] needed = new int[2];
+        for (int i = 0; i < 2; i++) {
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            PlayerDrugData data = player.getAttachedOrCreate(ModAttachments.DRUG_DATA);
+            while (data.intoxication() < DrugHandler.OVERDOSE_THRESHOLD) {
+                data.setTolerance(DrugType.CANNABIS, i); // none, and as high as it gets
+                data.setTolerance(DrugType.METH, 1f);    // another substance does not help
+                DrugHandler.consume(player, DrugDoses.JOINT.get(), 1f);
+                needed[i]++;
+            }
+        }
+        helper.assertValueEqual(needed[0], 6, "joints for an overdose without tolerance");
+        helper.assertValueEqual(needed[1], 12, "joints for an overdose with the highest tolerance");
         helper.succeed();
     }
 
@@ -188,6 +210,30 @@ public class ServerTests {
         helper.assertValueEqual(player.getInventory().getItem(5).getCount(), 1, "meth left");
         helper.assertValueEqual(player.getInventory().getItem(6).getCount(), 1, "opium left");
         helper.assertValueEqual(player.getMainHandItem().getDamageValue(), 1, "damage of the pipe");
+        helper.succeed();
+    }
+
+    /** Only in the Fabric version: both pipes take rosin, what is in the other hand goes before the usual order. */
+    @GameTest
+    public void pipesSmokeRosin(GameTestHelper helper) {
+        for (Item pipe : new Item[] {ModItems.SMOKING_PIPE.get(), ModItems.GLASS_PIPE.get()}) {
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            PlayerDrugData data = player.getAttachedOrCreate(ModAttachments.DRUG_DATA);
+            player.getInventory().setItem(5, new ItemStack(ModItems.GROUND_CANNABIS.get(), 2));
+            player.getInventory().setItem(6, new ItemStack(ModItems.CRYSTAL_METH.get(), 2));
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.ROSIN.get(), 2));
+            drink(player, new ItemStack(pipe));
+            near(helper, data.intoxication(), 44f, "intoxication from rosin in " + pipe);
+            helper.assertValueEqual(player.getOffhandItem().getCount(), 1, "rosin left");
+            helper.assertValueEqual(player.getInventory().getItem(5).getCount() + player.getInventory().getItem(6).getCount(), 4, "weed and meth left");
+
+            player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            player.getInventory().setItem(5, new ItemStack(ModItems.ROSIN.get()));
+            player.getInventory().setItem(6, ItemStack.EMPTY);
+            drink(player, new ItemStack(pipe));
+            helper.assertValueEqual(data.doses(DrugType.CANNABIS), 2, "doses of cannabis");
+            helper.assertTrue(player.getInventory().getItem(5).isEmpty(), "the rosin in the inventory was not used");
+        }
         helper.succeed();
     }
 

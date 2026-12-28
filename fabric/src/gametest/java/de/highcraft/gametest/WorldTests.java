@@ -111,7 +111,7 @@ public class WorldTests {
         trades(helper, ModVillagers.DEALER,
                 "s 8xrolling_paper 1 16 2 | s 1xlighter 2 8 2 | b 3xjoint 3 16 3 | b 6xcigarette 1 16 2",
                 "b 2xhashish 4 12 8 | s 1xsmoking_pipe 4 6 6 | s 1xdrug_test 3 6 5 | s 1xgas_mask 6 4 6 | s 1xglass_pipe 4 6 6",
-                "b 1xcocaine 7 10 15 | s 2xsolvent 3 12 10 | s 1xcoca_seeds 6 6 10 | b 8xecstasy_pill_pink 5 10 15 | b 8xecstasy_pill_blue 5 10 15 | s 4xcatalyst 5 8 12",
+                "b 1xcocaine 7 10 15 | b 1xrosin 5 10 12 | s 2xsolvent 3 12 10 | s 1xcoca_seeds 6 6 10 | b 8xecstasy_pill_pink 5 10 15 | b 8xecstasy_pill_blue 5 10 15 | s 4xcatalyst 5 8 12",
                 "b 1xopium 5 10 18 | s 1xreagent 4 12 15 | s 2xpoppy_seeds 5 6 12 | s 2xergot 5 6 15 | b 1xcrystal_meth 9 10 20 | s 2xprecursor 6 8 15",
                 "b 1xmorphine_syringe 10 8 30 | b 2xlsd_blotter 9 8 30 | s 2xmushroom_spores 10 4 30 | s 4xdried_cannabis_bud*5 12 4 30 | s 1xhazmat_suit 14 3 25");
     }

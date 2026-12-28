@@ -277,8 +277,8 @@ def convert():
     out.update(trades.files())
     out = {rel: j for rel, j in out.items() if not OLD_PLANTS.fullmatch(rel)}
     out.update(plants3d.files())
+    fabric_items.add(out, fabric_items.files())
     out.update(smokables.files())
-    out.update(fabric_items.files())
     out.update(strains.files(out))
     out[f'data/{NS}/tags/item/quality_goods.json']['values'] += [f'{NS}:{name}' for name in fabric_items.QUALITY_GOODS]
     lang = out[f'assets/{NS}/lang/en_us.json']

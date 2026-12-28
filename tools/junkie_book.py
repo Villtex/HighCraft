@@ -111,6 +111,14 @@ SECTIONS = [
             "The whole family tree with parents, effects and prices.",
             "! That breeder is a nerd, but he knows his stuff.",
         ]),
+        ('rosin', 'Rosin', 'Liquid gold', 'rosin', [
+            ['rosin_press', 'rosin_pressing/rosin_from_dried_cannabis_bud', 'rosin_pressing/rosin_from_hashish'],
+            "! Go easy. I mean it.",
+            NEXT,
+            {'rosin'}, ['rosin_joint'], {'rosin_joint'},
+            "* Fits both pipes and the bong, stronger each time",
+            "* Keeps stars and strain",
+        ]),
         ('tobacco', 'Tobacco', 'Legal, sadly', 'cigarette', [
             ('wild_tobacco', "Plains and savannas"),
             ('tobacco_seeds', "Grass, growers, wild ones"),
@@ -265,7 +273,7 @@ SECTIONS = [
             ['rolling_paper', 'smoking_pipe', 'bong'],
             NEXT,
             "# Pipe",
-            "* Takes what you carry: weed, tobacco, opium",
+            "* Takes what you carry: weed, tobacco, opium, rosin",
             "# Bong",
             "* Place it, fill in water",
             "* Put in the ground stuff",
@@ -360,7 +368,7 @@ SECTIONS = [
 ]
 
 STATIONS = {'drying': 'drying_rack', 'grinding': 'grinder', 'extracting': 'extractor', 'lab': 'lab_station', 'pressing': 'press', 'reacting': 'chemical_reactor',
-            'crystallizing': 'crystallizer', 'pill_pressing': 'pill_press', 'growing': 'grow_tent'}
+            'rosin_pressing': 'rosin_press', 'crystallizing': 'crystallizer', 'pill_pressing': 'pill_press', 'growing': 'grow_tent'}
 
 
 def ingredient(o):

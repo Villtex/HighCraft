@@ -69,7 +69,9 @@ public final class DrugHandler {
             data = player.getAttachedOrCreate(ModAttachments.DRUG_DATA);
             tolerance = data.effectiveTolerance(dose.type());
         }
-        float durationMult = qualityMult * (1f - tolerance * 0.6f) * HighCraftConfig.EFFECT_DURATION_MULTIPLIER.get().floatValue();
+        // shortens the effect and slows the intoxication down: at the highest tolerance (0.85) it takes twice as much for an overdose (1.21.1: a third more)
+        float doseMult = qualityMult * (1f - tolerance * 0.6f);
+        float durationMult = doseMult * HighCraftConfig.EFFECT_DURATION_MULTIPLIER.get().floatValue();
 
         for (DrugDose.Entry e : dose.effects()) {
             int duration = Math.max(40, Math.round(e.duration() * durationMult));
@@ -86,7 +88,7 @@ public final class DrugHandler {
 
         if (data != null) {
             Player player = (Player) entity;
-            data.setIntoxication(data.intoxication() + dose.intoxication() * qualityMult * (1f - tolerance * 0.3f));
+            data.setIntoxication(data.intoxication() + dose.intoxication() * doseMult);
             if (HighCraftConfig.ENABLE_ADDICTION.get()) addict(data, dose);
             data.setTolerance(dose.type(), data.tolerance(dose.type()) + dose.type().toleranceGain());
             data.setSober(dose.type(), 0);

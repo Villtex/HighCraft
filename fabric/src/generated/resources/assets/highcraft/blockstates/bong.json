@@ -41,7 +41,17 @@
     {
       "when": {
         "facing": "north",
-        "load": "cannabis|tobacco|opium",
+        "load": "rosin",
+        "smoke": "0"
+      },
+      "apply": {
+        "model": "highcraft:block/bong_load_rosin"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "load": "cannabis|tobacco|opium|rosin",
         "smoke": "1|2|3"
       },
       "apply": {
@@ -93,7 +103,18 @@
     {
       "when": {
         "facing": "east",
-        "load": "cannabis|tobacco|opium",
+        "load": "rosin",
+        "smoke": "0"
+      },
+      "apply": {
+        "model": "highcraft:block/bong_load_rosin",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "load": "cannabis|tobacco|opium|rosin",
         "smoke": "1|2|3"
       },
       "apply": {
@@ -146,7 +167,18 @@
     {
       "when": {
         "facing": "south",
-        "load": "cannabis|tobacco|opium",
+        "load": "rosin",
+        "smoke": "0"
+      },
+      "apply": {
+        "model": "highcraft:block/bong_load_rosin",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "load": "cannabis|tobacco|opium|rosin",
         "smoke": "1|2|3"
       },
       "apply": {
@@ -199,7 +231,18 @@
     {
       "when": {
         "facing": "west",
-        "load": "cannabis|tobacco|opium",
+        "load": "rosin",
+        "smoke": "0"
+      },
+      "apply": {
+        "model": "highcraft:block/bong_load_rosin",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "load": "cannabis|tobacco|opium|rosin",
         "smoke": "1|2|3"
       },
       "apply": {

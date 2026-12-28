@@ -485,7 +485,7 @@ def png(im):
 
 
 BY_STRAIN = {'cannabis_seeds': False, 'cannabis_bud': True, 'dried_cannabis_bud': True, 'ground_cannabis': False}   # item -> has a 3D model
-GOODS = ['cannabis_seeds', 'cannabis_bud', 'dried_cannabis_bud', 'ground_cannabis', 'cannabis_resin', 'hashish', 'joint', 'spliff', 'space_cookie']
+GOODS = ['cannabis_seeds', 'cannabis_bud', 'dried_cannabis_bud', 'ground_cannabis', 'cannabis_resin', 'hashish', 'joint', 'spliff', 'space_cookie', 'rosin', 'rosin_joint']
 LANDRACES = [k for k, st in STRAINS.items() if st.biomes]
 HYBRIDS = [k for k, st in STRAINS.items() if st.parents]
 

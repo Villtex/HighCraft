@@ -18,7 +18,7 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 | `gen_assets.py` | textures, models, blockstates; uses `tex_plants.py`, `tex_blocks.py`, `tex_lab.py`, `models3d.py`, `tex_items_hd.py` + `hd.py` (32x32 icons), `geo_machines.py` + `geo.py` |
 | `plants3d.py` | crop models except cannabis, their textures and blockstates **of the Fabric version** (called by `convert_data.py`, lies over the converted ones) |
 | `strains.py` | cannabis of the Fabric version: strains, plants, textures, icons, bud in the hand, tags, advancements, texts (called by `convert_data.py`) |
-| `fabric_items.py` | everything of the items only Fabric has: icons, GUI, models, recipes, texts (called by `convert_data.py`; `preview <file.png>`). New ids also go into `FABRIC_ONLY` of `ServerTests` |
+| `fabric_items.py` | everything of the items only Fabric has: icons, GUI, models, recipes, texts (called by `convert_data.py`; `preview <file.png>`). New ids also go into `FABRIC_ONLY` of `ServerTests`. Tags: only the new values, `add` appends them |
 | `junkie_book.py` | the Junkie's Handbook (Fabric only): chapters and texts, recipes from the recipe files, icon, GUI; runs last in `convert_data.py` |
 | `furniture.py` | furniture (Fabric only, called by `convert_data.py`): textures, models, blockstates, recipes, loot, tags, texts; `preview <file.png>`. The model for new blocks of the Fabric version |
 | `smokables.py` | joints, cigarettes, cigars, pipes, lighter, bong and smoke **of the Fabric version** (called by `convert_data.py`) |
@@ -88,6 +88,10 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 
 - Output: `geo/block/<id>.geo.json`, `animations/block/<id>.animation.json`, `textures/geo/<id>.png` + `_glow` (additive, only while running) +
   `_glass` (translucent). Not in `textures/block`, or they end up in the atlas.
+- A machine only Fabric has: function in `geo_machines.FABRIC` instead of `MODELS` (so `gen_assets.py` leaves 1.21.1 alone); everything else (screen, block model, loot, recipes, trade, tags) as in
+  `fabric_items.rosin_press`. Java: the `switch`es over `MachineType` and `Kind` show up as compile errors, but `ModBlockEntities.processing` has a `default`, and the lists in `ModCapabilities`,
+  `HighCraftClient` (screen, renderer) and `HighCraftJeiPlugin` do not. Tests: `MachineScenes.GEO` and `RUNNING`, recipe counts in `MachineTests` and `JeiScenes`, offers in `WorldTests`.
+- `digits` needs a front at least 4 pixels high (8 texels), or the numbers are cut off.
 - Coordinates are block pixels as in vanilla models (front = north); `geo.py` mirrors x and flips rotation signs for GeckoLib.
 - Bones `lit_*` / `idle_*` are only visible while the machine runs / stands still; `*_fx` bones are created for glow and glass.
 - Style: clean plates with light upper edges, round parts as stepped boxes, only LEDs, screens and fire glow. No noise.

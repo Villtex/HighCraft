@@ -66,6 +66,11 @@ public class ClientTests implements FabricClientGameTest {
                     "setblock 4 -59 0 highcraft:glassware_shelf[facing=north]", "setblock 5 -59 0 highcraft:hazard_sign[facing=north]",
                     "setblock 4 -57 0 highcraft:lab_light", "setblock 0 -59 0 highcraft:bong[load=cannabis,water=true]", "setblock 1 -59 0 highcraft:precision_scale");
             scene(context, game, "decor_light", "tp @a 4.5 -60 -2 0 -35", "setblock 4 -57 0 highcraft:lab_light", "setblock 5 -57 0 highcraft:lab_tiles");
+            scene(context, game, "bong", "tp @a 0.8 -60 -21.2 0 32", "setblock 0 -60 -20 highcraft:bong[facing=north,load=rosin,water=true]",
+                    "setblock 1 -60 -20 highcraft:bong[facing=north,load=opium,water=true]");
+            scene(context, game, "rosin_joint", "kill @e[type=item_frame]", "fill -1 -60 -29 3 -58 -29 minecraft:smooth_stone", "tp @a 1 -60 -31.5 0 0",
+                    "summon item_frame 0 -59 -30 {Facing:2b,Item:{id:\"highcraft:joint\"}}", "summon item_frame 1 -59 -30 {Facing:2b,Item:{id:\"highcraft:rosin_joint\"}}",
+                    "item replace entity @a weapon.mainhand with highcraft:rosin_joint");
             scene(context, game, "gear", "tp @a 4.5 -60 -2 180 0", "kill @e[type=armor_stand]", "summon armor_stand 4.5 -60 -5 {equipment:{"
                     + "head:{id:\"highcraft:gas_mask\"},chest:{id:\"highcraft:hazmat_suit\"},legs:{id:\"highcraft:hazmat_pants\"},feet:{id:\"highcraft:hazmat_boots\"}}}",
                     "item replace entity @a weapon.mainhand with highcraft:joint");

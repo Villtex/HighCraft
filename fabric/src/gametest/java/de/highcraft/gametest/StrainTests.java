@@ -226,6 +226,11 @@ public class StrainTests {
         helper.setBlock(press, ModBlocks.PRESS.get());
         grind(helper, press, of(ModItems.CANNABIS_RESIN.get(), 2, Strain.AFGHAN_KUSH), ModItems.HASHISH.get(), Strain.AFGHAN_KUSH);
 
+        BlockPos rosinPress = PLANT.south(2);
+        helper.setBlock(rosinPress, ModBlocks.ROSIN_PRESS.get());
+        helper.getBlockEntity(rosinPress, AbstractMachineBlockEntity.class).inventory().setItem(1, new ItemStack(ModItems.ROLLING_PAPER.get()));
+        grind(helper, rosinPress, of(ModItems.DRIED_CANNABIS_BUD.get(), 4, Strain.GELATO), ModItems.ROSIN.get(), Strain.GELATO);
+
         craft(helper, Strain.HAZE, Strain.HAZE, Strain.HAZE);
         craft(helper, Strain.HAZE, Strain.SKUNK, Strain.HEMP);
         craft(helper, Strain.HAZE, Strain.HEMP, Strain.HEMP);
@@ -245,9 +250,9 @@ public class StrainTests {
 
     private static void grind(GameTestHelper helper, BlockPos pos, ItemStack input, Item result, Strain strain) {
         AbstractMachineBlockEntity be = helper.getBlockEntity(pos, AbstractMachineBlockEntity.class);
-        be.inventory().clearContent();
         be.inventory().setItem(0, input);
-        MachineType type = pos.equals(PLANT) ? MachineType.GRINDER : MachineType.PRESS;
+        MachineType type = result == ModItems.ROSIN.get() ? MachineType.ROSIN_PRESS : pos.equals(PLANT) ? MachineType.GRINDER : MachineType.PRESS;
+        be.inventory().setItem(type.firstOutputSlot(), ItemStack.EMPTY);
         for (int i = 0; i < 1000 && be.inventory().getItem(type.firstOutputSlot()).isEmpty(); i++) {
             be.energyStorage().setStored(20000);
             be.serverTick();

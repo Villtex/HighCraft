@@ -1,5 +1,5 @@
 """The GeckoLib machine models (see geo.py): grinder, extractor, chemistry lab, press, grow tent, chemical reactor,
-crystallizer, pill press, exhaust fan, fume hood and grow lamp.
+crystallizer, pill press, exhaust fan, fume hood and grow lamp; rosin press (Fabric only).
 
   python3 tools/geo_machines.py preview <out folder> [name ...]     looks at models without starting the game
 """
@@ -447,6 +447,56 @@ def pill_press():
     return m
 
 
+def rosin_press():
+    """Fabric only: hand press with two heated plates. The gold runs out between them onto the paper."""
+    m = Model('rosin_press')
+    paint, gold = '4b8a4a', 'f0a81e'
+    m.box('base', (0.5, 0, 0.5), (15.5, 4, 15.5), {'up': plate(STEEL, rivets=False), '*': plate('2f343b')}, detail={
+        'north': both(at(8, 0, 21, 7, digits, '420', 'ffb03a'), leds((3, 3, '43e88d'), (25, 3, 'ff5a3a')), lambda p: p.rect(5, 2, 6, 4, 'c9493c')),
+        'east west': both(at(7, 2, -8, 5, vents)), 'south': seam(('v', 15))})
+    # frame: two columns, cross beam with a brass sleeve for the spindle
+    for x in (2.25, 13.75):
+        m.round('base', 'y', (x, 9), 2, 4, 12, tube('y', (x, 9), CHROME))
+        m.round('base', 'y', (x, 9), 3, 4, 5, tube('y', (x, 9), '5a6169'))
+    m.box('base', (0.75, 12, 6.5), (15.25, 14.5, 11.5), plate(paint), detail={'north south': lambda p: p.rect(11, 2, 17, 2, 'dba331')})
+    m.round('base', 'y', (8, 9), 4, 11.25, 12, tube('y', (8, 9), BRASS))
+    heat = lambda p: p.light(1, 1, -2, 1, 'ff7a2a', '6a2f18')
+    alu = plate('c3c9cf', rivets=False)
+    # lower plate, cable, paper with a curled front edge
+    m.box('base', (4, 4, 5), (12, 5.5, 13), alu, detail={'north south east west': heat})
+    m.box('base', (12, 4.4, 11), (15.2, 4.9, 11.5), solid('26292d')).box('base', (14.7, 4, 11), (15.2, 4.4, 11.5), solid('26292d'))
+    sheet = solid('eadfc2', 0.03)
+    m.box('base', (4.5, 5.5, 2), (11.5, 5.62, 12.5), sheet)
+    m.box('base', (4.5, 5.5, 1), (11.5, 5.62, 2), sheet, rot=(28, 0, 0), pivot=(8, 5.56, 2))
+    # upper plate on the spindle, handle on top
+    m.bone('ram', (8, 9, 9), moving=True)
+    m.box('ram', (4, 8.75, 5), (12, 10.25, 13), alu, detail={'north south east west': heat})
+    m.box('ram', (5.5, 10.25, 6.5), (10.5, 10.75, 11.5), plate('5a6169', rivets=False))
+    m.round('ram', 'y', (8, 9), 2, 10.75, 14.25, tube('y', (8, 9), 'd3d8dd', bands=tuple((y, y + 0.25, '8d959f') for y in (11, 11.5, 12, 12.5, 13, 13.5))))
+    m.bone('handle', (8, 15, 9), moving=True)
+    m.round('handle', 'y', (8, 9), 2, 14.5, 15.75, tube('y', (8, 9), '5a6169'))
+    m.box('handle', (2.5, 14.9, 8.6), (13.5, 15.5, 9.4), tube('x', (15.2, 9), CHROME))
+    for x in (1.5, 13): m.box('handle', (x, 14.6, 8.4), (x + 1.5, 15.8, 9.6), solid('c22b22', 0.03))
+    # only while it works: the bag with the buds, what runs out of it, a drop on its way
+    m.bone('lit_bag', (8, 5.62, 9), moving=True)
+    m.box('lit_bag', (5.75, 5.62, 6.75), (10.25, 7.4, 11.25), herbs)
+    def amber(p):
+        p.rgb[:] = col(gold) * (0.88 + 0.2 * np.floor(p.rng.random((p.h, p.w)) * 3) / 2)[..., None]
+        if p.n[1] > 0: p.rect(1, 1, 2, 1, 'ffe9a0')
+    m.bone('lit_ooze', (8, 5.62, 6.5), moving=True)
+    m.box('lit_ooze', (5.5, 5.62, 4), (10.5, 5.95, 6.5), amber)
+    m.box('lit_ooze', (6.5, 5.62, 2.75), (9.75, 5.85, 4), amber)
+    m.box('lit_ooze', (7.25, 5.62, 2.1), (8.5, 5.78, 2.75), amber)
+    ease = lambda v: v * v * (3 - 2 * v)
+    down = lambda t: ease(0 if t < 0.4 else (t - 0.4) / 1.2 if t < 1.6 else 1 if t < 3.2 else 1 - (t - 3.2) / 0.8)
+    out = lambda t: 0 if t < 1.3 else ease(min(1, (t - 1.3) / 1.7)) if t < 3.8 else 1 - ease((t - 3.8) / 0.2)
+    m.anim('run', 4.0, {'ram': {'position': lambda t: (0, -2.15 * down(t), 0)},
+                        'handle': {'rotation': lambda t: (0, 540 * down(t), 0)},
+                        'lit_bag': {'scale': lambda t: (1 + 0.12 * max(0, down(t) - 0.4), 1 - 0.55 * max(0, down(t) - 0.62) / 0.38, 1 + 0.12 * max(0, down(t) - 0.4)) if t < 3.8 else (1, 1, 1)},
+                        'lit_ooze': {'scale': lambda t: (0.55 + 0.45 * out(t), 0.4 + 0.6 * out(t), out(t))}}, n=40)
+    return m
+
+
 def exhaust_fan():
     m = Model('exhaust_fan')
     fr, c = plate('8f98a1'), (8, 8)
@@ -526,19 +576,24 @@ def grow_lamp():
 
 
 MODELS = (grinder, extractor, lab_station, press, grow_tent, chemical_reactor, crystallizer, pill_press, exhaust_fan, fume_hood, grow_lamp)
+FABRIC = (rosin_press,)           # only the Fabric version has them, fabric_items.py fetches the files
 
 
 def _write(job):
-    MODELS[job[0]]().bake().write(job[1])
+    (MODELS + FABRIC)[job[0]]().bake().write(job[1])
 
 
 def _preview(job):
-    f, out = MODELS[job[0]], job[1]
+    f, out = (MODELS + FABRIC)[job[0]], job[1]
     m = f().bake()
     views = ((-32, 24), (32, 24), (148, 24), (0, 8)) if f.__name__ != 'grow_lamp' else ((-32, 24), (32, -30), (148, 24), (0, -60))
     tall = dict(focus=(8, 16, 8), zoom=0.62) if f.__name__ == 'grow_tent' else {}
     m.preview(views, time=job[2], **tall).save(os.path.join(out, f.__name__ + '.png'))
     return f'{f.__name__}: {len(m.boxes)} boxes, {len(m.patches)} quads, {m.separated} flush faces separated, atlas {m.tw}x{m.th}, glow {m.has(1)}, glass {m.has(2)}'
+
+
+def build_fabric(assets):
+    for i in range(len(FABRIC)): _write((len(MODELS) + i, assets))
 
 
 def build(assets):
@@ -549,4 +604,4 @@ if __name__ == '__main__':
     out, names = sys.argv[2], sys.argv[3:]
     os.makedirs(out, exist_ok=True)
     with Pool() as pool:
-        for line in pool.imap(_preview, [(i, out, 5.0 if f.__name__ == 'crystallizer' else 0.35) for i, f in enumerate(MODELS) if not names or f.__name__ in names]): print(line)
+        for line in pool.imap(_preview, [(i, out, {'crystallizer': 5.0, 'rosin_press': 2.9}.get(f.__name__, 0.35)) for i, f in enumerate(MODELS + FABRIC) if not names or f.__name__ in names]): print(line)

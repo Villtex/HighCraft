@@ -24,6 +24,9 @@ public enum MachineType {
     /** Pill press: powder + binder + dye -> pills. */
     PILL_PRESS("pill_press", MachineRecipe.Kind.PILL_PRESSING,
             new int[][]{{30, 17}, {48, 17}, {66, 17}}, new int[]{48, 53}, new int[][]{{124, 35}}, new int[]{90, 34}, new int[]{49, 37}),
+    /** Rosin press, only in the Fabric version: buds or hashish + rolling paper. */
+    ROSIN_PRESS("rosin_press", MachineRecipe.Kind.ROSIN_PRESSING,
+            new int[][]{{38, 17}, {62, 17}}, new int[]{50, 53}, new int[][]{{116, 35}}, new int[]{82, 34}, new int[]{51, 37}),
     /** Grow tent: inputs = seeds, fertilizer, water bucket; no fuel; 4 outputs. */
     GROW_TENT("grow_tent", null,
             new int[][]{{44, 17}, {44, 35}, {44, 53}}, null, new int[][]{{98, 26}, {116, 26}, {98, 44}, {116, 44}}, new int[]{66, 35}, null);

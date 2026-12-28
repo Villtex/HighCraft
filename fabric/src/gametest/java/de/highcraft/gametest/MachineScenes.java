@@ -31,7 +31,9 @@ final class MachineScenes {
     /** The floor, and what stood on Y + 1 in the DevTest stands on Y + 1 here. */
     private static final int Y = -61;
     private static final String[] GEO = {"grinder", "extractor", "lab_station", "press", "grow_tent", "chemical_reactor", "crystallizer", "pill_press",
-            "fume_hood", "exhaust_fan"};
+            "fume_hood", "exhaust_fan", "rosin_press"};
+    /** Places in GEO of the machines that have a screen and can run. */
+    private static final int[] RUNNING = {0, 1, 2, 3, 4, 5, 6, 7, 10};
 
     private MachineScenes() {}
 
@@ -55,7 +57,7 @@ final class MachineScenes {
     /** Front row runs, back row stands still. */
     private static void build(ClientGameTestContext context, TestSingleplayerContext game) {
         List<String> c = new ArrayList<>(List.of("kill @e[type=!player]", tp(9, Y + 3.2, 29, 0, 28), "time set 6000", "gamemode spectator @a",
-                "fill -2 " + Y + " 30 34 " + Y + " 46 highcraft:lab_tiles"));
+                "fill -2 " + Y + " 30 36 " + Y + " 46 highcraft:lab_tiles"));
         for (int i = 0; i < GEO.length; i++) {
             BlockPos p = geoPos(i);
             c.add("setblock " + p.getX() + " " + p.getY() + " " + p.getZ() + " highcraft:" + GEO[i] + "[facing=north]");
@@ -75,11 +77,12 @@ final class MachineScenes {
             fill(server, 5, stack(ModItems.PRECURSOR.get(), 64), stack(ModItems.CATALYST.get(), 64), stack(ModItems.SOLVENT.get(), 16), coal);
             fill(server, 6, stack(ModItems.METH_BATCH.get(), 16), stack(Items.BLUE_ICE, 16));
             fill(server, 7, stack(ModItems.MDMA_POWDER.get(), 64), stack(Items.SUGAR, 64), stack(Items.DYE.pink(), 64), coal);
+            fill(server, 10, stack(ModItems.DRIED_CANNABIS_BUD.get(), 64), stack(ModItems.ROLLING_PAPER.get(), 64), coal);
         });
         context.waitTicks(30);
         context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
         game.getServer().runOnServer(server -> {
-            for (int i = 0; i < 8; i++) {
+            for (int i : RUNNING) {
                 if (!server.overworld().getBlockState(geoPos(i)).getValue(MachineBlock.LIT)) throw new AssertionError(GEO[i] + " does not run");
                 if (server.overworld().getBlockState(geoPos(i).south(5)).getValue(MachineBlock.LIT)) throw new AssertionError(GEO[i] + " runs without fuel");
             }
@@ -106,7 +109,7 @@ final class MachineScenes {
     private static void screens(ClientGameTestContext context, TestSingleplayerContext game) {
         if (!wanted("screen")) return;
         for (String c : List.of("gamemode creative @a", tp(13, Y + 1, 32, 0, 30), "clear @a", "give @a highcraft:reagent 7")) game.getServer().runCommand(c);
-        for (int i = 0; i < 8; i++) {
+        for (int i : RUNNING) {
             BlockPos pos = geoPos(i);
             game.getServer().runCommand(tp(pos.getX() + 0.5, Y + 1, 32, 0, 30));
             game.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().openMenu(machine(server, pos)));

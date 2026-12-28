@@ -786,6 +786,177 @@
           ]
         },
         {
+          "title": "junkie.highcraft.rosin",
+          "line": "junkie.highcraft.rosin.line",
+          "icon": "highcraft:rosin",
+          "blocks": [
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:lever"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:iron_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:piston"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:copper_ingot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:smooth_stone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:redstone"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:smooth_stone"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:rosin_press",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "highcraft:rosin_press",
+                "time": 240,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:dried_cannabis_bud"
+                    ],
+                    "count": 4
+                  },
+                  {
+                    "options": [
+                      "highcraft:rolling_paper"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:rosin",
+                "count": 1
+              }
+            },
+            {
+              "recipe": {
+                "station": "highcraft:rosin_press",
+                "time": 240,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:hashish"
+                    ],
+                    "count": 2
+                  },
+                  {
+                    "options": [
+                      "highcraft:rolling_paper"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:rosin",
+                "count": 1
+              }
+            },
+            {
+              "note": "junkie.highcraft.rosin.3"
+            },
+            {
+              "next": true
+            },
+            {
+              "dose": "highcraft:rosin"
+            },
+            {
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "highcraft:rolling_paper"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:ground_cannabis"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:ground_cannabis"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:rosin"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:rosin_joint",
+                "count": 1
+              }
+            },
+            {
+              "dose": "highcraft:rosin_joint"
+            },
+            {
+              "fact": "junkie.highcraft.rosin.8"
+            },
+            {
+              "fact": "junkie.highcraft.rosin.9"
+            }
+          ]
+        },
+        {
           "title": "junkie.highcraft.tobacco",
           "line": "junkie.highcraft.tobacco.line",
           "icon": "highcraft:cigarette",

@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Pipe - automatically smokes weed, tobacco or opium from the inventory (in that order). What lies in the off hand comes first.
+ * Pipe - automatically smokes weed, tobacco, opium or rosin from the inventory (in that order); what lies in the other hand goes first.
  */
 public class SmokingPipeItem extends Item {
     public record Fill(Supplier<? extends Item> item, Supplier<DrugDose> dose) {}
@@ -37,11 +37,13 @@ public class SmokingPipeItem extends Item {
     public static final List<Fill> PIPE_FILLS = List.of(
             new Fill(() -> ModItems.GROUND_CANNABIS.get(), DrugDoses.PIPE_CANNABIS),
             new Fill(() -> ModItems.CUT_TOBACCO.get(), DrugDoses.PIPE_TOBACCO),
-            new Fill(() -> ModItems.OPIUM.get(), DrugDoses.PIPE_OPIUM));
-    /** Glass pipe: crystal meth or crack. */
+            new Fill(() -> ModItems.OPIUM.get(), DrugDoses.PIPE_OPIUM),
+            new Fill(() -> ModItems.ROSIN.get(), DrugDoses.PIPE_ROSIN));
+    /** Glass pipe: crystal meth, crack or rosin. */
     public static final List<Fill> GLASS_PIPE_FILLS = List.of(
             new Fill(() -> ModItems.CRYSTAL_METH.get(), DrugDoses.GLASS_PIPE_METH),
-            new Fill(() -> ModItems.CRACK.get(), DrugDoses.GLASS_PIPE_CRACK));
+            new Fill(() -> ModItems.CRACK.get(), DrugDoses.GLASS_PIPE_CRACK),
+            new Fill(() -> ModItems.ROSIN.get(), DrugDoses.PIPE_ROSIN));
 
     private final List<Fill> fills;
     private final String key;

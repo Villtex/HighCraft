@@ -95,6 +95,9 @@ public final class ModBlocks {
             machine(MapColor.COLOR_LIGHT_BLUE).noOcclusion());
     public static final Reg<MachineBlock> PILL_PRESS = BLOCKS.registerBlock("pill_press", p -> new MachineBlock(p, MachineType.PILL_PRESS),
             machine(MapColor.COLOR_GRAY).noOcclusion());
+    /** Only in the Fabric version (tools/fabric_items.py). */
+    public static final Reg<MachineBlock> ROSIN_PRESS = BLOCKS.registerBlock("rosin_press", p -> new MachineBlock(p, MachineType.ROSIN_PRESS),
+            machine(MapColor.COLOR_GREEN).noOcclusion());
 
     public static final Reg<LabDeviceBlock> FUME_HOOD =
             BLOCKS.registerBlock("fume_hood", p -> new LabDeviceBlock(p, false, b(0, 0, 0, 16, 16, 16)),

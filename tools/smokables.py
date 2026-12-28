@@ -339,6 +339,7 @@ def textures():
         'smoke_tip': noise([hexc(c) for c in ('#ece2cb', '#e2d6ba', '#f3ebd8')], 2),
         'smoke_swirl': swirl(), 'smoke_ember': ember_side(), 'smoke_ash': ash(), 'smoke_cork': cork(),
         'smoke_ash_end': lid([(6, [hexc('#ff9a3a'), hexc('#d8480e'), hexc('#8d8883')]), (12, [hexc('#8d8883'), hexc('#6e6965'), hexc('#c4501a')]), (16, [hexc('#a29d98'), hexc('#837e7a')])], 3, 1.5),
+        'smoke_rosin': noise([hexc(c) for c in ('#d98e16', '#f0a21a', '#ffc650')], 26),
         'smoke_fibre': noise([hexc(c) for c in ('#f3efe6', '#e6e0d2', '#dcd4c2')], 14),
         'smoke_tobacco_end': lid([(13, [hexc('#8a5a28'), hexc('#6e431c'), hexc('#a8743a'), hexc('#4e2f14')]), (16, [hexc('#f1ede4')])], 5, 0.6),
         'smoke_cigar': cigar_leaf(), 'smoke_band': cigar_band(),
@@ -365,7 +366,7 @@ def bong_textures():
         'bong_haze_1': haze(95, 1), 'bong_haze_2': haze(150, 2), 'bong_haze_3': haze(205, 3), 'bong_logo': leaf_logo(),
         'bong_metal': noise([hexc(c) for c in ('#2b2b30', '#36363c', '#212125')], 4), 'bong_soot': clear((86, 62, 38), 90, 7),
         'bong_load_cannabis': filling(('#42702a', '#5a8e36', '#76a848', '#8a6a2c'), 21), 'bong_load_tobacco': filling(('#5e3a1a', '#7c4f26', '#966433', '#b07e46'), 22),
-        'bong_load_opium': filling(('#2c1a10', '#3e2616', '#54341e', '#6a4428'), 23), 'bong_load_hot': filling(('#3a2a1c', '#54402c', '#6e6965'), 24, True),
+        'bong_load_opium': filling(('#2c1a10', '#3e2616', '#54341e', '#6a4428'), 23), 'bong_load_rosin': filling(('#b8720e', '#d98e16', '#f0a21a', '#ffc650'), 25), 'bong_load_hot': filling(('#3a2a1c', '#54402c', '#6e6965'), 24, True),
     }
 
 
@@ -405,6 +406,16 @@ def rolled(stage, sheet):
         p.loft(at(end), NORTH, [(0, 1.16), (0.35, 1.0), (0.7, 0.66), (1.05, 0.34), (1.5, 0.3), (1.9, 0.46), (2.3, 0.52)], sheet, (12, 16), end=sheet)
     else:
         burning(p, end, r(end), 0.5 + 0.35 * (stage % 3))
+    return p
+
+
+def rosin_joint(stage):
+    """The joint with three golden rings of rosin; they burn away with the paper."""
+    p = rolled(stage, 'smoke_paper')
+    end = 11.5 if stage is None else left(11.0, 3.0, stage)
+    for t in (4.4, 6.7, 9.0):
+        r = 0.62 + 0.56 * t / 11.5 + 0.1
+        if t + 1.2 < end: p.loft(at(t), NORTH, [(0, r - 0.1), (0.2, r), (0.8, r + 0.04), (1.0, r - 0.06)], 'smoke_rosin')
     return p
 
 
@@ -579,7 +590,7 @@ def model(p, folder='item/3d', disp=None, particle=None, parent=None):
     return out
 
 
-STICKS = {'joint': lambda s: rolled(s, 'smoke_paper'), 'spliff': lambda s: rolled(s, 'smoke_paper_brown'), 'cigarette': cigarette, 'cigar': cigar}
+STICKS = {'joint': lambda s: rolled(s, 'smoke_paper'), 'rosin_joint': rosin_joint, 'spliff': lambda s: rolled(s, 'smoke_paper_brown'), 'cigarette': cigarette, 'cigar': cigar}
 
 
 def items():
@@ -647,7 +658,7 @@ def files():
     return out
 
 
-LOADS = ('cannabis', 'tobacco', 'opium')
+LOADS = ('cannabis', 'tobacco', 'opium', 'rosin')
 
 
 def all_item_textures():

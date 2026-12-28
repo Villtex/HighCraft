@@ -26,6 +26,7 @@ public final class ModBlockEntities {
     public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> CHEMICAL_REACTOR = processing("chemical_reactor", MachineType.REACTOR);
     public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> CRYSTALLIZER = processing("crystallizer", MachineType.CRYSTALLIZER);
     public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> PILL_PRESS = processing("pill_press", MachineType.PILL_PRESS);
+    public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> ROSIN_PRESS = processing("rosin_press", MachineType.ROSIN_PRESS);
 
     public static final Reg<BlockEntityType<GrowTentBlockEntity>> GROW_TENT = BLOCK_ENTITIES.register("grow_tent",
             () -> new BlockEntityType<>(GrowTentBlockEntity::new, Set.of(ModBlocks.GROW_TENT.get())));
@@ -49,6 +50,7 @@ public final class ModBlockEntities {
                     case REACTOR -> ModBlocks.CHEMICAL_REACTOR.get();
                     case CRYSTALLIZER -> ModBlocks.CRYSTALLIZER.get();
                     case PILL_PRESS -> ModBlocks.PILL_PRESS.get();
+                    case ROSIN_PRESS -> ModBlocks.ROSIN_PRESS.get();
                     default -> ModBlocks.PRESS.get();
                 })));
         return self[0];

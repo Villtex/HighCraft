@@ -14,7 +14,7 @@ Supports JEI and is compatible with Sodium and Iris.
 | Optional | JEI (tested: 32.5), Mod Menu for the config screen (22.0), Sodium (0.9.4), Iris (1.12.5 + MakeUp Ultra Fast 9.6b) | JEI 19.x, Sodium (tested: 0.6.13 and 0.8.x), Iris (tested: 1.8.12 + Complementary Reimagined r5.9.3) |
 | Add-on | none, Create has no version for 26.x | **HighCraft: Create** (separate jar) - requires Create 6.0.x (tested: 6.0.10) |
 
-Fabric is at 1.5.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, crack, mushroom chocolate, nicotine pouches, the strains, the handbooks, the furniture, the coca plantation and the homes of growers; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
+Fabric is at 1.5.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, crack, mushroom chocolate, nicotine pouches, the rosin press, the strains, the handbooks, the furniture, the coca plantation and the homes of growers; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
 Server and client both need the mod. Settings: `config/highcraft-common.toml` and `config/highcraft-client.toml`.
 
 ## Building
@@ -224,9 +224,10 @@ tablet press, flames, bubbles and pressure gauges. Screens, LEDs and burners glo
 | **Extractor** | with solvent: resin, coca paste, raw opium |
 | **Chemistry lab** | 3 inputs: cocaine, morphine, LSD |
 | **Hydraulic press** | resin -> hashish, hemp fiber -> paper |
+| **Rosin press** (Fabric only) | 4 dried buds or 2 hashish + rolling paper -> **rosin**, stronger and longer than hashish; needs no solvent. Also rolled into a **rosin joint** (rolling paper + 2 ground cannabis + rosin). Hits harder in a joint, even more in a wooden or glass pipe, and hardest in the bong. Dealers pay 5 emeralds. Recipe: 2 iron ingots, lever, 2 copper ingots, piston, 2 smooth stone, redstone |
 | **Grow tent** | two blocks tall; weather-independent growing with water, fertilizer and light (power, lamp or sun); the plant visibly grows inside (cannabis to full height). Hoppers, cables and water pipes work on both halves |
 | **Grow lamp** | light level 15, speeds up crops up to 5 blocks below |
-| **Bong** | fill with water, pack, smoke |
+| **Bong** | fill with water, pack (cannabis, tobacco, opium, on Fabric also rosin), smoke |
 | **Precision scale** | the dealer's workstation, shows weight and quality |
 | **Chemical reactor** | 3 reagents + heat; needs ventilation (see above) |
 | **Crystallizer** | crystallizes raw batches; needs cold |
@@ -248,6 +249,7 @@ All GUI machines run on **fuel** (like a furnace) or **power** (FE, on Fabric Te
 * Detox tea on Fabric does not cure an addiction, it makes a withdrawal easier for 10 minutes.
 * **Smoking on Fabric**: joints, spliffs, cigarettes, cigars and pipes go to the mouth, are lit with the lighter, glow and burn down; the smoke comes out as long as
   the breath lasts, as rings while sneaking. A hit from the glass bong takes two seconds: the water bubbles and the smoke rises through the neck.
+  Tolerance also protects: on Fabric it takes twice as much of that substance for an overdose when it is at its highest (85 %), on NeoForge a third more.
 * An intoxication level above 100 means overdose, above 170 it is lethal. Antidote: detox tea (milk doesn't help against crash and comedown).
 * Smokables need a **lighter** (or flint and steel).
 * Visuals: full-screen shaders (waves, colour shifts, blur, chromatic aberration, vignettes), camera sway,
@@ -360,6 +362,9 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 * New: Ctrl+F also inspects **swords**.
 * New: **furniture** to sit on: sofa and bean bag in 16 colours, park bench, lab stool, and a pallet table.
 * New: some dealers, growers and chemists carry a Glock and defend themselves, and very rarely a junkie robs you at a meeting.
+* New: **rosin press** and **rosin**: buds or hashish between two hot plates, sold to dealers and over the phone. Pure, in a **rosin joint**, in the pipe, in the glass pipe or in the bong.
+* The pipes smoke first what you hold in your other hand.
+* Tolerance protects better from an overdose: up to twice the amount instead of a third more.
 
 * New: **realistic addiction** with craving, a withdrawal that rises and fades, symptoms per substance, relapses and shared tolerance.
 * New: **craving display** next to the hotbar, and the drug test opens a **report** with the course of the withdrawal instead of writing into the chat.

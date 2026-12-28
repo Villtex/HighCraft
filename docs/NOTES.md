@@ -57,10 +57,14 @@ Tasks belong into `docs/TODO.md`.
 - **Addiction** (user, 2026-12-28: more realistic, other display): `Withdrawal` (course), `PlayerDrugData`, `DrugHandler`, `CravingHud`, `DrugReportScreen`. Other than in 1.21.1: a dose
   after a break counts half; nothing is lost while still using; the withdrawal has a length per substance (`DrugType`) and a curve instead of lasting until the
   addiction is below 25; former addicts gain double; related drugs share half of the tolerance; detox tea eases instead of halving; time counts only in the game
-  (`sober`, seconds) and not by the clock of the world; serious withdrawal prevents sleep. Doses, tolerance per dose, intoxication and overdose are unchanged.
+  (`sober`, seconds) and not by the clock of the world; serious withdrawal prevents sleep. Doses and tolerance per dose are unchanged.
 - **Smoking** (user, 2026-12-28: nicer and more immersive): models, textures and item definitions in `tools/smokables.py`, the course in `Smokable`, first person in
   `SmokingHands`, smoke in `Breath`. Durations and doses as before, only a hit from the bong takes 42 ticks (`BongBlock.tickHit`) instead of none. Icons in the
   inventory are the old ones. New id: particle `smoke_ring`.
+- **Rosin press and rosin** (user, 2026-12-28): `fabric_items.rosin_press`, model in `geo_machines.FABRIC`. Only the paper is an extra ingredient, no temperatures or pressures
+  (the 420 on its display is a joke). It uses the slots of the extractor and the sound of the hydraulic press. The Dealer buys rosin at level 3, so that level has one offer more to draw from than in 1.21.1.
+  Rosin joint, both pipes and the bong (new value `rosin` of `load`) take it, each step stronger (user, 2026-12-28). So that it can be chosen over weed or meth, the pipes look into the other hand first.
+- **Tolerance and overdose** (user, 2026-12-28): the intoxication of a dose falls with 0.6 x tolerance (as its duration), 0.3 in 1.21.1. Highest tolerance = twice as much until an overdose.
 - **Plant models**: Fabric has its own ones (`tools/plants3d.py`, curved leaves, free angles, turned at random per block), 1.21.1 cannot display
   such models and keeps the old ones. Growth, shapes and drops are the same.
 - **Coca plantation** (`tools/gen_plantation.py`) and the coca harvest of the Growers (`villager/CocaHarvest`). No new ids: professions, blocks and items are the
