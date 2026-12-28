@@ -71,14 +71,14 @@ public class ServerTests {
             "sound_event highcraft:glock.reload", "sound_event highcraft:glock.attach",
             "recipe_book_category highcraft:machines", "recipe_display highcraft:machine");
 
-    /** Expected values worked out by hand from DrugHandler, DrugType and DrugDoses of the 1.21.1 version. */
+    /** Expected values worked out by hand from DrugDoses and DrugType. Addiction differs from 1.21.1: the first dose counts half. */
     @GameTest
     public void doseMaths(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         PlayerDrugData data = player.getAttachedOrCreate(ModAttachments.DRUG_DATA);
         DrugHandler.consume(player, DrugDoses.JOINT.get(), 1f);
         near(helper, data.intoxication(), 18f, "intoxication after one joint");
-        near(helper, data.addiction(DrugType.CANNABIS), 4 * 0.45f, "addiction after one joint");
+        near(helper, data.addiction(DrugType.CANNABIS), 4 * 0.45f * 0.5f, "addiction after one joint");
         near(helper, data.tolerance(DrugType.CANNABIS), 0.06f, "tolerance after one joint");
         helper.assertValueEqual(data.doses(DrugType.CANNABIS), 1, "doses");
         effect(helper, player, 3000, 0);
@@ -88,7 +88,7 @@ public class ServerTests {
         near(helper, quality, 1.6f, "multiplier of quality 5");
         DrugHandler.consume(player, DrugDoses.JOINT.get(), quality);
         near(helper, data.intoxication(), 18f + 18f * 1.6f * (1 - 0.06f * 0.3f), "intoxication after two joints");
-        near(helper, data.addiction(DrugType.CANNABIS), 1.8f + 1.8f * 1.018f, "addiction after two joints");
+        near(helper, data.addiction(DrugType.CANNABIS), 0.9f + 1.8f * 1.009f, "addiction after two joints");
         near(helper, data.tolerance(DrugType.CANNABIS), 0.12f, "tolerance after two joints");
         int duration = Math.round(3000 * 1.6f * (1 - 0.06f * 0.6f));
         effect(helper, player, Math.min(9000, 3000 + duration / 2), 1);
@@ -118,7 +118,10 @@ public class ServerTests {
         PlayerDrugData data = new PlayerDrugData();
         data.setAddiction(DrugType.METH, 42f);
         data.setTolerance(DrugType.LSD, 0.5f);
-        data.setLastUse(DrugType.NICOTINE, 123456789012L);
+        data.setSober(DrugType.NICOTINE, 1234);
+        data.setRelief(99);
+        data.setAddiction(DrugType.COCAINE, 60f);
+        data.setAddiction(DrugType.COCAINE, 20f);
         data.addDose(DrugType.MDMA);
         data.setIntoxication(77f);
         data.setPendingCrash(2);
@@ -127,7 +130,9 @@ public class ServerTests {
         PlayerDrugData copy = PlayerDrugData.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow();
         near(helper, copy.addiction(DrugType.METH), 42f, "addiction");
         near(helper, copy.tolerance(DrugType.LSD), 0.5f, "tolerance");
-        helper.assertValueEqual(copy.lastUse(DrugType.NICOTINE), 123456789012L, "last use");
+        helper.assertValueEqual(copy.sober(DrugType.NICOTINE), 1234, "seconds without nicotine");
+        helper.assertValueEqual(copy.relief(), 99, "relief of the detox tea");
+        near(helper, copy.peak(DrugType.COCAINE), 60f, "highest addiction");
         helper.assertValueEqual(copy.doses(DrugType.MDMA), 1, "doses");
         near(helper, copy.intoxication(), 77f, "intoxication");
         helper.assertValueEqual(copy.pendingCrash(), 2, "pending crash");

@@ -1,5 +1,6 @@
 package de.highcraft.gametest;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import de.highcraft.drug.Quality;
 import de.highcraft.registry.ModCreativeTabs;
 import de.highcraft.registry.ModItems;
@@ -58,6 +59,7 @@ public class ClientTests implements FabricClientGameTest {
             GunScenes.run(context, game);
             plants(context, game);
             HelperScenes.run(context, game);
+            addiction(context, game);
             plantation(context, game);
             MachineScenes.run(context, game);
             EffectScenes.run(context, game);
@@ -87,6 +89,31 @@ public class ClientTests implements FabricClientGameTest {
             String[] list = views.split(";");
             for (int i = 0; i < list.length; i++) scene(context, game, "world_" + i, "tp @a " + list[i].trim().replaceFirst("^(\\S+ \\S+ \\S+) ", "$1 facing "));
         }
+    }
+
+    /** The display next to the hotbar in craving and withdrawal, and the report of the drug test. */
+    private static void addiction(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (!wanted("addiction")) return;
+        game.getServer().runCommand("time set 6000");
+        game.getServer().runCommand("clear @a");
+        String[][] states = {{"craving", "nicotine 60 5"}, {"worst", "opiates 90 14"}, {"fading", "cocaine 70 17"}};
+        for (String[] state : states) {
+            game.getServer().runCommand("highcraft reset @a");
+            game.getServer().runCommand("highcraft addiction @p " + state[1]);
+            context.waitTicks(80);
+            scene(context, game, "addiction_" + state[0]);
+        }
+        for (String more : new String[] {"cannabis 35 3", "meth 55 60", "mdma 12 5", "opiates 90 14"}) game.getServer().runCommand("highcraft addiction @p " + more);
+        scene(context, game, "addiction_report", "execute as @a run highcraft status");
+        double scale = context.computeOnClient(mc -> mc.getWindow().getGuiScale());
+        int[] corner = context.computeOnClient(mc -> new int[] {(mc.getWindow().getGuiScaledWidth() - 306) / 2, (mc.getWindow().getGuiScaledHeight() - 206) / 2});
+        for (int row : new int[] {0, 5, 6}) {
+            context.getInput().setCursorPos((corner[0] + 40) * scale, (corner[1] + 50 + row * 18 + 9) * scale);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            scene(context, game, "addiction_report_" + row);
+        }
+        context.setScreen(() -> null);
+        for (String command : List.of("highcraft reset @a", "effect clear @a")) game.getServer().runCommand(command);
     }
 
     /** The pieces of the coca plantation, side by side on flat ground. */
@@ -126,7 +153,7 @@ public class ClientTests implements FabricClientGameTest {
         context.setScreen(() -> null);
     }
 
-    /** One row per crop with its stages, the wild plants behind them, a filled bong, and the report of the drug test in the chat. */
+    /** One row per crop with its stages, the wild plants behind them, a filled bong. */
     private static String[] crops() {
         List<String> c = new ArrayList<>(List.of("kill @e[type=armor_stand]", "tp @a 31 -56.5 -2.5 0 38", "fill 24 -61 0 38 -61 8 farmland[moisture=7]"));
         String[] rows = {"tobacco_crop", "poppy_crop", "cannabis_crop"};
@@ -144,8 +171,6 @@ public class ClientTests implements FabricClientGameTest {
         String[] wild = {"cannabis", "tobacco", "coca", "poppy"};
         for (int i = 0; i < 4; i++) c.add("setblock " + (27 + i * 2) + " -60 6 highcraft:wild_" + wild[i]);
         c.add("setblock 25 -60 2 highcraft:bong[load=cannabis,water=true]");
-        c.add("execute as @a run highcraft addiction @s cannabis 40");
-        c.add("execute as @a run highcraft status");
         return c.toArray(String[]::new);
     }
 

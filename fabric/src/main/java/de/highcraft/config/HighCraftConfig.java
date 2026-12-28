@@ -30,6 +30,7 @@ public final class HighCraftConfig {
     public static final ModConfigSpec.DoubleValue SHADER_INTENSITY;
     public static final ModConfigSpec.BooleanValue ENABLE_CAMERA_EFFECTS;
     public static final ModConfigSpec.BooleanValue ENABLE_HUD_OVERLAY;
+    public static final ModConfigSpec.BooleanValue CRAVING_DISPLAY;
     public static final ModConfigSpec.BooleanValue ENABLE_PARTICLES;
     public static final ModConfigSpec.BooleanValue SHADERS_WITH_SHADERPACK;
     public static final ModConfigSpec.DoubleValue MACHINE_VOLUME;
@@ -71,6 +72,7 @@ public final class HighCraftConfig {
         SHADER_INTENSITY = c.comment("Strength of the screen shaders").defineInRange("shaderIntensity", 1.0, 0.0, 2.0);
         ENABLE_CAMERA_EFFECTS = c.comment("Camera sway and FOV pulsing").define("enableCameraEffects", true);
         ENABLE_HUD_OVERLAY = c.comment("Coloured vignette in the HUD").define("enableHudOverlay", true);
+        CRAVING_DISPLAY = c.comment("Small display next to the hotbar while you crave a drug or are in withdrawal").define("cravingDisplay", true);
         ENABLE_PARTICLES = c.comment("Hallucination and smoke particles").define("enableParticles", true);
         SHADERS_WITH_SHADERPACK = c.comment("Also apply the screen shaders while an Iris shader pack is active (applied after the shader pack)")
                 .define("shadersWithShaderpack", true);

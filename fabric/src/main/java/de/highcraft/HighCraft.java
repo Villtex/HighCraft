@@ -1,6 +1,7 @@
 package de.highcraft;
 
 import de.highcraft.config.HighCraftConfig;
+import de.highcraft.drug.DrugPayloads;
 import de.highcraft.event.CommonEvents;
 import de.highcraft.item.ReloadPayload;
 import de.highcraft.phone.Phone;
@@ -48,6 +49,7 @@ public class HighCraft implements ModInitializer {
         LootInjection.register();
         VillageLabs.register();
         ReloadPayload.register();
+        DrugPayloads.register();
         Phone.register();
 
         // LOCAL is NeoForge's COMMON; the file name keeps the old one

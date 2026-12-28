@@ -5,6 +5,7 @@ import de.highcraft.drug.DrugDoses;
 import de.highcraft.drug.DrugHandler;
 import de.highcraft.drug.DrugType;
 import de.highcraft.drug.PlayerDrugData;
+import de.highcraft.drug.Withdrawal;
 import de.highcraft.lab.LabSafety;
 import de.highcraft.recipe.MachineRecipeDisplay;
 import de.highcraft.registry.ModAttachments;
@@ -47,7 +48,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-/** Addiction, withdrawal, overdose and what the events do. Expected values come from the 1.21.1 sources. */
+/** Addiction, withdrawal, overdose and what the events do. Expected values come from the 1.21.1 sources, except for addiction and withdrawal. */
 public class DrugTests {
     private static final BlockPos FLOOR = new BlockPos(3, 1, 3);
 
@@ -101,11 +102,14 @@ public class DrugTests {
         data.setIntoxication(50);
         data.setTolerance(DrugType.LSD, 0.5f);
         data.setAddiction(DrugType.METH, 10);
+        data.setSober(DrugType.METH, 1000);
+        data.setAddiction(DrugType.COCAINE, 10); // taken just now: the addiction stays
         helper.runAfterDelay(60, () -> {
             leave(helper, "hc_tick");
             near(helper, data.intoxication(), 50 - 3 * 0.5f, "intoxication after 3 seconds");
             near(helper, data.tolerance(DrugType.LSD), 0.5f - 3 * 0.0005f, "tolerance after 3 seconds");
             near(helper, data.addiction(DrugType.METH), 10 - 3 * 0.01f, "addiction after 3 seconds");
+            near(helper, data.addiction(DrugType.COCAINE), 10, "addiction while still using");
             helper.succeed();
         });
     }
@@ -130,26 +134,101 @@ public class DrugTests {
         });
     }
 
+    /** Craving, rise, worst point, fading, end: nicotine starts after 6 minutes and lasts 12. */
     @GameTest
     public void withdrawal(GameTestHelper helper) {
         withPlayer(helper, "hc_withdrawal", player -> {
             PlayerDrugData data = data(player);
-            long now = player.level().getGameTime();
-            data.setAddiction(DrugType.NICOTINE, 60);
-            data.setLastUse(DrugType.NICOTINE, now - DrugType.NICOTINE.cravingDelay());
+            DrugType drug = DrugType.NICOTINE;
+            data.setAddiction(drug, 100);
+            data.setSober(drug, 100);
+            phase(helper, data, drug, Withdrawal.Phase.SATISFIED);
+            data.setSober(drug, 300);
+            phase(helper, data, drug, Withdrawal.Phase.CRAVING);
+            data.setSober(drug, 6 * 60 - 2);
             DrugHandler.tickPlayer(player);
             helper.assertTrue(!player.hasEffect(ModEffects.WITHDRAWAL.getDelegate()), "withdrawal too early");
-            data.setLastUse(DrugType.NICOTINE, now - DrugType.NICOTINE.cravingDelay() - 1);
+            DrugHandler.tickPlayer(player);
+            phase(helper, data, drug, Withdrawal.Phase.RISING);
+            amplifier(helper, player, ModEffects.WITHDRAWAL.getDelegate(), 0);
+            near(helper, Withdrawal.severity(data, drug), 0.35f * 0.65f * data.addiction(drug) / 100, "strength at the start");
+            data.setSober(drug, 6 * 60 + 216);
+            DrugHandler.tickPlayer(player);
+            phase(helper, data, drug, Withdrawal.Phase.WORST);
+            amplifier(helper, player, ModEffects.WITHDRAWAL.getDelegate(), 2);
+            float worst = Withdrawal.severity(data, drug);
+            // detox tea makes it easier, but neither ends it nor cures the addiction
+            float addiction = data.addiction(drug);
+            ServerTests.drink(player, new ItemStack(ModItems.DETOX_TEA.get()));
+            near(helper, data.addiction(drug), addiction, "addiction after detox tea");
+            near(helper, Withdrawal.severity(data, drug), worst / 2, "strength with detox tea");
             DrugHandler.tickPlayer(player);
             amplifier(helper, player, ModEffects.WITHDRAWAL.getDelegate(), 1);
-            data.setAddiction(DrugType.NICOTINE, 80);
+            near(helper, data.addiction(drug), addiction - 0.06f, "addiction one second after the tea");
+            data.setRelief(0);
+            data.setSober(drug, 6 * 60 + 600);
             DrugHandler.tickPlayer(player);
-            amplifier(helper, player, ModEffects.WITHDRAWAL.getDelegate(), 2);
-            // a new dose helps, LSD never causes withdrawal
+            phase(helper, data, drug, Withdrawal.Phase.FADING);
+            amplifier(helper, player, ModEffects.WITHDRAWAL.getDelegate(), 0);
+            data.setSober(drug, 18 * 60);
+            phase(helper, data, drug, Withdrawal.Phase.OVER);
+            near(helper, Withdrawal.severity(data, drug), 0, "strength afterwards");
+            // LSD never causes one, and a new dose ends it at once
             data.setAddiction(DrugType.LSD, 100);
-            data.setLastUse(DrugType.LSD, now - 10_000_000);
+            data.setSober(DrugType.LSD, 25 * 60);
+            phase(helper, data, DrugType.LSD, Withdrawal.Phase.NONE);
+            data.setSober(drug, 6 * 60 + 216);
+            DrugHandler.tickPlayer(player);
+            helper.assertTrue(player.hasEffect(ModEffects.WITHDRAWAL.getDelegate()), "no withdrawal");
             DrugHandler.consume(player, DrugDoses.CIGARETTE.get(), 1f);
             helper.assertTrue(!player.hasEffect(ModEffects.WITHDRAWAL.getDelegate()), "withdrawal after a cigarette");
+        });
+    }
+
+    private static void phase(GameTestHelper helper, PlayerDrugData data, DrugType type, Withdrawal.Phase expected) {
+        helper.assertValueEqual(Withdrawal.phase(data, type), expected, type + " after " + data.sober(type) + " s");
+    }
+
+    /** One whole withdrawal in fast motion: it ends by itself, the addiction is weaker, and the forecast of the report was right. */
+    @GameTest
+    public void coldTurkey(GameTestHelper helper) {
+        withPlayer(helper, "hc_turkey", player -> {
+            PlayerDrugData data = data(player);
+            for (DrugType drug : DrugType.values()) {
+                if (drug.withdrawalLength() == 0) continue;
+                data.reset();
+                data.setAddiction(drug, 100);
+                data.setSober(drug, drug.cravingDelay());
+                int forecast = Withdrawal.remaining(data, drug), seconds = 0;
+                while (Withdrawal.phase(data, drug).isWithdrawal() && seconds < 5000) {
+                    DrugHandler.tickPlayer(player);
+                    seconds++;
+                }
+                helper.assertTrue(Math.abs(seconds - forecast) <= 2, drug + ": " + seconds + " s instead of " + forecast);
+                helper.assertTrue(data.addiction(drug) < 100 - 0.029f * seconds, drug + " did not get weaker");
+            }
+        });
+    }
+
+    /** A dose now and then counts half, regular use fully, and whoever was addicted before gets there twice as fast. */
+    @GameTest
+    public void relapseAndRelatedDrugs(GameTestHelper helper) {
+        withPlayer(helper, "hc_relapse", player -> {
+            PlayerDrugData data = data(player);
+            float dose = DrugDoses.CIGARETTE.get().addiction() * DrugType.NICOTINE.addictiveness();
+            DrugHandler.consume(player, DrugDoses.CIGARETTE.get(), 1f);
+            near(helper, data.addiction(DrugType.NICOTINE), dose / 2, "after the first one");
+            data.setSober(DrugType.NICOTINE, 13 * 60);
+            DrugHandler.consume(player, DrugDoses.CIGARETTE.get(), 1f);
+            near(helper, data.addiction(DrugType.NICOTINE), dose / 2 + dose / 2 * (1 + dose / 200), "after a long break");
+            data.setAddiction(DrugType.NICOTINE, 80);
+            data.setAddiction(DrugType.NICOTINE, 10);
+            DrugHandler.consume(player, DrugDoses.CIGARETTE.get(), 1f);
+            near(helper, data.addiction(DrugType.NICOTINE), 10 + 2 * dose * 1.1f, "relapse");
+            // LSD and mushrooms share half of the tolerance, nicotine has nothing to do with them
+            data.setTolerance(DrugType.LSD, 0.8f);
+            near(helper, data.effectiveTolerance(DrugType.PSILOCYBIN), 0.4f, "tolerance of mushrooms after LSD");
+            helper.assertTrue(data.effectiveTolerance(DrugType.NICOTINE) < 0.1f, "LSD changed the tolerance of nicotine");
         });
     }
 
@@ -220,6 +299,9 @@ public class DrugTests {
             result = player.startSleepInBed((AbstractBedBlock) state.getBlock(), state, always, helper.absolutePos(bed));
             helper.assertTrue(result.right().isPresent(), "cannot sleep without meth: " + result);
             player.stopSleepInBed(true, true);
+            player.addEffect(new MobEffectInstance(ModEffects.WITHDRAWAL.getDelegate(), 1000, 1));
+            result = player.startSleepInBed((AbstractBedBlock) state.getBlock(), state, always, helper.absolutePos(bed));
+            helper.assertTrue(result.left().isPresent(), "slept during a serious withdrawal");
         });
     }
 
@@ -251,6 +333,8 @@ public class DrugTests {
             MinecraftServer server = helper.getLevel().getServer();
             run(server, "highcraft addiction hc_command meth 42.5");
             near(helper, data(player).addiction(DrugType.METH), 42.5f, "addiction set by the command");
+            run(server, "highcraft addiction hc_command opiates 50 12");
+            helper.assertValueEqual(data(player).sober(DrugType.OPIATES), 12 * 60, "seconds without opiates");
             run(server, "highcraft addiction hc_command nonsense 50");
             run(server, "highcraft addiction hc_command meth 101");
             near(helper, data(player).addiction(DrugType.METH), 42.5f, "addiction after wrong commands");

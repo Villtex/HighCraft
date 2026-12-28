@@ -61,10 +61,11 @@ public final class CommonEvents {
         if (inst.is(ModEffects.METH_HIGH.getDelegate()) || inst.is(ModEffects.EUPHORIA.getDelegate())) data.setPendingComedown(inst.getAmplifier() + 1);
     }
 
-    /** Nobody sleeps while on meth. */
+    /** Nobody sleeps while on meth or in a serious withdrawal. */
     private static Player.BedSleepingProblem onCanSleep(Player player, BlockPos pos) {
-        return player.hasEffect(ModEffects.METH_HIGH.getDelegate())
-                ? new Player.BedSleepingProblem(Component.translatable("message.highcraft.too_wired")) : null;
+        if (player.hasEffect(ModEffects.METH_HIGH.getDelegate())) return new Player.BedSleepingProblem(Component.translatable("message.highcraft.too_wired"));
+        MobEffectInstance withdrawal = player.getEffect(ModEffects.WITHDRAWAL.getDelegate());
+        return withdrawal != null && withdrawal.getAmplifier() > 0 ? new Player.BedSleepingProblem(Component.translatable("message.highcraft.sleepless")) : null;
     }
 
     /** Full hazmat suit: immune to lab accidents and toxic fumes. */
