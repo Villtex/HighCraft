@@ -44,6 +44,7 @@ One recipe with an unknown type or a broken codec stops the server. `allRecipesA
 
 ## Not converted from JSON
 
+- **Structures, template pools, `corner_constraint`**: skill `structures-264`.
 - **Trades** (26.x has no event): `tools/port/trades.py` reads `ModTrades.java` of 1.21.1 and is called by `convert_data.py`, so change a trade there. It writes `data/highcraft/villager_trade/<profession>/<level>/<name>.json`
   (`wants`, `gives`, `max_uses`, `xp`, `reputation_discount` 0.05), tag `data/highcraft/tags/villager_trade/<profession>/level_<n>.json`,
   `data/highcraft/trade_set/<profession>/level_<n>.json` (`amount`, `trades: "#.."`). `amount` 2 equals the old "two random
@@ -53,17 +54,6 @@ One recipe with an unknown type or a broken codec stops the server. `allRecipesA
 - **Village labs**: `world/VillageLabs` adds them to the pools in `SERVER_STARTING` (fields opened in the class tweaker). The templates still have
   the data version of 1.21.1, the game converts them on loading (test `labTemplates`).
 - **Block sounds** other than vanilla: `data/<ns>/block_sound_set/<name>.json`.
-
-## Own structures (jigsaw), tried with the coca plantation
-
-- `structure/*.nbt`, `worldgen/template_pool`, `worldgen/structure` (`minecraft:jigsaw`), `worldgen/structure_set`, biome tag `tags/worldgen/biome/has_structure`. No Java.
-- `single_pool_element` places the air of the template, `legacy_single_pool_element` does not. Positions missing in the template stay as they are.
-- Ground block = y 0 of the template (`start_height` 0 with `WORLD_SURFACE_WG`). `beard_thin` levels the ground below `rigid` pieces only; `terrain_matching` puts every
-  column on the surface (paths, fields).
-- **`corner_constraint`** of a pool element (new, 1 to 10 density functions tested at the corners of the box, `padding` up to 8): keeps pieces off cliffs and water, example
-  `level_ground()` in `gen_plantation.py`. A start piece that fails means no structure there.
-- Trees and bushes come after the structure and grow on every free dirt, grass, mud or moss block, their leaves also reach over open ground.
-- Villagers in a template: `Offers` gives them trades of their own, `Xp: 1` keeps the profession until they have found the job site.
 
 ## Unknown keys are ignored silently
 

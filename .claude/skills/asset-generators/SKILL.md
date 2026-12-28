@@ -18,7 +18,7 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 | `gen_assets.py` | textures, models, blockstates; uses `tex_plants.py`, `tex_blocks.py`, `tex_lab.py`, `models3d.py`, `tex_items_hd.py` + `hd.py` (32x32 icons), `geo_machines.py` + `geo.py` |
 | `gen_lang.py` | `en_us` |
 | `gen_data.py` | recipes, loot, tags, worldgen, advancements; calls `gen_structures.py` (village labs as NBT via `nbt.py`) |
-| `gen_plantation.py` | coca plantation (Fabric only, called by `convert_data.py`); alone it lists the sizes of the pieces |
+| `gen_plantation.py` | coca plantation (Fabric only, called by `convert_data.py`): skill `structures-264` |
 | `gen_addon.py` | Create add-on |
 | `gen_sounds.py` | .ogg files and `sounds.json`; needs ffmpeg, only to change a sound |
 
@@ -39,16 +39,6 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 - A model with glass must be listed in `GeoLayers.GLASS`. The blockstate model only carries the particle texture.
 - The grow tent model is drawn by the lower half; a lower half without an upper one is legal (old worlds) and drawn half as high.
 - Look at it without the game: `python3 tools/geo_machines.py preview <folder> [name ..]` (four views per model).
-
-## Coca plantation (`gen_plantation.py`): how to build something that looks good and works
-
-- The first version, one fenced rectangle, was rejected as ugly. What works: several jigsaw pieces, outlines from `blob()` and `trail()`, ground in patches of
-  related blocks (`ground()` with `noise()`, not random per block), roofs as height fields of half blocks (`roof()`), leaves and vines over the edges, and
-  cells that are not set, so the jungle stays between everything.
-- Villagers (all seen in the simulation, skill `server-tests`): 2 blocks of air with a carpet are too low for them; they climb over a fence from anything
-  half a block high beside it and get stuck when a beam is above; an opening 2 high counts as a way out, an open trapdoor too; a job site has to be
-  within 1.73 blocks of their feet, so no workstation on a table without a step in front.
-- Hopper below a drying rack takes only what is dry. The rack needs `Items` with `Slot`, `id`, `count`.
 
 ## Village labs (`gen_structures.py`)
 

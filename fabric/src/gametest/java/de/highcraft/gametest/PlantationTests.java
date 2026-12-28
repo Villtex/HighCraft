@@ -10,6 +10,7 @@ import de.highcraft.registry.ModVillagers;
 import de.highcraft.registry.Reg;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -25,6 +26,7 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -61,6 +63,12 @@ public class PlantationTests {
             for (BlockPos pos : BlockPos.betweenClosed(origin, end)) {
                 BlockState state = level.getBlockState(pos);
                 if (state.getBlock() instanceof BedBlock) bedHalves++;
+                if (state.getBlock() instanceof DoorBlock) {             // both halves: free in front and behind, or nobody gets to the beds
+                    for (Direction side : List.of(state.getValue(DoorBlock.FACING), state.getValue(DoorBlock.FACING).getOpposite())) {
+                        BlockState beside = level.getBlockState(pos.relative(side));
+                        helper.assertTrue(beside.getCollisionShape(level, pos.relative(side)).isEmpty(), beside + " blocks the door of " + name);
+                    }
+                }
                 if (state.is(ModBlocks.COCA_BUSH.get())) {
                     bushes++;
                     helper.assertTrue(state.canSurvive(level, pos), "coca on wrong soil at " + pos.subtract(origin) + " in " + name);

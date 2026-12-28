@@ -26,7 +26,7 @@ Tasks belong into `docs/TODO.md`.
   known ones. Not ported back to 1.21.1.
 - It needs fairly level ground (`corner_constraint`), so on steep land some pieces are missing or the whole plantation is. Distance to the next one in a
   test world: 400 to 1900 blocks.
-- Villagers walk around freely as in a village. Checked with 23 people at four places for 4 to 6 days each: all alive, nobody stuck for good.
+- Villagers walk around freely as in a village. Checked with 25 people at five places (one in bamboo jungle) for 1 to 3 days each: all alive, nobody stuck.
 
 ## Measurements
 

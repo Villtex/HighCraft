@@ -26,6 +26,10 @@ import java.util.List;
 public class ClientTests implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (System.getProperty("highcraft.world") != null) {
+            realWorld(context, System.getProperty("highcraft.world").split(" "), System.getProperty("highcraft.views", ""));
+            return;
+        }
         try (TestSingleplayerContext game = context.worldBuilder().create()) {
             game.getServer().runCommand("gamemode creative @a");
             scene(context, game, "start", "tp @a 0.5 -60 -4 0 15", "setblock 0 -60 0 minecraft:brewing_stand");
@@ -55,6 +59,29 @@ public class ClientTests implements FabricClientGameTest {
             EffectScenes.run(context, game);
             if (wanted("mods_jei") && FabricLoader.getInstance().isModLoaded("jei")) JeiScenes.run(context, game);
             if (wanted("mods_modmenu") && FabricLoader.getInstance().isModLoaded("modmenu")) modMenu(context);
+        }
+    }
+
+    /** A place of a normally generated world (-Pworld), to look at structures: from above and four sides, or from the given views. */
+    private static void realWorld(ClientGameTestContext context, String[] place, String views) {
+        String x = place[1], z = place[2];
+        try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(c -> {
+            c.setSeed(place[0]);
+            c.setAllowCommands(true);
+        }).create()) {
+            for (String command : List.of("gamerule send_command_feedback false", "gamemode spectator @a", "time set 6000", "tick freeze", "tp @a " + x + " 120 " + z)) {
+                game.getServer().runCommand(command);
+            }
+            context.waitTicks(160);
+            if (views.isEmpty()) {
+                String[] cameras = {"~ ~60 ~20", "~ ~26 ~-38", "~38 ~26 ~", "~ ~26 ~38", "~-38 ~26 ~"};
+                for (int i = 0; i < cameras.length; i++) {
+                    scene(context, game, "world_" + i, "execute positioned " + x + " 0 " + z + " positioned over motion_blocking_no_leaves run tp @a " + cameras[i] + " facing ~ ~ ~");
+                }
+                return;
+            }
+            String[] list = views.split(";");
+            for (int i = 0; i < list.length; i++) scene(context, game, "world_" + i, "tp @a " + list[i].trim().replaceFirst("^(\\S+ \\S+ \\S+) ", "$1 facing "));
         }
     }
 

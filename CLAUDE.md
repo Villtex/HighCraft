@@ -30,6 +30,7 @@ Drug-themed Minecraft mod. Mod id `highcraft`, package `de.highcraft`. Features 
 | Signatures, vanilla code, version bump | `api-lookup` |
 | Recipes, loot, trades, worldgen, item models | `data-264` |
 | Screens, HUD, renderers, particles, drug shader, JEI | `client-render-264` |
+| Structures and buildings | `structures-264` |
 | Machine models | `geckolib-264` |
 | Testing | `server-tests`, by hand `headless-client` |
 | Textures, models, sounds, generators | `asset-generators` |

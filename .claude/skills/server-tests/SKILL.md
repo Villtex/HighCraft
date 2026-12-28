@@ -58,6 +58,7 @@ grow tent halves. The behaviour checks of the old `DevTest` mode `fixes` are the
 machine (off/on), crop stages, screens, each drug effect, items in hand. Ground level of the test world: y -60.
 `creativeTab` opens the inventory on our tab (`setSelectedTab` of Fabric API) and scrolls through it; `-Pscene=tab`. Afterwards grep the log
 for `Rejecting|Missing|Unable`: broken models are only warnings there.
+`-Pworld="<seed> <x> <z>"` takes pictures of a place in a normal world instead (skill `structures-264`).
 A drug effect needs about 3 seconds to build up: `context.waitFor(mc -> DrugVisuals.get(..) > 0.75f, 400)`; `DrugVisuals.reset()` instead of waiting for it to fade.
 Compare with pictures of the 1.21.1 version (skill `neoforge-1211`).
 
@@ -83,8 +84,7 @@ level-type=minecraft\:flat
   call), exact: `tick freeze`, `tick step <n>`.
 - `data get block x y z`, `data merge block x y z {Items:[{Slot:0b,id:"..",count:1}]}`, `loot spawn x y z mine bx by bz <tool>`,
   `place feature highcraft:<id> x y z`, `execute as @e[type=item] run data get entity @s Item`.
-- Does a structure with villagers work: new world with a `level-seed`, `locate`, `forceload add` around it, then `tick sprint 100` in a loop (3000 to 6000 ticks per second) and note
-  `Pos` of every villager. One that spends more than half of the working time on one spot is stuck: look at the blocks there with `execute if block`. Try several places.
+- Structures at real places, days of village life: `tools/structure_check.py`, skill `structures-264`.
 - Game rules have new names: `advance_time`, `spawn_mobs`, `advance_weather`.
 - Never compile while server or client run: classes are loaded late, the game crashes with `ClassNotFoundException`.
 - After removing ids from the mod start with a new world (`rm -rf run/server/world`, server stopped), or the log is full of old ones.

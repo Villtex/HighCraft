@@ -595,7 +595,7 @@ def hut(name, seed):
         for y in range(FL + 1, FL + 4):
             t.set(x, y, z, log('jungle_log') if post else p['walls'] if y == FL + 1 else f"{p['planks']}_planks")
         t.set(x, FL + 4, z, log('stripped_jungle_log', 'x' if out[0] in ('north', 'south') else 'z'))
-        if not post and all(abs(x - a) + abs(z - b) > 1 or abs(x - a) + abs(z - b) == 1 and k < 2 for a, b, _, k in windows):
+        if not post and (x, z) != doorway and all(abs(x - a) + abs(z - b) > 1 or abs(x - a) + abs(z - b) == 1 and k < 2 for a, b, _, k in windows):
             run = 1 + max([k for a, b, _, k in windows if abs(x - a) + abs(z - b) == 1] or [0])
             windows.append((x, z, out[0], run))
     chimney = p.get('chimney')
