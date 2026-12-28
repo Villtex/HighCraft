@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "highcraft:bean_bag",
+          "modifier": {
+            "type": "minecraft:copy_state",
+            "block": "highcraft:bean_bag",
+            "properties": [
+              "color"
+            ]
+          }
+        }
+      ],
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
+    }
+  ],
+  "random_sequence": "highcraft:blocks/bean_bag"
+}

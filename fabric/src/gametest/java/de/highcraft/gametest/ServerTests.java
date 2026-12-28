@@ -62,9 +62,12 @@ public class ServerTests {
         helper.succeed();
     }
 
-    /** What the Fabric version has on top (tools/fabric_items.py, tools/glock.py). */
+    /** What the Fabric version has on top (tools/fabric_items.py, tools/glock.py, tools/furniture.py). */
     private static final Set<String> FABRIC_ONLY = Set.of("item highcraft:fanny_pack", "item highcraft:dealer_phone", "item highcraft:eye_drops",
             "menu highcraft:fanny_pack", "mob_effect highcraft:clear_eyes", "entity_type highcraft:meeting_villager", "villager_profession highcraft:junkie",
+            "block highcraft:sofa", "block highcraft:bean_bag", "block highcraft:park_bench", "block highcraft:pallet_table", "block highcraft:lab_stool",
+            "item highcraft:sofa", "item highcraft:bean_bag", "item highcraft:park_bench", "item highcraft:pallet_table", "item highcraft:lab_stool",
+            "entity_type highcraft:seat",
             "item highcraft:glock", "item highcraft:glock_switch", "item highcraft:pistol_ammo",
             "data_component_type highcraft:ammo", "data_component_type highcraft:glock_switch", "data_component_type highcraft:last_shot",
             "data_component_type highcraft:reload_start", "sound_event highcraft:glock.shot", "sound_event highcraft:glock.empty",

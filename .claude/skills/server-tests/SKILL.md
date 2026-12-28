@@ -57,9 +57,10 @@ grow tent halves. The behaviour checks of the old `DevTest` mode `fixes` are the
 
 `scene(context, game, "name", commands...)` runs commands in a flat creative world, waits for the client and takes a picture. Limit a run while working: `-Pscene=crops`, or a group by its first letters (`geo`, `screen`, `effect`), several with commas (`-Pscene=glock,helper`: one scene can leave something behind for the next). One scene per
 machine (off/on), crop stages, screens, each drug effect, items in hand. Ground level of the test world: y -60.
-`creativeTab` opens the inventory on our tab (`setSelectedTab` of Fabric API) and scrolls through it; `-Pscene=tab`. Afterwards grep the log
+`creativeTab` opens the inventory on our tab (`setSelectedTab` of Fabric API) and scrolls through it; `-Pscene=start,tab` (without `start` the player is not in creative mode yet and the game crashes). Afterwards grep the log
 for `Rejecting|Missing|Unable`: broken models are only warnings there.
 `-Pworld="<seed> <x> <z>"` takes pictures of a place in a normal world instead (skill `structures-264`).
+A scene at a new place: `tp` first and `waitTicks(40)`, `setblock` does nothing where no chunk is loaded.
 A drug effect needs about 3 seconds to build up: `context.waitFor(mc -> DrugVisuals.get(..) > 0.75f, 400)`; `DrugVisuals.reset()` instead of waiting for it to fade.
 Compare with pictures of the 1.21.1 version (skill `neoforge-1211`).
 

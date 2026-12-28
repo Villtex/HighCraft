@@ -826,7 +826,8 @@ def picture(models, tex, view, size, zoom=1.0, focus=(8, 7, 8)):
                 ok = (p >= 0) & (p < 1) & (t >= 0) & (t < 1)
                 u0, v0, u1, v1 = f['uv']
                 px = tex[m['textures'][f['texture'][1:]].split('/')[-1]]
-                col = px[np.clip((v0 + (v1 - v0) * t).astype(int), 0, 15), np.clip((u0 + (u1 - u0) * p).astype(int), 0, 15)].astype(float)
+                n = len(px)
+                col = px[np.clip(((v0 + (v1 - v0) * t) * n / 16).astype(int), 0, n - 1), np.clip(((u0 + (u1 - u0) * p) * n / 16).astype(int), 0, n - 1)].astype(float)
                 z = s[0][2] + p * e1[2] + t * e2[2]
                 reg = (slice(y0, y1 + 1), slice(x0, x1 + 1))
                 vis = ok & (col[..., 3] > 25) & (z < depth[reg])

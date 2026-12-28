@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "W W",
+    "WHW",
+    "PPP"
+  ],
+  "key": {
+    "W": "#minecraft:wool",
+    "H": "highcraft:hemp_fiber",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "highcraft:sofa",
+    "count": 2
+  }
+}

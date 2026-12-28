@@ -100,6 +100,11 @@ Tried in part 3 (`ModCapabilities`, `block/entity`, tests in `MachineTests`):
 - Own entity (`ModEntities`, `MeetingVillager`): `EntityType.Builder.<T>of(..).noSave().noSummon().build(ResourceKey)`, `FabricDefaultAttributeRegistry.register(type, attributes)`
   (every living entity needs it), on the client `EntityRenderers.register((WritableRegistry<..>) BuiltInClientRegistries.ENTITY_RENDERER, type, X::new)`. A subclass of
   `Villager` can use `VillagerRenderer`; clothes are the texture of the profession. `setVillagerData` with a new profession forgets the offers: set them afterwards.
+- Something to sit on (`SeatBlock`, `Seat`): an entity without a renderer of its own (`NoopRenderer`), `passengerAttachments(0f)`, discards itself without a passenger. Not `noSave()`: the player
+  saves what he rides, so he sits again after logging in. `startRiding(seat, true, true)` skips the 60 ticks vanilla blocks after getting up; `forceSetRotation` turns the player on both sides.
+  Our own `tick()` without `super.tick()` must not use `getInBlockState()`, it is only refreshed there. Vanilla example: `Cushion`.
+- An item that keeps a block state: `copy_state` in the loot table, `DataComponents.BLOCK_STATE`, item model `select` on `minecraft:block_state`. Give the item the default value as component, or
+  collected and crafted ones do not stack. A dye in the hand: `stack.get(DataComponents.DYE)`.
 - Inventory in an item (`FannyPackMenu`): component `minecraft:container`, written at every `setChanged`; block all clicks on the held slot **and** `SWAP` with its number, and let
   `stillValid` compare the stack in the hand by identity. Otherwise it can be duplicated.
 

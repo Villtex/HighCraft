@@ -1,6 +1,7 @@
 package de.highcraft.registry;
 
 import de.highcraft.HighCraft;
+import de.highcraft.block.Seat;
 import de.highcraft.phone.MeetingVillager;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,6 +18,10 @@ public final class ModEntities {
     public static final Reg<EntityType<MeetingVillager>> MEETING_VILLAGER = ENTITIES.register("meeting_villager",
             () -> EntityType.Builder.<MeetingVillager>of(MeetingVillager::new, MobCategory.MISC).sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10)
                     .noSave().noSummon().noLootTable().build(ResourceKey.create(Registries.ENTITY_TYPE, HighCraft.id("meeting_villager"))));
+
+    /** Under everybody who sits on furniture (block.SeatBlock). */
+    public static final Reg<EntityType<Seat>> SEAT = ENTITIES.register("seat", () -> EntityType.Builder.<Seat>of(Seat::new, MobCategory.MISC).sized(0.5f, 0.05f)
+            .passengerAttachments(0f).noLootTable().clientTrackingRange(10).updateInterval(Integer.MAX_VALUE).build(ResourceKey.create(Registries.ENTITY_TYPE, HighCraft.id("seat"))));
 
     static {
         FabricDefaultAttributeRegistry.register(MEETING_VILLAGER.get(), Villager.createAttributes());

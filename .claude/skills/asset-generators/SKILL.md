@@ -18,6 +18,7 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 | `gen_assets.py` | textures, models, blockstates; uses `tex_plants.py`, `tex_blocks.py`, `tex_lab.py`, `models3d.py`, `tex_items_hd.py` + `hd.py` (32x32 icons), `geo_machines.py` + `geo.py` |
 | `plants3d.py` | crop models, their textures and blockstates **of the Fabric version** (called by `convert_data.py`, lies over the converted ones) |
 | `fabric_items.py` | everything of the items only Fabric has: icons, GUI, models, recipes, texts (called by `convert_data.py`; `preview <file.png>`). New ids also go into `FABRIC_ONLY` of `ServerTests` |
+| `furniture.py` | furniture (Fabric only, called by `convert_data.py`): textures, models, blockstates, recipes, loot, tags, texts; `preview <file.png>`. The model for new blocks of the Fabric version |
 | `gen_lang.py` | `en_us` |
 | `gen_data.py` | recipes, loot, tags, worldgen, advancements; calls `gen_structures.py` (village labs as NBT via `nbt.py`) |
 | `gen_plantation.py` | coca plantation (Fabric only, called by `convert_data.py`): skill `structures-264` |
@@ -45,6 +46,12 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
   is turned on its own by the blockstate.
 - At most about 400 faces per block, a plantation draws hundreds of them. Few faces: sheets instead of boxes, no hidden sides.
 - The wild plants and the grow tent (scaled to 0.66) draw the same models. The item of the wild poppy uses the texture `block/poppy_petal`.
+
+## Furniture (`furniture.py`, Fabric only)
+
+- `box()` works out the uv from the place in the block, so a texture is a plain picture of the block from above, the front or the side. `mirrored()` for right ends, `drum()` for round parts.
+- Colours: one model per shape, a child model per colour that only changes the texture. `sofa_<shape>_<colour>` are 96 small files and need no client code.
+- Round things of a few flat layers look like a pile. A round bottom (`drum`) and a leaning back that gets narrower in five or more steps looked like a bean bag.
 
 ## GeckoLib machine models (`geo_machines.py`)
 

@@ -11,7 +11,7 @@ fabric/src/main/resources and are not touched. Villager trades are read from Mod
 the coca plantation (Fabric version only) comes from tools/gen_plantation.py. Formats were read off the vanilla 26.4.1 files (skill data-264). 26.x ignores
 unknown JSON keys silently: after a change check the behaviour, not only that the server starts.
 
-Content that only the Fabric version has (the Glock) comes from tools/glock.py.
+Content that only the Fabric version has: the Glock from tools/glock.py, the furniture from tools/furniture.py.
 What this does not convert: loot_modifiers -> world/LootInjection.java, shaders/ -> post_effect.
 """
 import io
@@ -29,6 +29,7 @@ import trades
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import glock  # noqa: E402  (tools/glock.py)
 import fabric_items
+import furniture
 import plants3d
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -274,6 +275,7 @@ def convert():
     lang.update(fabric_items.LANG)
     out[f'assets/{NS}/lang/en_us.json'] = dict(sorted(lang.items()))
     glock.merge(out)
+    furniture.merge(out)
     out.update(gen_plantation.files())
     return {rel: walk(j, lambda o: RENAMED.get(o, o) if isinstance(o, str) else o) if isinstance(j, dict) else j for rel, j in out.items()}
 
