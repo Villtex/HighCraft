@@ -12,6 +12,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gen_structures
+import nbt
 from px import Canvas, hexc, mix, shade
 
 NS = 'highcraft'
@@ -264,8 +266,18 @@ def models():
 # =====================================================================
 # Files
 # =====================================================================
+def labs():
+    """The village labs with two stools at the bench in the middle; 1.21.1 does not have them. The aisles beside them stay free."""
+    for vtype, style in gen_structures.STYLES.items():
+        t = gen_structures.drug_lab(vtype, style)
+        for x, z, facing in ((4, 4, 'north'), (5, 6, 'south')):
+            t.set(x, 2, z, gen_structures.hc('lab_stool', facing))
+        yield f'data/{NS}/structure/village/{vtype}/drug_lab.nbt', nbt.dumps(t.root())
+
+
 def merge(out):
     """Adds everything to the converted files; tags and texts exist there already."""
+    out.update(labs())
     a, d = f'assets/{NS}', f'data/{NS}'
     for name, cv in textures().items():
         png = io.BytesIO()

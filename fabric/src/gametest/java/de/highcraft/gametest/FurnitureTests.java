@@ -24,6 +24,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
@@ -93,6 +94,7 @@ public class FurnitureTests {
         DrugTests.withPlayer(helper, "hc_sit", player -> {
             for (Block block : List.of(ModBlocks.SOFA.get(), ModBlocks.BEAN_BAG.get(), ModBlocks.PARK_BENCH.get(), ModBlocks.LAB_STOOL.get())) {
                 helper.setBlock(SEAT, block.defaultBlockState());
+                helper.assertTrue(!block.defaultBlockState().isPathfindable(PathComputationType.LAND), "villagers walk against " + block);
                 player.setYRot(0);
                 sit(helper, player);
                 helper.assertTrue(player.getVehicle() instanceof Seat, "does not sit on " + block);

@@ -65,6 +65,7 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Village lab
 | on the porch, nobody has a bed | flower box right in front of the door; three huts had it and the pictures did not show it | test: both sides of every door are free |
 | on the bed, at the wall | window 2 high with an open trapdoor counts as a way out | opening 1 high |
 | on the desk, at the railing | from something half a block high they want to climb the fence, a beam is above | wall instead of a fence, or nothing to stand on beside it |
+| beside a stool in the lab, for hours | blocks that are not full count as free: the way leads through them | `isPathfindable` returns false (`SeatBlock`), as for vanilla slabs and stairs |
 | in a pit with water | they jump down 3 blocks but climb only 1 | `corner_constraint` |
 
 - A fence does not hold them: leaves that grow over it are a staircase. Let them walk like in a village.
@@ -84,5 +85,8 @@ Model: the coca plantation, `tools/gen_plantation.py` (Fabric only). Village lab
 
 - After a change of worldgen the dev server needs a new world, old chunks stay: other `level-name` in `server.properties` (or another `level-seed` for new places). Environment of the client tests and the server: skill `server-tests`.
 - Someone who sleeps, waits at the rack or cannot reach the last ripe bush also stays at one place: look at where it is before repairing anything.
+- "STUCK?" in a village is often old behaviour (same spots without the change): run the same seed with and without it. The world is made new for that, `gamerule spawn_mobs false`,
+  `villageLabWeight = 50` in `run/server/config/highcraft-common.toml` for villages with labs. Then compare how long somebody stays in one cell next to the new blocks.
+- Village labs with things only Fabric has: `furniture.labs()` adds them to the template of `gen_structures.py`.
 - One place proves nothing: the first one was fairly flat, the next a slope 38 blocks high, the fault with the doors only showed at the seventh.
 - Follow villagers by UUID (the script does). By their place in the list they get mixed up from call to call, and somebody who is stuck disappears in the average.

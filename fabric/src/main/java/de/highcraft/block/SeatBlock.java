@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -64,6 +65,10 @@ public class SeatBlock extends LabDecorBlock {
         }
         return InteractionResult.SUCCESS;
     }
+
+    /** Villagers go around it. Else they plan their way through the block and walk against it for hours. */
+    @Override
+    protected boolean isPathfindable(BlockState state, PathComputationType type) { return false; }
 
     // ---------------- Colour ----------------
     /** The item keeps the colour of the block in this component; the default one makes crafted and collected items the same. */

@@ -29,7 +29,8 @@ Tasks belong into `docs/TODO.md`.
   UUID, nothing is saved. Very few meetings with a junkie are a robbery (`junkieRobberyChance`, 3 %): `Talk.trap`, only known to the server, `MeetingVillager.rob`.
 - The ids are listed in `ServerTests.FABRIC_ONLY`, everything else still has to equal 1.21.1.
 - **Furniture** (user, 2026-12-28): `tools/furniture.py`, `SeatBlock` (sitting, colour, rows), `Seat` (the entity below the player). One id per piece, the colour is a block state
-  that the item keeps in `minecraft:block_state`. Nothing can stand on the pallet table: it is half a block high, things above it would float. Villagers do not sit, and no structure has furniture.
+  that the item keeps in `minecraft:block_state`. Nothing can stand on the pallet table: it is half a block high, things above it would float. Villagers do not sit.
+  In the world only two benches in the yard of the plantation and two stools in every village lab (user, 2026-12-28); the labs of 1.21.1 stay without.
 - **Everyday helpers** (user, 2026-12-27): fanny pack, dealer phone and eye drops exist only on Fabric. The phone and the reload key need packets, the only ones of the mod.
   Messages are not signed and not part of the chat report system; blocked players and accounts without chat are respected on the client.
 - **Meetings** (user, 2026-12-27): whoever waits at a meeting point is `highcraft:meeting_villager`, a villager of our own that is never saved. The deal is

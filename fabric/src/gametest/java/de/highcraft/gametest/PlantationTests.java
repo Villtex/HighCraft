@@ -4,6 +4,8 @@ import de.highcraft.HighCraft;
 import de.highcraft.block.CocaBushBlock;
 import de.highcraft.block.entity.DryingRackBlockEntity;
 import de.highcraft.drug.Quality;
+import de.highcraft.block.SeatBlock;
+import de.highcraft.block.SeatShape;
 import de.highcraft.registry.ModBlocks;
 import de.highcraft.registry.ModItems;
 import de.highcraft.registry.ModVillagers;
@@ -59,7 +61,7 @@ public class PlantationTests {
             template.placeInWorld(level, origin, origin, new StructurePlaceSettings().setKnownShape(true), level.getRandom(), Block.UPDATE_CLIENTS);
             BlockPos end = origin.offset(template.getSize()).offset(-1, -1, -1);
             List<Villager> people = level.getEntitiesOfClass(Villager.class, AABB.encapsulatingFullBlocks(origin, end));
-            int racks = 0, bushes = 0, bedHalves = 0, chests = 0;
+            int racks = 0, bushes = 0, bedHalves = 0, chests = 0, benches = 0;
             for (BlockPos pos : BlockPos.betweenClosed(origin, end)) {
                 BlockState state = level.getBlockState(pos);
                 if (state.getBlock() instanceof BedBlock) bedHalves++;
@@ -68,6 +70,15 @@ public class PlantationTests {
                         BlockState beside = level.getBlockState(pos.relative(side));
                         helper.assertTrue(beside.getCollisionShape(level, pos.relative(side)).isEmpty(), beside + " blocks the door of " + name);
                     }
+                }
+                if (state.is(ModBlocks.PARK_BENCH.get())) {              // two halves that fit, in front of them free ground
+                    benches++;
+                    Direction front = state.getValue(SeatBlock.FACING);
+                    boolean left = state.getValue(SeatBlock.Bench.SHAPE) == SeatShape.LEFT;
+                    BlockState other = level.getBlockState(pos.relative(left ? front.getClockWise() : front.getCounterClockWise()));
+                    helper.assertValueEqual(other, state.setValue(SeatBlock.Bench.SHAPE, left ? SeatShape.RIGHT : SeatShape.LEFT), "other half of the bench");
+                    helper.assertTrue(level.getBlockState(pos.relative(front)).getCollisionShape(level, pos.relative(front)).isEmpty(), "no room in front of a bench");
+                    helper.assertTrue(level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP), "a bench floats");
                 }
                 if (state.is(ModBlocks.COCA_BUSH.get())) {
                     bushes++;
@@ -91,6 +102,7 @@ public class PlantationTests {
             people.forEach(Villager::discard);
             for (BlockPos pos : BlockPos.betweenClosed(origin, end)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
             helper.assertValueEqual(found, expected, name);
+            helper.assertValueEqual(benches, name.equals("yard") ? 4 : 0, "benches in " + name);
         });
         helper.succeed();
     }

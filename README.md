@@ -221,6 +221,7 @@ here too. Servers can switch the messages off: `phoneMessages`, `dealerMessages`
 | **Lab Stool** | wool, iron ingot, 3 iron nuggets | the right height for the lab counter |
 
 * **Right-click sits down**, sneaking gets up. One person per block. Whoever sits can go on smoking, drinking and trading with everything in the hand.
+* In the world: two benches in the yard of the **coca plantation**, two stools in every **village drug lab**.
 * **Sofa and bean bag** come in all 16 colours: right-click with a dye. The item keeps the colour.
 
 ### Villagers

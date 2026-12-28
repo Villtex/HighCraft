@@ -100,6 +100,10 @@ public class ClientTests implements FabricClientGameTest {
         context.waitTicks(40);
         scene(context, game, "plantation_yard", "gamerule send_command_feedback false", "place template highcraft:coca_plantation/yard 100 -61 100", "tp @a 117.5 -42 88 0 42");
         scene(context, game, "plantation_hall", "tp @a 112 -57.5 117 -50 8");
+        scene(context, game, "plantation_benches", "tp @a 118.5 -56.5 119.5 160 18");
+        scene(context, game, "plantation_pond_bench", "tp @a 121 -57.5 116.5 -145 22");
+        scene(context, game, "plantation_lab", "place template highcraft:village/plains/drug_lab 100 -61 70", "place template highcraft:village/desert/drug_lab 118 -61 70",
+                "fill 100 -56 70 128 -50 80 air", "tp @a 102.7 -56 72.5 -60 48");
         scene(context, game, "plantation_tree", "tp @a 122 -54 117 125 0");
         scene(context, game, "plantation_huts", "place template highcraft:coca_plantation/hut_a 145 -61 100", "place template highcraft:coca_plantation/hut_b 145 -61 118",
                 "place template highcraft:coca_plantation/hut_c 145 -61 136", "tp @a 127 -52 125.5 -90 10");

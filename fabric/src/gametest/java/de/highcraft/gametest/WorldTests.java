@@ -3,6 +3,7 @@ package de.highcraft.gametest;
 import de.highcraft.HighCraft;
 import de.highcraft.config.HighCraftConfig;
 import de.highcraft.drug.Quality;
+import de.highcraft.block.SeatBlock;
 import de.highcraft.registry.ModBlocks;
 import de.highcraft.registry.ModItems;
 import de.highcraft.registry.ModVillagers;
@@ -12,6 +13,7 @@ import de.highcraft.world.VillageLabs;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -270,10 +272,16 @@ public class WorldTests {
             StructureTemplate template = level.getServer().getStructureTemplateManager().get(HighCraft.id("village/" + type + "/drug_lab")).orElseThrow();
             BlockPos end = origin.offset(template.getSize()).offset(-1, -1, -1);
             template.placeInWorld(level, origin, origin, new StructurePlaceSettings().setKnownShape(true), level.getRandom(), Block.UPDATE_CLIENTS);
-            int reactors = 0, chests = 0;
+            int reactors = 0, chests = 0, stools = 0;
             for (BlockPos pos : BlockPos.betweenClosed(origin, end)) {
                 BlockState state = level.getBlockState(pos);
                 if (state.is(ModBlocks.CHEMICAL_REACTOR.get())) reactors++;
+                if (state.is(ModBlocks.LAB_STOOL.get())) {      // at the counter, with room to get up
+                    stools++;
+                    Direction front = state.getValue(SeatBlock.FACING);
+                    helper.assertTrue(level.getBlockState(pos.relative(front.getOpposite())).is(ModBlocks.LAB_COUNTER.get()), "stool without counter in " + type);
+                    helper.assertTrue(level.getBlockState(pos.relative(front)).isAir() && level.getBlockState(pos.above()).isAir(), "no room at the stool in " + type);
+                }
                 if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest && chest.getLootTable() != null) {
                     chests++;
                     helper.assertValueEqual(chest.getLootTable(), ResourceKey.create(Registries.LOOT_TABLE, HighCraft.id("chests/village_drug_lab")), "loot table");
@@ -282,6 +290,7 @@ public class WorldTests {
                 }
             }
             helper.assertValueEqual(reactors, 1, "reactors in " + type);
+            helper.assertValueEqual(stools, 2, "stools in " + type);
             helper.assertTrue(chests > 0, "no chest in " + type);
             AABB box = AABB.encapsulatingFullBlocks(origin, end);
             List<Villager> villagers = level.getEntitiesOfClass(Villager.class, box);
