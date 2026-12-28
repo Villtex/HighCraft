@@ -54,6 +54,10 @@ Tasks belong into `docs/TODO.md`.
   tells where the book is found. It shows the recipes the mod comes with, not what a data pack makes of them. Chests: `LootInjection.STASHES`.
 - An automatic harvester that sets a young plant into the upper half gets the harvest, but the plant falls back to stage 3 instead of 5 (it was like that before the strains).
   No mod for 26.4 is known that does this.
+- **Different trips** (user, 2026-12-28: not every LSD or mushroom trip shall look the same): `TripStyle` (one trip), `HighTint` (colour and mood of the other drugs),
+  `DrugVisuals.noticeDose` (a new dose = new, stronger or suddenly longer effect), shader `drugs.fsh`. Rolled on the client only: nothing is saved or sent, whoever joins again gets
+  another trip. A dose on top fades the old trip out before the new one is rolled, so no value ever jumps. LSD also gives the mushroom effect, which stays in the background.
+  A bad trip is only looks and sounds, the values of the effects are those of 1.21.1. 1.21.1 keeps the old shader.
 - **Addiction** (user, 2026-12-28: more realistic, other display): `Withdrawal` (course), `PlayerDrugData`, `DrugHandler`, `CravingHud`, `DrugReportScreen`. Other than in 1.21.1: a dose
   after a break counts half; nothing is lost while still using; the withdrawal has a length per substance (`DrugType`) and a curve instead of lasting until the
   addiction is below 25; former addicts gain double; related drugs share half of the tolerance; detox tea eases instead of halving; time counts only in the game
