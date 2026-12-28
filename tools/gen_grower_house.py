@@ -580,12 +580,12 @@ def mushroom(t, p, seed):
 
 
 def hip(cells, x0, x1, z0, z1, swing):
-    """hipped roof in two tiers whose corners turn up"""
+    """hipped roof in two tiers whose corners turn up. Eaves at 5: whoever stands on the rack must get off it below them"""
     heights = {}
     for x, z in cells:
         ex, ez = min(x - x0, x1 - x), min(z - z0, z1 - z)
         e = min(ex, ez)
-        heights[(x, z)] = 4.5 + 0.5 * e + (1.5 + 0.35 * (e - 3) if e >= 3 else 0) + max(0, swing - 0.4 * (ex + ez))
+        heights[(x, z)] = 5 + 0.5 * e + (1.5 + 0.35 * (e - 3) if e >= 3 else 0) + max(0, swing - 0.4 * (ex + ez))
     return heights
 
 
@@ -619,13 +619,13 @@ def stilts(t, p, seed):
     h, lift, rnd = Template(), 2, random.Random(seed)
     room, floor = rect(6, 4, 12, 8), rect(4, 2, 14, 10)
     if p['swing'] < 0:                                                              # low hipped roof, else a swung saddle
-        heights = {c: 4.5 + 0.8 * min(c[0] - 3, 15 - c[0], c[1] - 1, 11 - c[1]) for c in rect(3, 1, 15, 11)}
+        heights = {c: 5 + 0.8 * min(c[0] - 3, 15 - c[0], c[1] - 1, 11 - c[1]) for c in rect(3, 1, 15, 11)}
     else:
         heights = {}
         for x, z in rect(1, 1, 16, 11):
             e = 5 - abs(z - 6)
             if 4 - 0.4 * e <= x <= 14 + 0.3 * e:
-                heights[(x, z)] = 4.5 + swell(e, 0.5, 0.12) + p['swing'] * ((x - 9) / 6) ** 2 * e / 5
+                heights[(x, z)] = 5 + swell(e, 0.5, 0.12) + p['swing'] * ((x - 9) / 6) ** 2 * e / 5
     top, low = thatch(heights, p, seed)
     shell(h, room, top, low, p, seed)
     rim = {c for c in floor if outside(floor, *c)}
@@ -782,7 +782,7 @@ MEADOW = ('oxeye_daisy', 'cornflower', 'azure_bluet', 'short_grass')
 
 
 def style(house, garden, wood, roof_, wall, stones=STONES, **more):
-    """wood: posts, doors, fences; roof_: woods of the roof, its last one is also the edge"""
+    """wood: posts, doors, fences; roof_: woods of the roof, its last one is also the edge (`trim`)"""
     p = dict(house=house, garden=garden, wood=wood, logs=wood, roof=roof_, trim=roof_[-1], wall=wall, stones=stones, post=logs(wood), beam=logs(wood, True), gable=f'{wood}_planks',
              floor=(f'{wood}_planks',), steps='cobblestone_stairs', slab='cobblestone_slab', edge=None, leaf='oak', bloom='flowering_azalea', green=True, moss=0.22, swing=0.9,
              flowers=MEADOW, soil='grass_block', base='grass_block', lane=EARTH, crops=(T, C, C, P), bed='green', rug=('green', 'lime', 'brown'), pot='fern', kind='plains',
@@ -812,7 +812,7 @@ BIOMES = {
                               rug=('yellow', 'orange', 'white'), crops=(C, 'wheat', C, T), extras=('hay', 'bees'), mirror=True),
     'meadow': style('cabin', 'wheel', 'spruce', ('dark_oak', 'spruce', 'dark_oak'), ('calcite',), FIELD, flowers=('cornflower', 'allium', 'oxeye_daisy', 'azure_bluet', 'poppy'), pot='allium', bed='white', rug=('red', 'white'),
                     logs='oak', extras=('bees', 'wood')),
-    'cherry_grove': style('pavilion', 'boxes', 'cherry', ('cherry', 'cherry', 'cherry', 'dark_oak'), ('white_terracotta', 'calcite'), ('stone_bricks', 'andesite', 'polished_andesite'), edge='stripped_cherry_wood', swing=1.4,
+    'cherry_grove': style('pavilion', 'boxes', 'cherry', ('cherry',), ('white_terracotta', 'calcite'), ('stone_bricks', 'andesite', 'polished_andesite'), edge='stripped_cherry_wood', swing=1.4, trim='dark_oak',
                           leaf='cherry', bloom='cherry', flowers=('pink_tulip', 'short_grass', 'white_tulip', 'peony'), pot='cherry_sapling', bed='pink', rug=('pink', 'white', 'pink'), steps='stone_brick_stairs',
                           lane=('gravel', 'dirt_path', ('stone', 'andesite')), moss=0.05, extras=('bees',)),
     # forests
@@ -828,8 +828,8 @@ BIOMES = {
                             bed='orange', rug=('orange', 'yellow', 'brown'), extras=('wood', 'fire'), mirror=True),
     'dark_forest': style('cottage', 'glass', 'dark_oak', ('dark_oak', 'dark_oak', 'spruce', 'dark_oak'), ('mossy_stone_bricks', 'stone_bricks', 'cobblestone'), MOSSY, leaf='dark_oak', bloom='dark_oak', gable='dark_oak_planks', moss=0.4,
                          flowers=('fern', 'brown_mushroom', 'red_mushroom', 'large_fern', 'rose_bush'), pot='brown_mushroom', bed='purple', rug=('purple', 'black', 'gray'), swing=1.6),
-    'pale_garden': style('pavilion', 'wheel', 'pale_oak', ('pale_oak', 'pale_oak', 'pale_oak', 'dark_oak'), ('calcite', 'diorite', 'calcite'), ('andesite', 'stone', 'tuff'), leaf='pale_oak', bloom='pale_oak', flowers=('closed_eyeblossom', 'short_grass'),
-                         pot='closed_eyeblossom', bed='light_gray', rug=('white', 'light_gray', 'gray'), swing=0.4, moss=0, edge='stripped_pale_oak_wood'),
+    'pale_garden': style('pavilion', 'wheel', 'pale_oak', ('pale_oak',), ('calcite', 'diorite', 'calcite'), ('andesite', 'stone', 'tuff'), leaf='pale_oak', bloom='pale_oak', flowers=('closed_eyeblossom', 'short_grass'),
+                         pot='closed_eyeblossom', bed='light_gray', rug=('white', 'light_gray', 'gray'), swing=0.4, moss=0, edge='stripped_pale_oak_wood', trim='dark_oak'),
     # north
     'taiga': style('cabin', 'rows', 'spruce', ('dark_oak', 'spruce', 'spruce', 'dark_oak'), ('spruce_planks',), MOSSY, **TAIGA, extras=('fire', 'wood', 'berries')),
     'old_growth_pine_taiga': style('gable', 'boxes', 'spruce', ('dark_oak', 'spruce', 'dark_oak'), ('stripped_spruce_wood', 'spruce_planks'), MOSSY, **TAIGA, extras=('fire', 'berries')),
@@ -857,7 +857,7 @@ BIOMES = {
     # wet and green
     'jungle': style('stilts', 'wheel', 'jungle', ('spruce', 'spruce', 'spruce', 'dark_oak'), ('jungle_planks', 'mud_bricks', 'jungle_planks'), MOSSY, **JUNGLE, bed='lime', extras=('wood',)),
     'sparse_jungle': style('roundhut', 'glass', 'jungle', ('spruce', 'jungle', 'spruce'), ('packed_mud', 'jungle_planks', 'mud_bricks'), MOSSY, **JUNGLE, swing=1.0, floor=('jungle_planks',), extras=('fire',)),
-    'bamboo_jungle': style('pavilion', 'rows', 'bamboo', ('bamboo_mosaic', 'bamboo', 'bamboo', 'jungle'), ('bamboo_planks', 'bamboo_mosaic', 'bamboo_planks'), MOSSY, **{**JUNGLE, 'moss': 0.1}, swing=1.6, bed='green', extras=(), mirror=True),
+    'bamboo_jungle': style('pavilion', 'rows', 'bamboo', ('bamboo_mosaic', 'bamboo'), ('bamboo_planks', 'bamboo_mosaic', 'bamboo_planks'), MOSSY, **{**JUNGLE, 'moss': 0.1}, swing=1.6, trim='jungle', bed='green', extras=(), mirror=True),
     'swamp': style('stilts', 'glass', 'oak', ('spruce', 'dark_oak', 'spruce'), ('oak_planks', 'mossy_cobblestone', 'oak_planks'), MOSSY, kind='swamp', flowers=('blue_orchid', 'fern', 'short_grass', 'brown_mushroom'), pot='blue_orchid', bed='cyan',
                    rug=('cyan', 'green'), swing=-1, moss=0.45, lane=('packed_mud', 'gravel', ('mossy_cobblestone', 'cobblestone')), mirror=True),
     'mangrove_swamp': style('stilts', 'boxes', 'mangrove', ('spruce', 'spruce', 'mangrove'), ('mud_bricks', 'mangrove_planks', 'mud_bricks'), ('mud_bricks', 'packed_mud', 'mossy_cobblestone'), kind='swamp', leaf='mangrove', bloom='mangrove',

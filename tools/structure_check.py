@@ -72,12 +72,17 @@ def templates(run, folder, seconds):
     names = sorted(f.stem for f in data.glob('*.nbt') if not f.stem.startswith('path'))
     for command in ('gamerule spawn_mobs false', 'gamerule advance_weather false', 'kill @e[type=villager]', 'forceload remove all'):
         run(command)
+    run('forceload add 0 0')
+    time.sleep(1)
+    if 'passed' not in run('execute if block 0 -61 0 grass_block if block 0 -60 0 air'):
+        raise SystemExit('this is no flat world (level-type=minecraft\\:flat): the houses would stand below the ground')
     # growers look for a job within 48 blocks: far enough apart that nobody takes the one of a neighbour
     place = {name: (4000 + i % 6 * 160, 4000 + i // 6 * 160) for i, name in enumerate(names)}
     for x, z in place.values():
         run(f'forceload add {x - 16} {z - 16} {x + 47} {z + 47}')
-    time.sleep(6)
     for name, (x, z) in place.items():
+        while not all('passed' in run(f'execute if loaded {x + dx} 0 {z + dz}') for dx in (-16, 47) for dz in (-16, 47)):
+            time.sleep(0.2)
         run(f'place template highcraft:{folder}/{name} {x} -61 {z}')
     run('time set 1500')
     who = {name: unique_id(run, f'positioned {x + 15} -60 {z + 11}') for name, (x, z) in place.items()}
@@ -95,7 +100,8 @@ def templates(run, folder, seconds):
         for memory in ('home', 'job_site'):
             if not re.search(r'\[I;', run(f'data get entity {who[name]} Brain.memories."minecraft:{memory}".value.pos')):
                 faults.append(f'no {memory}')
-        if n > work.total() * 2 / 3:                                                 # with one rack half of the time beside it is normal
+        # with one rack half of the time beside it is normal; whoever walks out of the loaded chunks stops there
+        if n > work.total() * 2 / 3 and all(-16 < spot[i] < 47 for i in (0, 2)):
             faults.append('STUCK?')
         if dropped := set(re.findall(r'"(\w+:\w+)"', run(f'execute positioned {x} -61 {z} as @e[type=item,dx=40,dy=20,dz=30] run data get entity @s Item.id'))):
             faults.append(f'on the ground: {sorted(dropped)}')
