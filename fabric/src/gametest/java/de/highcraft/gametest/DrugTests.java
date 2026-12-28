@@ -106,6 +106,20 @@ public class DrugTests {
         });
     }
 
+    /** The first drug, whichever it is, puts all crafting recipes of the mod into the recipe book. */
+    @GameTest
+    public void firstDoseUnlocksRecipes(GameTestHelper helper) {
+        withPlayer(helper, "hc_recipes", player -> {
+            var ours = helper.getLevel().getServer().getRecipeManager().getRecipes().stream()
+                    .filter(r -> r.id().identifier().getNamespace().equals("highcraft") && !r.value().isSpecial()).toList();
+            helper.assertTrue(ours.size() > 40, "only " + ours.size() + " crafting recipes");
+            helper.assertTrue(ours.stream().noneMatch(r -> player.getRecipeBook().contains(r.id())), "known before the first dose");
+            new ItemStack(ModItems.CIGARETTE.get()).finishUsingItem(helper.getLevel(), player);
+            var missing = ours.stream().filter(r -> !player.getRecipeBook().contains(r.id())).map(r -> r.id().identifier()).toList();
+            helper.assertTrue(missing.isEmpty(), "not unlocked: " + missing);
+        });
+    }
+
     @GameTest
     public void withdrawal(GameTestHelper helper) {
         withPlayer(helper, "hc_withdrawal", player -> {

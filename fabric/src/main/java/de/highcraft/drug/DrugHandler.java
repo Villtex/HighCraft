@@ -33,6 +33,15 @@ public final class DrugHandler {
     private DrugHandler() {}
 
     /**
+     * The first dose opens the mind: every crafting recipe of the mod is in the recipe book. Asked with every dose, known ones are
+     * skipped: players from before this change and recipes of later versions are covered as well. Machine recipes are never in the book.
+     */
+    private static void unlockRecipes(ServerPlayer player) {
+        player.awardRecipes(player.level().getServer().getRecipeManager().getRecipes().stream()
+                .filter(r -> r.id().identifier().getNamespace().equals(HighCraft.MODID)).toList());
+    }
+
+    /**
      * Applies a dose to a living entity.
      *
      * @param qualityMult multiplier from the product's quality (1.0 .. 1.6)
@@ -74,6 +83,7 @@ public final class DrugHandler {
             data.setTolerance(dose.type(), data.tolerance(dose.type()) + dose.type().toleranceGain());
             data.setLastUse(dose.type(), now);
             data.addDose(dose.type());
+            if (player instanceof ServerPlayer server) unlockRecipes(server);
 
             // Consuming relieves withdrawal
             if (player.hasEffect(ModEffects.WITHDRAWAL.getDelegate()) && !anyCraving(player, data, now)) {

@@ -151,6 +151,7 @@ tablet press, flames, bubbles and pressure gauges. Screens, LEDs and burners glo
 All GUI machines run on **fuel** (like a furnace) or **power** (FE, on Fabric Team Reborn Energy) and support hoppers/pipes and comparators.
 
 ### Consumption, effects & addiction
+* Fabric: the first drug you take unlocks **all crafting recipes of the mod** in the recipe book.
 * Effects: *Stoned, Munchies, Cocaine Rush -> Crash, Sedated, Psychedelic Trip, Acid Trip, Nicotine Buzz, Meth High, Euphoria -> Comedown, Toxic Fumes, Withdrawal, Overdose*
 * Every substance has its own addiction, tolerance and craving values. Tolerance shortens the effect, addiction leads to withdrawal.
 * An intoxication level above 100 means overdose, above 170 it is lethal. Antidote: detox tea (milk doesn't help against crash and comedown).
@@ -216,6 +217,7 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 
 ### 1.5.0 for Fabric (Minecraft 26.4.1)
 * New: **fanny pack, dealer phone (prices, contacts and chats between players, meetings with dealers, junkies and unemployed villagers) and eye drops**.
+* New: the first drug unlocks all crafting recipes of the mod in the recipe book.
 * New models and textures for all five crops.
 * First version for Fabric: the complete content of 1.4.0 on Minecraft 26.4.1, without the Create add-on.
 * The config screen opens through Mod Menu. Villager trades are data files and can be changed by data packs.

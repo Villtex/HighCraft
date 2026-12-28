@@ -16,6 +16,7 @@ import de.highcraft.registry.ModVillagers;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.inventory.MerchantScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
@@ -42,6 +43,7 @@ final class HelperScenes {
     private HelperScenes() {}
 
     static void run(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (ClientTests.wanted("recipes")) recipes(context, game);
         if (!ClientTests.wanted("helper")) return;
         ClientTests.scene(context, game, "helper_ground", "time set 6000", "tp @a 0.5 -60 200.5 0 15", "clear @a", "effect clear @a", "fill -3 -60 203 3 -58 209 air",
                 "give @a highcraft:fanny_pack[container=[{slot:0,item:{id:\"highcraft:joint\",count:12}},{slot:3,item:{id:\"highcraft:dried_cannabis_bud\",count:40}}]]",
@@ -54,6 +56,30 @@ final class HelperScenes {
         meeting(context, game);
         drops(context, game);
         game.getServer().runCommand("clear @a");
+    }
+
+    /** The first dose: message of the recipe book, and the book itself. */
+    private static void recipes(ClientGameTestContext context, TestSingleplayerContext game) {
+        game.getServer().runCommand("gamemode survival @a");
+        game.getServer().runOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            new ItemStack(ModItems.SPACE_COOKIE.get()).finishUsingItem(player.level(), player);
+        });
+        context.waitTicks(20);
+        ClientTests.scene(context, game, "recipes_unlocked");
+        context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
+        double[] book = context.computeOnClient(mc -> {
+            var w = mc.getWindow();
+            return new double[]{((w.getGuiScaledWidth() - 176) / 2 + 114) * w.getGuiScale(), (w.getGuiScaledHeight() / 2 - 13) * w.getGuiScale()};
+        });
+        context.getInput().setCursorPos(book[0], book[1]);
+        context.waitTick();
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(3);
+        ClientTests.scene(context, game, "recipes_book");
+        context.setScreen(() -> null);
+        game.getServer().runCommand("gamemode creative @a");
+        game.getServer().runCommand("effect clear @a");
     }
 
     private static void use(ClientGameTestContext context, int slot) {
