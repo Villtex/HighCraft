@@ -1,5 +1,7 @@
 package de.highcraft.gametest;
 
+import net.minecraft.core.BlockPos;
+import de.highcraft.block.entity.SnusCansBlockEntity;
 import de.highcraft.drug.Quality;
 import de.highcraft.registry.ModCreativeTabs;
 import de.highcraft.registry.ModItems;
@@ -78,9 +80,39 @@ public class ClientTests implements FabricClientGameTest {
                 "summon item_frame 21 -59 0 {Facing:2b,Item:{id:\"highcraft:snus_can\"}}", "summon item_frame 20 -59 0 {Facing:2b,Item:{id:\"highcraft:mushroom_chocolate\"}}",
                 "summon item_frame 19 -59 0 {Facing:2b,Item:{id:\"highcraft:crack\"}}", "summon item_frame 18 -59 0 {Facing:2b,Item:{id:\"highcraft:nicotine_pouch\"}}", "summon item_frame 22 -59 0 {Facing:2b,Item:{id:\"highcraft:nicotine_extract\"}}", "summon item_frame 20 -58 0 {Facing:2b,Item:{id:\"highcraft:snus_roll\"}}", "summon item_frame 21 -58 0 {Facing:2b,Item:{id:\"highcraft:shrink_wrap\"}}", "summon item 20.5 -60 -0.6 {Item:{id:\"highcraft:snus_roll\"},PickupDelay:32767}", "summon item 21.2 -60 -0.6 {Item:{id:\"highcraft:snus_can\"},PickupDelay:32767}",
                 "summon item 19.8 -60 -0.6 {Item:{id:\"highcraft:mushroom_chocolate\"},PickupDelay:32767}");
+        String cans = "";
+        double[][] spots = {{4, 4, 20}, {4, 4, -15}, {4, 4, 40}, {11, 4.5, 0}, {5, 11, -30}};
+        for (double[] s : spots) cans += "{item:{id:\"highcraft:snus_can\"},x:" + s[0] + "d,z:" + s[1] + "d,yaw:" + s[2] + "f},";
+        scene(context, game, "snus_placed", "tp @a 20.5 -60 -2.3 0 38", "kill @e[type=item]", "setblock 20 -60 -1 highcraft:snus_cans{Cans:[" + cans + "{item:{id:\"highcraft:snus_roll\"},x:12.5d,z:11.5d,yaw:10f}]}",
+                "setblock 21 -60 -1 highcraft:snus_cans{Cans:[{item:{id:\"highcraft:snus_roll\"},x:5d,z:6d,yaw:0f}]}");
+        game.getServer().runCommand("setblock 20 -60 -1 air");
+        game.getServer().runCommand("setblock 21 -60 -1 air");
+        game.getServer().runCommand("kill @e[type=item]");
+        // like a player: sneak and right-click, two cans on each other, turned towards him; an empty hand takes the upper one back
+        scene(context, game, "snus_ready", "gamemode survival @a", "clear @a", "tp @a 24.5 -60 -5 -90 50", "item replace entity @a weapon.mainhand with highcraft:snus_can");
+        context.getInput().holdKey(options -> options.keyShift);
+        context.waitTicks(10);
+        for (int i = 1; i <= 2; i++) {
+            int expected = i;
+            context.getInput().pressKey(options -> options.keyUse);
+            context.waitFor(mc -> placedCans(mc) == expected, 40);
+            game.getServer().runCommand("item replace entity @a weapon.mainhand with highcraft:snus_can");
+            context.waitTicks(10);
+        }
+        context.getInput().releaseKey(options -> options.keyShift);
+        game.getServer().runCommand("clear @a");
+        scene(context, game, "snus_put_down");
+        context.getInput().pressKey(options -> options.keyUse);
+        context.waitFor(mc -> placedCans(mc) == 1 && mc.player.getMainHandItem().is(ModItems.SNUS_CAN.get()), 40);
+        game.getServer().runCommand("gamemode creative @a");
         scene(context, game, "snus_stand", "tp @a 20.5 -60 -6.5 180 25", "summon armor_stand 20.5 -60 -8.7 {ShowArms:1b,equipment:{mainhand:{id:\"highcraft:snus_can\"},offhand:{id:\"highcraft:snus_roll\"}}}");
         game.getServer().runCommand("kill @e[type=!player]");
         context.getInput().resizeWindow(854, 480);
+    }
+
+    private static int placedCans(Minecraft mc) {
+        return BlockPos.betweenClosedStream(mc.player.getBoundingBox().inflate(3)).map(mc.level::getBlockEntity)
+                .mapToInt(be -> be instanceof SnusCansBlockEntity cans ? cans.placed().size() : 0).sum();
     }
 
     /** A place of a normally generated world (-Pworld), to look at structures: from above and four sides, or from the given views. */

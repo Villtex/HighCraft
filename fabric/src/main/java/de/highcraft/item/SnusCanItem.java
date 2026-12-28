@@ -1,5 +1,6 @@
 package de.highcraft.item;
 
+import de.highcraft.block.SnusCansBlock;
 import de.highcraft.drug.DrugDoses;
 import de.highcraft.drug.DrugHandler;
 import de.highcraft.drug.Quality;
@@ -24,6 +25,7 @@ import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
@@ -114,6 +116,9 @@ public class SnusCanItem extends DrugItem {
 
     // ---------------- Use ----------------
     @Override
+    public InteractionResult useOn(UseOnContext ctx) { return SnusCansBlock.place(ctx); }
+
+    @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (count(player.getItemInHand(hand)) > 0) return super.use(level, player, hand);
         if (!level.isClientSide()) player.sendOverlayMessage(Component.translatable("message.highcraft.snus_can_empty").withStyle(ChatFormatting.GRAY));
@@ -153,6 +158,7 @@ public class SnusCanItem extends DrugItem {
     public void appendHoverText(ItemStack can, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         tooltip.accept(Component.translatable("tooltip.highcraft.snus_can.pouches", count(can), SIZE).withStyle(ChatFormatting.GRAY));
         tooltip.accept(Component.translatable("tooltip.highcraft.snus_can").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.accept(Component.translatable("tooltip.highcraft.snus_place").withStyle(ChatFormatting.DARK_GRAY));
         super.appendHoverText(can, context, display, tooltip, flag);
     }
 }

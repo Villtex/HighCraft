@@ -40,6 +40,8 @@ LANG = {
     'tooltip.highcraft.shrink_wrap': 'Right-click with 10 snus cans in the inventory: packs them into a roll',
     'tooltip.highcraft.snus_roll.contents': '%s cans with %s pouches',
     'tooltip.highcraft.snus_roll': 'Right-click to tear it open',
+    'tooltip.highcraft.snus_place': 'Sneak + right-click to put it down, an empty hand picks it up',
+    'block.highcraft.snus_cans': 'Snus Cans',
     'message.highcraft.shrink_wrap': 'Only %s of %s cans in your inventory.',
     'message.highcraft.snus_can_empty': 'The can is empty. Put nicotine pouches in.',
     'tooltip.highcraft.glass_pipe': 'Smokes crystal meth or crack from your inventory, the off hand first (needs a lighter)',
@@ -304,6 +306,8 @@ def files():
         out[f'assets/{NS}/models/item/{name}.json'] = {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/{name}'}}
 
     out.update(snus.files())
+    out[f'assets/{NS}/blockstates/snus_cans.json'] = {'variants': {'': {'model': f'{NS}:block/snus_cans'}}}      # drawn by SnusCansRenderer, this is for the particles
+    out[f'assets/{NS}/models/block/snus_cans.json'] = {'textures': {'particle': 'minecraft:block/black_concrete'}}
     out[f'assets/{NS}/models/item/3d/mushroom_chocolate.json'] = chocolate_model()
     out.update({f'assets/{NS}/textures/item/3d/chocolate_{k}.png': png(cv) for k, cv in chocolate_textures().items()})
     for name in ('mushroom_chocolate', 'snus_can', 'snus_roll'):                  # 2D icon in the inventory, 3D everywhere else

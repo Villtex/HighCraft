@@ -51,6 +51,8 @@ crumbling)` (call `super`/`BlockEntityRenderState.extractBase`, sets the light),
 - Items (drying rack, scale): `ItemStackRenderState` in the state, filled with
   `context.itemModelResolver().updateForTopItem(itemState, stack, ItemDisplayContext.FIXED, level, null, seed)`, drawn with
   `itemState.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, 0)`.
+- Item models as things in the world (`SnusCansRenderer`): display context `NONE` gives the bare model without a pose, drawn around its middle (8, 8, 8). A block that is only
+  drawn by the renderer has `RenderShape.INVISIBLE` and a model with nothing but the particle texture.
 - Block models (plant in the grow tent): a `BlockModelRenderState` in the state, filled with `context.blockModelResolver().update(model, blockState, BlockDisplayContext.create())`
   (keep the context in a static field), drawn with `model.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, 0)`; an empty one draws nothing.
 - `BlockEntityRenderState.blockState` is private: copy what `submit` needs into fields of an own state class (it has to be public, the registration names it).

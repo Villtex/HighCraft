@@ -1,5 +1,6 @@
 package de.highcraft.item;
 
+import de.highcraft.block.SnusCansBlock;
 import de.highcraft.registry.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -18,6 +19,7 @@ import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
@@ -37,6 +39,9 @@ public class SnusRollItem extends Item {
         ItemContainerContents contents = roll.get(DataComponents.CONTAINER);
         return contents == null ? Stream.generate(SnusCanItem::full).limit(CANS).toList() : contents.nonEmptyItemCopyStream().toList();
     }
+
+    @Override
+    public InteractionResult useOn(UseOnContext ctx) { return SnusCansBlock.place(ctx); }
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
@@ -62,6 +67,7 @@ public class SnusRollItem extends Item {
         List<ItemStack> cans = cans(roll);
         tooltip.accept(Component.translatable("tooltip.highcraft.snus_roll.contents", cans.size(), cans.stream().mapToInt(SnusCanItem::count).sum()).withStyle(ChatFormatting.GRAY));
         tooltip.accept(Component.translatable("tooltip.highcraft.snus_roll").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.accept(Component.translatable("tooltip.highcraft.snus_place").withStyle(ChatFormatting.DARK_GRAY));
     }
 
     /** Shrink wrap: packs ten cans from the inventory, the fullest ones first. A crafting grid has only nine slots. */

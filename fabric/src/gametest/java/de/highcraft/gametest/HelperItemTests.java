@@ -1,5 +1,16 @@
 package de.highcraft.gametest;
 
+import de.highcraft.block.entity.SnusCansBlockEntity;
+import net.minecraft.core.Direction;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import de.highcraft.drug.DrugType;
 import de.highcraft.drug.Quality;
 import de.highcraft.item.EyeDropsItem;
@@ -138,6 +149,56 @@ public class HelperItemTests {
             helper.assertValueEqual(cans.stream().mapToInt(SnusCanItem::count).sum(), 9 * 27 + 3, "pouches from the roll");
             helper.assertTrue(cans.stream().anyMatch(can -> ItemStack.isSameItemSameComponents(can, good) || SnusCanItem.count(can) == 3), "the can with three");
             helper.assertValueEqual(SnusRollItem.cans(new ItemStack(ModItems.SNUS_ROLL.get())).stream().mapToInt(SnusCanItem::count).sum(), 270, "pouches in a new roll");
+        });
+    }
+
+    /** Sneaking right-click with the stack on the block; x, y, z in pixels from its corner. */
+    private static boolean place(GameTestHelper helper, ServerPlayer player, ItemStack stack, BlockPos block, double x, double y, double z, Direction face) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        BlockPos pos = helper.absolutePos(block);
+        Vec3 at = Vec3.atLowerCornerOf(pos).add(x / 16, y / 16, z / 16);
+        return stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(at, face, pos, false))).consumesAction();
+    }
+
+    @GameTest
+    public void cansStandInTheWorld(GameTestHelper helper) {
+        BlockPos floor = new BlockPos(4, 1, 4), pos = floor.above();
+        helper.setBlock(floor, Blocks.STONE);
+        DrugTests.withPlayer(helper, "hc_place", player -> {
+            ItemStack can = new ItemStack(ModItems.SNUS_CAN.get());
+            SnusCanItem.fill(can, pouches(4, 5));
+            ItemStack roll = new ItemStack(ModItems.SNUS_ROLL.get());
+            helper.assertFalse(place(helper, player, can.copy(), floor, 4, 16, 4, Direction.UP), "placed without sneaking");
+            player.setShiftKeyDown(true);
+            helper.assertFalse(place(helper, player, can.copy(), floor, 4, 8, 0, Direction.NORTH), "placed on a wall");
+            helper.assertTrue(place(helper, player, can.copy(), floor, 4, 16, 4, Direction.UP), "first can");
+            helper.assertTrue(player.getMainHandItem().isEmpty(), "the can is still in the hand");
+            VoxelShape shape = helper.getBlockState(pos).getShape(helper.getLevel(), helper.absolutePos(pos));
+            helper.assertTrue(shape.bounds().getXsize() < 0.32 && shape.bounds().getYsize() < 0.11 && shape.bounds().minX < 0.1, "hitbox " + shape.bounds());
+            helper.assertTrue(place(helper, player, roll.copy(), floor, 12, 16, 12, Direction.UP), "roll beside it");
+            helper.assertTrue(place(helper, player, new ItemStack(ModItems.SNUS_CAN.get()), pos, 4, 1.6, 4, Direction.UP), "second can on the first");
+            helper.assertFalse(place(helper, player, can.copy(), pos, 12, 16, 12, Direction.UP), "a can on a roll does not fit into the block");
+            helper.assertTrue(place(helper, player, can.copy(), pos, 6.5, 1, 4, Direction.EAST), "beside the first can");
+            var cans = helper.getBlockEntity(pos, SnusCansBlockEntity.class);
+            helper.assertValueEqual(cans.placed().size(), 4, "standing there");
+            helper.assertValueEqual(cans.bottom(cans.placed().get(2)), 1.6, "height of the second can");
+            // an empty hand takes the lower one, the upper one comes down
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            BlockPos abs = helper.absolutePos(pos);
+            BlockHitResult hit = new BlockHitResult(Vec3.atLowerCornerOf(abs).add(1.5 / 16, 0.5 / 16, 4 / 16.0), Direction.WEST, abs, false);
+            helper.getBlockState(pos).useWithoutItem(helper.getLevel(), player, hit);
+            helper.assertValueEqual(SnusCanItem.count(player.getMainHandItem()), 4, "pouches in the can taken back");
+            helper.assertValueEqual(cans.bottom(cans.placed().get(1)), 0.0, "height after that");
+            // saved and loaded
+            var loaded = new SnusCansBlockEntity(abs, helper.getBlockState(pos));
+            loaded.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), cans.saveWithoutMetadata(helper.getLevel().registryAccess())));
+            helper.assertTrue(loaded.placed().size() == 3 && loaded.shape().bounds().equals(cans.shape().bounds()), "loaded: " + loaded.placed());
+            // without the floor all of them drop
+            helper.setBlock(floor, Blocks.AIR);
+            helper.assertBlockPresent(Blocks.AIR, pos);
+            var drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(abs).inflate(1.5)).stream().map(ItemEntity::getItem).toList();
+            helper.assertValueEqual(drops.stream().filter(s -> s.is(ModItems.SNUS_CAN.get())).mapToInt(ItemStack::getCount).sum(), 2, "cans dropped: " + drops);
+            helper.assertValueEqual(drops.stream().filter(s -> s.is(ModItems.SNUS_ROLL.get())).count(), 1L, "rolls dropped: " + drops);
         });
     }
 

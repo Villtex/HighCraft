@@ -132,6 +132,9 @@ All chemistry is fictional game chemistry with invented ingredients.
 | **Shrink Wrap** | 3 plastic sheeting -> 2 | right-click with 10 cans in the inventory packs them into a roll |
 | **Garant Extreme Roll** | 10 cans + shrink wrap (see above) | 10 cans, up to 270 pouches, in one slot; right-click tears it open, the cans keep their contents |
 
+**Standing around:** sneak + right-click puts a can or a roll down exactly where you point, several per block and up to ten cans on top of each other. Only the cans themselves
+can be hit, not the whole block. An empty hand picks up the one it points at with everything in it, breaking drops all of them.
+
 Dealers, junkies and unemployed villagers also trade them over the dealer phone.
 
 ### Coca plantation in the jungle (Fabric only)
@@ -265,7 +268,7 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 
 ### 1.5.0 for Fabric (Minecraft 26.4.1)
 * New: **fanny pack, dealer phone (prices, contacts and chats between players, meetings with dealers, junkies and unemployed villagers) and eye drops**.
-* New: **crack** for the glass pipe, **mushroom chocolate**, and **nicotine pouches** with a **Garant Extreme can** for 27 of them and a **roll** of ten cans.
+* New: **crack** for the glass pipe, **mushroom chocolate**, and **nicotine pouches** with a **Garant Extreme can** for 27 of them and a **roll** of ten cans; both can be put down in the world.
 * New: the first drug unlocks all recipes of the mod in the recipe book, and the book has a tab for the machines.
 * New models and textures for all five crops.
 * New: a **coca plantation** in the jungle with growers who really harvest.

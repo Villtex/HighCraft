@@ -127,6 +127,9 @@ public final class ModBlocks {
     public static final Reg<LabDecorBlock> GLASSWARE_SHELF =
             BLOCKS.registerBlock("glassware_shelf", p -> new LabDecorBlock(p, true, b(0, 2, 8, 16, 15, 16)),
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5f).sound(BlockSoundSets.WOOD).noOcclusion());
+    /** Placed cans and rolls, without an item of its own. */
+    public static final Reg<SnusCansBlock> SNUS_CANS = BLOCKS.registerBlock("snus_cans", SnusCansBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(0.2f).sound(BlockSoundSets.WOOD).noOcclusion().dynamicShape().noLootTable().pushReaction(PushReaction.POPPED));
     public static final Reg<IronBarsBlock> PLASTIC_SHEETING = BLOCKS.registerBlock("plastic_sheeting", IronBarsBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(0.4f).sound(BlockSoundSets.WOOL).noOcclusion().ignitedByLava());
     public static final Reg<LabDecorBlock> HAZARD_SIGN =

@@ -5,6 +5,7 @@ import de.highcraft.client.geo.GeoMachineRenderer;
 import de.highcraft.client.particle.SmokePuffParticle;
 import de.highcraft.client.particle.TripSparkleParticle;
 import de.highcraft.client.render.DryingRackRenderer;
+import de.highcraft.client.render.SnusCansRenderer;
 import de.highcraft.client.render.GrowTentRenderer;
 import de.highcraft.client.render.LabDeviceRenderer;
 import de.highcraft.client.screen.FannyPackScreen;
@@ -74,6 +75,7 @@ public class HighCraftClient implements ClientModInitializer {
         EntityRenderers.register((WritableRegistry<EntityRendererProvider<?>>) BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.MEETING_VILLAGER.get(), VillagerRenderer::new);
         var renderers = (WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER;
         BlockEntityRenderers.register(renderers, ModBlockEntities.DRYING_RACK.get(), DryingRackRenderer::new);
+        BlockEntityRenderers.register(renderers, ModBlockEntities.SNUS_CANS.get(), SnusCansRenderer::new);
         BlockEntityRenderers.register(renderers, ModBlockEntities.GROW_TENT.get(), GrowTentRenderer::new);
         BlockEntityRenderers.register(renderers, ModBlockEntities.LAB_DEVICE.get(), LabDeviceRenderer::new);
         // GeckoLib models (tools/geo_machines.py), named like the block
