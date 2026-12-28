@@ -45,7 +45,7 @@ LANG = {
     'tooltip.highcraft.snus_roll.contents': '%s cans with %s pouches',
     'tooltip.highcraft.snus_roll': 'Right-click to tear it open',
     'tooltip.highcraft.snus_place': 'Sneak + right-click to put it down, an empty hand picks it up',
-    'block.highcraft.snus_cans': 'Snus Cans',
+    'block.highcraft.snus_cans': 'Cans and Bottles',
     'message.highcraft.shrink_wrap': 'Only %s of %s cans in your inventory.',
     'message.highcraft.snus_can_empty': 'The can is empty. Put nicotine pouches in.',
     'block.highcraft.rosin_press': 'Rosin Press',
@@ -380,28 +380,38 @@ BLOCK_DISPLAY = json.loads((Path(__file__).resolve().parents[1] / 'src/main/reso
 ICONS = {'fanny_pack': fanny_pack, 'dealer_phone': dealer_phone, 'eye_drops': eye_drops, 'mushroom_chocolate': mushroom_chocolate, 'crack': crack, 'nicotine_extract': nicotine_extract, 'nicotine_pouch': nicotine_pouch, 'snus_can': snus.icon, 'shrink_wrap': snus.wrap_icon, 'snus_roll': snus.roll_icon, 'rosin': rosin, 'rosin_joint': rosin_joint}
 
 
-def rosin_press():
-    """The machine: model of tools/geo_machines.py, screen, recipes, drop and the tags of machine and product."""
-    name, out = f'{NS}:rosin_press', {}
+def machine_block(name, layout, pattern, key):
+    """Everything around the block of a machine only Fabric has: screen, block and item model, drop, crafting recipe. The GeckoLib model comes from geo_machines()."""
+    ident, out = f'{NS}:{name}', {}
+    particle = {'textures': {'particle': 'minecraft:block/iron_block'}}
+    out[f'assets/{NS}/textures/gui/{name}.png'] = png(gui_texture(layout))
+    out[f'assets/{NS}/models/block/{name}.json'] = particle
+    out[f'assets/{NS}/blockstates/{name}.json'] = {'variants': {'': {'model': f'{NS}:block/{name}'}}}
+    out[f'assets/{NS}/models/item/{name}.json'] = {**particle, 'display': BLOCK_DISPLAY}
+    out[f'assets/{NS}/items/{name}.json'] = {'model': {'type': 'minecraft:special', 'base': f'{NS}:item/{name}', 'model': {'type': 'geckolib:geckolib'}}}
+    out[f'data/{NS}/loot_table/blocks/{name}.json'] = {
+        'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': ident}], 'condition': {'type': 'minecraft:survives_explosion'}}],
+        'random_sequence': f'{NS}:blocks/{name}'}
+    out[f'data/{NS}/recipe/{name}.json'] = {'type': 'minecraft:crafting_shaped', 'category': 'building', 'pattern': pattern, 'key': key, 'result': {'id': ident, 'count': 1}}
+    return out
+
+
+def geo_models():
+    """Models, animations and textures of all machines in geo_machines.FABRIC."""
+    out = {}
     with tempfile.TemporaryDirectory() as folder:
         geo_machines.build_fabric(folder)
         for p in sorted(q for q in Path(folder).rglob('*') if q.is_file()):
             rel = p.relative_to(folder).as_posix()
             out[f'assets/{NS}/' + (rel if rel.startswith('textures/') else 'geckolib/' + rel.replace('geo/', 'models/', 1))] = \
                 json.loads(p.read_text(encoding='utf-8')) if p.suffix == '.json' else p.read_bytes()
-    particle = {'textures': {'particle': 'minecraft:block/iron_block'}}
-    out[f'assets/{NS}/textures/gui/rosin_press.png'] = png(gui_texture('extractor'))         # same slots
-    out[f'assets/{NS}/models/block/rosin_press.json'] = particle
-    out[f'assets/{NS}/blockstates/rosin_press.json'] = {'variants': {'': {'model': f'{NS}:block/rosin_press'}}}
-    out[f'assets/{NS}/models/item/rosin_press.json'] = {**particle, 'display': BLOCK_DISPLAY}
-    out[f'assets/{NS}/items/rosin_press.json'] = {'model': {'type': 'minecraft:special', 'base': f'{NS}:item/rosin_press', 'model': {'type': 'geckolib:geckolib'}}}
-    out[f'data/{NS}/loot_table/blocks/rosin_press.json'] = {
-        'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': name}], 'condition': {'type': 'minecraft:survives_explosion'}}],
-        'random_sequence': f'{NS}:blocks/rosin_press'}
-    out[f'data/{NS}/recipe/rosin_press.json'] = {
-        'type': 'minecraft:crafting_shaped', 'category': 'building', 'pattern': ['ILI', 'CPC', 'SRS'],
-        'key': {'I': 'minecraft:iron_ingot', 'L': 'minecraft:lever', 'C': 'minecraft:copper_ingot', 'P': 'minecraft:piston', 'S': 'minecraft:smooth_stone',
-                'R': 'minecraft:redstone'}, 'result': {'id': name, 'count': 1}}
+    return out
+
+
+def rosin_press():
+    """The machine with its recipes, trade and tags, and what is made of rosin."""
+    out = machine_block('rosin_press', 'extractor', ['ILI', 'CPC', 'SRS'],              # same slots as the extractor
+                        {'I': 'minecraft:iron_ingot', 'L': 'minecraft:lever', 'C': 'minecraft:copper_ingot', 'P': 'minecraft:piston', 'S': 'minecraft:smooth_stone', 'R': 'minecraft:redstone'})
     for source, count in (('dried_cannabis_bud', 4), ('hashish', 2)):
         out[f'data/{NS}/recipe/rosin_pressing/rosin_from_{source}.json'] = {
             'type': f'{NS}:rosin_pressing', 'ingredients': [{'ingredient': f'{NS}:{source}', 'count': count}, {'ingredient': f'{NS}:rolling_paper', 'count': 1}],
@@ -413,7 +423,7 @@ def rosin_press():
         'wants': {'count': 1, 'id': f'{NS}:rosin'}, 'gives': {'count': 5, 'id': 'minecraft:emerald'}, 'max_uses': 10, 'xp': 12, 'reputation_discount': 0.05}
     out[f'data/{NS}/tags/villager_trade/dealer/level_3.json'] = {'values': [f'{NS}:dealer/3/rosin_emerald']}
     out[f'data/{NS}/tags/item/quality_goods.json'] = {'values': [f'{NS}:rosin', f'{NS}:rosin_joint']}
-    out['data/minecraft/tags/block/mineable/pickaxe.json'] = {'values': [name]}
+    out['data/minecraft/tags/block/mineable/pickaxe.json'] = {'values': [f'{NS}:rosin_press']}
     return out
 
 
@@ -445,6 +455,7 @@ def files():
         model = {'type': 'minecraft:model', 'model': f'{NS}:item/{name}'}
         out[f'assets/{NS}/items/{name}.json'] = {'model': {'type': 'minecraft:select', 'property': 'minecraft:display_context', 'cases': [{'when': ['gui'], 'model': model}],
                                                            'fallback': {'type': 'minecraft:model', 'model': f'{NS}:item/3d/{name}'}}}
+    out.update(geo_models())
     out.update(rosin_press())
 
     def shaped(name, pattern, key):

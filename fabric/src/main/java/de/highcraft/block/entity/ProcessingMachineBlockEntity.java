@@ -4,9 +4,11 @@ import de.highcraft.block.MachineType;
 import de.highcraft.config.HighCraftConfig;
 import de.highcraft.drug.Quality;
 import de.highcraft.drug.Strain;
+import de.highcraft.lab.Cellar;
 import de.highcraft.lab.LabSafety;
 import de.highcraft.recipe.MachineRecipe;
 import de.highcraft.recipe.MachineRecipeInput;
+import de.highcraft.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
@@ -36,6 +38,7 @@ import java.util.Optional;
  *     <li>Chemical reactor: needs ventilation (fume hood / exhaust fan nearby), otherwise toxic fumes,
  *     possible accidents and lower quality.</li>
  *     <li>Crystallizer: uses coolant (ice) instead of fuel, or runs on passive cold (ice next to it, cold biome).</li>
+ *     <li>Fermentation vat and oak cask: only need time; temperature and darkness decide about the quality.</li>
  * </ul>
  * The recipe, the slot assignment, the predicted result and the output space are cached and only recomputed
  * when a slot changes, the lab conditions change or the recipes are reloaded - a running machine does no
@@ -56,7 +59,7 @@ public class ProcessingMachineBlockEntity extends AbstractMachineBlockEntity {
     private boolean outputDirty = true;
     private int cachedConditions = -1;
 
-    /** Reactor: 1 = ventilated; crystallizer: 0 warm, 1 cold, 2 deep cold (3 = coolant running, see getDataValue). */
+    /** Reactor: 1 = ventilated; crystallizer: 0 warm, 1 cold, 2 deep cold (3 = coolant running, see getDataValue); vat and cask: {@link Cellar}. */
     private int environment = -1;
     private int envTimer;
 
@@ -123,7 +126,7 @@ public class ProcessingMachineBlockEntity extends AbstractMachineBlockEntity {
 
     /** Lab conditions that change the predicted quality (see {@link #predictResult}). */
     private int conditions() {
-        if (machine == MachineType.REACTOR) return environment;
+        if (machine == MachineType.REACTOR || machine.isPassive()) return environment;
         if (machine == MachineType.CRYSTALLIZER) return environment >= 2 || burnTime > 0 ? 1 : 0;
         return 0;
     }
@@ -139,6 +142,10 @@ public class ProcessingMachineBlockEntity extends AbstractMachineBlockEntity {
             q = (q > 0 ? q : 2) + (environment == 1 ? 1 : -1);
         } else if (machine == MachineType.CRYSTALLIZER && q > 0 && (environment >= 2 || burnTime > 0)) {
             q += 1;
+        } else if (machine == MachineType.VAT && used.stream().anyMatch(s -> s.is(ModItems.YEAST.get()))) {
+            q = (q > 0 ? q : 2) + (environment == Cellar.RIGHT ? 1 : environment == Cellar.HOT ? -1 : 0);
+        } else if (machine == MachineType.CASK && environment == Cellar.DARK) {
+            q = (q > 0 ? q : 2) + 1;
         }
         q = Math.min(5, q);
         return q > 0 ? Quality.set(result, Math.max(1, q)) : result;
@@ -150,6 +157,7 @@ public class ProcessingMachineBlockEntity extends AbstractMachineBlockEntity {
             if (machine == MachineType.CRYSTALLIZER && burnTime > 0) return 3;
             return Math.max(0, environment);
         }
+        if (index == MachineType.DATA_STATUS && machine.isPassive()) return Math.max(0, environment);
         return super.getDataValue(index);
     }
 
@@ -158,6 +166,8 @@ public class ProcessingMachineBlockEntity extends AbstractMachineBlockEntity {
         envTimer = 40;
         if (machine == MachineType.REACTOR) environment = LabSafety.isVentilated(level, worldPosition) ? 1 : 0;
         else if (machine == MachineType.CRYSTALLIZER) environment = LabSafety.passiveCooling(level, worldPosition);
+        else if (machine == MachineType.VAT) environment = Cellar.temperature(level, worldPosition);
+        else if (machine == MachineType.CASK) environment = Cellar.isDark(level, worldPosition) ? Cellar.DARK : 0;
         else environment = 0;
     }
 
@@ -178,7 +188,10 @@ public class ProcessingMachineBlockEntity extends AbstractMachineBlockEntity {
 
         boolean powered = false;
         if (canRun) {
-            if (energy.consume(ept)) {
+            if (machine.isPassive()) {
+                // yeast is slow in the cold
+                powered = machine != MachineType.VAT || environment != Cellar.COLD || level.getGameTime() % 2 == 0;
+            } else if (energy.consume(ept)) {
                 powered = true;
             } else if (burnTime > 0) {
                 powered = true;
@@ -221,7 +234,7 @@ public class ProcessingMachineBlockEntity extends AbstractMachineBlockEntity {
             markUnsaved();
         }
         // Plain cold only works every other tick - the crystallizer is still running
-        boolean halfSpeed = machine == MachineType.CRYSTALLIZER && environment >= 1;
+        boolean halfSpeed = machine == MachineType.CRYSTALLIZER && environment >= 1 || machine.isPassive();
         setLit(burnTime > 0 || (canRun && (powered || halfSpeed)));
     }
 
@@ -265,13 +278,18 @@ public class ProcessingMachineBlockEntity extends AbstractMachineBlockEntity {
                 if (canFitOutput(better)) result = better;
             }
         }
+        List<ItemStack> remainders = new ArrayList<>();
         for (int i = 0; i < match.length; i++) {
             int slot = match[i];
             ItemStack stack = inventory.getItem(slot).copy();
             ItemStack remainder = remainder(stack);
             stack.shrink(recipe.sizedIngredients().get(i).count());
-            inventory.setItem(slot, stack.isEmpty() && !remainder.isEmpty() ? remainder : stack);
+            // an empty bucket in an input slot would block the next batch: machines with a second output put it there
+            boolean aside = machine.outputCount() > 1;
+            if (aside && !remainder.isEmpty()) remainders.add(remainder);
+            inventory.setItem(slot, !aside && stack.isEmpty() && !remainder.isEmpty() ? remainder : stack);
         }
         if (!ruined) dropOverflow(insertOutput(result));
+        for (ItemStack remainder : remainders) dropOverflow(insertOutput(remainder));
     }
 }

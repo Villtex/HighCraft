@@ -40,11 +40,12 @@ public final class DrugPostEffect {
                 (DrugVisuals.get(DrugVisuals.RUSH, partialTick) + DrugVisuals.get(DrugVisuals.NICOTINE, partialTick) * 0.25f) * k,
                 DrugVisuals.get(DrugVisuals.SEDATED, partialTick) * k,
                 (DrugVisuals.get(DrugVisuals.WITHDRAWAL, partialTick) + DrugVisuals.get(DrugVisuals.CRASH, partialTick) * 0.6f
-                        + DrugVisuals.get(DrugVisuals.COMEDOWN, partialTick) * 0.7f) * k,
+                        + DrugVisuals.get(DrugVisuals.COMEDOWN, partialTick) * 0.7f + DrugVisuals.get(DrugVisuals.HANGOVER, partialTick) * 0.6f) * k,
                 DrugVisuals.get(DrugVisuals.OVERDOSE, partialTick) * k,
                 DrugVisuals.get(DrugVisuals.ACID, partialTick) * k,
                 DrugVisuals.get(DrugVisuals.METH, partialTick) * k,
-                DrugVisuals.get(DrugVisuals.ECSTASY, partialTick) * k};
+                DrugVisuals.get(DrugVisuals.ECSTASY, partialTick) * k,
+                DrugVisuals.get(DrugVisuals.DRUNK, partialTick) * k};
         postEffects.add(ID);
     }
 
@@ -75,7 +76,7 @@ public final class DrugPostEffect {
 
     private static int size() {
         Std140SizeCalculator size = new Std140SizeCalculator();
-        for (int i = 0; i < 10; i++) size.putFloat();
+        for (int i = 0; i < 11; i++) size.putFloat();
         return size.get();
     }
 }

@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "highcraft:item/oak_cask",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

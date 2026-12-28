@@ -26,7 +26,7 @@ public final class DrugHudLayer {
         float rush = DrugVisuals.get(DrugVisuals.RUSH, pt);
         float sedated = DrugVisuals.get(DrugVisuals.SEDATED, pt);
         float withdrawal = Math.max(DrugVisuals.get(DrugVisuals.WITHDRAWAL, pt),
-                Math.max(DrugVisuals.get(DrugVisuals.CRASH, pt) * 0.6f, DrugVisuals.get(DrugVisuals.COMEDOWN, pt) * 0.7f));
+                Math.max(Math.max(DrugVisuals.get(DrugVisuals.CRASH, pt), DrugVisuals.get(DrugVisuals.HANGOVER, pt)) * 0.6f, DrugVisuals.get(DrugVisuals.COMEDOWN, pt) * 0.7f));
         float overdose = DrugVisuals.get(DrugVisuals.OVERDOSE, pt);
 
         if (stoned > 0.01f) vignette(g, w, h, 0.35f, 0.75f, 0.25f, stoned * (0.28f + 0.06f * Mth.sin(t * 0.9f)));
@@ -57,6 +57,8 @@ public final class DrugHudLayer {
             float beat = (float) Math.pow(Math.max(0, Mth.sin(t * 6.7f)), 6);
             vignette(g, w, h, 1f, 0.45f, 0.8f, ecstasy * (0.22f + 0.2f * beat));
         }
+        float drunk = DrugVisuals.get(DrugVisuals.DRUNK, pt);
+        if (drunk > 0.01f) vignette(g, w, h, 0.6f, 0.35f, 0.05f, drunk * (0.3f + 0.06f * Mth.sin(t * 0.8f)));
         if (sedated > 0.01f) vignette(g, w, h, 0.25f, 0.1f, 0.3f, sedated * 0.5f);
         if (withdrawal > 0.01f) vignette(g, w, h, 0.2f, 0.25f, 0.35f, withdrawal * (0.35f + 0.1f * Mth.sin(t * 3f)));
         if (overdose > 0.01f) {

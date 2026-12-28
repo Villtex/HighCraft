@@ -27,6 +27,18 @@ public enum MachineType {
     /** Rosin press, only in the Fabric version: buds or hashish + rolling paper. */
     ROSIN_PRESS("rosin_press", MachineRecipe.Kind.ROSIN_PRESSING,
             new int[][]{{38, 17}, {62, 17}}, new int[]{50, 53}, new int[][]{{116, 35}}, new int[]{82, 34}, new int[]{51, 37}),
+    /** Brew kettle (this and the next three only in the Fabric version): mashing and boiling, needs heat. The second output is for the empty bucket. */
+    BREW_KETTLE("brew_kettle", MachineRecipe.Kind.BREWING,
+            new int[][]{{30, 17}, {48, 17}, {66, 17}}, new int[]{48, 53}, new int[][]{{124, 26}, {124, 44}}, new int[]{90, 34}, new int[]{49, 37}),
+    /** Fermentation vat: works by itself, how well depends on the temperature. The second output is for the empty bucket. */
+    VAT("fermentation_vat", MachineRecipe.Kind.FERMENTING,
+            new int[][]{{38, 35}, {62, 35}}, null, new int[][]{{116, 26}, {116, 44}}, new int[]{82, 34}, null),
+    /** Pot still: mash or raw spirit + charcoal. */
+    STILL("pot_still", MachineRecipe.Kind.DISTILLING,
+            new int[][]{{38, 17}, {62, 17}}, new int[]{50, 53}, new int[][]{{116, 35}}, new int[]{82, 34}, new int[]{51, 37}),
+    /** Oak cask: works by itself, better in the dark. */
+    CASK("oak_cask", MachineRecipe.Kind.AGING,
+            new int[][]{{38, 35}, {62, 35}}, null, new int[][]{{116, 35}}, new int[]{82, 34}, null),
     /** Grow tent: inputs = seeds, fertilizer, water bucket; no fuel; 4 outputs. */
     GROW_TENT("grow_tent", null,
             new int[][]{{44, 17}, {44, 35}, {44, 53}}, null, new int[][]{{98, 26}, {116, 26}, {98, 44}, {116, 44}}, new int[]{66, 35}, null);
@@ -61,10 +73,14 @@ public enum MachineType {
     public static final int DATA_COUNT = 8;
     public static final int DATA_PROGRESS = 0, DATA_MAX_PROGRESS = 1, DATA_BURN = 2, DATA_BURN_MAX = 3,
             DATA_ENERGY = 4, DATA_WATER = 5, DATA_LIGHT = 6, DATA_FERTILIZED = 7;
-    /** Reactor: DATA_LIGHT = ventilation (0/1); crystallizer: DATA_LIGHT = cooling (0 warm, 1 cold, 2 deep cold, 3 coolant). */
+    /** Reactor: DATA_LIGHT = ventilation (0/1); crystallizer: DATA_LIGHT = cooling (0 warm, 1 cold, 2 deep cold, 3 coolant);
+     *  vat: DATA_LIGHT = temperature (0 cold, 1 right, 2 hot); cask: 1 = dark. */
     public static final int DATA_STATUS = DATA_LIGHT;
 
     public boolean usesCoolant() { return this == CRYSTALLIZER; }
+
+    /** Time does the work: neither fuel nor power. */
+    public boolean isPassive() { return this == VAT || this == CASK; }
 
     public static final int ENERGY_CAPACITY = 20000;
     public static final int WATER_CAPACITY = 4000;

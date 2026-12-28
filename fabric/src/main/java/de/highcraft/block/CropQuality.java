@@ -23,10 +23,12 @@ public final class CropQuality {
         int q = 1;
         if (state.hasProperty(HighCropBlock.FERTILIZED) && state.getValue(HighCropBlock.FERTILIZED)) q++;
         if (level.getBrightness(LightLayer.SKY, pos) >= 14 && level.isBrightOutside() || hasGrowLampNearby(level, pos)) q++;
-        BlockState below = level.getBlockState(pos.below());
+        BlockPos root = state.getBlock() instanceof HighCropBlock crop ? crop.rootPos(level, pos, state) : pos;
+        BlockState below = level.getBlockState(root.below());
         if (below.hasProperty(FarmlandBlock.MOISTURE) && below.getValue(FarmlandBlock.MOISTURE) >= FarmlandBlock.MAX_MOISTURE) {
             q++;
-        } else if (state.is(ModBlocks.COCA_BUSH.get()) && level.getBiome(pos).value().getBaseTemperature() >= 0.9f) {
+        } else if (state.is(ModBlocks.COCA_BUSH.get()) && level.getBiome(pos).value().getBaseTemperature() >= 0.9f
+                || state.is(ModBlocks.GRAPE_VINE.get()) && level.getBiome(pos).value().getBaseTemperature() >= 0.7f) {
             q++;
         } else if (state.is(ModBlocks.MAGIC_MUSHROOM.get()) && level.getBrightness(LightLayer.BLOCK, pos) <= 4) {
             q++;

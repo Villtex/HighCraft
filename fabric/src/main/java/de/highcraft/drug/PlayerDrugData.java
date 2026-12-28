@@ -22,6 +22,7 @@ public class PlayerDrugData {
     private float intoxication;
     private int pendingCrash;
     private int pendingComedown;
+    private int pendingHangover;
     private int relief;
     private long lastMessageTick;
     /** What the display of the client shows, only kept to send changes. */
@@ -85,6 +86,9 @@ public class PlayerDrugData {
     public void setPendingComedown(int amplifierPlusOne) { pendingComedown = Math.max(pendingComedown, amplifierPlusOne); }
     public void clearPendingComedown() { pendingComedown = 0; }
 
+    public int pendingHangover() { return pendingHangover; }
+    public void setPendingHangover(int amplifierPlusOne) { pendingHangover = amplifierPlusOne; }
+
     public long lastMessageTick() { return lastMessageTick; }
     public void setLastMessageTick(long t) { lastMessageTick = t; }
 
@@ -99,6 +103,7 @@ public class PlayerDrugData {
         intoxication = 0;
         pendingCrash = 0;
         pendingComedown = 0;
+        pendingHangover = 0;
         relief = 0;
     }
 
@@ -119,6 +124,7 @@ public class PlayerDrugData {
         tag.putFloat("intoxication", intoxication);
         tag.putInt("pendingCrash", pendingCrash);
         tag.putInt("pendingComedown", pendingComedown);
+        tag.putInt("pendingHangover", pendingHangover);
         tag.putInt("relief", relief);
         return tag;
     }
@@ -136,6 +142,7 @@ public class PlayerDrugData {
         data.intoxication = tag.getFloatOr("intoxication", 0);
         data.pendingCrash = tag.getIntOr("pendingCrash", 0);
         data.pendingComedown = tag.getIntOr("pendingComedown", 0);
+        data.pendingHangover = tag.getIntOr("pendingHangover", 0);
         data.relief = tag.getIntOr("relief", 0);
         return data;
     }

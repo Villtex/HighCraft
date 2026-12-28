@@ -13,6 +13,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
@@ -62,6 +63,10 @@ public class MachineBlock extends BaseEntityBlock {
             case CRYSTALLIZER -> Block.box(0.5, 0, 0.5, 15.5, 11, 15.5);
             case PILL_PRESS -> Shapes.or(Block.box(1, 0, 1, 15, 14, 15), Block.box(5.5, 14, 5.5, 10.5, 16, 10.5));
             case ROSIN_PRESS -> Shapes.or(Block.box(0.5, 0, 0.5, 15.5, 4, 15.5), Block.box(0.75, 4, 5, 15.25, 16, 13));
+            case BREW_KETTLE -> Shapes.or(Block.box(1, 0, 1, 15, 4, 15), Block.box(1.5, 4, 1.5, 14.5, 14, 14.5));
+            case VAT -> Shapes.or(Block.box(2.5, 0, 2.5, 13.5, 4.75, 13.5), Block.box(2, 4.75, 2, 14, 13, 14), Block.box(7, 13, 7, 9, 16, 9));
+            case STILL -> Shapes.or(Block.box(0.5, 0, 1, 15.5, 1, 15.5), Block.box(1, 1, 4, 10, 10.75, 13), Block.box(9.5, 1, 6.5, 15.5, 11.5, 12.5), Block.box(3.5, 10.75, 6.5, 13.5, 15.5, 10.5));
+            case CASK -> Block.box(1.5, 0, 1.25, 14.5, 15.5, 15);
             case GROW_TENT -> Shapes.block();
         };
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
@@ -112,6 +117,10 @@ public class MachineBlock extends BaseEntityBlock {
             case CRYSTALLIZER -> new ProcessingMachineBlockEntity(ModBlockEntities.CRYSTALLIZER.get(), pos, state, machine);
             case PILL_PRESS -> new ProcessingMachineBlockEntity(ModBlockEntities.PILL_PRESS.get(), pos, state, machine);
             case ROSIN_PRESS -> new ProcessingMachineBlockEntity(ModBlockEntities.ROSIN_PRESS.get(), pos, state, machine);
+            case BREW_KETTLE -> new ProcessingMachineBlockEntity(ModBlockEntities.BREW_KETTLE.get(), pos, state, machine);
+            case VAT -> new ProcessingMachineBlockEntity(ModBlockEntities.FERMENTATION_VAT.get(), pos, state, machine);
+            case STILL -> new ProcessingMachineBlockEntity(ModBlockEntities.POT_STILL.get(), pos, state, machine);
+            case CASK -> new ProcessingMachineBlockEntity(ModBlockEntities.OAK_CASK.get(), pos, state, machine);
             case GROW_TENT -> new GrowTentBlockEntity(pos, state);
         };
     }
@@ -210,6 +219,19 @@ public class MachineBlock extends BaseEntityBlock {
                 if (random.nextInt(5) == 0) particle(level, ParticleTypes.WHITE_SMOKE, onModel(state, pos, 8, 7, 5), random, 0.12, 0.02);
                 if (random.nextInt(12) == 0) hum(level, pos, ModSounds.PRESS.get(), 0.4f, random);
             }
+            case BREW_KETTLE -> {
+                if (random.nextInt(3) == 0) particle(level, ParticleTypes.WHITE_SMOKE, onModel(state, pos, 11.5, 16, 11.5), random, 0.03, 0.06);
+                if (random.nextInt(12) == 0) hum(level, pos, ModSounds.LAB_STATION.get(), 0.5f, random);
+            }
+            case VAT -> {
+                if (random.nextInt(24) == 0) hum(level, pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 0.5f, random);
+            }
+            case STILL -> {
+                if (random.nextInt(8) == 0) particle(level, ParticleTypes.SMALL_FLAME, onModel(state, pos, 5.5, 2.5, 3.8), random, 0.05, 0.003);
+                if (random.nextInt(6) == 0) particle(level, ParticleTypes.WHITE_SMOKE, onModel(state, pos, 12.5, 11.5, 9.5), random, 0.05, 0.02);
+                if (random.nextInt(12) == 0) hum(level, pos, ModSounds.EXTRACTOR.get(), 0.4f, random);
+            }
+            case CASK -> {}
             case GROW_TENT -> {
                 if (random.nextInt(6) == 0) level.addParticle(ParticleTypes.HAPPY_VILLAGER, x + random.nextGaussian() * 0.25, y + 0.6, z + random.nextGaussian() * 0.25, 0, 0.02, 0);
             }

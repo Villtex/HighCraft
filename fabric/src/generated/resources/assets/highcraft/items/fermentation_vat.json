@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "highcraft:item/fermentation_vat",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

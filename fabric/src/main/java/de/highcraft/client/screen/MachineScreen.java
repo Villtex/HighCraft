@@ -59,7 +59,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         int w = Math.round(menu.progress() * 24);
         if (w > 0) blit(g, x + m.arrowPos[0], y + m.arrowPos[1], 176, 14, w, 17);
         // Energy
-        int eh = Math.round(menu.energyFraction() * BAR_H);
+        int eh = m.isPassive() ? 0 : Math.round(menu.energyFraction() * BAR_H);
         if (eh > 0) blit(g, x + ENERGY_X, y + ENERGY_Y + BAR_H - eh, 176, 31 + BAR_H - eh, BAR_W, eh);
         // Water (grow tent)
         if (m == MachineType.GROW_TENT) {
@@ -79,6 +79,12 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             int cool = menu.data(MachineType.DATA_STATUS);
             g.text(font, Component.translatable("gui.highcraft.cooling." + cool), 80, 64, cool == 0 ? 0xFFB02020 : 0xFF1E5AA8, false);
         }
+        if (menu.machine().isPassive()) {
+            int status = menu.data(MachineType.DATA_STATUS);
+            boolean vat = menu.machine() == MachineType.VAT;
+            Component text = Component.translatable("gui.highcraft." + (vat ? "vat." : "cask.") + status);
+            g.text(font, text, (imageWidth - font.width(text)) / 2, 64, status == 1 ? 0xFF2E7D32 : vat && status == 0 ? 0xFF1E5AA8 : vat ? 0xFFB02020 : 0xFF6D4C41, false);
+        }
         if (menu.machine() == MachineType.GROW_TENT) {
             int light = menu.data(MachineType.DATA_LIGHT);
             Component text = Component.translatable("gui.highcraft.light." + light);
@@ -96,7 +102,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         int rx = g.mouseX() - leftPos, ry = g.mouseY() - topPos;
         MachineType m = menu.machine();
         List<Component> tip = new ArrayList<>();
-        if (in(rx, ry, ENERGY_X, ENERGY_Y, BAR_W, BAR_H)) {
+        if (!m.isPassive() && in(rx, ry, ENERGY_X, ENERGY_Y, BAR_W, BAR_H)) {
             tip.add(Component.translatable("gui.highcraft.energy", menu.data(MachineType.DATA_ENERGY), MachineType.ENERGY_CAPACITY));
             tip.add(Component.translatable("gui.highcraft.energy_hint").withStyle(ChatFormatting.GRAY));
         } else if (m == MachineType.GROW_TENT && in(rx, ry, WATER_X, WATER_Y, BAR_W, BAR_H)) {

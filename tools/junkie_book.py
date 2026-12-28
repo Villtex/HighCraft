@@ -174,6 +174,44 @@ SECTIONS = [
             ['mushroom_tea', 'mushroom_chocolate'], {'mushroom_tea'}, {'mushroom_chocolate'},
         ]),
     ]),
+    ('world', 'World', '#8c3f5e', 'coca_leaves', [
+        ('people', 'People', 'Friends, more or less', 'joint', [
+            "# Dealer",
+            "* Works at a precision scale",
+            "* Buys finished goods",
+            "* Sells gear and rare seeds",
+            "# Grower",
+            "* Works at a drying rack",
+            "* Buys harvests",
+            "* Sells seeds, lamps, tents",
+            NEXT,
+            "# Chemist",
+            "* Works at a chemical reactor",
+            "* Sells chemicals and lab gear",
+            "# Prices",
+            "* More for 4 and 5 stars",
+            "* More for exotic strains",
+            "# Careful",
+            "* Some carry a gun",
+            "! Don't ask how I know.",
+        ]),
+        ('places', 'Places', 'Worth a trip', 'hazard_barrel', [
+            "# Village labs",
+            "* In some villages of plains, desert, savanna, taiga and snow",
+            "* Working machines and a hood",
+            "* A chest with chemicals",
+            "* A chemist to trade with",
+            NEXT,
+            "# Coca plantation",
+            "* Deep in the jungle",
+            "* Fields, huts on stilts, a drying yard",
+            "* Growers who really work, and a dealer",
+            "* A chest up in the big tree",
+            "# Lonely growers",
+            "* A cosy house with a garden, in every kind of land",
+            "! Bring boots. And emeralds.",
+        ]),
+    ]),
     ('lab', 'Laboratory', '#2f7f93', 'lab_station', [
         ('lsd', 'Blotters', 'Ten minutes of colours', 'lsd_blotter', [
             ('ergot', "In ripe wheat now and then. Rarely sold by dealers."),
@@ -268,6 +306,46 @@ SECTIONS = [
             "! A clean floor is a happy floor.",
         ]),
     ]),
+    ('booze', 'Booze', '#b07a1e', 'beer', [
+        ('brewing', 'Brewing', 'Four pots, much patience', 'fermentation_vat', [
+            ['brew_kettle', 'fermentation_vat', 'pot_still', 'oak_cask'],
+            NEXT,
+            ['yeast'],
+            "* Vat and cask need no fuel, only time",
+            "* Vat: +1 star in a mild place, slow in the cold, -1 star in the heat",
+            "* Ice cools it, a campfire warms it",
+            "* Cask: +1 star in the dark. Dig a cellar",
+            "# When you drink",
+            "* You see double and sway",
+            "* Too much: a hangover",
+            "! Never smoke next to the still.",
+        ]),
+        ('beer', 'Beer', 'Liquid bread', 'beer', [
+            ('wild_hops', "Forests, taigas, swamps"),
+            ('hop_rhizome', "Wild ones, growers"),
+            ('hops', "Right-click: it grows back"),
+            ['hop_trellis', 'growing/hops'],
+            "* Stack trellises on it: up to 8 blocks high",
+            NEXT,
+            ['fermenting/green_malt', 'malt', 'grinding/crushed_malt', 'brewing/sweet_wort', 'brewing/hopped_wort', 'fermenting/young_beer', 'aging/beer'], {'beer'},
+        ]),
+        ('wine', 'Wine', 'For fine people', 'wine', [
+            ('wild_grapevine', "Sunny forests, savannas, windy hills"),
+            ('vine_cutting', "Wild ones, growers"),
+            ('grapes', "Right-click: it grows back"),
+            ['growing/grapes'],
+            "* Likes it warm, grows on plain soil too",
+            NEXT,
+            ['grinding/crushed_grapes', 'fermenting/fermented_grapes', 'pressing/young_wine', 'aging/wine'], {'wine'},
+            "* The skins make it red: press after the vat",
+            "! I say I taste cherries. Nobody has ever checked.",
+        ]),
+        ('spirits', 'Spirits', 'Fire water', 'vodka', [
+            ['brewing/potato_mash', 'fermenting/fermented_potato_mash', 'distilling/raw_spirit', 'distilling/pure_spirit', 'vodka'],
+            NEXT,
+            ['grinding/apple_mash', 'fermenting/fermented_apple_mash', 'distilling/fruit_spirit', 'schnapps'], {'vodka'}, {'schnapps'},
+        ]),
+    ]),
     ('gear', 'Gear', '#a5662a', 'bong', [
         ('smoking', 'Smoking gear', 'Paper, pipe, bong', 'bong', [
             ['rolling_paper', 'smoking_pipe', 'bong'],
@@ -327,48 +405,11 @@ SECTIONS = [
             "! You won't hit much, but everybody runs.",
         ]),
     ]),
-    ('world', 'World', '#8c3f5e', 'coca_leaves', [
-        ('people', 'People', 'Friends, more or less', 'joint', [
-            "# Dealer",
-            "* Works at a precision scale",
-            "* Buys finished goods",
-            "* Sells gear and rare seeds",
-            "# Grower",
-            "* Works at a drying rack",
-            "* Buys harvests",
-            "* Sells seeds, lamps, tents",
-            NEXT,
-            "# Chemist",
-            "* Works at a chemical reactor",
-            "* Sells chemicals and lab gear",
-            "# Prices",
-            "* More for 4 and 5 stars",
-            "* More for exotic strains",
-            "# Careful",
-            "* Some carry a gun",
-            "! Don't ask how I know.",
-        ]),
-        ('places', 'Places', 'Worth a trip', 'hazard_barrel', [
-            "# Village labs",
-            "* In some villages of plains, desert, savanna, taiga and snow",
-            "* Working machines and a hood",
-            "* A chest with chemicals",
-            "* A chemist to trade with",
-            NEXT,
-            "# Coca plantation",
-            "* Deep in the jungle",
-            "* Fields, huts on stilts, a drying yard",
-            "* Growers who really work, and a dealer",
-            "* A chest up in the big tree",
-            "# Lonely growers",
-            "* A cosy house with a garden, in every kind of land",
-            "! Bring boots. And emeralds.",
-        ]),
-    ]),
 ]
 
 STATIONS = {'drying': 'drying_rack', 'grinding': 'grinder', 'extracting': 'extractor', 'lab': 'lab_station', 'pressing': 'press', 'reacting': 'chemical_reactor',
-            'rosin_pressing': 'rosin_press', 'crystallizing': 'crystallizer', 'pill_pressing': 'pill_press', 'growing': 'grow_tent'}
+            'rosin_pressing': 'rosin_press', 'crystallizing': 'crystallizer', 'pill_pressing': 'pill_press', 'growing': 'grow_tent',
+            'brewing': 'brew_kettle', 'fermenting': 'fermentation_vat', 'distilling': 'pot_still', 'aging': 'oak_cask'}
 
 
 def ingredient(o):
@@ -392,6 +433,7 @@ def recipe(j):
         width = len(j['pattern'][0])
         out.update(width=width, cells=[{'options': ingredient(j['key'][c]) if c != ' ' else [], 'count': 1} for row in j['pattern'] for c in row])
     elif kind == 'crafting_transmute': out['cells'] = [{'options': ingredient(j[k]), 'count': 1} for k in ('input', 'material')]
+    elif kind == 'smelting': out.update(station='minecraft:furnace', time=j['cookingtime'], cells=[{'options': ingredient(j['ingredient']), 'count': 1}])
     elif kind == 'stonecutting': out['cells'] = [{'options': ingredient(j['ingredient']), 'count': 1}]
     else: out['cells'] = [{'options': ingredient(i), 'count': 1} for i in j['ingredients']]
     return {**out, 'result': j['result']['id'], 'count': j['result'].get('count', 1)}

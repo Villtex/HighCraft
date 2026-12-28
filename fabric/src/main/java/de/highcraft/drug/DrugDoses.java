@@ -176,6 +176,27 @@ public final class DrugDoses {
             .effect(ModEffects.EUPHORIA.getDelegate(), 360, 0)
             .build());
 
+    // ---------- Alcohol (only Fabric) ----------
+    public static final Supplier<DrugDose> BEER = memo(() -> DrugDose.builder(DrugType.ALCOHOL)
+            .intoxication(10).addiction(2)
+            .effect(ModEffects.DRUNK.getDelegate(), 120, 0)
+            .build());
+    public static final Supplier<DrugDose> WINE = memo(() -> DrugDose.builder(DrugType.ALCOHOL)
+            .intoxication(17).addiction(3)
+            .effect(ModEffects.DRUNK.getDelegate(), 200, 0)
+            .effect(MobEffects.REGENERATION, 8, 0)
+            .build());
+    public static final Supplier<DrugDose> SCHNAPPS = memo(() -> DrugDose.builder(DrugType.ALCOHOL)
+            .intoxication(25).addiction(5)
+            .effect(ModEffects.DRUNK.getDelegate(), 200, 1)
+            .effect(MobEffects.RESISTANCE, 30, 0)
+            .build());
+    public static final Supplier<DrugDose> VODKA = memo(() -> DrugDose.builder(DrugType.ALCOHOL)
+            .intoxication(30).addiction(6)
+            .effect(ModEffects.DRUNK.getDelegate(), 240, 1)
+            .effect(MobEffects.RESISTANCE, 45, 0)
+            .build());
+
     private static <T> Supplier<T> memo(Supplier<T> s) {
         return new Supplier<>() {
             private T value;

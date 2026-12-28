@@ -1,0 +1,276 @@
+{
+  "variants": {
+    "age=0,climbing=false": [
+      {
+        "model": "highcraft:block/hop_stage0"
+      },
+      {
+        "model": "highcraft:block/hop_stage0",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/hop_stage0",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/hop_stage0",
+        "y": 270
+      }
+    ],
+    "age=0,climbing=true": [
+      {
+        "model": "highcraft:block/hop_climb_stage0"
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage0",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage0",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage0",
+        "y": 270
+      }
+    ],
+    "age=1,climbing=false": [
+      {
+        "model": "highcraft:block/hop_stage1"
+      },
+      {
+        "model": "highcraft:block/hop_stage1",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/hop_stage1",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/hop_stage1",
+        "y": 270
+      }
+    ],
+    "age=1,climbing=true": [
+      {
+        "model": "highcraft:block/hop_climb_stage1"
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage1",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage1",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage1",
+        "y": 270
+      }
+    ],
+    "age=2,climbing=false": [
+      {
+        "model": "highcraft:block/hop_stage2"
+      },
+      {
+        "model": "highcraft:block/hop_stage2",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/hop_stage2",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/hop_stage2",
+        "y": 270
+      }
+    ],
+    "age=2,climbing=true": [
+      {
+        "model": "highcraft:block/hop_climb_stage2"
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage2",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage2",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage2",
+        "y": 270
+      }
+    ],
+    "age=3,climbing=false": [
+      {
+        "model": "highcraft:block/hop_stage3"
+      },
+      {
+        "model": "highcraft:block/hop_stage3",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/hop_stage3",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/hop_stage3",
+        "y": 270
+      }
+    ],
+    "age=3,climbing=true": [
+      {
+        "model": "highcraft:block/hop_climb_stage3"
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage3",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage3",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage3",
+        "y": 270
+      }
+    ],
+    "age=4,climbing=false": [
+      {
+        "model": "highcraft:block/hop_stage4"
+      },
+      {
+        "model": "highcraft:block/hop_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/hop_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/hop_stage4",
+        "y": 270
+      }
+    ],
+    "age=4,climbing=true": [
+      {
+        "model": "highcraft:block/hop_climb_stage4"
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage4",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage4",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage4",
+        "y": 270
+      }
+    ],
+    "age=5,climbing=false": [
+      {
+        "model": "highcraft:block/hop_stage5"
+      },
+      {
+        "model": "highcraft:block/hop_stage5",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/hop_stage5",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/hop_stage5",
+        "y": 270
+      }
+    ],
+    "age=5,climbing=true": [
+      {
+        "model": "highcraft:block/hop_climb_stage5"
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage5",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage5",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage5",
+        "y": 270
+      }
+    ],
+    "age=6,climbing=false": [
+      {
+        "model": "highcraft:block/hop_stage6"
+      },
+      {
+        "model": "highcraft:block/hop_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/hop_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/hop_stage6",
+        "y": 270
+      }
+    ],
+    "age=6,climbing=true": [
+      {
+        "model": "highcraft:block/hop_climb_stage6"
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage6",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage6",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage6",
+        "y": 270
+      }
+    ],
+    "age=7,climbing=false": [
+      {
+        "model": "highcraft:block/hop_stage7"
+      },
+      {
+        "model": "highcraft:block/hop_stage7",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/hop_stage7",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/hop_stage7",
+        "y": 270
+      }
+    ],
+    "age=7,climbing=true": [
+      {
+        "model": "highcraft:block/hop_climb_stage7"
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage7",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage7",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/hop_climb_stage7",
+        "y": 270
+      }
+    ]
+  }
+}

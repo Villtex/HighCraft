@@ -13,7 +13,7 @@ the coca plantation and the houses of growers (Fabric version only) come from to
 unknown JSON keys silently: after a change check the behaviour, not only that the server starts.
 
 Content that only the Fabric version has (the Glock) comes from tools/glock.py, the Junkie's Handbook about everything from tools/junkie_book.py.
-Content that only the Fabric version has: the Glock from tools/glock.py, the furniture from tools/furniture.py.
+Content that only the Fabric version has: the Glock from tools/glock.py, the furniture from tools/furniture.py, drinks and the brewery from tools/alcohol.py.
 What this does not convert: loot_modifiers -> world/LootInjection.java, shaders/ -> post_effect.
 """
 import io
@@ -30,6 +30,7 @@ import trades
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import glock  # noqa: E402  (tools/glock.py)
+import alcohol
 import junkie_book
 import fabric_items
 import furniture
@@ -280,9 +281,11 @@ def convert():
     fabric_items.add(out, fabric_items.files())
     out.update(smokables.files())
     out.update(strains.files(out))
+    fabric_items.add(out, alcohol.files(out))
     out[f'data/{NS}/tags/item/quality_goods.json']['values'] += [f'{NS}:{name}' for name in fabric_items.QUALITY_GOODS]
     lang = out[f'assets/{NS}/lang/en_us.json']
     lang.update(fabric_items.LANG)
+    lang.update(alcohol.LANG)
     lang.update(strains.lang())
     glock.merge(out)
     furniture.merge(out)

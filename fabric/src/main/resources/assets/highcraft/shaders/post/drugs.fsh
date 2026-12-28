@@ -25,6 +25,7 @@ layout(std140) uniform DrugsConfig {
     float Acid;
     float Meth;
     float Ecstasy;
+    float Drunk;
 };
 
 layout(location = 0) out vec4 fragColor;
@@ -96,6 +97,8 @@ void main() {
     float danceBeat = pow(max(0.0, sin(t * 6.7)), 6.0);
     uv += Ecstasy * 0.003 * vec2(sin(t * 1.1 + uv.y * 4.0), cos(t * 0.9 + uv.x * 4.0));
     uv = 0.5 + (uv - 0.5) * (1.0 - 0.012 * Ecstasy * danceBeat);
+    // Drunk: the room turns slowly
+    uv += Drunk * 0.006 * vec2(sin(t * 0.8 + uv.y * 3.0), cos(t * 0.65 + uv.x * 3.0));
     // Overdose: pulsing zoom
     vec2 c = uv - 0.5;
     float pulse = sin(t * 4.0) * 0.5 + 0.5;
@@ -111,13 +114,21 @@ void main() {
     col.b = texture(InSampler, clamp(uv - c * ca, 0.0, 1.0)).b;
 
     // ---------- Blur / double vision ----------
-    float blur = Sedated * 1.0 + Stoned * 0.35 + Overdose * 0.6;
+    float blur = Sedated * 1.0 + Stoned * 0.35 + Overdose * 0.6 + Drunk * 0.35;
     if (blur > 0.01) {
         col = mix(col, blurSample(uv, 1.5 + 2.0 * blur), clamp(blur, 0.0, 1.0) * 0.7);
     }
     if (Overdose > 0.01) {
         vec3 ghost = texture(InSampler, clamp(uv + vec2(0.012 * sin(t * 1.5), 0.004 * cos(t * 1.1)) * Overdose, 0.0, 1.0)).rgb;
         col = mix(col, ghost, 0.35 * Overdose);
+    }
+
+    // Drunk: seeing double, the two pictures drift apart and together again
+    if (Drunk > 0.01) {
+        vec2 apart = vec2(0.010 + 0.012 * sin(t * 0.9), 0.004 * cos(t * 0.7)) * Drunk;
+        vec3 twin = texture(InSampler, clamp(uv + apart, 0.0, 1.0)).rgb;
+        col = mix(col, twin, 0.45 * clamp(Drunk * 1.4, 0.0, 1.0));
+        col *= mix(vec3(1.0), vec3(1.06, 1.0, 0.88), Drunk);
     }
 
     // ---------- Colour grading ----------

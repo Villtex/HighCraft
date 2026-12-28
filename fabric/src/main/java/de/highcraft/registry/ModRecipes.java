@@ -29,6 +29,10 @@ public final class ModRecipes {
     public static final Reg<RecipeType<MachineRecipe>> CRYSTALLIZING = type("crystallizing");
     public static final Reg<RecipeType<MachineRecipe>> PILL_PRESSING = type("pill_pressing");
     public static final Reg<RecipeType<MachineRecipe>> ROSIN_PRESSING = type("rosin_pressing");
+    public static final Reg<RecipeType<MachineRecipe>> BREWING = type("brewing");
+    public static final Reg<RecipeType<MachineRecipe>> FERMENTING = type("fermenting");
+    public static final Reg<RecipeType<MachineRecipe>> DISTILLING = type("distilling");
+    public static final Reg<RecipeType<MachineRecipe>> AGING = type("aging");
 
     public static final Reg<RecipeSerializer<MachineRecipe>> DRYING_SERIALIZER = serializer("drying", () -> MachineRecipe.createSerializer(MachineRecipe.Kind.DRYING));
     public static final Reg<RecipeSerializer<MachineRecipe>> GRINDING_SERIALIZER = serializer("grinding", () -> MachineRecipe.createSerializer(MachineRecipe.Kind.GRINDING));
@@ -39,6 +43,10 @@ public final class ModRecipes {
     public static final Reg<RecipeSerializer<MachineRecipe>> CRYSTALLIZING_SERIALIZER = serializer("crystallizing", () -> MachineRecipe.createSerializer(MachineRecipe.Kind.CRYSTALLIZING));
     public static final Reg<RecipeSerializer<MachineRecipe>> PILL_PRESSING_SERIALIZER = serializer("pill_pressing", () -> MachineRecipe.createSerializer(MachineRecipe.Kind.PILL_PRESSING));
     public static final Reg<RecipeSerializer<MachineRecipe>> ROSIN_PRESSING_SERIALIZER = serializer("rosin_pressing", () -> MachineRecipe.createSerializer(MachineRecipe.Kind.ROSIN_PRESSING));
+    public static final Reg<RecipeSerializer<MachineRecipe>> BREWING_SERIALIZER = serializer("brewing", () -> MachineRecipe.createSerializer(MachineRecipe.Kind.BREWING));
+    public static final Reg<RecipeSerializer<MachineRecipe>> FERMENTING_SERIALIZER = serializer("fermenting", () -> MachineRecipe.createSerializer(MachineRecipe.Kind.FERMENTING));
+    public static final Reg<RecipeSerializer<MachineRecipe>> DISTILLING_SERIALIZER = serializer("distilling", () -> MachineRecipe.createSerializer(MachineRecipe.Kind.DISTILLING));
+    public static final Reg<RecipeSerializer<MachineRecipe>> AGING_SERIALIZER = serializer("aging", () -> MachineRecipe.createSerializer(MachineRecipe.Kind.AGING));
     public static final Reg<RecipeSerializer<GrowingRecipe>> GROWING_SERIALIZER = serializer("growing", () -> GrowingRecipe.SERIALIZER);
     public static final Reg<RecipeSerializer<ShapelessRecipe>> QUALITY_SHAPELESS = serializer("quality_shapeless", QualityShapelessRecipe::serializer);
 

@@ -202,6 +202,33 @@ public class HelperItemTests {
         });
     }
 
+    /** Bottles stand beside each other and beside cans, but not on top; each has a hitbox of its own size. */
+    @GameTest
+    public void bottlesStandInTheWorld(GameTestHelper helper) {
+        BlockPos floor = new BlockPos(4, 1, 4), pos = floor.above();
+        helper.setBlock(floor, Blocks.STONE);
+        DrugTests.withPlayer(helper, "hc_bottle", player -> {
+            helper.assertFalse(place(helper, player, new ItemStack(ModItems.BEER.get(), 3), floor, 4, 16, 4, Direction.UP), "placed without sneaking");
+            player.setShiftKeyDown(true);
+            ItemStack beer = Quality.set(new ItemStack(ModItems.BEER.get(), 3), 4);
+            helper.assertTrue(place(helper, player, beer, floor, 4, 16, 4, Direction.UP), "first bottle");
+            helper.assertValueEqual(beer.getCount(), 2, "bottles left in the hand");
+            AABB box = helper.getBlockState(pos).getShape(helper.getLevel(), helper.absolutePos(pos)).bounds();
+            helper.assertTrue(Math.abs(box.getXsize() - 3 / 16.0) < 0.001 && Math.abs(box.getZsize() - 3 / 16.0) < 0.001 && box.maxY > 0.6 && box.maxY < 0.64, "hitbox " + box);
+            helper.assertTrue(place(helper, player, new ItemStack(ModItems.VODKA.get()), pos, 4.5, 9.9, 4, Direction.UP), "a click on the first one");
+            helper.assertTrue(place(helper, player, new ItemStack(ModItems.SNUS_CAN.get()), floor, 12, 16, 12, Direction.UP), "a can beside them");
+            var cans = helper.getBlockEntity(pos, SnusCansBlockEntity.class);
+            helper.assertValueEqual(cans.placed().size(), 3, "standing there");
+            for (var one : cans.placed()) helper.assertValueEqual(cans.bottom(one), 0.0, "height of " + one);
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            BlockPos abs = helper.absolutePos(pos);
+            helper.getBlockState(pos).useWithoutItem(helper.getLevel(), player, new BlockHitResult(Vec3.atLowerCornerOf(abs).add(2.5 / 16, 5 / 16.0, 4 / 16.0), Direction.WEST, abs, false));
+            ItemStack taken = player.getMainHandItem();
+            helper.assertTrue(taken.is(ModItems.BEER.get()) && taken.getCount() == 1 && Quality.get(taken) == 4, "took " + taken);
+            helper.setBlock(pos, Blocks.AIR);
+        });
+    }
+
     private static void use(ServerPlayer player) { player.getMainHandItem().use(player.level(), player, InteractionHand.MAIN_HAND); }
 
     /** The glass pipe takes meth first as ever, unless the crack lies in the off hand. */

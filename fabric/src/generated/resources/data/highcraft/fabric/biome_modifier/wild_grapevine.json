@@ -1,0 +1,6 @@
+{
+  "type": "fabric:add_features",
+  "biomes": "#highcraft:spawns_wild_grapevine",
+  "features": "highcraft:wild_grapevine_patch",
+  "step": "vegetal_decoration"
+}

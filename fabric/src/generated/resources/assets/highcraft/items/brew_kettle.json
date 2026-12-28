@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "highcraft:item/brew_kettle",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

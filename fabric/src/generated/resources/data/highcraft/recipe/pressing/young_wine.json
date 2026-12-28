@@ -1,0 +1,14 @@
+{
+  "type": "highcraft:pressing",
+  "processing_time": 200,
+  "result": {
+    "id": "highcraft:young_wine",
+    "count": 1
+  },
+  "ingredients": [
+    {
+      "ingredient": "highcraft:fermented_grapes",
+      "count": 1
+    }
+  ]
+}

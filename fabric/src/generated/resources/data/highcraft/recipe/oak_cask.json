@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PNP",
+    "PBP",
+    "PNP"
+  ],
+  "key": {
+    "P": "minecraft:oak_planks",
+    "N": "minecraft:iron_nugget",
+    "B": "minecraft:barrel"
+  },
+  "result": {
+    "id": "highcraft:oak_cask",
+    "count": 1
+  }
+}

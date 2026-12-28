@@ -113,9 +113,9 @@ public class JunkieHandbookScreen extends BookScreen {
         topics.clear();
         where.clear();
         newPage();
-        add(new Tiles(book.sections().subList(0, 2), true));
+        add(new Tiles(book.sections().subList(0, 3), true));
         newPage();
-        add(new Tiles(book.sections().subList(2, book.sections().size()), false));
+        add(new Tiles(book.sections().subList(3, book.sections().size()), false));
         for (JunkieBook.Section section : book.sections()) {
             for (JunkieBook.Chapter chapter : section.chapters()) {
                 newSpread();
@@ -403,7 +403,7 @@ public class JunkieHandbookScreen extends BookScreen {
 
     /** Start: the topics of some sections as tiles. */
     private final class Tiles implements Piece {
-        private static final int TILE = 78;
+        private static final int TILE = 78, ROW = 16;
         private final List<JunkieBook.Section> sections;
         private final boolean title;
 
@@ -416,29 +416,29 @@ public class JunkieHandbookScreen extends BookScreen {
             if (title) {
                 text(g, JunkieHandbookScreen.this.title, x, y + 1, HOME_COLOR, 1.5f);
                 g.text(font, Component.translatable("junkie.highcraft.by"), x, y + 17, FAINT, false);
-                y += 34;
+                y += 31;
             }
             for (JunkieBook.Section section : sections) {
                 g.text(font, Component.translatable(section.title()), x, y, section.color(), false);
                 g.fill(x, y + 9, x + PAGE_W, y + 10, section.color());
-                y += 13;
+                y += 11;
                 for (int i = 0; i < section.chapters().size(); i++) {
                     JunkieBook.Chapter chapter = section.chapters().get(i);
-                    int tx = x + i % 2 * (PAGE_W - TILE), ty = y + i / 2 * 17;
-                    boolean over = button(tx, ty, TILE, 16, () -> open(start(chapter)));
-                    g.fill(tx, ty, tx + TILE, ty + 16, over ? OVER : FIELD);
-                    g.fill(tx, ty, tx + 2, ty + 16, section.color());
+                    int tx = x + i % 2 * (PAGE_W - TILE), ty = y + i / 2 * ROW;
+                    boolean over = button(tx, ty, TILE, ROW - 1, () -> open(start(chapter)));
+                    g.fill(tx, ty, tx + TILE, ty + ROW - 1, over ? OVER : FIELD);
+                    g.fill(tx, ty, tx + 2, ty + ROW - 1, section.color());
                     g.fakeItem(chapter.icon(), tx + 3, ty);
-                    fitted(g, Component.translatable(chapter.title()), tx + 21, ty, TILE - 22, 16);
+                    fitted(g, Component.translatable(chapter.title()), tx + 21, ty, TILE - 22, ROW - 1);
                 }
-                y += (section.chapters().size() + 1) / 2 * 17 + 3;
+                y += (section.chapters().size() + 1) / 2 * ROW + 1;
             }
         }
     }
 
     /** Half of the last spread: all items, or what the search leaves of them. */
     private final class Everything implements Piece {
-        private static final int COLUMNS = 8, STEP = 20, ROWS_LEFT = 7, ROWS_RIGHT = 9;
+        private static final int COLUMNS = 9, STEP = 18, ROWS_LEFT = 7, ROWS_RIGHT = 10;
         private final int half;
 
         Everything(int half) { this.half = half; }

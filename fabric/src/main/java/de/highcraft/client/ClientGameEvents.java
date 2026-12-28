@@ -106,14 +106,16 @@ public final class ClientGameEvents {
                 + sedated * 2.2f * Mth.sin(t * 0.3f)
                 + withdrawal * 0.6f * Mth.sin(t * 23f)
                 + overdose * 5.0f * Mth.sin(t * 1.1f);
+        float drunk = DrugVisuals.get(DrugVisuals.DRUNK, pt);
+        roll += drunk * 5.0f * Mth.sin(t * 0.55f);
         float meth = DrugVisuals.get(DrugVisuals.METH, pt);
         float ecstasy = DrugVisuals.get(DrugVisuals.ECSTASY, pt);
         // Meth: nervous twitches (short, sharp jitters)
         float twitch = (float) Math.pow(Math.max(0, Mth.sin(t * 2.3f) * Mth.sin(t * 3.7f)), 6) * 8f;
         roll += meth * twitch * Mth.sin(t * 61f) * 0.8f + ecstasy * 1.2f * Mth.sin(t * 0.8f);
         float yaw = meth * twitch * Mth.sin(t * 47f) * 0.5f
-                + acid * 2.5f * Mth.sin(t * 0.21f) + trip * 1.5f * Mth.sin(t * 0.37f) + withdrawal * 0.3f * Mth.sin(t * 31f);
-        float pitch = meth * twitch * Mth.cos(t * 53f) * 0.35f + trip * 1.2f * Mth.cos(t * 0.41f) + stoned * 0.6f * Mth.sin(t * 0.33f);
+                + acid * 2.5f * Mth.sin(t * 0.21f) + trip * 1.5f * Mth.sin(t * 0.37f) + withdrawal * 0.3f * Mth.sin(t * 31f) + drunk * 2.6f * Mth.sin(t * 0.43f);
+        float pitch = meth * twitch * Mth.cos(t * 53f) * 0.35f + trip * 1.2f * Mth.cos(t * 0.41f) + stoned * 0.6f * Mth.sin(t * 0.33f) + drunk * 1.6f * Mth.cos(t * 0.38f);
         return new float[]{yaw, pitch, roll};
     }
 

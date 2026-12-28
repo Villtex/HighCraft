@@ -21,7 +21,7 @@ import java.util.Locale;
  * addiction, tolerance and the course of the withdrawal with a line for now.
  */
 public class DrugReportScreen extends Screen {
-    private static final int W = 306, H = 206, LIST = 116, ROW = 18, TOP = 50;
+    private static final int W = 306, H = 206, LIST = 116, ROW = 17, TOP = 49;
     private static final int SHADOW = 0x60000000, PAPER = 0xFFF3EFE4, SHADE = 0xFFE4DECB, LINE = 0xFFBDB49C, INK = 0xFF2C2A33, DIM = 0xFF7D7768, PALE = 0xFFB4AD9A,
             RED = 0xFFC8323C, LIGHT_RED = 0xFFE9A9A6, BLUE = 0xFF3A74B8, PURPLE = 0xFF8A4FBF, YELLOW = 0xFFD99A1E, GREEN = 0xFF3F8F4F;
 

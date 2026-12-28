@@ -64,6 +64,11 @@
             "name": "Ecstasy",
             "type": "float",
             "value": 0.0
+          },
+          {
+            "name": "Drunk",
+            "type": "float",
+            "value": 0.0
           }
         ]
       }

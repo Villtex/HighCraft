@@ -27,6 +27,10 @@ public final class ModBlockEntities {
     public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> CRYSTALLIZER = processing("crystallizer", MachineType.CRYSTALLIZER);
     public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> PILL_PRESS = processing("pill_press", MachineType.PILL_PRESS);
     public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> ROSIN_PRESS = processing("rosin_press", MachineType.ROSIN_PRESS);
+    public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> BREW_KETTLE = processing("brew_kettle", MachineType.BREW_KETTLE);
+    public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> FERMENTATION_VAT = processing("fermentation_vat", MachineType.VAT);
+    public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> POT_STILL = processing("pot_still", MachineType.STILL);
+    public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> OAK_CASK = processing("oak_cask", MachineType.CASK);
 
     public static final Reg<BlockEntityType<GrowTentBlockEntity>> GROW_TENT = BLOCK_ENTITIES.register("grow_tent",
             () -> new BlockEntityType<>(GrowTentBlockEntity::new, Set.of(ModBlocks.GROW_TENT.get())));
@@ -51,6 +55,10 @@ public final class ModBlockEntities {
                     case CRYSTALLIZER -> ModBlocks.CRYSTALLIZER.get();
                     case PILL_PRESS -> ModBlocks.PILL_PRESS.get();
                     case ROSIN_PRESS -> ModBlocks.ROSIN_PRESS.get();
+                    case BREW_KETTLE -> ModBlocks.BREW_KETTLE.get();
+                    case VAT -> ModBlocks.FERMENTATION_VAT.get();
+                    case STILL -> ModBlocks.POT_STILL.get();
+                    case CASK -> ModBlocks.OAK_CASK.get();
                     default -> ModBlocks.PRESS.get();
                 })));
         return self[0];

@@ -2,6 +2,7 @@ package de.highcraft.block;
 
 import de.highcraft.block.entity.SnusCansBlockEntity;
 import de.highcraft.block.entity.SnusCansBlockEntity.Placed;
+import de.highcraft.item.BottleItem;
 import de.highcraft.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,8 +33,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Snus cans and rolls standing around: as many in one block as fit, each where the player put it, and only they themselves can be hit.
- * There is no item for it, the cans and rolls place it ({@link #place}).
+ * Snus cans, rolls and bottles standing around: as many in one block as fit, each where the player put it, and only they themselves can be hit.
+ * There is no item for it, the cans, rolls and bottles place it ({@link #place}).
  */
 public class SnusCansBlock extends BaseEntityBlock {
     private static final VoxelShape UNKNOWN = Block.box(5.5, 0, 5.5, 10.5, SnusCansBlockEntity.CAN_HEIGHT, 10.5);
@@ -41,7 +42,7 @@ public class SnusCansBlock extends BaseEntityBlock {
     public SnusCansBlock(Properties properties) { super(properties); }
 
     // ---------------- Putting down ----------------
-    /** {@code useOn} of can and roll. Only while sneaking, a normal right-click takes a pouch or opens the roll. */
+    /** {@code useOn} of can, roll and bottle. Only while sneaking, a normal right-click takes a pouch, opens the roll or drinks. */
     public static InteractionResult place(UseOnContext ctx) {
         Player player = ctx.getPlayer();
         if (player == null || !ctx.isSecondaryUseActive()) return InteractionResult.PASS;
@@ -54,15 +55,16 @@ public class SnusCansBlock extends BaseEntityBlock {
             Placed clicked = cans.at(at);
             if (clicked == null) return InteractionResult.FAIL;
             Direction face = ctx.getClickedFace();
-            onTop = face.getAxis() == Direction.Axis.Y;
+            onTop = face.getAxis() == Direction.Axis.Y && !(clicked.stack().getItem() instanceof BottleItem) && !(ctx.getItemInHand().getItem() instanceof BottleItem); // no towers of bottles
             // on top of it or right beside it, which can be in the next block
-            x = pos.getX() + (clicked.x() + face.getStepX() * SnusCansBlockEntity.WIDTH) / 16;
-            z = pos.getZ() + (clicked.z() + face.getStepZ() * SnusCansBlockEntity.WIDTH) / 16;
+            double apart = (SnusCansBlockEntity.widthOf(clicked.stack()) + SnusCansBlockEntity.widthOf(ctx.getItemInHand())) / 2;
+            x = pos.getX() + (clicked.x() + face.getStepX() * apart) / 16;
+            z = pos.getZ() + (clicked.z() + face.getStepZ() * apart) / 16;
             pos = BlockPos.containing(x, pos.getY(), z);
         } else {
-            BlockPlaceContext target = new BlockPlaceContext(ctx);
-            if (!target.replacingClickedOnBlock() && ctx.getClickedFace() != Direction.UP) return InteractionResult.FAIL;
-            pos = target.getClickedPos();
+            BlockPlaceContext place = new BlockPlaceContext(ctx);
+            if (!place.replacingClickedOnBlock() && ctx.getClickedFace() != Direction.UP) return InteractionResult.FAIL;
+            pos = place.getClickedPos();
         }
         ItemStack stack = ctx.getItemInHand();
         BlockState state = ModBlocks.SNUS_CANS.get().defaultBlockState(), old = level.getBlockState(pos);
@@ -72,11 +74,14 @@ public class SnusCansBlock extends BaseEntityBlock {
         Placed placed = cans.fit(stack, (x - pos.getX()) * 16, (z - pos.getZ()) * 16, Mth.wrapDegrees(180 - player.getYRot()), onTop);
         if (placed == null) return InteractionResult.FAIL;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
+        BlockPos target = pos;
         if (!there) level.setBlock(pos, state, Block.UPDATE_ALL);
         if (!(level.getBlockEntity(pos) instanceof SnusCansBlockEntity saved)) return InteractionResult.FAIL;
         saved.add(placed);
+        boolean glass = stack.getItem() instanceof BottleItem;
         stack.consume(1, player);
-        level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.8f, 0.8f);
+        if (glass) Blocks.GLASS.defaultBlockState().getSounds(level).placeSound().ifPresent(sound -> level.playSound(null, target, sound.value(), SoundSource.BLOCKS, 0.6f, 1.2f));
+        else level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.8f, 0.8f);
         return InteractionResult.SUCCESS;
     }
 

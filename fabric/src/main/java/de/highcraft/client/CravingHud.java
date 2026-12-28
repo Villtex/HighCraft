@@ -45,6 +45,7 @@ public final class CravingHud {
             case LSD -> ModItems.LSD_BLOTTER.get();
             case METH -> ModItems.CRYSTAL_METH.get();
             case MDMA -> ModItems.ECSTASY_PILL_PINK.get();
+            case ALCOHOL -> ModItems.BEER.get();
         };
         return new ItemStack(item);
     }
