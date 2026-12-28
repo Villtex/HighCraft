@@ -6,6 +6,7 @@
     "ClearAllStatusEffectsMixin",
     "PillagerMixin",
     "RecipeDisplayEntryMixin",
+    "StructureTemplateManagerMixin",
     "VillagerGoalPackagesMixin"
   ],
   "client": [

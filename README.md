@@ -14,7 +14,7 @@ Supports JEI and is compatible with Sodium and Iris.
 | Optional | JEI (tested: 32.5), Mod Menu for the config screen (22.0), Sodium (0.9.4), Iris (1.12.5 + MakeUp Ultra Fast 9.6b) | JEI 19.x, Sodium (tested: 0.6.13 and 0.8.x), Iris (tested: 1.8.12 + Complementary Reimagined r5.9.3) |
 | Add-on | none, Create has no version for 26.x | **HighCraft: Create** (separate jar) - requires Create 6.0.x (tested: 6.0.10) |
 
-Fabric is at 1.6.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, crack, mushroom chocolate, nicotine pouches, the pack of cigarettes, the rosin press, the strains, the handbooks, the furniture, beer, wine and spirits with hops and vines, the power supply, the coca plantation, the smugglers' cove, the lab in a caravan, the mushroom grotto, the poppy terraces, the cartel villa and the homes of growers; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
+Fabric is at 1.6.1, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, crack, mushroom chocolate, nicotine pouches, the pack of cigarettes, the rosin press, the strains, the handbooks, the furniture, beer, wine and spirits with hops and vines, the power supply, the coca plantation, the smugglers' cove, the lab in a caravan, the mushroom grotto, the poppy terraces, the cartel villa and the homes of growers; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
 Server and client both need the mod. Settings: `config/highcraft-common.toml` and `config/highcraft-client.toml`.
 
 **Updates (Fabric):** when the server has a newer version than you, the game installs it while you join and asks you to restart. It only loads
@@ -450,7 +450,10 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 
 ## Changelog
 
-### 1.6.0 for Fabric (Minecraft 26.4.1)
+### 1.6.1 for Fabric (Minecraft 26.4.1)
+* Fix: creating a new world sometimes hung for ever, when two structures were loaded for the first time at once.
+
+### 1.6.0 for Fabric (Minecraft 26.4.1, not released)
 * New: a very rare **cartel villa** in the savanna and the sparse jungle, with a lab below the pool, a vault, and guards of whom some carry a Glock.
 
 ### 1.5.0 for Fabric (Minecraft 26.4.1)

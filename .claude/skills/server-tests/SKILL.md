@@ -123,6 +123,9 @@ level-type=minecraft\:flat
 
 1. Server: `https://meta.fabricmc.net/v2/versions/loader/<mc>/<loader>/<installer>/server/jar` into an empty folder, `mods/` with Fabric API (the jar from the Gradle cache is the
    complete one), GeckoLib and ours, `server.properties` as above. Behind the proxy of the cloud it needs `-Dhttps.proxyHost/-Dhttps.proxyPort` and the trust store of the system for the first download.
+   Start it **with a new world at least 10 times** (`rm -rf world`), some faults only come with a cold start: a hanging world was found that way. No `Done (` after a minute = look for `Exception` in the log. "Requested chunk
+   unavailable during world generation" is only a consequence: the real error of the other chunk goes unseen to `BlockableEventLoop.relayDelayCrash`, print it there with a mixin in a copy.
+   Compare with the same server without our jar, equally often.
 2. Two clients: the same `mods/` in two game folders, one `Xvfb` each, `DISPLAY=:95 python3 tools/fresh_client.py <folder> Tester1 localhost:25565`. Both join in 30 seconds.
 3. Teleport them over land and wait before `fill`: chunks that are not loaded refuse it and the players fall.
 4. Tick time: `tick sprint 1000` with a field of machines made by `clone` (it copies the contents), compare with 1.21.1 (`docs/NOTES.md`). A 1.21.1 server: `./gradlew runServer` in the
