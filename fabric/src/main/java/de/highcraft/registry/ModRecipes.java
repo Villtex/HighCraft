@@ -3,10 +3,12 @@ package de.highcraft.registry;
 import de.highcraft.HighCraft;
 import de.highcraft.recipe.GrowingRecipe;
 import de.highcraft.recipe.MachineRecipe;
+import de.highcraft.recipe.MachineRecipeDisplay;
 import de.highcraft.recipe.QualityShapelessRecipe;
 import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
@@ -37,6 +39,13 @@ public final class ModRecipes {
     public static final Reg<RecipeSerializer<MachineRecipe>> PILL_PRESSING_SERIALIZER = serializer("pill_pressing", () -> MachineRecipe.createSerializer(MachineRecipe.Kind.PILL_PRESSING));
     public static final Reg<RecipeSerializer<GrowingRecipe>> GROWING_SERIALIZER = serializer("growing", () -> GrowingRecipe.SERIALIZER);
     public static final Reg<RecipeSerializer<ShapelessRecipe>> QUALITY_SHAPELESS = serializer("quality_shapeless", QualityShapelessRecipe::serializer);
+
+    /** Tab of the recipe book for everything the machines make. Only in the Fabric version. */
+    public static final Reg<RecipeBookCategory> MACHINES = new Registrar<>(BuiltInRegistries.RECIPE_BOOK_CATEGORY).register("machines", RecipeBookCategory::new);
+
+    static {
+        new Registrar<>(BuiltInRegistries.RECIPE_DISPLAY).register("machine", () -> MachineRecipeDisplay.TYPE);
+    }
 
     /** All of them are sent to the client: the drying rack asks there what it can dry, and JEI shows the recipes. */
     private static <T extends Recipe<?>> Reg<RecipeSerializer<T>> serializer(String name, Supplier<RecipeSerializer<T>> factory) {

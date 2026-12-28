@@ -3,16 +3,21 @@
   "package": "de.highcraft.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "ClearAllStatusEffectsMixin"
+    "ClearAllStatusEffectsMixin",
+    "RecipeDisplayEntryMixin"
   ],
   "client": [
     "client.AbstractClientPlayerMixin",
     "client.AvatarRendererMixin",
     "client.CameraMixin",
+    "client.CraftingRecipeBookComponentMixin",
     "client.FirstPersonHandsAndItemsMixin",
     "client.FirstPersonHandsAndItemsRendererMixin",
     "client.GameRendererMixin",
-    "client.HoldingEntityRenderStateMixin"
+    "client.HoldingEntityRenderStateMixin",
+    "client.RecipeBookComponentMixin",
+    "client.RecipeButtonMixin",
+    "client.SearchRecipeBookCategoryMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -6,6 +6,7 @@ import de.highcraft.drug.DrugHandler;
 import de.highcraft.drug.DrugType;
 import de.highcraft.drug.PlayerDrugData;
 import de.highcraft.lab.LabSafety;
+import de.highcraft.recipe.MachineRecipeDisplay;
 import de.highcraft.registry.ModAttachments;
 import de.highcraft.registry.ModBlocks;
 import de.highcraft.registry.ModEffects;
@@ -33,12 +34,15 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.display.RecipeDisplayEntry;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.AbstractBedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -103,6 +107,26 @@ public class DrugTests {
             near(helper, data.tolerance(DrugType.LSD), 0.5f - 3 * 0.0005f, "tolerance after 3 seconds");
             near(helper, data.addiction(DrugType.METH), 10 - 3 * 0.01f, "addiction after 3 seconds");
             helper.succeed();
+        });
+    }
+
+    /** The first drug, whichever it is, puts all recipes of the mod into the recipe book, those of the machines too. */
+    @GameTest
+    public void firstDoseUnlocksRecipes(GameTestHelper helper) {
+        withPlayer(helper, "hc_recipes", player -> {
+            var ours = helper.getLevel().getServer().getRecipeManager().getRecipes().stream()
+                    .filter(r -> r.id().identifier().getNamespace().equals("highcraft")).toList();
+            long machines = ours.stream().filter(r -> r.value().isSpecial()).count();
+            helper.assertTrue(machines > 20 && ours.size() - machines > 40, ours.size() + " recipes, " + machines + " of machines");
+            for (var r : ours) {
+                List<RecipeDisplayEntry> shown = new ArrayList<>();
+                helper.getLevel().getServer().getRecipeManager().listDisplaysForRecipe(r.id(), shown::add);
+                helper.assertTrue(shown.size() == 1 && shown.getFirst().display() instanceof MachineRecipeDisplay == r.value().isSpecial(), "picture of " + r.id());
+            }
+            helper.assertTrue(ours.stream().noneMatch(r -> player.getRecipeBook().contains(r.id())), "known before the first dose");
+            new ItemStack(ModItems.CIGARETTE.get()).finishUsingItem(helper.getLevel(), player);
+            var missing = ours.stream().filter(r -> !player.getRecipeBook().contains(r.id())).map(r -> r.id().identifier()).toList();
+            helper.assertTrue(missing.isEmpty(), "not unlocked: " + missing);
         });
     }
 

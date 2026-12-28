@@ -3,14 +3,16 @@ package de.highcraft.recipe;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import de.highcraft.registry.ModItems;
 import de.highcraft.registry.ModRecipes;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -55,6 +57,20 @@ public class MachineRecipe implements Recipe<MachineRecipeInput> {
                 case REACTING -> ModRecipes.REACTING.get();
                 case CRYSTALLIZING -> ModRecipes.CRYSTALLIZING.get();
                 case PILL_PRESSING -> ModRecipes.PILL_PRESSING.get();
+            };
+        }
+
+        /** Item of the block that works with it. */
+        public Item station() {
+            return switch (this) {
+                case DRYING -> ModItems.DRYING_RACK.get();
+                case GRINDING -> ModItems.GRINDER.get();
+                case EXTRACTING -> ModItems.EXTRACTOR.get();
+                case LAB -> ModItems.LAB_STATION.get();
+                case PRESSING -> ModItems.PRESS.get();
+                case REACTING -> ModItems.CHEMICAL_REACTOR.get();
+                case CRYSTALLIZING -> ModItems.CRYSTALLIZER.get();
+                case PILL_PRESSING -> ModItems.PILL_PRESS.get();
             };
         }
 
@@ -156,7 +172,7 @@ public class MachineRecipe implements Recipe<MachineRecipeInput> {
     }
 
     @Override
-    public boolean isSpecial() { return true; } // not in the recipe book
+    public boolean isSpecial() { return true; } // never in a crafting grid; DrugHandler puts it into the recipe book
 
     @Override
     public boolean showNotification() { return false; }
@@ -168,7 +184,10 @@ public class MachineRecipe implements Recipe<MachineRecipeInput> {
     public PlacementInfo placementInfo() { return PlacementInfo.NOT_PLACEABLE; }
 
     @Override
-    public RecipeBookCategory recipeBookCategory() { return RecipeBookCategories.CRAFTING_MISC; }
+    public RecipeBookCategory recipeBookCategory() { return ModRecipes.MACHINES.get(); }
+
+    @Override
+    public List<RecipeDisplay> display() { return MachineRecipeDisplay.of(ingredients, result, kind.station(), processingTime); }
 
     @Override
     public RecipeSerializer<MachineRecipe> getSerializer() { return kind.serializer(); }

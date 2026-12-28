@@ -16,6 +16,7 @@ import de.highcraft.registry.ModVillagers;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.inventory.MerchantScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
@@ -42,6 +43,7 @@ final class HelperScenes {
     private HelperScenes() {}
 
     static void run(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (ClientTests.wanted("recipes")) recipes(context, game);
         if (!ClientTests.wanted("helper")) return;
         ClientTests.scene(context, game, "helper_ground", "time set 6000", "tp @a 0.5 -60 200.5 0 15", "clear @a", "effect clear @a", "fill -3 -60 203 3 -58 209 air",
                 "give @a highcraft:fanny_pack[container=[{slot:0,item:{id:\"highcraft:joint\",count:12}},{slot:3,item:{id:\"highcraft:dried_cannabis_bud\",count:40}}]]",
@@ -54,6 +56,53 @@ final class HelperScenes {
         meeting(context, game);
         drops(context, game);
         game.getServer().runCommand("clear @a");
+    }
+
+    /** The first dose: message of the recipe book, and the book itself. */
+    private static void recipes(ClientGameTestContext context, TestSingleplayerContext game) {
+        game.getServer().runCommand("gamemode survival @a");
+        game.getServer().runCommand("give @a highcraft:cannabis_resin 16");
+        game.getServer().runCommand("give @a highcraft:cannabis_bud 4");
+        game.getServer().runOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            new ItemStack(ModItems.SPACE_COOKIE.get()).finishUsingItem(player.level(), player);
+        });
+        context.waitTicks(20);
+        ClientTests.scene(context, game, "recipes_unlocked");
+        context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
+        point(context, 26, -13);            // button of the book
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(3);
+        ClientTests.scene(context, game, "recipes_book");
+        point(context, -173, 41);           // last tab: machines
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(3);
+        point(context, -136 + 25, -40);
+        ClientTests.scene(context, game, "recipes_machines");
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT); // must do nothing
+        context.waitTicks(3);
+        point(context, -100, -64);          // search field
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.getInput().typeChars("hash");
+        context.waitTicks(3);
+        point(context, -173, -67);          // first tab: everything
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(3);
+        point(context, -136, -40);
+        ClientTests.scene(context, game, "recipes_search");
+        context.setScreen(() -> null);
+        game.getServer().runCommand("gamemode creative @a");
+        game.getServer().runCommand("effect clear @a");
+    }
+
+    /** Mouse to a place as seen from the middle of the screen, in GUI pixels. */
+    private static void point(ClientGameTestContext context, int x, int y) {
+        double[] at = context.computeOnClient(mc -> {
+            var w = mc.getWindow();
+            return new double[]{(w.getGuiScaledWidth() / 2 + x) * w.getGuiScale(), (w.getGuiScaledHeight() / 2 + y) * w.getGuiScale()};
+        });
+        context.getInput().setCursorPos(at[0], at[1]);
+        context.waitTicks(2);
     }
 
     private static void use(ClientGameTestContext context, int slot) {

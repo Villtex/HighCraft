@@ -10,6 +10,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.protocol.game.ClientboundRecipeBookAddPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -17,7 +18,12 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Central server logic: consumption, tolerance, addiction, withdrawal and overdose.
@@ -31,6 +37,24 @@ public final class DrugHandler {
     private static final float WITHDRAWAL_MIN_ADDICTION = 25f;
 
     private DrugHandler() {}
+
+    /**
+     * The first dose opens the mind: every recipe of the mod is in the recipe book. Asked with every dose, known ones are skipped:
+     * players from before this change and recipes of later versions are covered as well.
+     */
+    private static void unlockRecipes(ServerPlayer player) {
+        RecipeManager manager = player.level().getServer().getRecipeManager();
+        List<RecipeHolder<?>> ours = manager.getRecipes().stream().filter(r -> r.id().identifier().getNamespace().equals(HighCraft.MODID)).toList();
+        player.awardRecipes(ours);
+        // vanilla leaves out "special" recipes, which those of the machines have to be
+        List<ClientboundRecipeBookAddPacket.Entry> machines = new ArrayList<>();
+        for (RecipeHolder<?> recipe : ours) {
+            if (player.getRecipeBook().contains(recipe.id())) continue;
+            player.getRecipeBook().add(recipe.id());
+            manager.listDisplaysForRecipe(recipe.id(), display -> machines.add(new ClientboundRecipeBookAddPacket.Entry(display, false, true)));
+        }
+        if (!machines.isEmpty()) player.connection.send(new ClientboundRecipeBookAddPacket(machines, false));
+    }
 
     /**
      * Applies a dose to a living entity.
@@ -74,6 +98,7 @@ public final class DrugHandler {
             data.setTolerance(dose.type(), data.tolerance(dose.type()) + dose.type().toleranceGain());
             data.setLastUse(dose.type(), now);
             data.addDose(dose.type());
+            if (player instanceof ServerPlayer server) unlockRecipes(server);
 
             // Consuming relieves withdrawal
             if (player.hasEffect(ModEffects.WITHDRAWAL.getDelegate()) && !anyCraving(player, data, now)) {

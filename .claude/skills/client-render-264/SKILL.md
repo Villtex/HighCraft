@@ -32,6 +32,10 @@ Then *submit*: hand geometry to a collector, using only the state. No `MultiBuff
   field `visible` is protected. Notifications: `SystemToast.addOrUpdate(mc.gui.toastManager(), id, title, text)`, `forceHide`.
 - Something at a place in the world, visible through blocks: HUD element with `mc.gameRenderer.projectPointToScreen(pos)` (-1 to 1, y upwards; check with
   `camera.forwardVector()` that it is not behind), see `MeetingMarker`.
+- Vanilla recipe book (`MachineRecipeDisplay`, five small mixins): own `RecipeDisplay.Type` and `RecipeBookCategory` in the registries, `Recipe.display()`, tab through the
+  constructor argument of `CraftingRecipeBookComponent`, `canDisplay`, tooltip in `RecipeButton`. Recipes that do not belong into a crafting grid stay `isSpecial` with
+  `PlacementInfo.NOT_PLACEABLE` (the server then refuses to place them; a real placement info would end in a ClassCastException there), so `awardRecipes` skips them: add the key to the
+  book and send `ClientboundRecipeBookAddPacket` (`DrugHandler.unlockRecipes`). Scene: `-Pscene=recipes`.
 - Mouse buttons count from 1 (`InputConstants.MOUSE_BUTTON_LEFT`), key and mouse events are records.
 
 ## Particles (tried)
