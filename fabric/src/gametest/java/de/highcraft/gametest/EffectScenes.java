@@ -32,6 +32,8 @@ final class EffectScenes {
         EFFECTS.put("comedown", DrugVisuals.COMEDOWN);
         EFFECTS.put("crash", DrugVisuals.CRASH);
         EFFECTS.put("nicotine_buzz", DrugVisuals.NICOTINE);
+        EFFECTS.put("drunk", DrugVisuals.DRUNK);
+        EFFECTS.put("hangover", DrugVisuals.HANGOVER);
     }
 
     private EffectScenes() {}

@@ -19,10 +19,11 @@ public final class ModCapabilities {
 
     public static void register() {
         for (var type : List.of(ModBlockEntities.GRINDER, ModBlockEntities.EXTRACTOR, ModBlockEntities.LAB_STATION, ModBlockEntities.PRESS,
-                ModBlockEntities.CHEMICAL_REACTOR, ModBlockEntities.CRYSTALLIZER, ModBlockEntities.PILL_PRESS, ModBlockEntities.ROSIN_PRESS)) {
+                ModBlockEntities.CHEMICAL_REACTOR, ModBlockEntities.CRYSTALLIZER, ModBlockEntities.PILL_PRESS, ModBlockEntities.ROSIN_PRESS, ModBlockEntities.BREW_KETTLE, ModBlockEntities.POT_STILL)) {
             ItemStorage.SIDED.registerForBlockEntity((be, side) -> be.itemStorage(), type.get());
             EnergyStorage.SIDED.registerForBlockEntity((be, side) -> be.energyStorage(), type.get());
         }
+        for (var type : List.of(ModBlockEntities.FERMENTATION_VAT, ModBlockEntities.OAK_CASK)) ItemStorage.SIDED.registerForBlockEntity((be, side) -> be.itemStorage(), type.get()); // need no power
         ItemStorage.SIDED.registerForBlockEntity((be, side) -> be.itemStorage(), ModBlockEntities.DRYING_RACK.get());
         EnergyStorage.SIDED.registerForBlockEntity((be, side) -> be.energyStorage(), ModBlockEntities.GROW_LAMP.get());
         ModBlockEntities.POWER.forEach((type, be) -> {

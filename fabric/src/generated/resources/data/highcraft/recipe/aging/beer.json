@@ -1,0 +1,18 @@
+{
+  "type": "highcraft:aging",
+  "processing_time": 2400,
+  "result": {
+    "id": "highcraft:beer",
+    "count": 4
+  },
+  "ingredients": [
+    {
+      "ingredient": "highcraft:young_beer",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:glass_bottle",
+      "count": 4
+    }
+  ]
+}

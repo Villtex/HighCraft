@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "highcraft:block/wild_hops"
+      },
+      {
+        "model": "highcraft:block/wild_hops",
+        "y": 90
+      },
+      {
+        "model": "highcraft:block/wild_hops",
+        "y": 180
+      },
+      {
+        "model": "highcraft:block/wild_hops",
+        "y": 270
+      }
+    ]
+  }
+}

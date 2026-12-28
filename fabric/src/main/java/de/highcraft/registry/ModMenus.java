@@ -25,6 +25,10 @@ public final class ModMenus {
     public static final Reg<MenuType<MachineMenu>> CRYSTALLIZER = menu(MachineType.CRYSTALLIZER);
     public static final Reg<MenuType<MachineMenu>> PILL_PRESS = menu(MachineType.PILL_PRESS);
     public static final Reg<MenuType<MachineMenu>> ROSIN_PRESS = menu(MachineType.ROSIN_PRESS);
+    public static final Reg<MenuType<MachineMenu>> BREW_KETTLE = menu(MachineType.BREW_KETTLE);
+    public static final Reg<MenuType<MachineMenu>> FERMENTATION_VAT = menu(MachineType.VAT);
+    public static final Reg<MenuType<MachineMenu>> POT_STILL = menu(MachineType.STILL);
+    public static final Reg<MenuType<MachineMenu>> OAK_CASK = menu(MachineType.CASK);
 
     public static final Reg<MenuType<FannyPackMenu>> FANNY_PACK = MENUS.register("fanny_pack", () -> new MenuType<>(FannyPackMenu::new, FeatureFlags.VANILLA_SET));
 
@@ -56,6 +60,10 @@ public final class ModMenus {
             case CRYSTALLIZER -> CRYSTALLIZER;
             case PILL_PRESS -> PILL_PRESS;
             case ROSIN_PRESS -> ROSIN_PRESS;
+            case BREW_KETTLE -> BREW_KETTLE;
+            case VAT -> FERMENTATION_VAT;
+            case STILL -> POT_STILL;
+            case CASK -> OAK_CASK;
         };
     }
 
@@ -70,6 +78,10 @@ public final class ModMenus {
             case CRYSTALLIZER -> ModBlocks.CRYSTALLIZER.get();
             case PILL_PRESS -> ModBlocks.PILL_PRESS.get();
             case ROSIN_PRESS -> ModBlocks.ROSIN_PRESS.get();
+            case BREW_KETTLE -> ModBlocks.BREW_KETTLE.get();
+            case VAT -> ModBlocks.FERMENTATION_VAT.get();
+            case STILL -> ModBlocks.POT_STILL.get();
+            case CASK -> ModBlocks.OAK_CASK.get();
         };
     }
 

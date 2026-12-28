@@ -63,6 +63,7 @@ public final class CommonEvents {
         PlayerDrugData data = player.getAttachedOrCreate(ModAttachments.DRUG_DATA);
         if (inst.is(ModEffects.RUSH.getDelegate())) data.setPendingCrash(inst.getAmplifier() + 1);
         if (inst.is(ModEffects.METH_HIGH.getDelegate()) || inst.is(ModEffects.EUPHORIA.getDelegate())) data.setPendingComedown(inst.getAmplifier() + 1);
+        if (inst.is(ModEffects.DRUNK.getDelegate()) && inst.getAmplifier() > 0) data.setPendingHangover(inst.getAmplifier()); // one beer does no harm
     }
 
     /** Nobody sleeps while on meth or in a serious withdrawal. */
@@ -83,6 +84,7 @@ public final class CommonEvents {
             data.setIntoxication(0);
             data.setPendingCrash(0);
             data.clearPendingComedown();
+            data.setPendingHangover(0);
         }
     }
 }

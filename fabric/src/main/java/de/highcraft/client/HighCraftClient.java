@@ -83,6 +83,10 @@ public class HighCraftClient implements ClientModInitializer {
         MenuScreens.register(screens, ModMenus.PILL_PRESS.get(), MachineScreen::new);
         MenuScreens.register(screens, ModMenus.ROSIN_PRESS.get(), MachineScreen::new);
         ModMenus.POWER.forEach((type, menu) -> MenuScreens.<PowerMenu, PowerScreen>register(screens, menu.get(), (m, inv, title) -> type == m.type() ? new PowerScreen(m, inv, title) : null));
+        MenuScreens.register(screens, ModMenus.BREW_KETTLE.get(), MachineScreen::new);
+        MenuScreens.register(screens, ModMenus.FERMENTATION_VAT.get(), MachineScreen::new);
+        MenuScreens.register(screens, ModMenus.POT_STILL.get(), MachineScreen::new);
+        MenuScreens.register(screens, ModMenus.OAK_CASK.get(), MachineScreen::new);
         MenuScreens.register(screens, ModMenus.FANNY_PACK.get(), FannyPackScreen::new);
     }
 
@@ -99,7 +103,8 @@ public class HighCraftClient implements ClientModInitializer {
         BlockEntityRenderers.register(renderers, ModBlockEntities.LAB_DEVICE.get(), LabDeviceRenderer::new);
         // GeckoLib models (tools/geo_machines.py), named like the block
         for (var type : List.of(ModBlockEntities.GRINDER, ModBlockEntities.EXTRACTOR, ModBlockEntities.LAB_STATION, ModBlockEntities.PRESS,
-                ModBlockEntities.CHEMICAL_REACTOR, ModBlockEntities.CRYSTALLIZER, ModBlockEntities.PILL_PRESS, ModBlockEntities.ROSIN_PRESS)) {
+                ModBlockEntities.CHEMICAL_REACTOR, ModBlockEntities.CRYSTALLIZER, ModBlockEntities.PILL_PRESS, ModBlockEntities.ROSIN_PRESS,
+                ModBlockEntities.BREW_KETTLE, ModBlockEntities.FERMENTATION_VAT, ModBlockEntities.POT_STILL, ModBlockEntities.OAK_CASK)) {
             BlockEntityRenderers.register(renderers, type.get(), ctx -> new GeoMachineRenderer<>(ctx, type.getId().getPath()));
         }
         ModBlockEntities.POWER.forEach((type, be) -> {

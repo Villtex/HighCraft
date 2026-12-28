@@ -1,0 +1,14 @@
+{
+  "type": "highcraft:grinding",
+  "processing_time": 160,
+  "result": {
+    "id": "highcraft:apple_mash",
+    "count": 1
+  },
+  "ingredients": [
+    {
+      "ingredient": "minecraft:apple",
+      "count": 5
+    }
+  ]
+}

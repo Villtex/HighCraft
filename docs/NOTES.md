@@ -33,12 +33,21 @@ Tasks belong into `docs/TODO.md`.
   In the world only two benches in the yard of the plantation and two stools in every village lab (user, 2026-12-28); the labs of 1.21.1 stay without.
 - **Everyday helpers** (user, 2026-12-27): fanny pack, dealer phone and eye drops exist only on Fabric. The phone and the reload key need packets, besides them only the craving display and the drug report.
   Messages are not signed and not part of the chat report system; blocked players and accounts without chat are respected on the client.
+- **Advancement `first_high`** (user, 2026-12-28): the title "Bist du schon high?" is German because the user gave it word for word, everything else in the lang file stays English.
 - **Crack, mushroom chocolate, nicotine pouches and their can** (user, 2026-12-28): `tools/fabric_items.py`, the can `tools/snus.py`, `SnusCanItem`. The can shows the real brand
   Garant Extreme because the user asked for it, drawn by the generator, no picture of the maker is used. Ten cans become a roll by using shrink wrap, because a
   crafting grid has nine slots and cans with contents do not stack (`SnusRollItem`). Villages do not trade these goods, only the strangers on the phone.
 - **Placed cans and rolls** (user, 2026-12-28): one block without an item (`SnusCansBlock`), its block entity holds the stacks with position and angle, the shape is made of them
   (`dynamicShape`). Sneaking is needed, because a normal right-click on the ground has to take a pouch.
 - The pipes look into the off hand first (1.21.1 ignores it), because the glass pipe has two fillings now.
+- **Beer, wine, vodka, schnapps** (user, 2026-12-28: with realistic steps): `tools/alcohol.py` (everything), `tools/bottles.py` (bottles), plants in `tools/plants3d.py`, machines in
+  `geo_machines.FABRIC`, `BreweryTests`. Brewing is everyday kitchen knowledge, so unlike the drug chemistry it uses real ingredients, but amounts and times are those of a game. The malt is wheat malt: vanilla has no barley.
+  Vat and cask are `MachineType.isPassive`, what they think of their place is in `lab/Cellar`. A vat without any stars in it starts at 2; only recipes with yeast ask for the temperature.
+  Kettle and vat have a second output for the empty bucket, or it would block the slot for the next batch.
+- **Bayreuther Hell and Vodka Gorbatschow** (user, 2026-12-28) carry the names and the look of the real brands because the user asked for it; labels are drawn by the generator, no picture of the makers is used.
+  Bottles are placed with the block of the snus cans (`SnusCansBlock`, id `snus_cans`), at 0.8 of the size of the item model.
+- **Hop trellis** (user, 2026-12-28: hops several blocks high): `HopCropBlock.CLIMBING` = a block further up, its trellis is part of the state and drops with it. Soil, water and light quality count from the
+  foot (`HighCropBlock.rootPos`). Hops tick at random even when ripe, to notice a trellis that is added later.
 - **Meetings** (user, 2026-12-27): whoever waits at a meeting point is `highcraft:meeting_villager`, a villager of our own that is never saved. The deal is
   saved with the messages and brings him back. A real villager would stay behind as a free one, or lose his village.
 - **Recipe book** (user, 2026-12-28): the first dose unlocks all recipes; in 1.21.1 a recipe only gets there once it was crafted, and those of the machines never.

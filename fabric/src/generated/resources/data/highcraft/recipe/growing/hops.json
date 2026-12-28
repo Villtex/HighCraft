@@ -1,0 +1,30 @@
+{
+  "type": "highcraft:growing",
+  "seed": "highcraft:hop_rhizome",
+  "outputs": [
+    {
+      "item": {
+        "id": "highcraft:hops",
+        "count": 4
+      },
+      "chance": 1.0
+    },
+    {
+      "item": {
+        "id": "highcraft:hop_rhizome",
+        "count": 1
+      },
+      "chance": 1.0
+    },
+    {
+      "item": {
+        "id": "highcraft:hop_rhizome",
+        "count": 1
+      },
+      "chance": 0.3
+    }
+  ],
+  "display_block": "highcraft:hop_crop",
+  "growth_time": 3000,
+  "water": 300
+}

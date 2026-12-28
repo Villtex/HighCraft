@@ -286,7 +286,7 @@ public class GrowTentBlockEntity extends AbstractMachineBlockEntity {
     private static boolean isSeed(ItemStack stack) {
         return stack.is(ModItems.CANNABIS_SEEDS.get()) || stack.is(ModItems.TOBACCO_SEEDS.get())
                 || stack.is(ModItems.COCA_SEEDS.get()) || stack.is(ModItems.POPPY_SEEDS.get())
-                || stack.is(ModItems.MUSHROOM_SPORES.get());
+                || stack.is(ModItems.MUSHROOM_SPORES.get()) || stack.is(ModItems.HOP_RHIZOME.get()) || stack.is(ModItems.VINE_CUTTING.get());
     }
 
     public Block displayBlock() { return displayBlock; }

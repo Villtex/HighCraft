@@ -50,6 +50,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 import team.reborn.energy.api.EnergyStorage;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -109,13 +110,14 @@ public class MachineTests {
     @GameTest
     public void allRecipesAreLoaded(GameTestHelper helper) {
         var recipes = helper.getLevel().recipeAccess();
-        Map<RecipeType<MachineRecipe>, Integer> expected = Map.of(ModRecipes.CRYSTALLIZING.get(), 2, ModRecipes.DRYING.get(), 5, ModRecipes.EXTRACTING.get(), 6,
-                ModRecipes.GRINDING.get(), 6, ModRecipes.LAB.get(), 5, ModRecipes.PILL_PRESSING.get(), 4, ModRecipes.PRESSING.get(), 2, ModRecipes.REACTING.get(), 2,
-                ModRecipes.ROSIN_PRESSING.get(), 2);
+        Map<RecipeType<MachineRecipe>, Integer> expected = new HashMap<>(Map.of(ModRecipes.CRYSTALLIZING.get(), 2, ModRecipes.DRYING.get(), 5, ModRecipes.EXTRACTING.get(), 6,
+                ModRecipes.GRINDING.get(), 9, ModRecipes.LAB.get(), 5, ModRecipes.PILL_PRESSING.get(), 4, ModRecipes.PRESSING.get(), 3, ModRecipes.REACTING.get(), 2,
+                ModRecipes.ROSIN_PRESSING.get(), 2));
+        expected.putAll(Map.of(ModRecipes.BREWING.get(), 3, ModRecipes.FERMENTING.get(), 5, ModRecipes.DISTILLING.get(), 3, ModRecipes.AGING.get(), 2));
         expected.forEach((type, n) -> helper.assertValueEqual(recipes.getAllOfType(type).size(), n, "recipes of " + type));
-        helper.assertValueEqual(recipes.getAllOfType(ModRecipes.GROWING.get()).size(), 5, "growing recipes");
+        helper.assertValueEqual(recipes.getAllOfType(ModRecipes.GROWING.get()).size(), 7, "growing recipes");
         long shapeless = recipes.getRecipes().stream().filter(r -> r.value().getSerializer() == ModRecipes.QUALITY_SHAPELESS.get()).count();
-        helper.assertValueEqual(shapeless, 12L, "recipes that carry the quality over");
+        helper.assertValueEqual(shapeless, 14L, "recipes that carry the quality over");
         helper.succeed();
     }
 
@@ -124,7 +126,7 @@ public class MachineTests {
     public void everyRecipeWorks(GameTestHelper helper) {
         helper.setBlock(POS.north(2), ModBlocks.EXHAUST_FAN.get());
         for (MachineType type : MachineType.values()) {
-            if (type == MachineType.GROW_TENT) continue;
+            if (type == MachineType.GROW_TENT || type.isPassive()) continue; // BreweryTests
             for (RecipeHolder<MachineRecipe> holder : helper.getLevel().recipeAccess().getAllOfType(type.kind.type())) {
                 MachineRecipe recipe = holder.value();
                 String name = holder.id().identifier().toString();
@@ -146,7 +148,11 @@ public class MachineTests {
                 int q = Quality.get(out);
                 // reactor: ventilated +1, and another one in a quarter of the cases
                 helper.assertTrue(type == MachineType.REACTOR ? q == 4 || q == 5 : q == 3, name + ": quality " + q);
-                for (int i = 0; i < ingredients.size(); i++) helper.assertValueEqual(be.inventory().getItem(i).getCount(), 1, name + ": left in slot " + i);
+                for (int i = 0; i < ingredients.size(); i++) { // there is only one water bucket, the empty one goes to the outputs
+                    boolean bucket = ingredients.get(ingredients.size() - 1 - i).ingredient().test(new ItemStack(Items.WATER_BUCKET));
+                    helper.assertValueEqual(be.inventory().getItem(i).getCount(), bucket ? 0 : 1, name + ": left in slot " + i);
+                    if (bucket) slot(helper, be.inventory(), type.firstOutputSlot() + 1, Items.BUCKET, 1);
+                }
                 helper.assertValueEqual(be.energyStorage().getAmount(), 20000L - recipe.processingTime() * ENERGY, name + ": energy left");
             }
         }

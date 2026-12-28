@@ -14,8 +14,8 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class DrugVisuals {
     public static final int STONED = 0, TRIP = 1, RUSH = 2, SEDATED = 3, WITHDRAWAL = 4, OVERDOSE = 5, NICOTINE = 6, CRASH = 7, ACID = 8,
-            METH = 9, ECSTASY = 10, COMEDOWN = 11;
-    private static final int N = 12;
+            METH = 9, ECSTASY = 10, COMEDOWN = 11, DRUNK = 12, HANGOVER = 13;
+    private static final int N = 14;
 
     private static final float[] current = new float[N];
     private static final float[] previous = new float[N];
@@ -56,6 +56,8 @@ public final class DrugVisuals {
             case METH -> ModEffects.METH_HIGH.getDelegate();
             case ECSTASY -> ModEffects.EUPHORIA.getDelegate();
             case COMEDOWN -> ModEffects.COMEDOWN.getDelegate();
+            case DRUNK -> ModEffects.DRUNK.getDelegate();
+            case HANGOVER -> ModEffects.HANGOVER.getDelegate();
             default -> ModEffects.CRASH.getDelegate();
         };
     }

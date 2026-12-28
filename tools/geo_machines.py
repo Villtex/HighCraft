@@ -1,5 +1,5 @@
 """The GeckoLib machine models (see geo.py): grinder, extractor, chemistry lab, press, grow tent, chemical reactor,
-crystallizer, pill press, exhaust fan, fume hood and grow lamp; rosin press (Fabric only).
+crystallizer, pill press, exhaust fan, fume hood and grow lamp; rosin press and the four of the brewery (Fabric only).
 
   python3 tools/geo_machines.py preview <out folder> [name ...]     looks at models without starting the game
 """
@@ -497,6 +497,154 @@ def rosin_press():
     return m
 
 
+def staves(axis, centre, base='8f5f34', bands=()):
+    """Wooden vessel: staves around the axis, iron hoops; the heads show boards."""
+    k = 'xyz'.index(axis)
+    o = [i for i in range(3) if i != k]
+
+    def paint(p):
+        a, b = p.P[..., o[0]] - centre[0], p.P[..., o[1]] - centre[1]
+        if abs(p.n[k]) > 0.5:                                    # boards of the head, rim around them
+            board = np.floor(a / 1.5).astype(int)
+            p.rgb[:] = col(base) * np.array([0.98, 0.86, 1.04, 0.92])[board % 4][..., None]
+            p.rgb[np.abs(a / 1.5 - np.round(a / 1.5)) < 0.12] *= 0.7
+        else:
+            stave = np.floor(np.degrees(np.arctan2(b, a)) / 18).astype(int)
+            p.rgb[:] = col(base) * np.array([1.0, 0.88, 1.06, 0.93, 1.02, 0.84])[stave % 6][..., None]
+            p.rgb *= (1 + 0.16 * np.round(2 * {'y': -(a + b), 'z': b, 'x': a}[axis] / (np.hypot(a, b) + 1e-6)) / 2)[..., None]
+        p.rgb *= (0.95 + 0.1 * p.rng.random((p.h, p.w)))[..., None]
+        if abs(p.n[k]) < 0.5:
+            for f, e in bands:
+                m = (p.P[..., k] >= f) & (p.P[..., k] < e)
+                p.rgb[m] = col('4b5159') * (1.1 if p.n[1] > 0 else 0.95)
+    return paint
+
+
+def porthole(m, x, y, z, d, c, top=None):
+    """Round window facing north in a brass ring, a liquid behind it."""
+    m.round('base', 'z', (x, y), d + 1, z + 0.3, z + 1.3, tube('z', (x, y), BRASS), step=0.5)
+    m.round('base', 'z', (x, y), d, z + 0.1, z + 0.3, liquid(c), step=0.5)
+    m.round('base', 'z', (x, y), d, z - 0.15, z + 0.1, glass('e6f2f4', 40), solid=False, step=0.5)
+
+
+def brew_kettle():
+    """Fabric only: copper kettle for mashing and boiling, a paddle on top stirs the mash."""
+    m, c = Model('brew_kettle'), (8, 8)
+    feet(m, 1.5, 14.5)
+    m.box('base', (1, 1, 1), (15, 4, 15), plate(GUN), detail={'north': both(at(8, 1, 19, 5, grille), leds((3, 3, '43e88d'), (24, 3, 'e8a33d'))), 'east west south': at(7, 2, -8, 5, vents)})
+    cop = lambda **k: tube('y', c, 'c0703f', **k)
+    brass = tube('y', c, BRASS)
+    for y0, y1, mat in ((4, 4.5, cop()), (4.5, 5, brass), (5, 10, cop()), (10, 10.5, brass), (10.5, 11, cop())): m.round('base', 'y', c, 13, y0, y1, mat)
+    m.round('base', 'y', c, 14, 11, 11.75, tube('y', c, BRASS))
+    for d, y0, y1 in ((12, 11.75, 12.5), (10, 12.5, 13.25), (7, 13.25, 13.75)): m.round('base', 'y', c, d, y0, y1, cop())
+    # steam pipe at the back, manhole with a wheel
+    m.round('base', 'y', (11.5, 11.5), 2, 12, 15.5, tube('y', (11.5, 11.5), 'c0703f')).round('base', 'y', (11.5, 11.5), 2, 15.5, 16, tube('y', (11.5, 11.5), BRASS))
+    porthole(m, 8, 8, 1.2, 4, 'c98a2e')
+    m.bone('bubbles', (8, 7, 1), moving=True)
+    for x, y in ((6.9, 6.7), (8.6, 7.2), (7.6, 7.9), (9.3, 6.4)): m.box('bubbles', (x, y, 1.0), (x + 0.4, y + 0.4, 1.2), solid('ffe6a8', 0))
+    # drive of the paddle: motor and shaft
+    m.bone('drive', (8, 13.75, 8), moving=True)
+    m.round('drive', 'y', c, 2, 13.75, 15, tube('y', c, CHROME))
+    m.box('drive', (4.75, 14.2, 7.6), (11.25, 14.8, 8.4), plate(BRASS, rivets=False))
+    m.box('drive', (4.6, 14, 7.4), (5.4, 15.4, 8.2), solid('7a2a20')).box('drive', (10.6, 14, 7.8), (11.4, 15.4, 8.6), solid('7a2a20'))
+    # tap in front, thermometer at the side
+    m.box('base', (12, 5, 0.8), (13, 6, 3.6), tube('z', (12.5, 5.5), BRASS)).box('base', (12.2, 3.9, 0.8), (12.8, 5, 1.4), solid(BRASS)).box('base', (12.1, 6, 1.1), (12.9, 7.2, 1.6), solid('7a2a20'))
+    gauge(m, 3.6, 8.2, 1.4, 2.5)
+    m.anim('run', 4.0, {'drive': {'rotation': {0: (0, 0, 0), 4: (0, 360, 0)}}, 'bubbles': {'position': lambda t: (0.15 * math.sin(t * math.pi * 3), 0.9 * (t % 1), 0)},
+                        'needle': {'rotation': lambda t: (0, 0, 30 + 8 * math.sin(t * math.pi))}}, n=32)
+    return m
+
+
+def fermentation_vat():
+    """Fabric only: steel tank with a conical bottom for the yeast, sight glass and an airlock that bubbles."""
+    m, c = Model('fermentation_vat'), (8, 8)
+    st = lambda **k: tube('y', c, 'b4bcc4', **k)
+    for x, z in CORNERS(3.6, 12.4):
+        m.box('base', (x - 0.5, 0.5, z - 0.5), (x + 0.5, 6, z + 0.5), tube('y', (x, z), STEEL)).box('base', (x - 0.8, 0, z - 0.8), (x + 0.8, 0.5, z + 0.8), solid(RUBBER))
+    for d, y0, y1 in ((3, 1.75, 2.75), (6, 2.75, 3.75), (9, 3.75, 4.75)): m.round('base', 'y', c, d, y0, y1, st())
+    m.round('base', 'y', c, 12, 4.75, 12, st(bands=((5.25, 5.75, '7d858f'), (11, 11.5, '7d858f'))))
+    m.round('base', 'y', c, 10, 12, 12.75, st()).round('base', 'y', c, 5, 12.75, 13.25, tube('y', c, CHROME))
+    # valve for the yeast
+    m.box('base', (7.5, 0.75, 7.5), (8.5, 1.75, 8.5), tube('y', c, CHROME)).box('base', (7.6, 0.9, 4.8), (8.4, 1.6, 7.5), tube('z', (8, 1.25), CHROME)).box('base', (7.2, 1.6, 5.2), (8.8, 1.9, 5.8), solid('3a6ea5'))
+    # sight glass: beer below, foam on top
+    m.box('base', (6, 5.75, 1.5), (10, 11, 2.2), plate('7d858f', rivets=False))
+    m.box('base', (6.5, 6.25, 1.35), (9.5, 9.2, 1.6), liquid('c98f2c')).box('base', (6.5, 9.2, 1.35), (9.5, 10.1, 1.6), powder('f4ead0'))
+    m.box('base', (6.5, 6.25, 1.1), (9.5, 10.5, 1.35), glass('e6f2f4', 40), solid=False)
+    m.bone('bubbles', (8, 6.4, 1.3), moving=True)
+    for x, y in ((6.9, 6.4), (8.7, 7.0), (7.8, 7.6), (9.0, 8.0)): m.box('bubbles', (x, y, 1.2), (x + 0.35, y + 0.35, 1.35), solid('ffe9b0', 0))
+    # thermostat
+    m.box('base', (11.4, 6.5, 2), (14, 9.5, 3.4), plate('2f343b', rivets=False), detail={'north': both(at(0, 1, 4, 3, lambda p, *r: p.rect(*r, '0d1613').light(1, 2, 3, 2, '43e88d', '1a4a30')), leds((2, 4, 'e8a33d')))})
+    # airlock: two chambers on a cork, the float jumps when gas gets out
+    m.round('base', 'y', c, 2, 13.25, 14, solid('9c7a4e'), step=0.5).round('base', 'y', c, 1.5, 14.05, 14.7, liquid('7fc4e8'), step=0.5)
+    m.round('base', 'y', c, 2, 14, 16, glass('e2f1f5', 60), solid=False, step=0.5)
+    m.bone('float', (8, 14.6, 8), moving=True)
+    m.box('float', (7.6, 14.5, 7.6), (8.4, 15, 8.4), solid('d8443a'))
+    m.anim('run', 2.0, {'bubbles': {'position': lambda t: (0.1 * math.sin(t * math.pi * 4), 1.6 * (t / 2 % 1), 0)},
+                        'float': {'position': lambda t: (0, 0.7 * max(0, math.sin((t % 1) * math.pi * 2.5)) if t % 1 < 0.4 else 0, 0)}}, n=40)
+    return m
+
+
+def pot_still():
+    """Fabric only: copper pot over a fire, swan neck, condenser in a cask of cold water, the spirit drips into a bottle."""
+    m, c, k = Model('pot_still'), (5.5, 8.5), (12.5, 9.5)
+    m.box('base', (0.5, 0, 1), (15.5, 1, 15.5), plate('3a3f46', rivets=False))
+    # brick hearth
+    def bricks(p):
+        p.rgb[:] = col('8a4a38') * (0.88 + 0.2 * p.rng.random((p.h, p.w)))[..., None]
+        if p.n[1] == 0:
+            row = np.floor(p.j / 3).astype(int)
+            p.rgb[(p.j % 3 == 2) | ((p.i + row * 3) % 6 == 5)] = col('b7a894')
+    m.box('base', (1, 1, 4), (10, 4, 13), bricks, detail={'north': at(5, 1, 12, 5, grille), 'up': lambda p: p.rgb.__imul__(0.6)})
+    cop = lambda ce=c, ax='y', **kw: tube(ax, ce, 'c0703f', **kw)
+    brass = tube('y', c, BRASS)
+    for d, y0, y1, mat in ((8, 4, 5, cop()), (9, 5, 5.5, brass), (9, 5.5, 8.5, cop()), (8, 8.5, 9.25, cop()), (6, 9.25, 10, cop()), (4, 10, 10.75, cop())): m.round('base', 'y', c, d, y0, y1, mat)
+    m.round('base', 'y', c, 3, 10.75, 13, cop()).round('base', 'y', c, 4, 13, 13.5, brass).round('base', 'y', c, 4, 13.5, 14.75, cop()).round('base', 'y', c, 2, 14.75, 15.5, cop())
+    # swan neck, falling a little towards the condenser
+    m.box('base', (6.2, 13.7, 8), (13.2, 14.8, 9.2), cop((14.25, 8.6), 'x'), rot=(0, 0, -9), pivot=(6.2, 14.25, 8.6))
+    m.box('base', (12, 11.5, 8), (13, 13.6, 9.2), cop((12.5, 8.6)))
+    # condenser: wooden tub, water, the coil shows at the top
+    m.round('base', 'y', k, 6, 1, 10.5, staves('y', k, '80562f', bands=((2, 2.75), (8.5, 9.25))))
+    m.round('base', 'y', k, 5, 10.5, 10.8, liquid('4f9fd0', top='8fd0f0'))
+    m.round('base', 'y', k, 3, 10.8, 11.5, cop(k))
+    # outlet and bottle
+    m.box('base', (12.1, 4.6, 4.4), (12.9, 5.4, 6.8), cop((12.5, 5), 'z')).box('base', (12.2, 4.1, 4.4), (12.8, 4.6, 5), solid('c0703f'))
+    j = (12.5, 4.2)
+    m.round('base', 'y', j, 2.5, 1.05, 2, liquid('d9eef5', top='f4fbff'), step=0.5).round('base', 'y', j, 3, 1, 3, glass('e2f1f5', 50), solid=False, step=0.5)
+    m.round('base', 'y', j, 1.5, 3, 3.7, glass('e2f1f5', 60), solid=False, step=0.5)
+    m.bone('lit_drop', (12.5, 4, 4.6), moving=True)
+    m.box('lit_drop', (12.35, 3.7, 4.45), (12.65, 4.1, 4.75), solid('c8ecff', 0))
+    gauge(m, 5.5, 7, 3.4, 2.5)
+    m.anim('run', 1.6, {'needle': {'rotation': lambda t: (0, 0, 20 + 10 * math.sin(t * math.pi * 1.25))},
+                        'lit_drop': {'position': {0: (0, 0, 0), 0.8: (0, 0, 0), 1.2: (0, -1.9, 0), 1.6: (0, -1.9, 0)},
+                                     'scale': {0: (0, 0, 0), 0.8: (1, 1, 1), 1.19: (1, 1, 1), 1.2: (0, 0, 0), 1.6: (0, 0, 0)}}}, n=16)
+    return m
+
+
+def oak_cask():
+    """Fabric only: a barrel lying on its cradle, with a tap; while something matures in it, a drop falls into the glass now and then."""
+    m, c = Model('oak_cask'), (8, 8.75)
+    beam = wood('6b4526', 'x')
+    for z in (3, 11.5):
+        m.box('base', (1.5, 0, z), (14.5, 1.5, z + 1.75), beam)
+        for x, r in ((1.5, 18), (11.75, -18)): m.box('base', (x, 1.2, z + 0.1), (x + 2.75, 4.2, z + 1.65), beam, rot=(0, 0, r))
+    oak = lambda *b: staves('z', c, bands=b)
+    for d, z0, z1, b in ((11, 1.5, 3.5, ((1.75, 2.75),)), (12, 3.5, 6, ((4, 4.75),)), (13, 6, 10.5, ()), (12, 10.5, 13, ((11.5, 12.25),)), (11, 13, 15, ((13.75, 14.75),))):
+        m.round('base', 'z', c, d, z0, z1, oak(*b))
+    # rim in front of the head, bung on top, brand on the head
+    m.round('base', 'z', c, 9, 1.25, 1.5, staves('z', c, '7c5029'))
+    m.round('base', 'y', (8, 8.25), 2, 15, 15.75, solid('b98a55'), step=0.5)
+    m.box('base', (6.5, 10, 1.1), (9.5, 11.5, 1.25), solid('3f2814'), detail={'north': lambda p: [p.px(x, y, 'c99a5e') for x, y in ((0, 0), (0, 1), (0, 2), (1, 1), (2, 0), (2, 1), (2, 2), (4, 0), (5, 0), (4, 1), (4, 2), (5, 2))]})
+    # tap and a glass
+    m.box('base', (7.5, 5, -0.5), (8.5, 6, 1.25), tube('z', (8, 5.5), BRASS)).box('base', (7.65, 4, -0.5), (8.35, 5, 0.2), solid(BRASS)).box('base', (7.6, 6, -0.2), (8.4, 7.2, 0.3), solid('6b4526'))
+    g = (8, -0.15 + 0.6)
+    m.round('base', 'y', g, 1.5, 0.05, 0.9, liquid('5e1226', top='74182f'), step=0.5).round('base', 'y', g, 2, 0, 2, glass('e2f1f5', 50), solid=False, step=0.5)
+    m.bone('lit_drop', (8, 3.9, 0), moving=True)
+    m.box('lit_drop', (7.85, 3.6, -0.3), (8.15, 4, 0), solid('6e162c', 0))
+    m.anim('run', 4.0, {'lit_drop': {'position': {0: (0, 0, 0), 2: (0, 0, 0), 2.4: (0, -2.6, 0), 4: (0, -2.6, 0)},
+                                     'scale': {0: (0, 0, 0), 2: (1, 1, 1), 2.39: (1, 1, 1), 2.4: (0, 0, 0), 4: (0, 0, 0)}}}, n=16)
+    return m
+
+
 def exhaust_fan():
     m = Model('exhaust_fan')
     fr, c = plate('8f98a1'), (8, 8)
@@ -724,7 +872,8 @@ def lightning_catcher():
 
 
 MODELS = (grinder, extractor, lab_station, press, grow_tent, chemical_reactor, crystallizer, pill_press, exhaust_fan, fume_hood, grow_lamp)
-FABRIC = (rosin_press, generator, biogas_tank, wind_turbine, exercise_bike, lightning_catcher)           # only the Fabric version has them, fabric_items.py fetches the files
+# only the Fabric version has them, fabric_items.py fetches the files
+FABRIC = (rosin_press, generator, biogas_tank, wind_turbine, exercise_bike, lightning_catcher, brew_kettle, fermentation_vat, pot_still, oak_cask)
 
 
 def _write(job):

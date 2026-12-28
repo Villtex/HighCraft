@@ -76,6 +76,18 @@ public final class ModEffects {
     /** Eye drops: no pictures of the high for a while (client.DrugVisuals), everything else goes on. Only in the Fabric version. */
     public static final Reg<MobEffect> CLEAR_EYES = EFFECTS.register("clear_eyes", () -> new DrugEffect(MobEffectCategory.BENEFICIAL, 0x8FD8F0));
 
+    /** Alcohol: brave and clumsy. Only in the Fabric version, like the hangover. */
+    public static final Reg<MobEffect> DRUNK = EFFECTS.register("drunk", () -> new DrugEffect(MobEffectCategory.NEUTRAL, 0xE8A428)
+            .addAttributeModifier(Attributes.MOVEMENT_SPEED, HighCraft.id("effect.drunk"), -0.04, Operation.ADD_MULTIPLIED_TOTAL)
+            .addAttributeModifier(Attributes.ATTACK_DAMAGE, HighCraft.id("effect.drunk"), 0.06, Operation.ADD_MULTIPLIED_TOTAL)
+            .addAttributeModifier(Attributes.BLOCK_BREAK_SPEED, HighCraft.id("effect.drunk"), -0.08, Operation.ADD_MULTIPLIED_TOTAL));
+
+    /** The morning after, only for those who were really drunk (level 2 or more). */
+    public static final Reg<MobEffect> HANGOVER = EFFECTS.register("hangover", () -> new HangoverEffect(0x9AB87A)
+            .addAttributeModifier(Attributes.MOVEMENT_SPEED, HighCraft.id("effect.hangover"), -0.08, Operation.ADD_MULTIPLIED_TOTAL)
+            .addAttributeModifier(Attributes.ATTACK_DAMAGE, HighCraft.id("effect.hangover"), -0.10, Operation.ADD_MULTIPLIED_TOTAL)
+            .addAttributeModifier(Attributes.BLOCK_BREAK_SPEED, HighCraft.id("effect.hangover"), -0.20, Operation.ADD_MULTIPLIED_TOTAL));
+
     // Note: always use getDelegate() for lookups/adding - the map keys of active effects are
     // the registry holders (Holder.Reference), whose hashCode differs from DeferredHolder.
 

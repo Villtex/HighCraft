@@ -44,6 +44,14 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).noCollision().randomTicks().instabreak()
                     .sound(BlockSoundSets.FUNGUS).lightLevel(s -> s.getValue(MagicMushroomBlock.AGE) == 2 ? 3 : 1).pushReaction(PushReaction.POPPED));
 
+    // Hops and vines, only in the Fabric version (tools/alcohol.py, tools/plants3d.py)
+    public static final Reg<HopCropBlock> HOP_CROP = BLOCKS.registerBlock("hop_crop", HopCropBlock::new, crop());
+    public static final Reg<HopTrellisBlock> HOP_TRELLIS = BLOCKS.registerBlock("hop_trellis", HopTrellisBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.3f).sound(BlockSoundSets.WOOD).noCollision().noOcclusion().ignitedByLava().pushReaction(PushReaction.POPPED));
+    public static final Reg<GrapeVineBlock> GRAPE_VINE = BLOCKS.registerBlock("grape_vine", GrapeVineBlock::new, crop());
+    public static final Reg<WildPlantBlock> WILD_HOPS = BLOCKS.registerBlock("wild_hops", WildPlantBlock::new, wild());
+    public static final Reg<WildPlantBlock> WILD_GRAPEVINE = BLOCKS.registerBlock("wild_grapevine", WildPlantBlock::new, wild());
+
     public static final Reg<WildPlantBlock> WILD_CANNABIS = BLOCKS.registerBlock("wild_cannabis", WildPlantBlock::new,
             wild());
     public static final Reg<WildPlantBlock> WILD_TOBACCO = BLOCKS.registerBlock("wild_tobacco", WildPlantBlock::new,
@@ -99,6 +107,15 @@ public final class ModBlocks {
     /** Only in the Fabric version (tools/fabric_items.py). */
     public static final Reg<MachineBlock> ROSIN_PRESS = BLOCKS.registerBlock("rosin_press", p -> new MachineBlock(p, MachineType.ROSIN_PRESS),
             machine(MapColor.COLOR_GREEN).noOcclusion());
+    /** The brewery, only in the Fabric version (tools/alcohol.py). Vat and cask give no light: the cask likes it dark. */
+    public static final Reg<MachineBlock> BREW_KETTLE = BLOCKS.registerBlock("brew_kettle", p -> new MachineBlock(p, MachineType.BREW_KETTLE),
+            machine(MapColor.COLOR_ORANGE).sound(BlockSoundSets.COPPER).noOcclusion());
+    public static final Reg<MachineBlock> FERMENTATION_VAT = BLOCKS.registerBlock("fermentation_vat", p -> new MachineBlock(p, MachineType.VAT),
+            machine(MapColor.METAL).lightLevel(s -> 0).noOcclusion());
+    public static final Reg<MachineBlock> POT_STILL = BLOCKS.registerBlock("pot_still", p -> new MachineBlock(p, MachineType.STILL),
+            machine(MapColor.COLOR_ORANGE).sound(BlockSoundSets.COPPER).noOcclusion());
+    public static final Reg<MachineBlock> OAK_CASK = BLOCKS.registerBlock("oak_cask", p -> new MachineBlock(p, MachineType.CASK),
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(BlockSoundSets.WOOD).noOcclusion().ignitedByLava());
 
     public static final Reg<LabDeviceBlock> FUME_HOOD =
             BLOCKS.registerBlock("fume_hood", p -> new LabDeviceBlock(p, false, b(0, 0, 0, 16, 16, 16)),

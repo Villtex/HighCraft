@@ -1,0 +1,18 @@
+{
+  "type": "highcraft:brewing",
+  "processing_time": 400,
+  "result": {
+    "id": "highcraft:hopped_wort",
+    "count": 1
+  },
+  "ingredients": [
+    {
+      "ingredient": "highcraft:sweet_wort",
+      "count": 1
+    },
+    {
+      "ingredient": "highcraft:hops",
+      "count": 2
+    }
+  ]
+}

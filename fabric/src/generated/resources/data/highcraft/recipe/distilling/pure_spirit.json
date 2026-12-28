@@ -1,0 +1,18 @@
+{
+  "type": "highcraft:distilling",
+  "processing_time": 400,
+  "result": {
+    "id": "highcraft:pure_spirit",
+    "count": 1
+  },
+  "ingredients": [
+    {
+      "ingredient": "highcraft:raw_spirit",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:charcoal",
+      "count": 1
+    }
+  ]
+}

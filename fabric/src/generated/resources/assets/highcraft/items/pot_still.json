@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "highcraft:item/pot_still",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

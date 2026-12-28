@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "highcraft:bong"
+    },
+    "title": {
+      "translate": "advancements.highcraft.first_high.title"
+    },
+    "description": {
+      "translate": "advancements.highcraft.first_high.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "high": {
+      "trigger": "minecraft:effects_changed",
+      "conditions": {
+        "effects": {
+          "highcraft:stoned": {}
+        }
+      }
+    }
+  },
+  "parent": "highcraft:root"
+}

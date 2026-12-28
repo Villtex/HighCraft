@@ -43,8 +43,10 @@ public class DetoxTeaItem extends Item {
             player.removeEffect(ModEffects.OVERDOSE.getDelegate());
             player.removeEffect(ModEffects.CRASH.getDelegate());
             player.removeEffect(ModEffects.COMEDOWN.getDelegate());
+            player.removeEffect(ModEffects.HANGOVER.getDelegate());
             data.setPendingCrash(0);
             data.clearPendingComedown();
+            data.setPendingHangover(0);
             player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 0));
             player.sendOverlayMessage(Component.translatable("message.highcraft.detox").withStyle(ChatFormatting.AQUA));
         }

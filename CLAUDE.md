@@ -15,7 +15,7 @@ Drug-themed Minecraft mod. Mod id `highcraft`, package `de.highcraft`. Features 
 - **English only**: code, comments, lang files, docs, commits. (Answer the user in the user's language.)
 - All drug "chemistry" uses invented in-game ingredients. No real-world synthesis details, ever.
 - **Same game as 1.21.1**: ids, recipes, values, config names and behaviour come from `src/main/java`. Read the original instead of
-  guessing, improve nothing on the side. New content (Glock, phone, coca plantation, homes of growers ..) exists only in `fabric/`, list in `docs/NOTES.md`. Differences the new version forces: `docs/NOTES.md`.
+  guessing, improve nothing on the side. New content (Glock, phone, brewery, coca plantation, homes of growers ..) exists only in `fabric/`, list in `docs/NOTES.md`. Differences the new version forces: `docs/NOTES.md`.
 - **Look up 26.4.1, do not guess** (skill `api-lookup`): 26.4 changed a lot even since 26.3, memory and tutorials are out of date.
 - `src/main/resources` and `fabric/src/generated` are generated (skill `asset-generators`): change the generator or the converter.
 - Simplest solution first: vanilla, then Fabric API, then own code. Nothing "for later". Required libraries stay Fabric API + GeckoLib;

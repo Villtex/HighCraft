@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "count": 2,
+    "id": "minecraft:emerald"
+  },
+  "gives": {
+    "count": 2,
+    "id": "highcraft:hop_rhizome"
+  },
+  "max_uses": 4,
+  "xp": 1,
+  "reputation_discount": 0.05
+}
