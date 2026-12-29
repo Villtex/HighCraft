@@ -126,7 +126,7 @@ level-type=minecraft\:flat
 
 1. Server: `https://meta.fabricmc.net/v2/versions/loader/<mc>/<loader>/<installer>/server/jar` into an empty folder, `mods/` with Fabric API (the jar from the Gradle cache is the
    complete one), GeckoLib and ours, `server.properties` as above. Behind the proxy of the cloud it needs `-Dhttps.proxyHost/-Dhttps.proxyPort` and the trust store of the system for the first download.
-   Start it **with a new world at least 10 times** (`rm -rf world`), some faults only come with a cold start: a hanging world was found that way. No `Done (` after a minute = look for `Exception` in the log. "Requested chunk
+   Start it **with a new world at least 10 times** (`tools/cold_start.sh <folder> 10`, 20 seconds each; copies of the folder with other ports run side by side), some faults only come with a cold start: a hanging world was found that way. No `Done (` after a minute = look for `Exception` in the log. "Requested chunk
    unavailable during world generation" is only a consequence: the real error of the other chunk goes unseen to `BlockableEventLoop.relayDelayCrash`, print it there with a mixin in a copy.
    Compare with the same server without our jar, equally often.
 2. Two clients: the same `mods/` in two game folders, one `Xvfb` each, `DISPLAY=:95 python3 tools/fresh_client.py <folder> Tester1 localhost:25565`. Both join in 30 seconds.
@@ -138,3 +138,5 @@ level-type=minecraft\:flat
 
 Publishing: raise `mod_version` (three numbers, `1.6.0`; the client ignores anything else), GitHub release with the tag `v1.6.0` and the unrenamed jar from `build/libs`
 (`highcraft-fabric-26.4.1-1.6.0.jar`) as asset, **then** update the server. The other way round players get "there is no release".
+A cloud session may not create releases (tried 2026-12-29: `POST releases` gives 403 "not permitted for this session type"): test, build from `main`, send the user the jar, the text and the link
+`https://github.com/Villtex/HighCraft/releases/new?tag=v<version>&target=main`, and check the download when it is there. No way around it with a tag or a workflow.
