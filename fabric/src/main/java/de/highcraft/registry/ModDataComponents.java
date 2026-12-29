@@ -28,6 +28,9 @@ public final class ModDataComponents {
     /** The switch is on the pistol */
     public static final Reg<DataComponentType<Unit>> GLOCK_SWITCH = COMPONENTS.register("glock_switch",
             () -> DataComponentType.<Unit>builder().persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC).build());
+    /** The player looks down the sights; not saved, so nobody aims after loading */
+    public static final Reg<DataComponentType<Unit>> AIMING = COMPONENTS.register("aiming",
+            () -> DataComponentType.<Unit>builder().networkSynchronized(Unit.STREAM_CODEC).build());
     /** Game time of the last shot and of the start of reloading: the clients draw their animations from them */
     public static final Reg<DataComponentType<Long>> LAST_SHOT = time("last_shot");
     public static final Reg<DataComponentType<Long>> RELOAD_START = time("reload_start");

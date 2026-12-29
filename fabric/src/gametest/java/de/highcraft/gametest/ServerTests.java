@@ -88,7 +88,7 @@ public class ServerTests {
             "item highcraft:sofa", "item highcraft:bean_bag", "item highcraft:park_bench", "item highcraft:pallet_table", "item highcraft:lab_stool",
             "entity_type highcraft:seat",
             "item highcraft:glock", "item highcraft:glock_switch", "item highcraft:pistol_ammo",
-            "data_component_type highcraft:ammo", "data_component_type highcraft:glock_switch", "data_component_type highcraft:last_shot",
+            "data_component_type highcraft:ammo", "data_component_type highcraft:aiming", "data_component_type highcraft:glock_switch", "data_component_type highcraft:last_shot",
             "data_component_type highcraft:reload_start", "sound_event highcraft:glock.shot", "sound_event highcraft:glock.empty",
             "sound_event highcraft:glock.reload", "sound_event highcraft:glock.attach",
             "block highcraft:generator", "item highcraft:generator", "block_entity_type highcraft:generator", "block highcraft:biogas_tank",

@@ -1,6 +1,7 @@
 package de.highcraft.gametest;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import de.highcraft.client.GunClient;
 import de.highcraft.client.Inspect;
 import de.highcraft.item.GunItem;
 import de.highcraft.phone.Deal;
@@ -46,6 +47,31 @@ final class GunScenes {
         context.waitTicks(10);
         context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_RIGHT);
         rounds(context, 16, "one click, button held for a while");
+
+        // sneak and right-click: down the sights, a shot from there, reloading, and back
+        aim(context);
+        context.waitTicks(15);
+        context.takeScreenshot("hc_glock_aim_1");
+        context.runOnClient(mc -> { if (GunClient.aim() < 1) throw new AssertionError("does not aim: " + GunClient.aim()); });
+        rounds(context, 16, "starting to aim");
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitFor(mc -> GunItem.ammo(mc.player.getMainHandItem()) == 15);
+        context.takeScreenshot("hc_glock_aim_2");
+        context.waitTicks(15);
+        context.getInput().pressKey(InputConstants.KEY_R);
+        context.waitTicks(12);
+        context.takeScreenshot("hc_glock_aim_3");
+        context.waitTicks(40);
+        context.runOnClient(mc -> {
+            if (GunClient.aim() < 1 || GunItem.ammo(mc.player.getMainHandItem()) != 17) throw new AssertionError("does not aim after reloading: " + GunClient.aim());
+            mc.options.mainHand().set(net.minecraft.world.entity.HumanoidArm.LEFT);
+        });
+        context.waitTicks(10);
+        context.takeScreenshot("hc_glock_aim_4");
+        context.runOnClient(mc -> mc.options.mainHand().set(net.minecraft.world.entity.HumanoidArm.RIGHT));
+        aim(context);
+        context.waitTicks(10);
+        context.runOnClient(mc -> { if (GunClient.aim() > 0) throw new AssertionError("still aims"); });
 
         scene(context, game, "glock_switch", HAND + "[highcraft:ammo=17,highcraft:glock_switch={}]");
         context.waitTicks(10);
@@ -122,6 +148,15 @@ final class GunScenes {
         game.getServer().runCommand("clear @a");
         game.getServer().runCommand("kill @e[type=!player]");
         context.getInput().resizeWindow(854, 480);
+    }
+
+    private static void aim(ClientGameTestContext context) {
+        context.getInput().holdKey(InputConstants.KEY_LSHIFT);
+        context.waitTicks(3);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(3);
+        context.getInput().releaseKey(InputConstants.KEY_LSHIFT);
+        context.waitTicks(3);
     }
 
     /** A meeting with a junkie that is a trap: he comes, draws and shoots; dead he is gone. */

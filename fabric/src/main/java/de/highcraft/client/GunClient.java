@@ -10,14 +10,17 @@ import de.highcraft.registry.ModDataComponents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.core.Registry;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -35,6 +38,8 @@ public final class GunClient {
     };
     private static int ticks;
     private static @Nullable Long lastShot;
+    /** How far the pistol is up at the eye, 0 to 1, in this tick and in the last one. */
+    private static float aim, aimBefore;
 
     private GunClient() {}
 
@@ -43,6 +48,16 @@ public final class GunClient {
         KeyMappingHelper.registerKeyMapping(RELOAD);
         ClientTickEvents.END_CLIENT_TICK.register(GunClient::tick);
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, HighCraft.id("rounds"), GunClient::hud);
+        // the sights are the crosshair
+        HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, crosshair -> new HudElement() {
+            @Override
+            public void update(DeltaTracker delta) { crosshair.update(delta); }
+
+            @Override
+            public void extractRenderState(GuiGraphicsExtractor g) {
+                if (aim() < 0.5f || !Minecraft.getInstance().options.getCameraType().isFirstPerson()) crosshair.extractRenderState(g);
+            }
+        });
     }
 
     /** Milliseconds since the event at this game time; "long ago" for what happened before this client could see it. */
@@ -59,6 +74,12 @@ public final class GunClient {
         return Math.max(0, now - start);
     }
 
+    /** 0: the pistol is held as always, 1: the eye looks down the sights. */
+    public static float aim() { return Mth.smoothstep(Mth.lerp(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true), aimBefore, aim)); }
+
+    /** Factor for the field of view, vanilla makes the change smooth. */
+    public static float zoom() { return 1 - 0.35f * aim; }
+
     /** The clock of all animations: milliseconds in ticks of this client. */
     static float now() { return (ticks + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true)) * 50; }
 
@@ -67,8 +88,14 @@ public final class GunClient {
         while (RELOAD.consumeClick()) {
             if (mc.player != null && mc.player.getMainHandItem().getItem() instanceof GunItem) ClientPlayNetworking.send(new ReloadPayload());
         }
-        if (mc.player == null) return;
+        aimBefore = aim;
+        if (mc.player == null) {
+            aim = 0;
+            return;
+        }
         ItemStack stack = mc.player.getMainHandItem();
+        boolean aiming = stack.getItem() instanceof GunItem && GunItem.isAiming(stack) && !GunItem.isReloading(stack);
+        aim = Math.clamp(aim + (aiming ? 0.25f : -0.25f), 0f, 1f);
         Long shot = stack.get(ModDataComponents.LAST_SHOT.get());
         if (shot != null && !shot.equals(lastShot) && age(shot, false) < 100) {
             Inspect.stop();

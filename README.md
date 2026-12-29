@@ -355,9 +355,11 @@ the magazine is empty, cases fly, the magazine is changed by hand, trigger and m
 | **Glock switch** | 3 gold ingots, repeater, lever | makes it **fully automatic** (20 shots per second while right-click is held, wider spread), visible as a golden block at the back of the slide |
 
 * **R** reloads (key can be changed), pulling the trigger of an empty pistol too. Creative mode needs no rounds.
+* **Sneak + right-click** aims down the sights, the same again ends it: a quarter of the spread, some zoom, and the sights are the crosshair. Right-click then shoots as always (stand up for it).
+  Reloading only interrupts it, running or another item in the hand ends it.
 * **Ctrl+F** inspects it: the left side, then the right one with a look into the chamber. Shooting or reloading ends it.
 * Switch on: craft it together with the Glock, or right-click the Glock with it in the inventory. Off: right-click the Glock with an empty cursor.
-* Every bullet counts (no pause after a hit), armour and Projectile Protection help. Shots do not break blocks. Sneaking halves the spread.
+* Every bullet counts (no pause after a hit), armour and Projectile Protection help. Shots do not break blocks.
 
 **Armed NPCs:** about a quarter of the dealers, growers and chemists carries a Glock (config `npcGlockChance`). They shoot at zombies, raiders and whoever hurts them; bystanders are never hit.
 
@@ -460,6 +462,7 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
   strains go together. It replaces the crossing of ripe neighbours in the field, and `strainCrossChance` is gone from the config.
 * Changed: **drugs are more work**. Plants grow at half the speed (field and grow tent) and give a third to a half less, machines and drying racks take twice as long, most recipes need about half more.
   Seeds, trades, hemp fiber, paper and bone meal stay as they were.
+* New: **aiming with the Glock**: sneak + right-click looks down the sights, with a quarter of the spread. Sneaking alone no longer makes it shoot straighter.
 
 ### 1.6.1 for Fabric (Minecraft 26.4.1)
 * Fix: creating a new world sometimes hung for ever, when two structures were loaded for the first time at once.

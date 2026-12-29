@@ -350,6 +350,7 @@ LANG = {
     'tooltip.highcraft.glock.ammo': 'Magazine: %s/%s',
     'tooltip.highcraft.glock.semi': 'Semi-automatic, right-click to shoot',
     'tooltip.highcraft.glock.auto': 'Fully automatic, hold right-click',
+    'tooltip.highcraft.glock.aim': 'Sneak + right-click: aim down the sights, again to stop',
     'tooltip.highcraft.glock.remove': 'Right-click it in the inventory to take the switch off',
     'tooltip.highcraft.glock_switch': 'Makes a Glock fully automatic. Right-click a Glock with it in the inventory, or craft them together.',
     'tooltip.highcraft.pistol_ammo': 'Ammunition for the Glock',

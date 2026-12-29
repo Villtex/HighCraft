@@ -421,7 +421,7 @@ SECTIONS = [
             "* 17 rounds, right-click",
             "* R: reload",
             "* Ctrl+F: look at it",
-            "* Sneak: shoots straighter",
+            "* Sneak + right-click: aim",
             "# With the switch",
             "* Hold the button",
             "* Off: empty cursor, right-click",

@@ -76,6 +76,9 @@ crumbling)` (call `super`/`BlockEntityRenderState.extractBase`, sets the light),
 - Villagers draw what they hold with the display context `ground`; `HoldingEntityRenderStateMixin` gives the Glock `head` instead, so that it points forward.
 - Animation clock: client ticks + `getDeltaTracker().getGameTimeDeltaPartialTick(true)`, not milliseconds: client tests run faster than real time and the pause would go on.
 - Component changes let the hand go down: `allowComponentsUpdateAnimation` false. Every successful `use` does too, even `CONSUME` (`FirstPersonHandsAndItemsMixin`).
+- Pistol at the eye (`GunRenderer.aim`): the hand of vanilla is at 0.56, -0.52, -0.72 blocks from the eye, then come the display values. From these the way to the middle can be worked out, no trying; hands have a field of
+  view of their own, so the zoom (`AbstractClientPlayerMixin`) does not change it. Look at it with both main hands. `HudElementRegistry.replaceElement`: also pass on `update`, a lambda drops it.
+- A mode on the right button: `startUsingItem` for that click too, or a held button switches it on and off every four ticks.
 - One key can have several mappings, all of them get the click: take it from vanilla in `START_CLIENT_TICK` with `consumeClick()` (`Inspect.tick`).
 - Moving a vanilla item in the first person: `FirstPersonHandsAndItemsRendererMixin`, keyframes with `Inspect.at`. Turn around the handle and keep it at the edge of the screen,
   or the item seems to float (feedback of the user). A flat side towards the camera is dark: lean it back.
