@@ -245,7 +245,30 @@
               }
             },
             {
-              "text": "junkie.highcraft.body.11"
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:charcoal"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:sugar"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:charcoal_tablets",
+                "count": 2
+              }
+            },
+            {
+              "fact": "junkie.highcraft.body.12"
             },
             {
               "recipe": {
@@ -312,13 +335,13 @@
               }
             },
             {
-              "fact": "junkie.highcraft.body.14"
-            },
-            {
               "fact": "junkie.highcraft.body.15"
             },
             {
-              "note": "junkie.highcraft.body.16"
+              "fact": "junkie.highcraft.body.16"
+            },
+            {
+              "note": "junkie.highcraft.body.17"
             }
           ]
         }

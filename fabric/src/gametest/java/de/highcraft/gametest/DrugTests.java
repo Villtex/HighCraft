@@ -101,14 +101,14 @@ public class DrugTests {
     @GameTest(maxTicks = 80)
     public void playersTickOnceASecond(GameTestHelper helper) {
         PlayerDrugData data = data(join(helper, "hc_tick"));
-        data.setIntoxication(50);
+        data.setIntoxication(DrugType.Family.OPIATE, 50);
         data.setTolerance(DrugType.LSD, 0.5f);
         data.setAddiction(DrugType.METH, 10);
         data.setSober(DrugType.METH, 1000);
         data.setAddiction(DrugType.COCAINE, 10); // taken just now: the addiction stays
         helper.runAfterDelay(60, () -> {
             leave(helper, "hc_tick");
-            near(helper, data.intoxication(), 50 - 3 * 0.5f, "intoxication after 3 seconds");
+            near(helper, data.intoxication(data.strongest()), 50 - 3 * 0.5f, "intoxication after 3 seconds");
             near(helper, data.tolerance(DrugType.LSD), 0.5f - 3 * 0.0005f, "tolerance after 3 seconds");
             near(helper, data.addiction(DrugType.METH), 10 - 3 * 0.01f, "addiction after 3 seconds");
             near(helper, data.addiction(DrugType.COCAINE), 10, "addiction while still using");
@@ -232,6 +232,48 @@ public class DrugTests {
         });
     }
 
+    /** Weaker than the tea: a third less in the blood, half of a crash, a short relief, and a pause until the next one. */
+    @GameTest
+    public void charcoalTablets(GameTestHelper helper) {
+        withPlayer(helper, "hc_charcoal", player -> {
+            PlayerDrugData data = data(player);
+            data.setIntoxication(DrugType.Family.OPIATE, 120);
+            data.setIntoxication(DrugType.Family.ALCOHOL, 60);
+            player.addEffect(new MobEffectInstance(ModEffects.CRASH.getDelegate(), 1000, 1));
+            ItemStack tablets = new ItemStack(ModItems.CHARCOAL_TABLETS.get(), 2);
+            ServerTests.drink(player, tablets);
+            near(helper, data.intoxication(DrugType.Family.OPIATE), 80, "opiates left");
+            near(helper, data.intoxication(DrugType.Family.ALCOHOL), 40, "alcohol left");
+            helper.assertValueEqual(player.getEffect(ModEffects.CRASH.getDelegate()).getDuration(), 500, "crash left");
+            amplifier(helper, player, ModEffects.CRASH.getDelegate(), 1);
+            helper.assertTrue(data.relief() == 180 && data.pendingCrash() == 0 && tablets.getCount() == 1, "relief " + data.relief() + ", tablets " + tablets);
+            helper.assertTrue(player.getCooldowns().isOnCooldown(tablets), "the next one at once");
+            data.setRelief(500);
+            ServerTests.drink(player, tablets);
+            helper.assertValueEqual(data.relief(), 500, "relief of the tea before");
+        });
+    }
+
+    /** Trying something twice never ends in a withdrawal, not even the worst; using it all the time does. */
+    @GameTest
+    public void addictionTakesAHabit(GameTestHelper helper) {
+        withPlayer(helper, "hc_habit", player -> {
+            PlayerDrugData data = data(player);
+            for (var drug : List.of(DrugDoses.GLASS_PIPE_METH, DrugDoses.CRYSTAL_METH, DrugDoses.GLASS_PIPE_CRACK, DrugDoses.COCAINE, DrugDoses.MORPHINE, DrugDoses.BONG_OPIUM, DrugDoses.PIPE_OPIUM,
+                    DrugDoses.ECSTASY, DrugDoses.VODKA, DrugDoses.CIGARETTE, DrugDoses.JOINT)) {
+                DrugType type = drug.get().type();
+                data.reset();
+                int needed = 0;
+                while (data.addiction(type) < Withdrawal.MIN_ADDICTION && needed < 50) {
+                    DrugHandler.consume(player, drug.get(), 1f);
+                    needed++;
+                }
+                helper.assertTrue(needed >= 3 && needed <= 20, needed + " doses of " + type + " make addicted");
+                helper.assertTrue(needed >= 4 || type == DrugType.METH, type + " is too fast: " + needed);
+            }
+        });
+    }
+
     /** A dose now and then counts half, regular use fully, and whoever was addicted before gets there twice as fast. */
     @GameTest
     public void relapseAndRelatedDrugs(GameTestHelper helper) {
@@ -239,18 +281,24 @@ public class DrugTests {
             PlayerDrugData data = data(player);
             float dose = DrugDoses.CIGARETTE.get().addiction() * DrugType.NICOTINE.addictiveness();
             DrugHandler.consume(player, DrugDoses.CIGARETTE.get(), 1f);
-            near(helper, data.addiction(DrugType.NICOTINE), dose / 2, "after the first one");
+            near(helper, data.addiction(DrugType.NICOTINE), dose / 2 / 8, "after the first one");
+            for (int i = 0; i < 7; i++) data.addDose(DrugType.NICOTINE);                 // from the eighth on they count fully
+            data.setAddiction(DrugType.NICOTINE, 10);
+            DrugHandler.consume(player, DrugDoses.CIGARETTE.get(), 1f);
+            near(helper, data.addiction(DrugType.NICOTINE), 10 + dose * 1.1f, "regular use");
+            data.setAddiction(DrugType.NICOTINE, 10);
             data.setSober(DrugType.NICOTINE, 13 * 60);
             DrugHandler.consume(player, DrugDoses.CIGARETTE.get(), 1f);
-            near(helper, data.addiction(DrugType.NICOTINE), dose / 2 + dose / 2 * (1 + dose / 200), "after a long break");
+            near(helper, data.addiction(DrugType.NICOTINE), 10 + dose / 2 * 1.1f, "after a long break");
             data.setAddiction(DrugType.NICOTINE, 80);
             data.setAddiction(DrugType.NICOTINE, 10);
             DrugHandler.consume(player, DrugDoses.CIGARETTE.get(), 1f);
             near(helper, data.addiction(DrugType.NICOTINE), 10 + 2 * dose * 1.1f, "relapse");
             // LSD and mushrooms share half of the tolerance, nicotine has nothing to do with them
+            data.setTolerance(DrugType.NICOTINE, 0);
             data.setTolerance(DrugType.LSD, 0.8f);
             near(helper, data.effectiveTolerance(DrugType.PSILOCYBIN), 0.4f, "tolerance of mushrooms after LSD");
-            helper.assertTrue(data.effectiveTolerance(DrugType.NICOTINE) < 0.1f, "LSD changed the tolerance of nicotine");
+            helper.assertTrue(data.effectiveTolerance(DrugType.NICOTINE) == 0, "LSD changed the tolerance of nicotine");
         });
     }
 
@@ -258,21 +306,46 @@ public class DrugTests {
     public void overdose(GameTestHelper helper) {
         withPlayer(helper, "hc_overdose", player -> {
             PlayerDrugData data = data(player);
-            data.setIntoxication(100);
+            data.setIntoxication(DrugType.Family.OPIATE, 100);
             DrugHandler.tickPlayer(player); // 99.5 after the decay
             helper.assertTrue(!player.hasEffect(ModEffects.OVERDOSE.getDelegate()), "overdose below 100");
-            data.setIntoxication(101);
+            data.setIntoxication(DrugType.Family.OPIATE, 101);
             DrugHandler.tickPlayer(player);
             amplifier(helper, player, ModEffects.OVERDOSE.getDelegate(), 0);
-            data.setIntoxication(145);
+            data.setIntoxication(DrugType.Family.OPIATE, 145);
             DrugHandler.tickPlayer(player);
             amplifier(helper, player, ModEffects.OVERDOSE.getDelegate(), 2);
             float health = player.getHealth();
             ModEffects.OVERDOSE.get().applyEffectTick(player.level(), player, 2);
             helper.assertValueEqual(player.getHealth(), health - 3, "health after one hit of the overdose");
-            data.setIntoxication(171);
+            data.setIntoxication(DrugType.Family.OPIATE, 171);
             DrugHandler.tickPlayer(player);
             helper.assertTrue(player.isDeadOrDying(), "survived a lethal dose");
+        });
+    }
+
+    /** Opium and mushrooms have nothing to do with each other, cocaine and meth do. */
+    @GameTest
+    public void onlyRelatedDrugsAddUp(GameTestHelper helper) {
+        withPlayer(helper, "hc_mixed", player -> {
+            PlayerDrugData data = data(player);
+            for (int i = 0; i < 3; i++) {
+                DrugHandler.consume(player, DrugDoses.PIPE_OPIUM.get(), 1f);
+                DrugHandler.consume(player, DrugDoses.DRIED_MAGIC_MUSHROOM.get(), 1f);
+                DrugHandler.consume(player, DrugDoses.JOINT.get(), 1f);
+                DrugHandler.consume(player, DrugDoses.VODKA.get(), 1f);
+            }
+            float all = 0;
+            for (DrugType.Family f : DrugType.Family.values()) all += data.intoxication(f);
+            helper.assertTrue(all > DrugHandler.LETHAL_THRESHOLD, "too little for this test: " + all);
+            DrugHandler.tickPlayer(player);
+            helper.assertTrue(!player.isDeadOrDying() && !player.hasEffect(ModEffects.OVERDOSE.getDelegate()), "different drugs add up: " + all);
+
+            data.reset();
+            DrugHandler.consume(player, DrugDoses.COCAINE.get(), 1.6f);
+            DrugHandler.consume(player, DrugDoses.CRYSTAL_METH.get(), 1.6f);
+            DrugHandler.tickPlayer(player);
+            helper.assertTrue(player.hasEffect(ModEffects.OVERDOSE.getDelegate()), "cocaine and meth do not add up: " + data.intoxication(DrugType.Family.STIMULANT));
         });
     }
 
@@ -334,15 +407,15 @@ public class DrugTests {
             PlayerDrugData data = data(player);
             data.setAddiction(DrugType.OPIATES, 33);
             data.setTolerance(DrugType.OPIATES, 0.4f);
-            data.setIntoxication(90);
+            data.setIntoxication(DrugType.Family.OPIATE, 90);
             data.setPendingCrash(1);
             data.setPendingComedown(1);
             var list = helper.getLevel().getServer().getPlayerList();
             player = list.respawn(player, true, Entity.RemovalReason.CHANGED_DIMENSION);
-            near(helper, data(player).intoxication(), 90, "intoxication after the End");
+            near(helper, data(player).intoxication(data(player).strongest()), 90, "intoxication after the End");
             helper.assertValueEqual(data(player).pendingCrash(), 1, "pending crash after the End");
             player = list.respawn(player, false, Entity.RemovalReason.KILLED);
-            near(helper, data(player).intoxication(), 0, "intoxication after death");
+            near(helper, data(player).intoxication(data(player).strongest()), 0, "intoxication after death");
             helper.assertValueEqual(data(player).pendingCrash() + data(player).pendingComedown(), 0, "pending effects after death");
             near(helper, data(player).addiction(DrugType.OPIATES), 33, "addiction after death");
             near(helper, data(player).tolerance(DrugType.OPIATES), 0.4f, "tolerance after death");

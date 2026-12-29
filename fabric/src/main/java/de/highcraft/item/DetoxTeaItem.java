@@ -39,7 +39,7 @@ public class DetoxTeaItem extends Item {
         if (!level.isClientSide() && entity instanceof Player player) {
             PlayerDrugData data = player.getAttachedOrCreate(ModAttachments.DRUG_DATA);
             data.setRelief(RELIEF_SECONDS);
-            data.setIntoxication(data.intoxication() * 0.5f);
+            data.scaleIntoxication(0.5f);
             player.removeEffect(ModEffects.OVERDOSE.getDelegate());
             player.removeEffect(ModEffects.CRASH.getDelegate());
             player.removeEffect(ModEffects.COMEDOWN.getDelegate());

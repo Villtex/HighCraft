@@ -386,11 +386,11 @@ public class CropTests {
             for (int i = 1; i < BongBlock.HIT; i++) BongBlock.tickHit(player);
             helper.assertBlockProperty(PLANT, BongBlock.SMOKE, 3);
             helper.assertBlockProperty(PLANT, BongBlock.LOAD, BongBlock.Load.CANNABIS);
-            helper.assertTrue(data.intoxication() == 0, "high before the hit is over");
+            helper.assertTrue(data.intoxication(data.strongest()) == 0, "high before the hit is over");
             BongBlock.tickHit(player);
             helper.assertBlockProperty(PLANT, BongBlock.LOAD, BongBlock.Load.EMPTY);
             helper.assertBlockProperty(PLANT, BongBlock.QUALITY, 0);
-            helper.assertTrue(Math.abs(data.intoxication() - 32 * 1.6f) < 0.001f, "intoxication is " + data.intoxication());
+            helper.assertTrue(Math.abs(data.intoxication(data.strongest()) - 32 * 1.6f) < 0.001f, "intoxication is " + data.intoxication(data.strongest()));
             helper.assertValueEqual(lighter.getDamageValue(), 1, "damage of the lighter");
             helper.assertValueEqual(player.getHealth(), health, "health after smoking with water");
 
@@ -427,7 +427,8 @@ public class CropTests {
             helper.assertBlockProperty(PLANT, BongBlock.LOAD, BongBlock.Load.ROSIN);
             use(helper, player, ItemStack.EMPTY);
             for (int i = 0; i < BongBlock.HIT; i++) BongBlock.tickHit(player);
-            float intoxication = player.getAttachedOrCreate(ModAttachments.DRUG_DATA).intoxication();
+            PlayerDrugData blood = player.getAttachedOrCreate(ModAttachments.DRUG_DATA);
+            float intoxication = blood.intoxication(blood.strongest());
             helper.assertTrue(Math.abs(intoxication - 52 * 1.6f) < 0.001f, "intoxication is " + intoxication);
             helper.assertValueEqual(player.getEffect(ModEffects.STONED.getDelegate()).getAmplifier(), 3, "amplifier of stoned");
         });

@@ -88,7 +88,8 @@ public final class DrugHandler {
 
         if (data != null) {
             Player player = (Player) entity;
-            data.setIntoxication(data.intoxication() + dose.intoxication() * doseMult);
+            DrugType.Family family = dose.type().family();
+            data.setIntoxication(family, data.intoxication(family) + dose.intoxication() * doseMult);
             if (HighCraftConfig.ENABLE_ADDICTION.get()) addict(data, dose);
             data.setTolerance(dose.type(), data.tolerance(dose.type()) + dose.type().toleranceGain());
             data.setSober(dose.type(), 0);
@@ -99,19 +100,24 @@ public final class DrugHandler {
             if (player.hasEffect(ModEffects.WITHDRAWAL.getDelegate()) && worst(data) == null) {
                 player.removeEffect(ModEffects.WITHDRAWAL.getDelegate());
             }
-            if (data.intoxication() > OVERDOSE_THRESHOLD * 0.8f && data.intoxication() <= OVERDOSE_THRESHOLD) {
+            if (data.intoxication(family) > OVERDOSE_THRESHOLD * 0.8f && data.intoxication(family) <= OVERDOSE_THRESHOLD) {
                 player.sendOverlayMessage(Component.translatable("message.highcraft.dizzy").withStyle(ChatFormatting.YELLOW));
             }
         }
     }
 
-    /** Regular use makes addicted, a dose now and then only half as much. Whoever was addicted before gets back there twice as fast. */
+    /** Doses of a substance until one of them counts fully: nobody is addicted after trying it once or twice. */
+    private static final int HABIT = 8;
+
+    /**
+     * Regular use makes addicted, a dose now and then only half as much, and the first ones hardly at all. Whoever was addicted before gets back there twice as fast.
+     */
     private static void addict(PlayerDrugData data, DrugDose dose) {
         DrugType type = dose.type();
         float current = data.addiction(type), peak = data.peak(type);
         boolean regular = data.doses(type) > 0 && data.sober(type) < 2 * type.cravingDelay();
         float gain = dose.addiction() * type.addictiveness() * HighCraftConfig.ADDICTION_MULTIPLIER.get().floatValue()
-                * (1f + current / 100f) * (regular ? 1f : 0.5f);
+                * (1f + current / 100f) * (regular ? 1f : 0.5f) * Math.min(1f, (data.doses(type) + 1f) / HABIT);
         float value = current + gain;
         if (peak >= Withdrawal.MIN_ADDICTION) value = Math.max(value, Math.min(peak, current + 2 * gain));
         data.setAddiction(type, value);
@@ -159,9 +165,10 @@ public final class DrugHandler {
 
         // Overdose
         if (HighCraftConfig.ENABLE_OVERDOSE.get()) {
-            float intox = data.intoxication();
+            DrugType.Family family = data.strongest();
+            float intox = data.intoxication(family);
             if (intox >= LETHAL_THRESHOLD) {
-                data.setIntoxication(OVERDOSE_THRESHOLD * 0.5f);
+                data.setIntoxication(family, OVERDOSE_THRESHOLD * 0.5f);
                 player.hurtServer(player.level(), overdoseSource(player.level()), Float.MAX_VALUE);
             } else if (intox >= OVERDOSE_THRESHOLD) {
                 int amp = intox >= 140 ? 2 : intox >= 120 ? 1 : 0;

@@ -164,6 +164,7 @@ public final class ModItems {
     public static final Reg<Item> DEALER_PHONE = ITEMS.registerItem("dealer_phone", p -> new DealerPhoneItem(p.stacksTo(1)));
     public static final Reg<Item> STRAIN_HANDBOOK = ITEMS.registerItem("strain_handbook", p -> new StrainHandbookItem(p.stacksTo(1)));
     public static final Reg<Item> JUNKIE_HANDBOOK = ITEMS.registerItem("junkie_handbook", p -> new JunkieHandbookItem(p.stacksTo(1)));
+    public static final Reg<Item> CHARCOAL_TABLETS = ITEMS.registerItem("charcoal_tablets", CharcoalTabletsItem::new);
     public static final Reg<Item> EYE_DROPS = ITEMS.registerItem("eye_drops", p -> new EyeDropsItem(p.durability(8)));
 
     // ---------------- Meth & ecstasy ----------------

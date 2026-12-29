@@ -3,6 +3,8 @@ package de.highcraft.drug;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
+import java.util.Locale;
+
 /**
  * The mod's substance classes. Each class has its own addiction, tolerance and withdrawal values.
  */
@@ -19,8 +21,12 @@ public enum DrugType {
     /** Only in the Fabric version. */
     ALCOHOL("alcohol", ChatFormatting.BLUE, Family.ALCOHOL, 0.90f, 0.05f, 10, 20, 0.9f);
 
-    /** Substances of one family share a part of their tolerance. */
-    public enum Family { CANNABIS, NICOTINE, STIMULANT, OPIATE, PSYCHEDELIC, ALCOHOL }
+    /** Substances of one family share a part of their tolerance, and they add up to an overdose. */
+    public enum Family {
+        CANNABIS, NICOTINE, STIMULANT, OPIATE, PSYCHEDELIC, ALCOHOL;
+
+        public String id() { return name().toLowerCase(Locale.ROOT); }
+    }
 
     private final String id;
     private final ChatFormatting color;

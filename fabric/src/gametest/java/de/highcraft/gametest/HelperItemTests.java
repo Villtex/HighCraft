@@ -111,7 +111,7 @@ public class HelperItemTests {
             player.inventoryMenu.setCarried(ItemStack.EMPTY);
             ServerTests.drink(player, can);
             helper.assertValueEqual(data.doses(DrugType.NICOTINE), 1, "doses of nicotine");
-            helper.assertTrue(Math.abs(data.intoxication() - 7 * 1.6f) < 0.01f, "five stars: " + data.intoxication());
+            helper.assertTrue(Math.abs(data.intoxication(data.strongest()) - 7 * 1.6f) < 0.01f, "five stars: " + data.intoxication(data.strongest()));
             helper.assertValueEqual(player.getEffect(ModEffects.NICOTINE_BUZZ.getDelegate()).getAmplifier(), 1, "strength of the buzz");
             for (int i = 0; i < 26; i++) ServerTests.drink(player, can);
             helper.assertTrue(player.getMainHandItem() == can && SnusCanItem.count(can) == 0, "the empty can stays");

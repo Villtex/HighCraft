@@ -267,6 +267,11 @@ public class ClientTests implements FabricClientGameTest {
             scene(context, game, "addiction_" + state[0]);
         }
         for (String more : new String[] {"cannabis 35 3", "meth 55 60", "mdma 12 5", "alcohol 45 15", "opiates 90 14"}) game.getServer().runCommand("highcraft addiction @p " + more);
+        game.getServer().runOnServer(server -> {
+            var data = server.getPlayerList().getPlayers().getFirst().getAttachedOrCreate(de.highcraft.registry.ModAttachments.DRUG_DATA);
+            data.setIntoxication(de.highcraft.drug.DrugType.Family.PSYCHEDELIC, 84);
+            data.setIntoxication(de.highcraft.drug.DrugType.Family.OPIATE, 60);
+        });
         scene(context, game, "addiction_report", "execute as @a run highcraft status");
         double scale = context.computeOnClient(mc -> mc.getWindow().getGuiScale());
         int[] corner = context.computeOnClient(mc -> new int[] {(mc.getWindow().getGuiScaledWidth() - 306) / 2, (mc.getWindow().getGuiScaledHeight() - 206) / 2});
