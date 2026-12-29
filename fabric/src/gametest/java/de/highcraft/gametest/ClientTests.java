@@ -597,9 +597,11 @@ public class ClientTests implements FabricClientGameTest {
             spreads[0] = screen.spreads();
             if (screen.tileHeight() < 11) throw new AssertionError("too many topics for the first two pages, tiles only " + screen.tileHeight() + " high");
             // a topic is one look at two pages; only these need more
+            List<String> tooLong = new java.util.ArrayList<>();
             screen.lengths().forEach((topic, n) -> {
-                if (n > (Set.of("Weed", "Machines", "Lab design").contains(topic) ? 2 : 1)) throw new AssertionError(topic + " takes " + n + " spreads");
+                if (n > (Set.of("Weed", "Machines", "Lab design").contains(topic) ? 2 : 1)) tooLong.add(topic + " takes " + n + " spreads");
             });
+            if (!tooLong.isEmpty()) throw new AssertionError(tooLong.toString());
             if (screen.search("cocaine") != 1 || screen.search("wild") != 6 || screen.search("xyz") != 0) throw new AssertionError("the search finds something else");
             screen.search("");
         });

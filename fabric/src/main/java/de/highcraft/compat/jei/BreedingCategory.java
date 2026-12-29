@@ -31,7 +31,7 @@ public class BreedingCategory extends AbstractRecipeCategory<Strain> {
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, Strain cross, IFocusGroup focuses) {
         builder.addAnimatedRecipeArrowWidget(cross.breedingTicks()).setPosition(66, 14);
-        builder.addText(Component.translatable("jei.highcraft.breeding", cross.displayName(), cross.breedingChance()), 142, 10).setPosition(4, 1).setColor(0xFF606060);
+        builder.addText(Component.translatable("jei.highcraft.breeding", Component.translatable("strain.highcraft." + cross.getSerializedName()), cross.breedingChance()), 142, 10).setPosition(4, 1).setColor(0xFF606060);
         builder.addText(Component.translatable("report.highcraft.minutes", cross.breedingTicks() / 1200), 30, 10).setPosition(120, 18).setColor(0xFF606060);
     }
 

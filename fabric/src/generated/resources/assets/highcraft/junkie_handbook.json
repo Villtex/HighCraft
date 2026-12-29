@@ -1250,12 +1250,6 @@
             },
             {
               "dose": "highcraft:cigar"
-            },
-            {
-              "fact": "junkie.highcraft.tobacco.12"
-            },
-            {
-              "note": "junkie.highcraft.tobacco.13"
             }
           ]
         },
@@ -1459,15 +1453,6 @@
               }
             },
             {
-              "note": "junkie.highcraft.coca.4"
-            },
-            {
-              "next": true
-            },
-            {
-              "heading": "junkie.highcraft.coca.6"
-            },
-            {
               "recipe": {
                 "station": "highcraft:drying_rack",
                 "time": 1800,
@@ -1483,6 +1468,15 @@
                 "result": "highcraft:dried_coca_leaves",
                 "count": 1
               }
+            },
+            {
+              "note": "junkie.highcraft.coca.5"
+            },
+            {
+              "next": true
+            },
+            {
+              "heading": "junkie.highcraft.coca.7"
             },
             {
               "recipe": {

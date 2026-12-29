@@ -478,6 +478,8 @@ def breeding_station():
     item = out[f'assets/{NS}/models/item/breeding_station.json']                   # three blocks wide: smaller, and lower because the middle is higher
     item['display'] = {k: {**v, 'scale': [round(s * 0.4, 3) for s in v['scale']], 'translation': [round(a - b, 2) for a, b in zip(v.get('translation', [0, 0, 0]), (0, 1.5, 0))]}
                        for k, v in BLOCK_DISPLAY.items()}
+    for k in ('firstperson_righthand', 'firstperson_lefthand'):
+        if k in item['display']: item['display'][k].update(scale=[0.11] * 3, translation=[0, 2.5, 0])
     pool = out[f'data/{NS}/loot_table/blocks/breeding_station.json']['pools'][0]     # one of its 18 blocks drops it
     pool['condition'] = {'type': 'minecraft:all_of', 'terms': [pool['condition'], {'type': 'minecraft:match_block', 'blocks': f'{NS}:breeding_station', 'state': {'part': '4'}}]}
     out[f'assets/{NS}/models/block/breeding_station.json'] = {'textures': {'particle': 'minecraft:block/oak_planks'}}

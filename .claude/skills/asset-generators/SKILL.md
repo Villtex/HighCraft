@@ -38,7 +38,7 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 | `gen_sounds.py` | .ogg files and `sounds.json`; needs ffmpeg, only to change a sound |
 
 - **A new item or recipe also belongs into `SECTIONS` of `junkie_book.py`**, otherwise `convert_data.py` stops with `missing in the junkie handbook`. Changed behaviour: check the texts there.
-  Two crafting grids only stand side by side if they have the same number of rows. Every topic has to fit on two pages (`lengths()` is checked in the scene): short facts (`* `, one line is about 27 letters), jokes only on the yellow notes (`! `). Titles of chapters: at most 13 letters (checked). Look at it: `-Pscene=junkiebook` (pictures of all pages).
+  Two crafting grids only stand side by side if they have the same number of rows. Every topic has to fit on two pages (`lengths()` is checked in the scene, it lists all that are too long; a recipe that goes from 3 to 4 ingredients takes a second row): short facts (`* `, one line is about 27 letters), jokes only on the yellow notes (`! `). Titles of chapters: at most 13 letters (checked). Look at it: `-Pscene=junkiebook` (pictures of all pages).
 - `gen_data.py` and `gen_assets.py` wipe their output folders first: regenerate, do not patch.
 - `gen_data.py` rewrites the village lab `.nbt` files with a new gzip timestamp: if their content did not change, `git checkout` them.
 - Item textures are 32x32, block textures 16x16. Item models come from `gen_items()`; 3D held models use `neoforge:separate_transforms`
