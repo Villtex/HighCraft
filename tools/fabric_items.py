@@ -26,6 +26,11 @@ LANG = {
     'item.highcraft.fanny_pack': 'Fanny Pack',
     'item.highcraft.dealer_phone': 'Dealer Phone',
     'item.highcraft.eye_drops': 'Eye Drops',
+    'item.highcraft.charcoal_tablets': 'Charcoal Tablets',
+    'tooltip.highcraft.charcoal_tablets': 'A third less in your blood, a shorter crash. Weaker than detox tea',
+    'message.highcraft.charcoal_tablets': 'Tastes like a campfire, but it helps a bit.',
+    'jei.highcraft.info.charcoal_tablets': 'First aid from charcoal and sugar. Takes a third of every drug out of your blood, halves what is left of a crash, comedown or hangover, and makes a withdrawal easier for 3 minutes. '
+                                          'You can take one every 30 seconds. Detox tea does more.',
     'tooltip.highcraft.fanny_pack': 'Two rows for HighCraft goods. Very fashionable',
     'tooltip.highcraft.dealer_phone': 'Who buys what nearby, and chats with other players',
     'tooltip.highcraft.eye_drops': 'Clears your view for a minute. The high stays',
@@ -158,7 +163,7 @@ LANG = {
     'tooltip.highcraft.detox_tea': 'Ends overdose, crash and comedown. Eases a withdrawal for 10 minutes',
     'jei.highcraft.info.drug_test': 'Opens a report: what is in your blood, and for each substance your addiction, your tolerance and how far a withdrawal has come.',
     'jei.highcraft.info.detox_tea': 'Ends overdose, crash and comedown and halves the intoxication. For 10 minutes a withdrawal is only half as strong and addictions fade twice as fast. It does not cure an addiction. Milk does not help against what follows a high.',
-    'jei.highcraft.info.addiction': 'Regular use makes you addicted, a dose now and then far less. Without the drug a craving comes first, then the withdrawal: it gets worse quickly, reaches its peak and slowly fades, with symptoms of its own for each substance. After that the addiction only fades slowly, and whoever was addicted before relapses twice as fast. Tolerance shortens the effects, lets you take up to twice as much until an overdose and also counts half for related substances; after a break the old dose is stronger again. Intoxication above 100 is an overdose, above 170 it is lethal. Only related substances add up: cocaine, meth and ecstasy, or mushrooms and LSD.',
+    'jei.highcraft.info.addiction': 'Regular use makes you addicted, a dose now and then far less, and the first few hardly at all. Without the drug a craving comes first, then the withdrawal: it gets worse quickly, reaches its peak and slowly fades, with symptoms of its own for each substance. After that the addiction only fades slowly, and whoever was addicted before relapses twice as fast. Tolerance shortens the effects, lets you take up to twice as much until an overdose and also counts half for related substances; after a break the old dose is stronger again. Intoxication above 100 is an overdose, above 170 it is lethal. Only related substances add up: cocaine, meth and ecstasy, or mushrooms and LSD.',
     'jei.highcraft.info.bong': 'Fill with water, pack with cannabis, tobacco, opium or rosin and take a hit with an empty hand (lighter in inventory). Stay close until the glass is full of smoke, that takes two seconds. The quality of the packed bowl counts.',
     'jei.highcraft.info.lighter': 'Smokables, pipes and bongs need a lighter or flint and steel in your inventory. Sneak while you exhale to blow smoke rings.',
     'highcraft.configuration.cravingDisplay': 'Craving display',
@@ -261,6 +266,20 @@ def eye_drops():
     ic.shape(ellipse(13.0, 18.3, 3.0, 1.7, 30), Mat('#ffffff', dark=0.2), r=1, outline=False, flat=True)
     ic.shape(circle(13.0, 18.3, 1.2), Mat('#2a6f3c'), r=0.8, outline=False)
     ic.shape(smooth(0.8, circle(24.5, 11.5, 1.9), capsule(24.5, 11, 23.6, 8, 1.0, 0.3)), Mat('#8fdcff', light=0.9), r=1.4, spec=0.5)
+    return ic
+
+
+def charcoal_tablets():
+    """A blister with four black tablets, one of them pressed out."""
+    ic = Icon()
+    foil, coal = Mat('#c9d2da', light=0.7), Mat('#34343c', dark=0.5, light=0.5)
+    ic.shape(rbox(14.5, 14, 8.6, 9.6, 1.8, 14), foil, r=1.6, spec=0.4)
+    for x, y in ((11.8, 8.8), (19.6, 10.8), (9.6, 17.2)):
+        ic.shape(circle(x, y, 3.1), Mat('#e4ebf0', light=0.8), r=1.6, outline=False, spec=0.5)
+        ic.shape(circle(x, y, 2.4), coal, r=2, outline=False, spec=0.4)
+    ic.shape(circle(17.4, 19.2, 2.7), Mat('#8a949e', dark=0.6), r=1, outline=False, flat=True)
+    ic.shape(ellipse(24.4, 25.2, 4.6, 3.6, -12), coal, r=2.6, spec=0.4)
+    ic.line(21.6, 26, 27.0, 24.4, hx('#1c1c22'))
     return ic
 
 
@@ -424,7 +443,7 @@ def png(picture):
 
 # same as minecraft:block/block
 BLOCK_DISPLAY = json.loads((Path(__file__).resolve().parents[1] / 'src/main/resources/assets/highcraft/models/item/press.json').read_text())['display']
-ICONS = {'fanny_pack': fanny_pack, 'dealer_phone': dealer_phone, 'eye_drops': eye_drops, 'mushroom_chocolate': mushroom_chocolate, 'crack': crack, 'nicotine_extract': nicotine_extract, 'nicotine_pouch': nicotine_pouch, 'snus_can': snus.icon, 'shrink_wrap': snus.wrap_icon, 'snus_roll': snus.roll_icon, 'cigarette_pack': cigarette_pack.icon, 'rosin': rosin, 'rosin_joint': rosin_joint}
+ICONS = {'fanny_pack': fanny_pack, 'dealer_phone': dealer_phone, 'eye_drops': eye_drops, 'charcoal_tablets': charcoal_tablets, 'mushroom_chocolate': mushroom_chocolate, 'crack': crack, 'nicotine_extract': nicotine_extract, 'nicotine_pouch': nicotine_pouch, 'snus_can': snus.icon, 'shrink_wrap': snus.wrap_icon, 'snus_roll': snus.roll_icon, 'cigarette_pack': cigarette_pack.icon, 'rosin': rosin, 'rosin_joint': rosin_joint}
 
 
 # same numbers as in MachineType
@@ -545,6 +564,9 @@ def files():
     out[f'data/{NS}/recipe/eye_drops.json'] = {'type': 'minecraft:crafting_shapeless', 'category': 'equipment',
                                               'ingredients': ['minecraft:glass_bottle', 'minecraft:cornflower', 'minecraft:snowball', 'minecraft:slime_ball'],
                                               'result': {'id': f'{NS}:eye_drops', 'count': 1}}
+
+    out[f'data/{NS}/recipe/charcoal_tablets.json'] = {'type': 'minecraft:crafting_shapeless', 'category': 'misc', 'ingredients': ['minecraft:charcoal', 'minecraft:sugar'],
+                                                     'result': {'id': f'{NS}:charcoal_tablets', 'count': 2}}
 
     def quality(name, ingredients, count=1):
         out[f'data/{NS}/recipe/{name}.json'] = {'type': f'{NS}:quality_shapeless', 'category': 'misc', 'ingredients': ingredients, 'result': {'id': f'{NS}:{name}', 'count': count}}

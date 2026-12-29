@@ -106,13 +106,18 @@ public final class DrugHandler {
         }
     }
 
-    /** Regular use makes addicted, a dose now and then only half as much. Whoever was addicted before gets back there twice as fast. */
+    /** Doses of a substance until one of them counts fully: nobody is addicted after trying it once or twice. */
+    private static final int HABIT = 8;
+
+    /**
+     * Regular use makes addicted, a dose now and then only half as much, and the first ones hardly at all. Whoever was addicted before gets back there twice as fast.
+     */
     private static void addict(PlayerDrugData data, DrugDose dose) {
         DrugType type = dose.type();
         float current = data.addiction(type), peak = data.peak(type);
         boolean regular = data.doses(type) > 0 && data.sober(type) < 2 * type.cravingDelay();
         float gain = dose.addiction() * type.addictiveness() * HighCraftConfig.ADDICTION_MULTIPLIER.get().floatValue()
-                * (1f + current / 100f) * (regular ? 1f : 0.5f);
+                * (1f + current / 100f) * (regular ? 1f : 0.5f) * Math.min(1f, (data.doses(type) + 1f) / HABIT);
         float value = current + gain;
         if (peak >= Withdrawal.MIN_ADDICTION) value = Math.max(value, Math.min(peak, current + 2 * gain));
         data.setAddiction(type, value);

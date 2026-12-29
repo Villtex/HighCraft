@@ -232,6 +232,48 @@ public class DrugTests {
         });
     }
 
+    /** Weaker than the tea: a third less in the blood, half of a crash, a short relief, and a pause until the next one. */
+    @GameTest
+    public void charcoalTablets(GameTestHelper helper) {
+        withPlayer(helper, "hc_charcoal", player -> {
+            PlayerDrugData data = data(player);
+            data.setIntoxication(DrugType.Family.OPIATE, 120);
+            data.setIntoxication(DrugType.Family.ALCOHOL, 60);
+            player.addEffect(new MobEffectInstance(ModEffects.CRASH.getDelegate(), 1000, 1));
+            ItemStack tablets = new ItemStack(ModItems.CHARCOAL_TABLETS.get(), 2);
+            ServerTests.drink(player, tablets);
+            near(helper, data.intoxication(DrugType.Family.OPIATE), 80, "opiates left");
+            near(helper, data.intoxication(DrugType.Family.ALCOHOL), 40, "alcohol left");
+            helper.assertValueEqual(player.getEffect(ModEffects.CRASH.getDelegate()).getDuration(), 500, "crash left");
+            amplifier(helper, player, ModEffects.CRASH.getDelegate(), 1);
+            helper.assertTrue(data.relief() == 180 && data.pendingCrash() == 0 && tablets.getCount() == 1, "relief " + data.relief() + ", tablets " + tablets);
+            helper.assertTrue(player.getCooldowns().isOnCooldown(tablets), "the next one at once");
+            data.setRelief(500);
+            ServerTests.drink(player, tablets);
+            helper.assertValueEqual(data.relief(), 500, "relief of the tea before");
+        });
+    }
+
+    /** Trying something twice never ends in a withdrawal, not even the worst; using it all the time does. */
+    @GameTest
+    public void addictionTakesAHabit(GameTestHelper helper) {
+        withPlayer(helper, "hc_habit", player -> {
+            PlayerDrugData data = data(player);
+            for (var drug : List.of(DrugDoses.GLASS_PIPE_METH, DrugDoses.CRYSTAL_METH, DrugDoses.GLASS_PIPE_CRACK, DrugDoses.COCAINE, DrugDoses.MORPHINE, DrugDoses.BONG_OPIUM, DrugDoses.PIPE_OPIUM,
+                    DrugDoses.ECSTASY, DrugDoses.VODKA, DrugDoses.CIGARETTE, DrugDoses.JOINT)) {
+                DrugType type = drug.get().type();
+                data.reset();
+                int needed = 0;
+                while (data.addiction(type) < Withdrawal.MIN_ADDICTION && needed < 50) {
+                    DrugHandler.consume(player, drug.get(), 1f);
+                    needed++;
+                }
+                helper.assertTrue(needed >= 3 && needed <= 20, needed + " doses of " + type + " make addicted");
+                helper.assertTrue(needed >= 4 || type == DrugType.METH, type + " is too fast: " + needed);
+            }
+        });
+    }
+
     /** A dose now and then counts half, regular use fully, and whoever was addicted before gets there twice as fast. */
     @GameTest
     public void relapseAndRelatedDrugs(GameTestHelper helper) {
@@ -239,18 +281,24 @@ public class DrugTests {
             PlayerDrugData data = data(player);
             float dose = DrugDoses.CIGARETTE.get().addiction() * DrugType.NICOTINE.addictiveness();
             DrugHandler.consume(player, DrugDoses.CIGARETTE.get(), 1f);
-            near(helper, data.addiction(DrugType.NICOTINE), dose / 2, "after the first one");
+            near(helper, data.addiction(DrugType.NICOTINE), dose / 2 / 8, "after the first one");
+            for (int i = 0; i < 7; i++) data.addDose(DrugType.NICOTINE);                 // from the eighth on they count fully
+            data.setAddiction(DrugType.NICOTINE, 10);
+            DrugHandler.consume(player, DrugDoses.CIGARETTE.get(), 1f);
+            near(helper, data.addiction(DrugType.NICOTINE), 10 + dose * 1.1f, "regular use");
+            data.setAddiction(DrugType.NICOTINE, 10);
             data.setSober(DrugType.NICOTINE, 13 * 60);
             DrugHandler.consume(player, DrugDoses.CIGARETTE.get(), 1f);
-            near(helper, data.addiction(DrugType.NICOTINE), dose / 2 + dose / 2 * (1 + dose / 200), "after a long break");
+            near(helper, data.addiction(DrugType.NICOTINE), 10 + dose / 2 * 1.1f, "after a long break");
             data.setAddiction(DrugType.NICOTINE, 80);
             data.setAddiction(DrugType.NICOTINE, 10);
             DrugHandler.consume(player, DrugDoses.CIGARETTE.get(), 1f);
             near(helper, data.addiction(DrugType.NICOTINE), 10 + 2 * dose * 1.1f, "relapse");
             // LSD and mushrooms share half of the tolerance, nicotine has nothing to do with them
+            data.setTolerance(DrugType.NICOTINE, 0);
             data.setTolerance(DrugType.LSD, 0.8f);
             near(helper, data.effectiveTolerance(DrugType.PSILOCYBIN), 0.4f, "tolerance of mushrooms after LSD");
-            helper.assertTrue(data.effectiveTolerance(DrugType.NICOTINE) < 0.1f, "LSD changed the tolerance of nicotine");
+            helper.assertTrue(data.effectiveTolerance(DrugType.NICOTINE) == 0, "LSD changed the tolerance of nicotine");
         });
     }
 

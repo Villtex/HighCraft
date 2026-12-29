@@ -150,6 +150,7 @@ public class HighCraftJeiPlugin implements IModPlugin {
         info(reg, ModItems.PRECISION_SCALE.get(), "precision_scale");
         info(reg, ModItems.DRUG_TEST.get(), "drug_test");
         info(reg, ModItems.DETOX_TEA.get(), "detox_tea");
+        info(reg, ModItems.CHARCOAL_TABLETS.get(), "charcoal_tablets");
         info(reg, ModItems.LIGHTER.get(), "lighter");
         info(reg, ModItems.SMOKING_PIPE.get(), "smoking_pipe");
         info(reg, ModItems.COCAINE.get(), "addiction");

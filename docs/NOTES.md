@@ -83,7 +83,7 @@ Tasks belong into `docs/TODO.md`.
   another trip. A dose on top fades the old trip out before the new one is rolled, so no value ever jumps. LSD also gives the mushroom effect, which stays in the background.
   A bad trip is only looks and sounds, the values of the effects are those of 1.21.1. 1.21.1 keeps the old shader.
 - **Addiction** (user, 2026-12-28: more realistic, other display): `Withdrawal` (course), `PlayerDrugData`, `DrugHandler`, `CravingHud`, `DrugReportScreen`. Other than in 1.21.1: a dose
-  after a break counts half; nothing is lost while still using; the withdrawal has a length per substance (`DrugType`) and a curve instead of lasting until the
+  after a break counts half; the first seven doses of a substance count 1/8 to 7/8 (`HABIT`; user, 2026-12-29: no withdrawal after one or two doses); nothing is lost while still using; the withdrawal has a length per substance (`DrugType`) and a curve instead of lasting until the
   addiction is below 25; former addicts gain double; related drugs share half of the tolerance; detox tea eases instead of halving; time counts only in the game
   (`sober`, seconds) and not by the clock of the world; serious withdrawal prevents sleep. Doses and tolerance per dose are unchanged.
 - **Smoking** (user, 2026-12-28: nicer and more immersive): models, textures and item definitions in `tools/smokables.py`, the course in `Smokable`, first person in
@@ -92,6 +92,7 @@ Tasks belong into `docs/TODO.md`.
 - **Rosin press and rosin** (user, 2026-12-28): `fabric_items.rosin_press`, model in `geo_machines.FABRIC`. Only the paper is an extra ingredient, no temperatures or pressures
   (the 420 on its display is a joke). It uses the slots of the extractor and the sound of the hydraulic press. The Dealer buys rosin at level 3, so that level has one offer more to draw from than in 1.21.1.
   Rosin joint, both pipes and the bong (new value `rosin` of `load`) take it, each step stronger (user, 2026-12-28). So that it can be chosen over weed or meth, the pipes look into the other hand first.
+- **Charcoal tablets** (user, 2026-12-29: like detox tea, but easier to craft): `CharcoalTabletsItem`, the pause of 30 seconds keeps three of them from being better than the tea.
 - **Overdose by family** (user, 2026-12-29: no death from a mushroom because of opium before it): `PlayerDrugData.intoxication` per `DrugType.Family`, the highest one counts; 1.21.1 has one number for everything.
 - **Tolerance and overdose** (user, 2026-12-28): the intoxication of a dose falls with 0.6 x tolerance (as its duration), 0.3 in 1.21.1. Highest tolerance = twice as much until an overdose.
 - **Power** (user, 2026-12-28: picked from a list of drafts; stealing power from villages was left out): package `power`, `tools/power.py`, test `PowerTests`, scene `power`.

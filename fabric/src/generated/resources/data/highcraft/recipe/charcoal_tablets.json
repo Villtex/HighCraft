@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:charcoal",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "highcraft:charcoal_tablets",
+    "count": 2
+  }
+}

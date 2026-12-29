@@ -323,12 +323,14 @@ All GUI machines run on **fuel** (like a furnace) or **power** (FE, on Fabric Te
   result to see the machine, the time and the ingredients. White frame = you have everything with you.
 * Effects: *Stoned, Munchies, Cocaine Rush -> Crash, Sedated, Psychedelic Trip, Acid Trip, Nicotine Buzz, Meth High, Euphoria -> Comedown, Drunk -> Hangover (Fabric), Toxic Fumes, Withdrawal, Overdose*
 * Every substance has its own addiction, tolerance and craving values. Tolerance shortens the effect, addiction leads to withdrawal.
-* **Addiction on Fabric** follows a course: regular use makes addicted, a dose now and then far less. Without the drug a craving comes first, then the withdrawal,
+* **Addiction on Fabric** follows a course: regular use makes addicted, a dose now and then far less, and the first ones hardly at all: it takes 3 to 5 doses of meth, crack or opiates, about 8 cigarettes and 17 joints. Without the drug a craving comes first, then the withdrawal,
   which gets worse quickly, peaks and slowly fades, with symptoms of its own for each substance (no sleep while it is bad). Afterwards the addiction fades
   slowly, and whoever was addicted before relapses twice as fast. Related substances share half of their tolerance. Only time spent in the game counts.
 * **Craving display (Fabric)**: a slot left of the hotbar shows what you miss, how badly, and whether it gets worse or better. The **drug test** and
   `/highcraft status` open a report with all substances and the course of the withdrawal.
 * Detox tea on Fabric does not cure an addiction, it makes a withdrawal easier for 10 minutes.
+* **Charcoal Tablets** (Fabric only, charcoal + sugar -> 2) are the cheap version: a third less of every drug in the blood, half of what is left of a crash, comedown or hangover, a withdrawal is easier for 3 minutes.
+  One every 30 seconds.
 * **Smoking on Fabric**: joints, spliffs, cigarettes, cigars and pipes go to the mouth, are lit with the lighter, glow and burn down; the smoke comes out as long as
   the breath lasts, as rings while sneaking. A hit from the glass bong takes two seconds: the water bubbles and the smoke rises through the neck.
   Tolerance also protects: on Fabric it takes twice as much of that substance for an overdose when it is at its highest (85 %), on NeoForge a third more.
@@ -459,6 +461,8 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 
 ### 1.7.1 for Fabric (Minecraft 26.4.1)
 * Changed: an **overdose** only comes from related drugs. Opium no longer makes a mushroom deadly; cocaine, meth and ecstasy still add up. The drug test names what there is most of in the blood.
+* New: **Charcoal Tablets** from charcoal and sugar, a weaker and cheaper detox tea.
+* Changed: trying a drug once or twice no longer ends in a **withdrawal**. An addiction needs a habit, before that was two doses of meth, crack or opiates.
 
 ### 1.7.0 for Fabric (Minecraft 26.4.1)
 * New: **breeding station**, a greenhouse of 3x3 blocks that crosses cannabis strains: 2 seeds of each parent and fertilizer, and every strain has its own chance, from 64 % down to 9 %. Its screen shows result, chance, time, what is missing and which

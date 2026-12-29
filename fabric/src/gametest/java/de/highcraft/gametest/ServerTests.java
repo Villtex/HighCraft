@@ -77,7 +77,7 @@ public class ServerTests {
             "menu highcraft:fermentation_vat", "menu highcraft:pot_still", "menu highcraft:oak_cask", "recipe_type highcraft:brewing", "recipe_type highcraft:fermenting",
             "recipe_type highcraft:distilling", "recipe_type highcraft:aging", "recipe_serializer highcraft:brewing", "recipe_serializer highcraft:fermenting",
             "recipe_serializer highcraft:distilling", "recipe_serializer highcraft:aging", "mob_effect highcraft:drunk", "mob_effect highcraft:hangover",
-            "item highcraft:fanny_pack", "item highcraft:dealer_phone", "item highcraft:eye_drops",
+            "item highcraft:fanny_pack", "item highcraft:dealer_phone", "item highcraft:eye_drops", "item highcraft:charcoal_tablets",
             "item highcraft:mushroom_chocolate", "item highcraft:crack", "item highcraft:nicotine_extract", "item highcraft:nicotine_pouch", "item highcraft:snus_can", "item highcraft:shrink_wrap", "item highcraft:snus_roll", "item highcraft:cigarette_pack",
             "block highcraft:snus_cans", "block_entity_type highcraft:snus_cans",
             "block highcraft:breeding_station", "item highcraft:breeding_station", "block_entity_type highcraft:breeding_station", "menu highcraft:breeding_station",
@@ -109,7 +109,7 @@ public class ServerTests {
         PlayerDrugData data = player.getAttachedOrCreate(ModAttachments.DRUG_DATA);
         DrugHandler.consume(player, DrugDoses.JOINT.get(), 1f);
         near(helper, data.intoxication(data.strongest()), 18f, "intoxication after one joint");
-        near(helper, data.addiction(DrugType.CANNABIS), 4 * 0.45f * 0.5f, "addiction after one joint");
+        near(helper, data.addiction(DrugType.CANNABIS), 4 * 0.45f * 0.5f / 8, "addiction after one joint");
         near(helper, data.tolerance(DrugType.CANNABIS), 0.06f, "tolerance after one joint");
         helper.assertValueEqual(data.doses(DrugType.CANNABIS), 1, "doses");
         effect(helper, player, 3000, 0);
@@ -119,7 +119,7 @@ public class ServerTests {
         near(helper, quality, 1.6f, "multiplier of quality 5");
         DrugHandler.consume(player, DrugDoses.JOINT.get(), quality);
         near(helper, data.intoxication(data.strongest()), 18f + 18f * 1.6f * (1 - 0.06f * 0.6f), "intoxication after two joints");
-        near(helper, data.addiction(DrugType.CANNABIS), 0.9f + 1.8f * 1.009f, "addiction after two joints");
+        near(helper, data.addiction(DrugType.CANNABIS), 0.1125f + 1.8f * 1.001125f * 2 / 8, "addiction after two joints");
         near(helper, data.tolerance(DrugType.CANNABIS), 0.12f, "tolerance after two joints");
         int duration = Math.round(3000 * 1.6f * (1 - 0.06f * 0.6f));
         effect(helper, player, Math.min(9000, 3000 + duration / 2), 1);
