@@ -92,6 +92,7 @@ Tasks belong into `docs/TODO.md`.
 - **Rosin press and rosin** (user, 2026-12-28): `fabric_items.rosin_press`, model in `geo_machines.FABRIC`. Only the paper is an extra ingredient, no temperatures or pressures
   (the 420 on its display is a joke). It uses the slots of the extractor and the sound of the hydraulic press. The Dealer buys rosin at level 3, so that level has one offer more to draw from than in 1.21.1.
   Rosin joint, both pipes and the bong (new value `rosin` of `load`) take it, each step stronger (user, 2026-12-28). So that it can be chosen over weed or meth, the pipes look into the other hand first.
+- **Overdose by family** (user, 2026-12-29: no death from a mushroom because of opium before it): `PlayerDrugData.intoxication` per `DrugType.Family`, the highest one counts; 1.21.1 has one number for everything.
 - **Tolerance and overdose** (user, 2026-12-28): the intoxication of a dose falls with 0.6 x tolerance (as its duration), 0.3 in 1.21.1. Highest tolerance = twice as much until an overdose.
 - **Power** (user, 2026-12-28: picked from a list of drafts; stealing power from villages was left out): package `power`, `tools/power.py`, test `PowerTests`, scene `power`.
   `PowerGrid` searches a grid again every second and after every change of a cable, nothing of it is saved. Per tick: sources feed the machines, batteries fill the gap or take the rest.

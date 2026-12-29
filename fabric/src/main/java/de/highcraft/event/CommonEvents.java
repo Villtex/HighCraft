@@ -81,7 +81,7 @@ public final class CommonEvents {
     private static void onRespawn(ServerPlayer oldPlayer, ServerPlayer player, boolean fromEnd) {
         if (!fromEnd) {
             PlayerDrugData data = player.getAttachedOrCreate(ModAttachments.DRUG_DATA);
-            data.setIntoxication(0);
+            data.scaleIntoxication(0);
             data.setPendingCrash(0);
             data.clearPendingComedown();
             data.setPendingHangover(0);

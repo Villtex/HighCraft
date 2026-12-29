@@ -1,12 +1,14 @@
 package de.highcraft.drug;
 
 import com.mojang.serialization.Codec;
+import de.highcraft.drug.DrugType.Family;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Per-player state: addiction (0..100), tolerance (0..0.85), time since the last use and intoxication level.
+ * The intoxication is counted for each family of substances: what has nothing to do with each other does not add up to an overdose.
  * Time only counts while the player is there, nobody gets clean by logging out.
  */
 public class PlayerDrugData {
@@ -19,7 +21,7 @@ public class PlayerDrugData {
     private final float[] peak = new float[DrugType.values().length];
     private final int[] sober = new int[DrugType.values().length];
     private final int[] doses = new int[DrugType.values().length];
-    private float intoxication;
+    private final float[] intoxication = new float[Family.values().length];
     private int pendingCrash;
     private int pendingComedown;
     private int pendingHangover;
@@ -61,7 +63,7 @@ public class PlayerDrugData {
 
     /** One second passes. */
     void tick() {
-        intoxication = Math.max(0, intoxication - 0.5f);
+        for (Family f : Family.values()) setIntoxication(f, intoxication(f) - 0.5f);
         for (DrugType t : DrugType.values()) {
             int i = t.ordinal();
             sober[i]++;
@@ -76,8 +78,15 @@ public class PlayerDrugData {
     public int doses(DrugType t) { return doses[t.ordinal()]; }
     public void addDose(DrugType t) { doses[t.ordinal()]++; }
 
-    public float intoxication() { return intoxication; }
-    public void setIntoxication(float v) { intoxication = Math.clamp(v, 0f, 250f); }
+    public float intoxication(Family f) { return intoxication[f.ordinal()]; }
+    public void setIntoxication(Family f, float v) { intoxication[f.ordinal()] = Math.clamp(v, 0f, 250f); }
+    /** The family there is most of in the blood; only that one decides about an overdose. */
+    public Family strongest() {
+        Family strongest = Family.CANNABIS;
+        for (Family f : Family.values()) if (intoxication(f) > intoxication(strongest)) strongest = f;
+        return strongest;
+    }
+    public void scaleIntoxication(float factor) { for (Family f : Family.values()) setIntoxication(f, intoxication(f) * factor); }
 
     public int pendingCrash() { return pendingCrash; }
     public void setPendingCrash(int amplifierPlusOne) { pendingCrash = amplifierPlusOne; }
@@ -100,7 +109,7 @@ public class PlayerDrugData {
             sober[t.ordinal()] = 0;
             doses[t.ordinal()] = 0;
         }
-        intoxication = 0;
+        scaleIntoxication(0);
         pendingCrash = 0;
         pendingComedown = 0;
         pendingHangover = 0;
@@ -121,7 +130,9 @@ public class PlayerDrugData {
             d.putInt("doses", doses[t.ordinal()]);
             tag.put(t.id(), d);
         }
-        tag.putFloat("intoxication", intoxication);
+        CompoundTag blood = new CompoundTag();
+        for (Family f : Family.values()) blood.putFloat(f.id(), intoxication(f));
+        tag.put("blood", blood);
         tag.putInt("pendingCrash", pendingCrash);
         tag.putInt("pendingComedown", pendingComedown);
         tag.putInt("pendingHangover", pendingHangover);
@@ -139,7 +150,9 @@ public class PlayerDrugData {
             data.sober[t.ordinal()] = d.getIntOr("sober", 0);
             data.doses[t.ordinal()] = d.getIntOr("doses", 0);
         }
-        data.intoxication = tag.getFloatOr("intoxication", 0);
+        // before 1.7.1 there was one number for everything ("intoxication"): it is over after some minutes anyway and left out
+        CompoundTag blood = tag.getCompoundOrEmpty("blood");
+        for (Family f : Family.values()) data.setIntoxication(f, blood.getFloatOr(f.id(), 0));
         data.pendingCrash = tag.getIntOr("pendingCrash", 0);
         data.pendingComedown = tag.getIntOr("pendingComedown", 0);
         data.pendingHangover = tag.getIntOr("pendingHangover", 0);

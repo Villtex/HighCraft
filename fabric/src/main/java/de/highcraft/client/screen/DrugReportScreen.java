@@ -90,11 +90,12 @@ public class DrugReportScreen extends Screen {
         details(g, selected, left + LIST + 11, top + TOP + 2, W - LIST - 21);
     }
 
-    /** What is in the blood right now, on a scale up to the lethal amount. */
+    /** What there is most of in the blood right now, on a scale up to the lethal amount. */
     private void blood(GuiGraphicsExtractor g, int x, int y) {
-        float value = data.intoxication();
-        Component label = Component.translatable("report.highcraft.blood");
-        g.text(font, label, x, y + 2, INK, false);
+        DrugType.Family family = data.strongest();
+        float value = data.intoxication(family);
+        g.text(font, Component.translatable("report.highcraft.blood"), x, y + (value < 0.5f ? 2 : -1), INK, false);
+        if (value >= 0.5f) small(g, Component.translatable("report.highcraft.family." + family.id()), x, y + 9, DIM);
         int bx = x + LIST + 3, w = W - LIST - 21, limit = Math.round(w * DrugHandler.OVERDOSE_THRESHOLD / DrugHandler.LETHAL_THRESHOLD);
         bar(g, bx, y, w, 5, value / DrugHandler.LETHAL_THRESHOLD, value >= DrugHandler.OVERDOSE_THRESHOLD ? RED : PURPLE);
         g.fill(bx + limit, y - 2, bx + limit + 1, y + 7, RED);

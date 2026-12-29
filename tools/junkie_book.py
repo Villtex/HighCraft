@@ -60,7 +60,7 @@ SECTIONS = [
         ]),
         ('body', 'Your body', 'High, hooked, dead', 'drug_test', [
             "# Intoxication",
-            "* Every dose adds up",
+            "* Doses of a kind add up",
             "* Above 100: overdose",
             "* Above 170: dead",
             "# Tolerance",

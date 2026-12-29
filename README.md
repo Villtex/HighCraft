@@ -14,7 +14,7 @@ Supports JEI and is compatible with Sodium and Iris.
 | Optional | JEI (tested: 32.5), Mod Menu for the config screen (22.0), Sodium (0.9.4), Iris (1.12.5 + MakeUp Ultra Fast 9.6b) | JEI 19.x, Sodium (tested: 0.6.13 and 0.8.x), Iris (tested: 1.8.12 + Complementary Reimagined r5.9.3) |
 | Add-on | none, Create has no version for 26.x | **HighCraft: Create** (separate jar) - requires Create 6.0.x (tested: 6.0.10) |
 
-Fabric is at 1.7.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, crack, mushroom chocolate, nicotine pouches, the pack of cigarettes, the rosin press, the strains with their breeding station, the handbooks, the furniture, beer, wine and spirits with hops and vines, the power supply, the coca plantation, the smugglers' cove, the lab in a caravan, the mushroom grotto, the poppy terraces, the cartel villa and the homes of growers; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
+Fabric is at 1.7.1, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, crack, mushroom chocolate, nicotine pouches, the pack of cigarettes, the rosin press, the strains with their breeding station, the handbooks, the furniture, beer, wine and spirits with hops and vines, the power supply, the coca plantation, the smugglers' cove, the lab in a caravan, the mushroom grotto, the poppy terraces, the cartel villa and the homes of growers; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
 Server and client both need the mod. Settings: `config/highcraft-common.toml` and `config/highcraft-client.toml`.
 
 **Updates (Fabric):** when the server has a newer version than you, the game installs it while you join and asks you to restart. It only loads
@@ -332,7 +332,7 @@ All GUI machines run on **fuel** (like a furnace) or **power** (FE, on Fabric Te
 * **Smoking on Fabric**: joints, spliffs, cigarettes, cigars and pipes go to the mouth, are lit with the lighter, glow and burn down; the smoke comes out as long as
   the breath lasts, as rings while sneaking. A hit from the glass bong takes two seconds: the water bubbles and the smoke rises through the neck.
   Tolerance also protects: on Fabric it takes twice as much of that substance for an overdose when it is at its highest (85 %), on NeoForge a third more.
-* An intoxication level above 100 means overdose, above 170 it is lethal. Antidote: detox tea (milk doesn't help against crash and comedown).
+* An intoxication level above 100 means overdose, above 170 it is lethal. On Fabric only related substances add up: cocaine, meth and ecstasy; mushrooms and LSD; opium and morphine; each of the others for itself. Antidote: detox tea (milk doesn't help against crash and comedown).
 * Smokables need a **lighter** (or flint and steel).
 * Visuals: full-screen shaders (waves, colour shifts, blur, chromatic aberration, vignettes), camera sway,
   FOV pulsing, hallucination particles and sounds, smoke puffs. Everything can be turned off in the client config.
@@ -456,6 +456,9 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 * **Large modpacks:** tested in a 200+ mod Fantasy pack (ModernFix, More Culling, Sinytra Connector, Sable/Veil, FancyMenu, Sodium 0.8, Iris 1.8).
 
 ## Changelog
+
+### 1.7.1 for Fabric (Minecraft 26.4.1)
+* Changed: an **overdose** only comes from related drugs. Opium no longer makes a mushroom deadly; cocaine, meth and ecstasy still add up. The drug test names what there is most of in the blood.
 
 ### 1.7.0 for Fabric (Minecraft 26.4.1)
 * New: **breeding station**, a greenhouse of 3x3 blocks that crosses cannabis strains: 2 seeds of each parent and fertilizer, and every strain has its own chance, from 64 % down to 9 %. Its screen shows result, chance, time, what is missing and which

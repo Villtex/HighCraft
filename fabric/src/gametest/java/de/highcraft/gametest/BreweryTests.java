@@ -386,7 +386,7 @@ public class BreweryTests {
             List<Float> levels = new ArrayList<>();
             for (int i = 0; i < 4; i++) {
                 DrugHandler.consume(player, DrugDoses.VODKA.get(), 1f);
-                levels.add(data.intoxication());
+                levels.add(data.intoxication(data.strongest()));
             }
             helper.assertTrue(levels.get(2) < 100 && levels.get(3) > 100, "intoxication " + levels);
             DrugHandler.tickPlayer(player);

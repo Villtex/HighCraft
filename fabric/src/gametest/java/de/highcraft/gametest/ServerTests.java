@@ -108,7 +108,7 @@ public class ServerTests {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         PlayerDrugData data = player.getAttachedOrCreate(ModAttachments.DRUG_DATA);
         DrugHandler.consume(player, DrugDoses.JOINT.get(), 1f);
-        near(helper, data.intoxication(), 18f, "intoxication after one joint");
+        near(helper, data.intoxication(data.strongest()), 18f, "intoxication after one joint");
         near(helper, data.addiction(DrugType.CANNABIS), 4 * 0.45f * 0.5f, "addiction after one joint");
         near(helper, data.tolerance(DrugType.CANNABIS), 0.06f, "tolerance after one joint");
         helper.assertValueEqual(data.doses(DrugType.CANNABIS), 1, "doses");
@@ -118,7 +118,7 @@ public class ServerTests {
         float quality = Quality.multiplier(5);
         near(helper, quality, 1.6f, "multiplier of quality 5");
         DrugHandler.consume(player, DrugDoses.JOINT.get(), quality);
-        near(helper, data.intoxication(), 18f + 18f * 1.6f * (1 - 0.06f * 0.6f), "intoxication after two joints");
+        near(helper, data.intoxication(data.strongest()), 18f + 18f * 1.6f * (1 - 0.06f * 0.6f), "intoxication after two joints");
         near(helper, data.addiction(DrugType.CANNABIS), 0.9f + 1.8f * 1.009f, "addiction after two joints");
         near(helper, data.tolerance(DrugType.CANNABIS), 0.12f, "tolerance after two joints");
         int duration = Math.round(3000 * 1.6f * (1 - 0.06f * 0.6f));
@@ -126,10 +126,10 @@ public class ServerTests {
 
         data.setTolerance(DrugType.CANNABIS, 2f);
         data.setAddiction(DrugType.CANNABIS, 200f);
-        data.setIntoxication(-1f);
+        data.setIntoxication(DrugType.Family.CANNABIS, -1f);
         near(helper, data.tolerance(DrugType.CANNABIS), 0.85f, "highest tolerance");
         near(helper, data.addiction(DrugType.CANNABIS), 100f, "highest addiction");
-        near(helper, data.intoxication(), 0f, "lowest intoxication");
+        near(helper, data.intoxication(data.strongest()), 0f, "lowest intoxication");
         helper.succeed();
     }
 
@@ -140,7 +140,7 @@ public class ServerTests {
         for (int i = 0; i < 2; i++) {
             Player player = helper.makeMockPlayer(GameType.SURVIVAL);
             PlayerDrugData data = player.getAttachedOrCreate(ModAttachments.DRUG_DATA);
-            while (data.intoxication() < DrugHandler.OVERDOSE_THRESHOLD) {
+            while (data.intoxication(data.strongest()) < DrugHandler.OVERDOSE_THRESHOLD) {
                 data.setTolerance(DrugType.CANNABIS, i); // none, and as high as it gets
                 data.setTolerance(DrugType.METH, 1f);    // another substance does not help
                 DrugHandler.consume(player, DrugDoses.JOINT.get(), 1f);
@@ -173,7 +173,7 @@ public class ServerTests {
         data.setAddiction(DrugType.COCAINE, 60f);
         data.setAddiction(DrugType.COCAINE, 20f);
         data.addDose(DrugType.MDMA);
-        data.setIntoxication(77f);
+        data.setIntoxication(DrugType.Family.OPIATE, 77f);
         data.setPendingCrash(2);
         data.setPendingComedown(3);
         data.setPendingHangover(1);
@@ -185,7 +185,7 @@ public class ServerTests {
         helper.assertValueEqual(copy.relief(), 99, "relief of the detox tea");
         near(helper, copy.peak(DrugType.COCAINE), 60f, "highest addiction");
         helper.assertValueEqual(copy.doses(DrugType.MDMA), 1, "doses");
-        near(helper, copy.intoxication(), 77f, "intoxication");
+        near(helper, copy.intoxication(copy.strongest()), 77f, "intoxication");
         helper.assertValueEqual(copy.pendingCrash(), 2, "pending crash");
         helper.assertValueEqual(copy.pendingComedown(), 3, "pending comedown");
         helper.assertValueEqual(copy.pendingHangover(), 1, "pending hangover");
@@ -229,7 +229,7 @@ public class ServerTests {
         player.getInventory().setItem(5, Quality.set(new ItemStack(ModItems.CRYSTAL_METH.get(), 2), 3));
         player.getInventory().setItem(6, new ItemStack(ModItems.OPIUM.get(), 2));
         drink(player, new ItemStack(ModItems.GLASS_PIPE.get()));
-        near(helper, data.intoxication(), 44f * 1.3f, "intoxication from the glass pipe");
+        near(helper, data.intoxication(data.strongest()), 44f * 1.3f, "intoxication from the glass pipe");
         drink(player, new ItemStack(ModItems.SMOKING_PIPE.get()));
         helper.assertValueEqual(data.doses(DrugType.OPIATES), 1, "doses of opium");
         helper.assertValueEqual(player.getInventory().getItem(5).getCount(), 1, "meth left");
@@ -248,7 +248,7 @@ public class ServerTests {
             player.getInventory().setItem(6, new ItemStack(ModItems.CRYSTAL_METH.get(), 2));
             player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.ROSIN.get(), 2));
             drink(player, new ItemStack(pipe));
-            near(helper, data.intoxication(), 44f, "intoxication from rosin in " + pipe);
+            near(helper, data.intoxication(data.strongest()), 44f, "intoxication from rosin in " + pipe);
             helper.assertValueEqual(player.getOffhandItem().getCount(), 1, "rosin left");
             helper.assertValueEqual(player.getInventory().getItem(5).getCount() + player.getInventory().getItem(6).getCount(), 4, "weed and meth left");
 
