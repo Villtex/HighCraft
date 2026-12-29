@@ -34,6 +34,6 @@ public class GrapeVineBlock extends HighCropBlock {
 
     @Override
     protected List<ItemStack> getHarvestDrops(BlockState state, RandomSource random) {
-        return List.of(new ItemStack(ModItems.GRAPES.get(), 3 + random.nextInt(3)));
+        return List.of(new ItemStack(ModItems.GRAPES.get(), 2 + random.nextInt(2)));
     }
 }

@@ -52,7 +52,7 @@ public class HopCropBlock extends HighCropBlock {
 
     @Override
     protected List<ItemStack> getHarvestDrops(BlockState state, RandomSource random) {
-        return List.of(new ItemStack(ModItems.HOPS.get(), 2 + random.nextInt(3)));
+        return List.of(new ItemStack(ModItems.HOPS.get(), 1 + random.nextInt(3)));
     }
 
     /** Soil and water of the foot count for the whole plant. */

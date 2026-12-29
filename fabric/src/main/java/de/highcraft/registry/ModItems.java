@@ -222,6 +222,7 @@ public final class ModItems {
     public static final Reg<GeoBlockItem> CRYSTALLIZER = geo(ModBlocks.CRYSTALLIZER);
     public static final Reg<GeoBlockItem> PILL_PRESS = geo(ModBlocks.PILL_PRESS);
     public static final Reg<GeoBlockItem> ROSIN_PRESS = geo(ModBlocks.ROSIN_PRESS);
+    public static final Reg<GeoBlockItem> BREEDING_STATION = geo(ModBlocks.BREEDING_STATION);
     public static final Reg<GeoBlockItem> BREW_KETTLE = geo(ModBlocks.BREW_KETTLE);
     public static final Reg<GeoBlockItem> FERMENTATION_VAT = geo(ModBlocks.FERMENTATION_VAT);
     public static final Reg<GeoBlockItem> POT_STILL = geo(ModBlocks.POT_STILL);

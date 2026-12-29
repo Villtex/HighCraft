@@ -3,7 +3,7 @@
   "ingredients": [
     {
       "ingredient": "highcraft:dried_coca_leaves",
-      "count": 4
+      "count": 6
     },
     {
       "ingredient": "highcraft:solvent",
@@ -14,5 +14,5 @@
     "id": "highcraft:coca_paste",
     "count": 1
   },
-  "processing_time": 300
+  "processing_time": 600
 }

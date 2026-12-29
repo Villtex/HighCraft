@@ -1,6 +1,6 @@
 {
   "type": "highcraft:distilling",
-  "processing_time": 400,
+  "processing_time": 800,
   "result": {
     "id": "highcraft:raw_spirit",
     "count": 1

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GLG",
+    "PBP",
+    "WWW"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "L": "highcraft:grow_lamp",
+    "P": "minecraft:flower_pot",
+    "B": "minecraft:brush",
+    "W": "#minecraft:planks"
+  },
+  "result": {
+    "id": "highcraft:breeding_station",
+    "count": 1
+  }
+}

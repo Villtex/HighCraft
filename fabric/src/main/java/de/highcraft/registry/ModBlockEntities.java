@@ -4,6 +4,7 @@ import de.highcraft.block.BongBlock;
 import de.highcraft.block.GrowLampBlock;
 import de.highcraft.block.MachineType;
 import de.highcraft.block.entity.DryingRackBlockEntity;
+import de.highcraft.block.entity.BreedingStationBlockEntity;
 import de.highcraft.block.entity.GrowTentBlockEntity;
 import de.highcraft.block.entity.LabDeviceBlockEntity;
 import de.highcraft.block.entity.ProcessingMachineBlockEntity;
@@ -35,6 +36,9 @@ public final class ModBlockEntities {
     public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> FERMENTATION_VAT = processing("fermentation_vat", MachineType.VAT);
     public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> POT_STILL = processing("pot_still", MachineType.STILL);
     public static final Reg<BlockEntityType<ProcessingMachineBlockEntity>> OAK_CASK = processing("oak_cask", MachineType.CASK);
+
+    public static final Reg<BlockEntityType<BreedingStationBlockEntity>> BREEDING_STATION = BLOCK_ENTITIES.register("breeding_station",
+            () -> new BlockEntityType<>(BreedingStationBlockEntity::new, Set.of(ModBlocks.BREEDING_STATION.get())));
 
     public static final Reg<BlockEntityType<GrowTentBlockEntity>> GROW_TENT = BLOCK_ENTITIES.register("grow_tent",
             () -> new BlockEntityType<>(GrowTentBlockEntity::new, Set.of(ModBlocks.GROW_TENT.get())));

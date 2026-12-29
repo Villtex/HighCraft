@@ -2,7 +2,6 @@ package de.highcraft.block;
 
 import net.minecraft.world.level.ScheduledTickAccess;
 
-import de.highcraft.config.HighCraftConfig;
 import de.highcraft.drug.Quality;
 import de.highcraft.drug.Strain;
 import de.highcraft.registry.ModItems;
@@ -26,8 +25,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -36,7 +33,8 @@ import java.util.List;
 
 /**
  * Cannabis plant - grows two blocks tall from stage 4. Mature plants (stage 7) can be harvested
- * with right-click and regrow from stage 5. Next to a ripe plant of another strain some of the seeds are a cross of both.
+ * with right-click and regrow from stage 5.
+ * The seeds are always of the strain of the plant, crosses come from the breeding station.
  */
 public class CannabisCropBlock extends HighCropBlock {
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
@@ -166,7 +164,7 @@ public class CannabisCropBlock extends HighCropBlock {
             int quality = CropQuality.compute(server, below, base);
             List<ItemStack> drops = getHarvestDrops(base, level.getRandom());
             drops.forEach(drop -> Quality.set(drop, quality));
-            for (ItemStack drop : withStrain(server, below, base, drops, false)) {
+            for (ItemStack drop : withStrain(base, drops)) {
                 Block.popResource(level, pos, drop);
             }
         }
@@ -198,52 +196,22 @@ public class CannabisCropBlock extends HighCropBlock {
 
     @Override
     public List<ItemStack> harvest(ServerLevel level, BlockPos base, BlockState state) {
-        return withStrain(level, base, state, super.harvest(level, base, state), false);
+        return withStrain(state, super.harvest(level, base, state));
     }
 
     @Override
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        List<ItemStack> drops = super.getDrops(state, params);
-        Vec3 origin = params.getOptionalParameter(LootContextParams.ORIGIN);
-        return origin == null ? drops : withStrain(params.getLevel(), BlockPos.containing(origin), state, drops, true);
+        return withStrain(state, super.getDrops(state, params));
     }
 
-    /**
-     * Gives the harvest its strain, the buds of rich strains and the seeds their chance of a cross.
-     *
-     * @param broken the plant is gone: the first seed always replaces it
-     */
-    private List<ItemStack> withStrain(ServerLevel level, BlockPos base, BlockState state, List<ItemStack> drops, boolean broken) {
+    /** Gives the harvest its strain, and the additional buds of rich strains. */
+    private static List<ItemStack> withStrain(BlockState state, List<ItemStack> drops) {
         Strain strain = state.getValue(STRAIN);
-        List<Strain> crosses = isMaxAge(state) ? crosses(level, base, strain) : List.of();
-        List<ItemStack> out = new ArrayList<>();
         for (ItemStack drop : drops) {
             if (drop.is(ModItems.CANNABIS_BUD.get())) drop.grow(strain.extraBuds());
-            if (!drop.is(ModItems.CANNABIS_SEEDS.get()) || crosses.isEmpty()) {
-                out.add(Strain.set(drop, strain));
-                continue;
-            }
-            int own = 0;
-            for (int i = 0; i < drop.getCount(); i++) {
-                if (broken || level.getRandom().nextFloat() >= HighCraftConfig.STRAIN_CROSS_CHANCE.get()) own++;
-                else out.add(Strain.set(drop.copyWithCount(1), crosses.get(level.getRandom().nextInt(crosses.size()))));
-                broken = false;
-            }
-            if (own > 0) out.add(Strain.set(drop.copyWithCount(own), strain));
+            Strain.set(drop, strain);
         }
-        return out;
-    }
-
-    /** What the ripe plants on the eight fields around can produce together with this one. */
-    private List<Strain> crosses(ServerLevel level, BlockPos base, Strain strain) {
-        List<Strain> out = new ArrayList<>();
-        for (BlockPos p : BlockPos.betweenClosed(base.offset(-1, 0, -1), base.offset(1, 0, 1))) {
-            BlockState other = level.getBlockState(p);
-            if (!other.is(this) || isUpper(other) || !isMaxAge(other)) continue;
-            Strain cross = Strain.cross(strain, other.getValue(STRAIN));
-            if (cross != null) out.add(cross);
-        }
-        return out;
+        return drops;
     }
 
     // ---- Re-harvesting ----
@@ -253,8 +221,8 @@ public class CannabisCropBlock extends HighCropBlock {
     @Override
     protected List<ItemStack> getHarvestDrops(BlockState state, RandomSource random) {
         List<ItemStack> drops = new ArrayList<>();
-        drops.add(new ItemStack(ModItems.CANNABIS_BUD.get(), 1 + random.nextInt(3)));
-        drops.add(new ItemStack(ModItems.CANNABIS_LEAF.get(), 1 + random.nextInt(2)));
+        drops.add(new ItemStack(ModItems.CANNABIS_BUD.get(), 1 + random.nextInt(2)));
+        drops.add(new ItemStack(ModItems.CANNABIS_LEAF.get()));
         if (random.nextFloat() < 0.25f) drops.add(new ItemStack(ModItems.CANNABIS_SEEDS.get()));
         return drops;
     }

@@ -107,6 +107,10 @@ public final class ModBlocks {
     /** Only in the Fabric version (tools/fabric_items.py). */
     public static final Reg<MachineBlock> ROSIN_PRESS = BLOCKS.registerBlock("rosin_press", p -> new MachineBlock(p, MachineType.ROSIN_PRESS),
             machine(MapColor.COLOR_GREEN).noOcclusion());
+    /** Greenhouse of 3x3x2 blocks that crosses cannabis strains, only in the Fabric version (tools/fabric_items.py). */
+    public static final Reg<BreedingStationBlock> BREEDING_STATION = BLOCKS.registerBlock("breeding_station", BreedingStationBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(2.0f).pushReaction(PushReaction.IMMOVEABLE).sound(BlockSoundSets.GLASS).noOcclusion()
+                    .lightLevel(s -> s.getValue(MachineBlock.LIT) ? 12 : 0));
     /** The brewery, only in the Fabric version (tools/alcohol.py). Vat and cask give no light: the cask likes it dark. */
     public static final Reg<MachineBlock> BREW_KETTLE = BLOCKS.registerBlock("brew_kettle", p -> new MachineBlock(p, MachineType.BREW_KETTLE),
             machine(MapColor.COLOR_ORANGE).sound(BlockSoundSets.COPPER).noOcclusion());

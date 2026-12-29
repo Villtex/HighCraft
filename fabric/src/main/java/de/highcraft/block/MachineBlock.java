@@ -1,6 +1,7 @@
 package de.highcraft.block;
 
 import de.highcraft.block.entity.AbstractMachineBlockEntity;
+import de.highcraft.block.entity.BreedingStationBlockEntity;
 import de.highcraft.block.entity.GrowTentBlockEntity;
 import de.highcraft.block.entity.ProcessingMachineBlockEntity;
 import de.highcraft.config.HighCraftConfig;
@@ -68,7 +69,7 @@ public class MachineBlock extends BaseEntityBlock {
             case VAT -> Shapes.or(Block.box(2.5, 0, 2.5, 13.5, 4.75, 13.5), Block.box(2, 4.75, 2, 14, 13, 14), Block.box(7, 13, 7, 9, 16, 9));
             case STILL -> Shapes.or(Block.box(0.5, 0, 1, 15.5, 1, 15.5), Block.box(1, 1, 4, 10, 10.75, 13), Block.box(9.5, 1, 6.5, 15.5, 11.5, 12.5), Block.box(3.5, 10.75, 6.5, 13.5, 15.5, 10.5));
             case CASK -> Block.box(1.5, 0, 1.25, 14.5, 15.5, 15);
-            case GROW_TENT -> Shapes.block();
+            case GROW_TENT, BREEDING_STATION -> Shapes.block();
         };
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
     }
@@ -128,6 +129,7 @@ public class MachineBlock extends BaseEntityBlock {
             case VAT -> new ProcessingMachineBlockEntity(ModBlockEntities.FERMENTATION_VAT.get(), pos, state, machine);
             case STILL -> new ProcessingMachineBlockEntity(ModBlockEntities.POT_STILL.get(), pos, state, machine);
             case CASK -> new ProcessingMachineBlockEntity(ModBlockEntities.OAK_CASK.get(), pos, state, machine);
+            case BREEDING_STATION -> new BreedingStationBlockEntity(pos, state);
             case GROW_TENT -> new GrowTentBlockEntity(pos, state);
         };
     }
@@ -239,6 +241,9 @@ public class MachineBlock extends BaseEntityBlock {
                 if (random.nextInt(12) == 0) hum(level, pos, ModSounds.EXTRACTOR.get(), 0.4f, random);
             }
             case CASK -> {}
+            case BREEDING_STATION -> {
+                if (random.nextInt(8) == 0) particle(level, ParticleTypes.HAPPY_VILLAGER, onModel(state, pos, 8, 14, 9), random, 0.2, 0.02);
+            }
             case GROW_TENT -> {
                 if (random.nextInt(6) == 0) level.addParticle(ParticleTypes.HAPPY_VILLAGER, x + random.nextGaussian() * 0.25, y + 0.6, z + random.nextGaussian() * 0.25, 0, 0.02, 0);
             }

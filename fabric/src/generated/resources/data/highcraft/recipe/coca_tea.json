@@ -4,6 +4,7 @@
   "ingredients": [
     "highcraft:dried_coca_leaves",
     "highcraft:dried_coca_leaves",
+    "highcraft:dried_coca_leaves",
     {
       "fabric:type": "fabric:components",
       "base": "minecraft:potion",

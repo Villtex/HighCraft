@@ -100,9 +100,10 @@ SECTIONS = [
         ('strains', 'Strains', 'Weed for collectors', 'strain_handbook', [
             "Six strains grow wild, each in its own climate. 18 more come from crossing.",
             "# Crossing",
-            "* Plant a matching pair side by side",
-            "* When both are ripe, some seeds are a cross",
-            "* Crosses can cross again",
+            ['breeding_station'],
+            "* 2 seeds each of a pair and fertilizer, then luck",
+            "* Takes 3x3 blocks, two high",
+            "* Shows pairs and chances",
             NEXT,
             "# Selling",
             "* Exotic pays: up to x4",

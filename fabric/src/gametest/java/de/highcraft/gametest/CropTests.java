@@ -241,14 +241,14 @@ public class CropTests {
             use(helper, player, ItemStack.EMPTY);
             helper.assertValueEqual(age(helper), 5, "cannabis after the harvest");
             helper.assertBlockProperty(PLANT, HighCropBlock.FERTILIZED, false);
-            between(helper, collect(helper, ModItems.CANNABIS_BUD.get(), true), 1, 3, "buds");
-            between(helper, collect(helper, ModItems.CANNABIS_LEAF.get(), true), 1, 2, "cannabis leaves");
+            between(helper, collect(helper, ModItems.CANNABIS_BUD.get(), true), 1, 2, "buds");
+            between(helper, collect(helper, ModItems.CANNABIS_LEAF.get(), true), 1, 1, "cannabis leaves");
             helper.setBlock(PLANT, Blocks.AIR);
 
             helper.setBlock(PLANT, crop(tobacco, 7));
             use(helper, player, ItemStack.EMPTY);
             helper.assertValueEqual(age(helper), 5, "tobacco after the harvest");
-            between(helper, collect(helper, ModItems.TOBACCO_LEAF.get(), true), 2, 3, "tobacco leaves");
+            between(helper, collect(helper, ModItems.TOBACCO_LEAF.get(), true), 1, 2, "tobacco leaves");
 
             for (int age = 2; age <= 4; age++) {
                 helper.setBlock(PLANT, crop(coca, age));
@@ -256,7 +256,7 @@ public class CropTests {
                 helper.assertValueEqual(age(helper), 2, "coca after the harvest");
                 int leaves = collect(helper, ModItems.COCA_LEAVES.get(), true);
                 if (age == 2) helper.assertValueEqual(leaves, 0, "leaves at stage 2");
-                else between(helper, leaves, age == 4 ? 3 : 1, age == 4 ? 5 : 2, "leaves at stage " + age);
+                else between(helper, leaves, age == 4 ? 2 : 1, age == 4 ? 3 : 1, "leaves at stage " + age);
             }
         });
     }
@@ -266,7 +266,7 @@ public class CropTests {
         field(helper, Blocks.PODZOL, ModBlocks.MAGIC_MUSHROOM.get().defaultBlockState().setValue(MagicMushroomBlock.AGE, 2), () -> {
             use(helper, player(helper), ItemStack.EMPTY);
             helper.assertBlockProperty(PLANT, MagicMushroomBlock.AGE, 0);
-            between(helper, collect(helper, ModItems.MAGIC_MUSHROOM.get(), true), 2, 3, "mushrooms");
+            between(helper, collect(helper, ModItems.MAGIC_MUSHROOM.get(), true), 1, 2, "mushrooms");
         });
     }
 
@@ -282,7 +282,7 @@ public class CropTests {
             helper.assertValueEqual(age(helper), 6, "age after scoring");
             helper.assertBlockProperty(PLANT, HighCropBlock.FERTILIZED, false);
             helper.assertValueEqual(knife.getDamageValue(), 1, "damage of the knife");
-            between(helper, collect(helper, ModItems.RAW_OPIUM.get(), true), 1, 2, "raw opium");
+            between(helper, collect(helper, ModItems.RAW_OPIUM.get(), true), 1, 1, "raw opium");
         });
     }
 
@@ -291,16 +291,16 @@ public class CropTests {
     public void breakingDrops(GameTestHelper helper) {
         field(helper, Blocks.FARMLAND, Blocks.AIR.defaultBlockState(), () -> {
             drops(helper, crop(ModBlocks.TOBACCO_CROP.get(), 6), ModItems.TOBACCO_LEAF.get(), 0, 0, ModItems.TOBACCO_SEEDS.get());
-            drops(helper, crop(ModBlocks.TOBACCO_CROP.get(), 7), ModItems.TOBACCO_LEAF.get(), 3, 5, ModItems.TOBACCO_SEEDS.get());
+            drops(helper, crop(ModBlocks.TOBACCO_CROP.get(), 7), ModItems.TOBACCO_LEAF.get(), 2, 3, ModItems.TOBACCO_SEEDS.get());
             drops(helper, crop(ModBlocks.POPPY_CROP.get(), 6), ModItems.POPPY_POD.get(), 0, 0, ModItems.POPPY_SEEDS.get());
-            drops(helper, crop(ModBlocks.POPPY_CROP.get(), 7), ModItems.POPPY_POD.get(), 1, 3, ModItems.POPPY_SEEDS.get());
+            drops(helper, crop(ModBlocks.POPPY_CROP.get(), 7), ModItems.POPPY_POD.get(), 1, 2, ModItems.POPPY_SEEDS.get());
             drops(helper, crop(ModBlocks.COCA_BUSH.get(), 2), ModItems.COCA_LEAVES.get(), 0, 0, ModItems.COCA_SEEDS.get());
-            drops(helper, crop(ModBlocks.COCA_BUSH.get(), 3), ModItems.COCA_LEAVES.get(), 1, 2, ModItems.COCA_SEEDS.get());
-            drops(helper, crop(ModBlocks.COCA_BUSH.get(), 4), ModItems.COCA_LEAVES.get(), 2, 4, ModItems.COCA_SEEDS.get());
+            drops(helper, crop(ModBlocks.COCA_BUSH.get(), 3), ModItems.COCA_LEAVES.get(), 1, 1, ModItems.COCA_SEEDS.get());
+            drops(helper, crop(ModBlocks.COCA_BUSH.get(), 4), ModItems.COCA_LEAVES.get(), 1, 3, ModItems.COCA_SEEDS.get());
             drops(helper, crop(ModBlocks.CANNABIS_CROP.get(), 6), ModItems.CANNABIS_BUD.get(), 0, 0, ModItems.CANNABIS_SEEDS.get());
-            drops(helper, crop(ModBlocks.CANNABIS_CROP.get(), 7), ModItems.CANNABIS_BUD.get(), 2, 4, ModItems.CANNABIS_SEEDS.get());
+            drops(helper, crop(ModBlocks.CANNABIS_CROP.get(), 7), ModItems.CANNABIS_BUD.get(), 1, 3, ModItems.CANNABIS_SEEDS.get());
             drops(helper, ModBlocks.MAGIC_MUSHROOM.get().defaultBlockState(), ModItems.MAGIC_MUSHROOM.get(), 0, 0, ModItems.MUSHROOM_SPORES.get());
-            drops(helper, ModBlocks.MAGIC_MUSHROOM.get().defaultBlockState().setValue(MagicMushroomBlock.AGE, 2), ModItems.MAGIC_MUSHROOM.get(), 1, 2,
+            drops(helper, ModBlocks.MAGIC_MUSHROOM.get().defaultBlockState().setValue(MagicMushroomBlock.AGE, 2), ModItems.MAGIC_MUSHROOM.get(), 1, 1,
                     ModItems.MUSHROOM_SPORES.get());
             BlockState upper = crop(ModBlocks.CANNABIS_CROP.get(), 7).setValue(CannabisCropBlock.HALF, DoubleBlockHalf.UPPER);
             helper.assertTrue(Block.getDrops(upper, helper.getLevel(), helper.absolutePos(PLANT), null, null, ItemStack.EMPTY).isEmpty(), "the upper half has drops of its own");
@@ -326,7 +326,7 @@ public class CropTests {
             block.setAge(level, top.below(), crop(block, 0), 7);
             block.playerWillDestroy(level, top, level.getBlockState(top), player(helper));
             helper.assertBlockPresent(Blocks.AIR, PLANT);
-            between(helper, collect(helper, ModItems.CANNABIS_BUD.get(), true), 2, 4, "buds");
+            between(helper, collect(helper, ModItems.CANNABIS_BUD.get(), true), 1, 3, "buds");
         });
     }
 

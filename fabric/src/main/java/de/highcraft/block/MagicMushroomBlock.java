@@ -77,7 +77,7 @@ public class MagicMushroomBlock extends VegetationBlock implements BonemealableB
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int age = state.getValue(AGE);
         boolean goodSoil = level.getBlockState(pos.below()).is(BlockTags.OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT);
-        if (random.nextInt(goodSoil ? 6 : 12) != 0) return;
+        if (random.nextInt(HighCropBlock.SLOWNESS * (goodSoil ? 6 : 12)) != 0) return;
         if (age < 2) {
             level.setBlock(pos, state.setValue(AGE, age + 1), 2);
             return;
@@ -99,7 +99,7 @@ public class MagicMushroomBlock extends VegetationBlock implements BonemealableB
         if (state.getValue(AGE) < 2) return InteractionResult.PASS;
         if (level instanceof ServerLevel server) {
             int quality = CropQuality.compute(server, pos, state);
-            Block.popResource(level, pos, Quality.set(new ItemStack(ModItems.MAGIC_MUSHROOM.get(), 2 + level.getRandom().nextInt(2)), quality));
+            Block.popResource(level, pos, Quality.set(new ItemStack(ModItems.MAGIC_MUSHROOM.get(), 1 + level.getRandom().nextInt(2)), quality));
             if (level.getRandom().nextFloat() < 0.3f) Block.popResource(level, pos, new ItemStack(ModItems.MUSHROOM_SPORES.get()));
             level.playSound(null, pos, SoundEvents.FUNGUS.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0f, 1.2f);
             level.setBlock(pos, state.setValue(AGE, 0), 2);

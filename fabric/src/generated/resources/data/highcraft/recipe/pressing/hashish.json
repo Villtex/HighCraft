@@ -3,12 +3,12 @@
   "ingredients": [
     {
       "ingredient": "highcraft:cannabis_resin",
-      "count": 2
+      "count": 3
     }
   ],
   "result": {
     "id": "highcraft:hashish",
     "count": 1
   },
-  "processing_time": 200
+  "processing_time": 400
 }

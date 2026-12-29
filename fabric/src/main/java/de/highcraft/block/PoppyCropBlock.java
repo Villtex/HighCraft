@@ -35,7 +35,7 @@ public class PoppyCropBlock extends HighCropBlock {
             if (!isMaxAge(state)) return InteractionResult.FAIL;
             if (level instanceof ServerLevel server) {
                 int quality = CropQuality.compute(server, pos, state);
-                Block.popResource(level, pos, Quality.set(new ItemStack(ModItems.RAW_OPIUM.get(), 1 + level.getRandom().nextInt(2)), quality));
+                Block.popResource(level, pos, Quality.set(new ItemStack(ModItems.RAW_OPIUM.get()), quality));
                 level.playSound(null, pos, SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS, 0.7F, 1.4F);
                 server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.CONCRETE_POWDER.white().defaultBlockState()),
                         pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, 6, 0.15, 0.1, 0.15, 0.02);

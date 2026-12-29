@@ -1,6 +1,6 @@
 {
   "type": "highcraft:aging",
-  "processing_time": 2400,
+  "processing_time": 4800,
   "result": {
     "id": "highcraft:beer",
     "count": 4

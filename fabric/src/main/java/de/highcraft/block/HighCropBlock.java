@@ -35,6 +35,8 @@ import java.util.function.Supplier;
  * </ul>
  */
 public abstract class HighCropBlock extends CropBlock {
+    /** All plants take this many times as long as in 1.21.1 (user, 2026-12-29); the grow tent: tools/balance.py. */
+    public static final int SLOWNESS = 2;
     public static final BooleanProperty FERTILIZED = BooleanProperty.create("fertilized");
 
     private final Supplier<? extends ItemLike> seed;
@@ -81,7 +83,7 @@ public abstract class HighCropBlock extends CropBlock {
         if (state.getValue(FERTILIZED)) speed *= 1.5f;
         speed *= HighCraftConfig.CROP_GROWTH_MULTIPLIER.get().floatValue();
         speed = Math.max(0.05f, speed);
-        if (random.nextInt((int) (25.0F / speed) + 1) == 0) {
+        if (random.nextInt(SLOWNESS * ((int) (25.0F / speed) + 1)) == 0) {
             setAge(level, pos, state, age + 1);
         }
     }

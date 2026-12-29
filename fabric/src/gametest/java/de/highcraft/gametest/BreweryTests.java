@@ -104,19 +104,19 @@ public class BreweryTests {
     @GameTest
     public void beer(GameTestHelper helper) {
         inPlains(helper, () -> {
-            ItemStack greenMalt = make(helper, MachineType.VAT, 600, of(Items.WHEAT, 4), of(Items.WATER_BUCKET, 1));
+            ItemStack greenMalt = make(helper, MachineType.VAT, 1200, of(Items.WHEAT, 4), of(Items.WATER_BUCKET, 1));
             is(helper, greenMalt, ModItems.GREEN_MALT.get(), 4, 0);
             SingleRecipeInput kiln = new SingleRecipeInput(greenMalt);
             ItemStack malt = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.SMELTING, kiln, helper.getLevel()).orElseThrow().value().assemble(kiln);
             is(helper, malt, ModItems.MALT.get(), 1, 0);
-            is(helper, make(helper, MachineType.GRINDER, 120, malt), ModItems.CRUSHED_MALT.get(), 1, 0);
-            ItemStack wort = make(helper, MachineType.BREW_KETTLE, 400, of(ModItems.CRUSHED_MALT.get(), 3), of(Items.WATER_BUCKET, 1));
+            is(helper, make(helper, MachineType.GRINDER, 240, malt), ModItems.CRUSHED_MALT.get(), 1, 0);
+            ItemStack wort = make(helper, MachineType.BREW_KETTLE, 800, of(ModItems.CRUSHED_MALT.get(), 4), of(Items.WATER_BUCKET, 1));
             is(helper, wort, ModItems.SWEET_WORT.get(), 1, 0);
-            ItemStack hopped = make(helper, MachineType.BREW_KETTLE, 400, wort, Quality.set(of(ModItems.HOPS.get(), 2), 3));
+            ItemStack hopped = make(helper, MachineType.BREW_KETTLE, 800, wort, Quality.set(of(ModItems.HOPS.get(), 3), 3));
             is(helper, hopped, ModItems.HOPPED_WORT.get(), 1, 3);
-            ItemStack young = make(helper, MachineType.VAT, 2400, hopped, of(ModItems.YEAST.get(), 1));
+            ItemStack young = make(helper, MachineType.VAT, 4800, hopped, of(ModItems.YEAST.get(), 1));
             is(helper, young, ModItems.YOUNG_BEER.get(), 1, 4);
-            ItemStack beer = make(helper, MachineType.CASK, 2400, young, of(Items.GLASS_BOTTLE, 4));
+            ItemStack beer = make(helper, MachineType.CASK, 4800, young, of(Items.GLASS_BOTTLE, 4));
             helper.assertTrue(beer.is(ModItems.BEER.get()) && beer.getCount() == 4 && Quality.get(beer) >= 4, "got " + beer);
         });
     }
@@ -124,13 +124,13 @@ public class BreweryTests {
     @GameTest
     public void wine(GameTestHelper helper) {
         inPlains(helper, () -> {
-            ItemStack crushed = make(helper, MachineType.GRINDER, 160, Quality.set(of(ModItems.GRAPES.get(), 6), 2));
+            ItemStack crushed = make(helper, MachineType.GRINDER, 320, Quality.set(of(ModItems.GRAPES.get(), 8), 2));
             is(helper, crushed, ModItems.CRUSHED_GRAPES.get(), 1, 2);
-            ItemStack fermented = make(helper, MachineType.VAT, 2400, crushed, of(ModItems.YEAST.get(), 1));
+            ItemStack fermented = make(helper, MachineType.VAT, 4800, crushed, of(ModItems.YEAST.get(), 1));
             is(helper, fermented, ModItems.FERMENTED_GRAPES.get(), 1, 3);
-            ItemStack young = make(helper, MachineType.PRESS, 200, fermented);
+            ItemStack young = make(helper, MachineType.PRESS, 400, fermented);
             is(helper, young, ModItems.YOUNG_WINE.get(), 1, 3);
-            helper.assertTrue(make(helper, MachineType.CASK, 4800, young, of(Items.GLASS_BOTTLE, 3)).is(ModItems.WINE.get()), "no wine");
+            helper.assertTrue(make(helper, MachineType.CASK, 9600, young, of(Items.GLASS_BOTTLE, 3)).is(ModItems.WINE.get()), "no wine");
         });
     }
 
@@ -138,17 +138,17 @@ public class BreweryTests {
     @GameTest
     public void spirits(GameTestHelper helper) {
         inPlains(helper, () -> {
-            ItemStack mash = make(helper, MachineType.BREW_KETTLE, 400, of(Items.POTATO, 5), of(ModItems.CRUSHED_MALT.get(), 1), of(Items.WATER_BUCKET, 1));
-            ItemStack fermented = make(helper, MachineType.VAT, 2400, mash, of(ModItems.YEAST.get(), 1));
+            ItemStack mash = make(helper, MachineType.BREW_KETTLE, 800, of(Items.POTATO, 7), of(ModItems.CRUSHED_MALT.get(), 1), of(Items.WATER_BUCKET, 1));
+            ItemStack fermented = make(helper, MachineType.VAT, 4800, mash, of(ModItems.YEAST.get(), 1));
             is(helper, fermented, ModItems.FERMENTED_POTATO_MASH.get(), 1, 3);
-            ItemStack raw = make(helper, MachineType.STILL, 400, fermented);
+            ItemStack raw = make(helper, MachineType.STILL, 800, fermented);
             is(helper, raw, ModItems.RAW_SPIRIT.get(), 1, 3);
-            ItemStack pure = make(helper, MachineType.STILL, 400, raw, of(Items.CHARCOAL, 1));
+            ItemStack pure = make(helper, MachineType.STILL, 800, raw, of(Items.CHARCOAL, 1));
             ItemStack[] bottles = {of(Items.GLASS_BOTTLE, 1), of(Items.GLASS_BOTTLE, 1), of(Items.GLASS_BOTTLE, 1)};
             is(helper, craft(helper, pure, of(Items.WATER_BUCKET, 1), bottles[0], bottles[1], bottles[2]), ModItems.VODKA.get(), 3, 3);
 
-            ItemStack apples = make(helper, MachineType.VAT, 2400, make(helper, MachineType.GRINDER, 160, of(Items.APPLE, 5)), of(ModItems.YEAST.get(), 1));
-            ItemStack spirit = make(helper, MachineType.STILL, 400, apples);
+            ItemStack apples = make(helper, MachineType.VAT, 4800, make(helper, MachineType.GRINDER, 320, of(Items.APPLE, 7)), of(ModItems.YEAST.get(), 1));
+            ItemStack spirit = make(helper, MachineType.STILL, 800, apples);
             is(helper, craft(helper, spirit, of(Items.WATER_BUCKET, 1), bottles[0], bottles[1], bottles[2]), ModItems.SCHNAPPS.get(), 3, 3);
         });
     }
@@ -181,10 +181,11 @@ public class BreweryTests {
     public void bucketGoesToTheOutputs(GameTestHelper helper) {
         AbstractMachineBlockEntity be = machine(helper, MachineType.BREW_KETTLE);
         int out = MachineType.BREW_KETTLE.firstOutputSlot();
-        be.inventory().setItem(0, of(ModItems.CRUSHED_MALT.get(), 6));
+        be.inventory().setItem(0, of(ModItems.CRUSHED_MALT.get(), 8));
         for (int batch = 1; batch <= 2; batch++) {
             be.inventory().setItem(1, of(Items.WATER_BUCKET, 1));
-            for (int i = 0; i < 400; i++) be.serverTick();
+            be.energyStorage().setStored(20000);
+            for (int i = 0; i < 800; i++) be.serverTick();
             helper.assertValueEqual(be.inventory().getItem(out).getCount(), batch, "wort");
             ItemStack buckets = be.inventory().getItem(out + 1);
             helper.assertTrue(buckets.is(Items.BUCKET) && buckets.getCount() == batch, "buckets: " + buckets);
@@ -203,7 +204,7 @@ public class BreweryTests {
         helper.assertValueEqual(Cellar.temperature(helper.getLevel(), at), Cellar.RIGHT, "temperature in plains");
         helper.setBlock(POS.below(), Blocks.MAGMA_BLOCK);
         helper.assertValueEqual(Cellar.temperature(helper.getLevel(), at), Cellar.HOT, "temperature on magma");
-        is(helper, make(helper, MachineType.VAT, 2400, Quality.set(of(ModItems.HOPPED_WORT.get(), 1), 3), of(ModItems.YEAST.get(), 1)), ModItems.YOUNG_BEER.get(), 1, 2);
+        is(helper, make(helper, MachineType.VAT, 4800, Quality.set(of(ModItems.HOPPED_WORT.get(), 1), 3), of(ModItems.YEAST.get(), 1)), ModItems.YOUNG_BEER.get(), 1, 2);
         helper.setBlock(POS.north(), Blocks.ICE);
         helper.assertValueEqual(Cellar.temperature(helper.getLevel(), at), Cellar.RIGHT, "temperature between ice and magma");
         helper.setBlock(POS.below(), Blocks.STONE);
@@ -229,7 +230,7 @@ public class BreweryTests {
             AbstractMachineBlockEntity be = machine(helper, MachineType.CASK);
             be.inventory().setItem(0, Quality.set(of(ModItems.YOUNG_WINE.get(), 1), 3));
             be.inventory().setItem(1, of(Items.GLASS_BOTTLE, 3));
-            for (int i = 0; i < 4800; i++) be.serverTick();
+            for (int i = 0; i < 9600; i++) be.serverTick();
             is(helper, be.inventory().getItem(MachineType.CASK.firstOutputSlot()), ModItems.WINE.get(), 3, 4);
         });
     }
@@ -343,7 +344,7 @@ public class BreweryTests {
             helper.assertBlockProperty(FOOT, HighCropBlock.AGE, 7);
             BlockPos at = helper.absolutePos(FOOT);
             List<ItemStack> harvest = ModBlocks.GRAPE_VINE.get().harvest(helper.getLevel(), at, helper.getLevel().getBlockState(at));
-            helper.assertTrue(harvest.size() == 1 && harvest.getFirst().is(ModItems.GRAPES.get()) && harvest.getFirst().getCount() >= 3, "harvest " + harvest);
+            helper.assertTrue(harvest.size() == 1 && harvest.getFirst().is(ModItems.GRAPES.get()) && harvest.getFirst().getCount() >= 2, "harvest " + harvest);
             helper.assertBlockProperty(FOOT, HighCropBlock.AGE, 5);
         });
     }

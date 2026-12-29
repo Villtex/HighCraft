@@ -29,6 +29,7 @@ public final class ModMenus {
     public static final Reg<MenuType<MachineMenu>> FERMENTATION_VAT = menu(MachineType.VAT);
     public static final Reg<MenuType<MachineMenu>> POT_STILL = menu(MachineType.STILL);
     public static final Reg<MenuType<MachineMenu>> OAK_CASK = menu(MachineType.CASK);
+    public static final Reg<MenuType<MachineMenu>> BREEDING_STATION = menu(MachineType.BREEDING_STATION);
 
     public static final Reg<MenuType<FannyPackMenu>> FANNY_PACK = MENUS.register("fanny_pack", () -> new MenuType<>(FannyPackMenu::new, FeatureFlags.VANILLA_SET));
 
@@ -64,6 +65,7 @@ public final class ModMenus {
             case VAT -> FERMENTATION_VAT;
             case STILL -> POT_STILL;
             case CASK -> OAK_CASK;
+            case BREEDING_STATION -> BREEDING_STATION;
         };
     }
 
@@ -82,6 +84,7 @@ public final class ModMenus {
             case VAT -> ModBlocks.FERMENTATION_VAT.get();
             case STILL -> ModBlocks.POT_STILL.get();
             case CASK -> ModBlocks.OAK_CASK.get();
+            case BREEDING_STATION -> ModBlocks.BREEDING_STATION.get();
         };
     }
 

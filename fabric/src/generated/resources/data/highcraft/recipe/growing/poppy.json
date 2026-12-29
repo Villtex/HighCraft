@@ -5,7 +5,7 @@
     {
       "item": {
         "id": "highcraft:poppy_pod",
-        "count": 2
+        "count": 1
       },
       "chance": 1.0
     },
@@ -25,6 +25,6 @@
     }
   ],
   "display_block": "highcraft:poppy_crop",
-  "growth_time": 3000,
+  "growth_time": 6000,
   "water": 250
 }

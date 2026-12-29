@@ -18,6 +18,6 @@ public class TobaccoCropBlock extends HighCropBlock {
 
     @Override
     protected List<ItemStack> getHarvestDrops(BlockState state, RandomSource random) {
-        return List.of(new ItemStack(ModItems.TOBACCO_LEAF.get(), 2 + random.nextInt(2)));
+        return List.of(new ItemStack(ModItems.TOBACCO_LEAF.get(), 1 + random.nextInt(2)));
     }
 }

@@ -3,7 +3,7 @@
   "ingredients": [
     {
       "ingredient": "highcraft:ergot",
-      "count": 2
+      "count": 3
     },
     {
       "ingredient": "highcraft:reagent",
@@ -18,5 +18,5 @@
     "id": "highcraft:lsd_solution",
     "count": 1
   },
-  "processing_time": 480
+  "processing_time": 960
 }

@@ -278,6 +278,9 @@ public class StrainHandbookScreen extends BookScreen {
             wrapped(g, s.origin(), x, heading(g, text("origin"), x, y, color) - 1, PAGE_W, INK);
             return;
         }
+        String chance = s.breedingChance() + " %";
+        g.text(font, chance, x + PAGE_W - font.width(chance), y, GOLD, false);
+        if (inside(x + PAGE_W - font.width(chance), y, font.width(chance), 9)) hint(() -> g.setTooltipForNextFrame(font, text("chance"), g.mouseX(), g.mouseY()));
         y = heading(g, text("parents"), x, y, color);
         g.fill(x, y - 1, x + PAGE_W, y + 18, FIELD);
         pair(g, s.mother(), s.father(), "+", x, y);
@@ -326,7 +329,7 @@ public class StrainHandbookScreen extends BookScreen {
         y = heading(g, text("children"), x, y, color);
         for (Strain child : children) {
             g.fill(x, y - 1, x + PAGE_W, y + 18, FIELD);
-            pair(g, child.mother() == s ? child.father() : child.mother(), child, "=", x, y);
+            pair(g, child.partnerOf(s), child, "=", x, y);
             y += 21;
         }
     }

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "highcraft:breeding_station"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:survives_explosion"
+          },
+          {
+            "type": "minecraft:match_block",
+            "blocks": "highcraft:breeding_station",
+            "state": {
+              "part": "4"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "random_sequence": "highcraft:blocks/breeding_station"
+}
