@@ -497,6 +497,93 @@ def rosin_press():
     return m
 
 
+def breeding_station():
+    """Fabric only: a greenhouse of 3x3 blocks, two high; the model is that of the block in the middle. Parent plants in a bed on either side, pollen flies to the
+    seedling below the bell jar on the bench between them. The front is open."""
+    m = Model('breeding_station')
+    A, B = -16, 32                                                       # outer edges
+    green, clay, soil, white = '3f6b45', 'b5613c', powder('4a3322'), 'dfe5e0'
+    frame = plate(white, rivets=False)
+    # floor, low wall of bricks and boards, open in the middle of the front
+    m.box('base', (A, 0, A), (B, 1, B), stone('9a958a'))
+    for x0, x1, z0, z1 in ((A, B, B - 2, B), (A, A + 2, A, B - 2), (B - 2, B, A, B - 2), (A + 2, 0, A, A + 2), (16, B - 2, A, A + 2)):
+        m.box('base', (x0, 1, z0), (x1, 7, z1), plate(green, rivets=False)).box('base', (x0, 7, z0), (x1, 8, z1), frame)
+    # posts and eaves
+    posts = [(x, z) for x in (A, B - 1.5) for z in (A, 7.25, B - 1.5)] + [(x, z) for x in (-1.5, 16) for z in (A, B - 1.5)]
+    for x, z in posts: m.box('base', (x, 8 if (x, z) not in ((-1.5, A), (16, A)) else 1, z), (x + 1.5, 21, z + 1.5), frame)
+    for z in (A, B - 1.5): m.box('base', (A, 21, z), (B, 22.5, z + 1.5), frame)
+    for x in (A, B - 1.5): m.box('base', (x, 21, A + 1.5), (x + 1.5, 22.5, B - 1.5), frame)
+    pane = glass('d9efe6', 34, 90)
+    for x in (A + 0.5, B - 1):
+        for z0, z1 in ((A + 1.5, 7.25), (8.75, B - 1.5)): m.box('base', (x, 8, z0), (x + 0.5, 21, z1), pane, solid=False)
+    for x0, x1 in ((A + 1.5, -1.5), (0, 16), (17.5, B - 1.5)): m.box('base', (x0, 8, B - 1), (x1, 21, B - 0.5), pane, solid=False)
+    for x0, x1 in ((A + 1.5, -1.5), (17.5, B - 1.5)): m.box('base', (x0, 8, A + 0.5), (x1, 21, A + 1), pane, solid=False)
+    # gable roof: ridge from front to back
+    rise, run = 7.5, 24.0
+    slope, length = math.degrees(math.atan2(rise, run)), math.hypot(rise, run)
+    m.box('base', (7.25, 29.4, A), (8.75, 30.9, B), frame)
+    for sign in (-1, 1):
+        x0, x1 = (8 - length, 8) if sign < 0 else (8, 8 + length)
+        for z in (A, 7.25, B - 1.5): m.box('base', (x0, 29.4, z), (x1, 30.4, z + 1.5), frame, rot=(0, 0, -sign * slope), pivot=(8, 30, z))
+        for z0, z1 in ((A + 1.5, 7.25), (8.75, B - 1.5)): m.box('base', (x0, 29.7, z0), (x1, 30.1, z1), pane, solid=False, rot=(0, 0, -sign * slope), pivot=(8, 30, z0))
+    for z in (A + 0.25, B - 1.25): m.box('base', (7.25, 22.5, z), (8.75, 29.4, z + 1), frame)
+
+    def plant(x, z, leaf, bud, turn, tall, i):
+        """In a clay pot; it sways a little."""
+        c, b = (x, z), f'plant{i}'
+        m.round('base', 'y', c, 6, 5, 8.5, tube('y', c, clay)).round('base', 'y', c, 7, 8.5, 9.5, tube('y', c, 'c9744c', cap='4a3322')).round('base', 'y', c, 5, 9.5, 9.6, soil)
+        m.bone(b, (x, 9.5, z), moving=True)
+        m.box(b, (x - 0.35, 9.5, z - 0.35), (x + 0.35, 9.5 + tall, z + 0.35), solid('5d8a3a'))
+        for k in range(11):
+            y, r = 10.3 + k * (tall - 3) / 11, 4.2 - 0.27 * k
+            m.box(b, (x - 0.55, y, z - r), (x + 0.55, y + 0.25, z), solid(leaf, 0.12), rot=(20, turn + 137.5 * k, 0), pivot=(x, y, z))
+        y = 9.5 + tall - 2.6
+        for d, h0, h1 in ((2.2, 0, 1.6), (1.7, 1.6, 2.9), (1.0, 2.9, 3.8)): m.box(b, (x - d / 2, y + h0, z - d / 2), (x + d / 2, y + h1, z + d / 2), solid(bud, 0.18), rot=(0, 45, 0))
+        for k, a in enumerate((20, 110, 200, 290)): m.box(b, (x - 0.6, y - 1.5 - 0.6 * (k % 2), z + 1.1), (x + 0.6, y + 0.2 - 0.6 * (k % 2), z + 2.3), solid(bud, 0.18), rot=(0, a + turn, 0), pivot=(x, y, z))
+    # a raised bed on either side with three plants of each parent
+    for x0, x1 in ((A + 2, -3), (19, B - 2)): m.box('base', (x0, 1, A + 3), (x1, 5, B - 3), {'up': wood('8a6138', 'z'), '*': wood('9a6d43', 'z')})
+    kinds = ((-9, '4f8f3a', 'b9d66a'), (25, '3f7a55', '9a7fd0'))
+    for i, z in enumerate((-7.5, 8, 23.5)):
+        for k, (x, leaf, bud) in enumerate(kinds): plant(x, z, leaf, bud, 40 * i + 17 * k, 9.5 + (i + k) % 2, 2 * i + k)
+
+    # bench with the bell jar, display and lamps
+    m.box('base', (1, 1, 3), (15, 7, 15), plate(green, rivets=False), detail={'north': both(at(7, 2, -8, 8, screen, '8ef0a0', seed=4), leds((3, 3, '43e88d'), (24, 3, 'ff4fc4')))})
+    m.box('base', (0.5, 7, 2.5), (15.5, 8, 15.5), wood('a0744a'))
+    c = (8, 9)
+    m.round('base', 'y', c, 9, 8, 8.75, tube('y', c, '6b4a2b')).round('base', 'y', c, 6, 8.75, 9.25, soil)
+    m.box('base', (7.75, 9.2, 8.75), (8.25, 10.4, 9.25), solid('86c25a'))
+    m.bone('lit_sprout', (8, 9.2, 9), moving=True)
+    m.box('lit_sprout', (7.7, 9.2, 8.7), (8.3, 13.6, 9.3), solid('86c25a'))
+    for k in range(8):
+        y = 10.4 + 0.45 * k
+        m.box('lit_sprout', (7.5, y, 6 + 0.15 * k), (8.5, y + 0.25, 9), solid('9ade62', 0.1), rot=(22, 60 * k + 15 * (k % 2), 0), pivot=(8, y, 9))
+    jar = glass('dff3ee', 40)
+    m.round('base', 'y', c, 8, 8.75, 15, jar, solid=False).round('base', 'y', c, 6, 15, 16, jar, solid=False).round('base', 'y', c, 2, 16, 17.25, tube('y', c, BRASS))
+    m.box('base', (2, 8, 11), (4.5, 11, 13.5), solid(clay)).box('base', (12, 8, 11.5), (14, 9.5, 13.5), plate('c9ced4', rivets=False))
+    def diodes(p):
+        p.rgb[:] = col('1a1c21')
+        for y in range(1, p.h - 2, 3):
+            for x in range(1, p.w - 2, 3): p.light(x, y, x + 1, y + 1, ('ff4fc4', '8f63ff', 'fff2dc', 'ff4fc4')[(x // 3 + y // 3 * 2) % 4], '33293a')
+    for x in (-9, 8, 25):
+        m.box('base', (x - 2.5, 22, -9), (x + 2.5, 23.25, 25), {'down': diodes, '*': plate('c9ced4', rivets=False)})
+        top = 30 - abs(x - 8) * rise / run
+        for z in (-6, 21.5): m.box('base', (x - 0.2, 23.25, z), (x + 0.2, top, z + 0.4), solid('30343a'))
+
+    # pollen from both beds to the jar
+    ease = lambda v: v * v * (3 - 2 * v)
+    moves = {'lit_sprout': {'scale': lambda t: (0.4 + 0.6 * ease(min(1, t / 5)) if t < 5.7 else 0.4 + 0.6 * (6 - t) / 0.3,) * 3}}
+    for i in range(6): moves[f'plant{i}'] = {'rotation': (lambda i: lambda t: (1.2 * math.sin(math.pi * 2 * t / 6 + i), 0, 1.6 * math.sin(math.pi * 2 * t / 6 + 1.7 * i)))(i)}
+    for i in range(10):
+        x, z, start = (-9, 25)[i % 2], (-7.5, 8, 23.5)[i % 3], 0.4 * i
+        name, way = f'lit_pollen{i}', lambda t, s: min(1, max(0, (t - s) / 1.8))
+        m.bone(name, (x, 19, z), moving=True)
+        m.box(name, (x - 0.35, 18.65, z - 0.35), (x + 0.35, 19.35, z + 0.35), solid('ffe45a', 0), detail={'*': lambda p: p.light(0, 0, -1, -1, 'ffe45a')}, solid=False)
+        moves[name] = {'position': (lambda s, dx, dz: lambda t: (dx * way(t, s), 1.5 * math.sin(math.pi * way(t, s)) - 2 * way(t, s), dz * way(t, s)))(start, 8 - x, 9 - z),
+                       'scale': (lambda s: lambda t: (1, 1, 1) if 0.02 < way(t, s) < 0.98 else (0, 0, 0))(start)}
+    m.anim('run', 6.0, moves, n=48)
+    return m
+
+
 def staves(axis, centre, base='8f5f34', bands=()):
     """Wooden vessel: staves around the axis, iron hoops; the heads show boards."""
     k = 'xyz'.index(axis)
@@ -873,7 +960,7 @@ def lightning_catcher():
 
 MODELS = (grinder, extractor, lab_station, press, grow_tent, chemical_reactor, crystallizer, pill_press, exhaust_fan, fume_hood, grow_lamp)
 # only the Fabric version has them, fabric_items.py fetches the files
-FABRIC = (rosin_press, generator, biogas_tank, wind_turbine, exercise_bike, lightning_catcher, brew_kettle, fermentation_vat, pot_still, oak_cask)
+FABRIC = (rosin_press, breeding_station, generator, biogas_tank, wind_turbine, exercise_bike, lightning_catcher, brew_kettle, fermentation_vat, pot_still, oak_cask)
 
 
 def _write(job):
@@ -884,7 +971,8 @@ def _preview(job):
     f, out = (MODELS + FABRIC)[job[0]], job[1]
     m = f().bake()
     views = ((-32, 24), (32, 24), (148, 24), (0, 8)) if f.__name__ != 'grow_lamp' else ((-32, 24), (32, -30), (148, 24), (0, -60))
-    tall = dict(focus=(8, 16, 8), zoom=0.62) if f.__name__ == 'grow_tent' else dict(focus=(8, 20, 8), zoom=0.5) if f.__name__ in ('wind_turbine', 'lightning_catcher') else {}
+    tall = dict(focus=(8, 16, 8), zoom=0.62) if f.__name__ == 'grow_tent' else dict(focus=(8, 20, 8), zoom=0.5) if f.__name__ in ('wind_turbine', 'lightning_catcher') else dict(focus=(8, 14, 8), zoom=0.42) if f.__name__ == 'breeding_station' else {}
+    if f.__name__ == 'breeding_station': views = ((-32, 24), (32, 12), (148, 24), (0, 8), (0, 70))
     m.preview(views, time=job[2], **tall).save(os.path.join(out, f.__name__ + '.png'))
     return f'{f.__name__}: {len(m.boxes)} boxes, {len(m.patches)} quads, {m.separated} flush faces separated, atlas {m.tw}x{m.th}, glow {m.has(1)}, glass {m.has(2)}'
 
@@ -901,4 +989,4 @@ if __name__ == '__main__':
     out, names = sys.argv[2], sys.argv[3:]
     os.makedirs(out, exist_ok=True)
     with Pool() as pool:
-        for line in pool.imap(_preview, [(i, out, {'crystallizer': 5.0, 'rosin_press': 2.9}.get(f.__name__, 0.35)) for i, f in enumerate(MODELS + FABRIC) if not names or f.__name__ in names]): print(line)
+        for line in pool.imap(_preview, [(i, out, {'crystallizer': 5.0, 'rosin_press': 2.9, 'breeding_station': 2.6}.get(f.__name__, 0.35)) for i, f in enumerate(MODELS + FABRIC) if not names or f.__name__ in names]): print(line)

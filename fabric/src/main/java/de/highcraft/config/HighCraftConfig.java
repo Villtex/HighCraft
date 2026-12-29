@@ -16,7 +16,7 @@ public final class HighCraftConfig {
     public static final ModConfigSpec.IntValue MACHINE_ENERGY_PER_TICK;
     public static final ModConfigSpec.BooleanValue GRASS_DROPS_SEEDS;
     public static final ModConfigSpec.DoubleValue WILD_STRAIN_CHANCE;
-    public static final ModConfigSpec.DoubleValue STRAIN_CROSS_CHANCE;
+    public static final ModConfigSpec.DoubleValue BREEDING_CHANCE_MULTIPLIER;
     public static final ModConfigSpec.DoubleValue JUNKIE_HANDBOOK_CHANCE;
     public static final ModConfigSpec.BooleanValue LAB_FUMES;
     public static final ModConfigSpec.BooleanValue LAB_ACCIDENTS;
@@ -52,8 +52,8 @@ public final class HighCraftConfig {
         GRASS_DROPS_SEEDS = b.comment("Grass and tall grass sometimes drop cannabis, tobacco, poppy and coca seeds").define("grassDropsSeeds", true);
         WILD_STRAIN_CHANCE = b.comment("Chance that cannabis seeds from wild plants and grass are of the strain that belongs to the biome")
                 .defineInRange("wildStrainChance", 0.5, 0.0, 1.0);
-        STRAIN_CROSS_CHANCE = b.comment("Chance that a seed from a ripe plant is a cross with a ripe plant of another strain next to it (0 = no crossing)")
-                .defineInRange("strainCrossChance", 0.15, 0.0, 1.0);
+        BREEDING_CHANCE_MULTIPLIER = b.comment("Multiplier for the chance that a cross in the breeding station works; without it 64 % for simple strains down to 9 % for the rarest")
+                .defineInRange("breedingChanceMultiplier", 1.0, 0.0, 100.0);
         JUNKIE_HANDBOOK_CHANCE = b.comment("Chance to find the Junkie's Handbook in a chest of mineshafts, dungeons, camps, temples, village labs and other structures (0 = never)")
                 .defineInRange("junkieHandbookChance", 0.15, 0.0, 1.0);
         b.pop();

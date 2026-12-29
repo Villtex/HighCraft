@@ -9,6 +9,7 @@ import de.highcraft.client.render.DryingRackRenderer;
 import de.highcraft.client.render.SnusCansRenderer;
 import de.highcraft.client.render.GrowTentRenderer;
 import de.highcraft.client.render.LabDeviceRenderer;
+import de.highcraft.client.screen.BreedingScreen;
 import de.highcraft.client.screen.FannyPackScreen;
 import de.highcraft.client.screen.JunkieHandbookScreen;
 import de.highcraft.client.screen.MachineScreen;
@@ -89,6 +90,7 @@ public class HighCraftClient implements ClientModInitializer {
         MenuScreens.register(screens, ModMenus.FERMENTATION_VAT.get(), MachineScreen::new);
         MenuScreens.register(screens, ModMenus.POT_STILL.get(), MachineScreen::new);
         MenuScreens.register(screens, ModMenus.OAK_CASK.get(), MachineScreen::new);
+        MenuScreens.register(screens, ModMenus.BREEDING_STATION.get(), BreedingScreen::new);
         MenuScreens.register(screens, ModMenus.FANNY_PACK.get(), FannyPackScreen::new);
     }
 
@@ -113,6 +115,7 @@ public class HighCraftClient implements ClientModInitializer {
         ModBlockEntities.POWER.forEach((type, be) -> {
             if (type.geo) BlockEntityRenderers.register(renderers, be.get(), ctx -> new GeoMachineRenderer<>(ctx, type.id));
         });
+        BlockEntityRenderers.register(renderers, ModBlockEntities.BREEDING_STATION.get(), ctx -> new GeoMachineRenderer<>(ctx, "breeding_station"));
         BlockEntityRenderers.register(renderers, ModBlockEntities.GROW_LAMP.get(), ctx -> new GeoMachineRenderer<>(ctx, "grow_lamp"));
     }
 }

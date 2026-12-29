@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
@@ -45,7 +46,7 @@ public final class GunRenderer implements SpecialModelRenderer<GunRenderer.State
     private static final float GRIP_X = -0.37f, GRIP_Y = -0.93f;
 
     /** Ages in milliseconds. */
-    public record State(boolean automatic, boolean empty, float shot, float reload, float inspect) {}
+    public record State(boolean automatic, boolean empty, float shot, float reload, float inspect, float aim) {}
 
     /**
      * Looking at the pistol: milliseconds, then forward, up, right in millimetres, then turn, muzzle up and roll in degrees. It turns in the hand: the
@@ -54,6 +55,10 @@ public final class GunRenderer implements SpecialModelRenderer<GunRenderer.State
     private static final float[][] INSPECT = {
             {0, 0, 0, 0, 0, 0, 0}, {600, 0, -9, -14, 34, 20, 20}, {1500, 0, -9, -16, 40, 17, 26}, {2200, 0, 0, -26, -40, 24, -12},
             {3100, 0, 0, -30, -48, 20, -18}, {3900, 0, 0, 0, 0, 0, 0}};
+    private static final Vector3f HELD = new Vector3f(0.46f, -0.3075f, -0.81375f);
+    private static final float HELD_SCALE = 0.62f, HELD_TURN = 5, AIMED_Z = -0.72f;
+    /** Height of the line over both sights, in millimetres. */
+    private static final float SIGHTS = 30.05f;
     private static final float GRIP_END_X = 8, GRIP_END_Y = -95;
 
     private final Map<String, float[]> mesh;
@@ -92,7 +97,7 @@ public final class GunRenderer implements SpecialModelRenderer<GunRenderer.State
         return new State(GunItem.isAutomatic(stack), GunItem.ammo(stack) == 0,
                 animated ? GunClient.age(stack.get(ModDataComponents.LAST_SHOT.get()), false) : NEVER,
                 animated ? GunClient.age(stack.get(ModDataComponents.RELOAD_START.get()), true) : NEVER,
-                firstPerson ? Inspect.age() : NEVER);
+                firstPerson ? Inspect.age() : NEVER, firstPerson ? GunClient.aim() : 0);
     }
 
     @Override
@@ -118,6 +123,7 @@ public final class GunRenderer implements SpecialModelRenderer<GunRenderer.State
     private void gun(State s, PoseStack pose, SubmitNodeCollector collector, int light, int overlay) {
         float reload = s.reload / (GunItem.RELOAD_TICKS * 50f);                             // 0 to 1
         boolean reloading = reload < 1;
+        aim(s.aim, pose);
         float look = inspect(s.inspect, pose);
         // kick: up and back at once, slowly down again
         float kick = s.shot < 220 ? (s.shot < 18 ? s.shot / 18 : 1 - Mth.smoothstep((s.shot - 18) / 202)) : 0;
@@ -175,6 +181,22 @@ public final class GunRenderer implements SpecialModelRenderer<GunRenderer.State
             draw("casing", pose, collector, light, overlay);
             pose.popPose();
         }
+    }
+
+    /**
+     * Brings the sights in front of the eye. HELD: where the middle of the pistol is in the first person, in blocks from the eye (hand of vanilla: 0.56, -0.52,
+     * -0.72, and the display values of tools/glock.py), and its turn.
+     */
+    private void aim(float t, PoseStack pose) {
+        if (t == 0) return;
+        int side = Minecraft.getInstance().player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
+        float s = HELD_SCALE * SCALE, dx = -side * HELD.x, dy = -s * (SIGHTS - center.y) - HELD.y, dz = AIMED_Z - HELD.z, turn = side * HELD_TURN * Mth.DEG_TO_RAD;
+        // from the axes of the eye into those of the pistol: forward, up, right
+        float x = dx * Mth.cos(turn) - dz * Mth.sin(turn), z = dx * Mth.sin(turn) + dz * Mth.cos(turn);
+        pose.translate(-z / s * t, dy / s * t, x / s * t);
+        pose.translate(center.x, center.y, center.z);
+        pose.rotateDegrees(Axis.YP, -side * HELD_TURN * t);
+        pose.translate(-center.x, -center.y, -center.z);
     }
 
     /** Moves the whole pistol; returns how far the slide is pulled back for a look into the chamber. */

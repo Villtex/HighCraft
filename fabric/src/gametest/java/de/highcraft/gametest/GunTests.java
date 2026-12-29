@@ -100,6 +100,61 @@ public class GunTests {
         helper.succeed();
     }
 
+    /** Sneak + right-click aims and does not shoot, not even when the button is held with the switch; the same again ends it. */
+    @GameTest
+    public void glockAiming(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (boolean automatic : new boolean[]{false, true}) {
+            ItemStack gun = glock(17, automatic);
+            Player player = shooter(helper, gun);
+            player.setShiftKeyDown(true);
+            click(level, player, gun);
+            helper.assertTrue(GunItem.isAiming(gun) && GunItem.ammo(gun) == 17, "aiming " + GunItem.isAiming(gun) + " with " + GunItem.ammo(gun));
+            player.setShiftKeyDown(false);
+            gun.use(level, player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(GunItem.isAiming(gun) && GunItem.ammo(gun) == 16, "a shot while aiming: " + GunItem.ammo(gun));
+            player.stopUsingItem();
+            gun.inventoryTick(level, player, EquipmentSlot.MAINHAND);
+            helper.assertTrue(GunItem.isAiming(gun), "stops to aim by itself");
+            waited(helper, gun, 20);
+            player.setShiftKeyDown(true);
+            click(level, player, gun);
+            helper.assertTrue(!GunItem.isAiming(gun) && GunItem.ammo(gun) == 16, "still aiming");
+            // putting it away and running end it
+            for (boolean running : new boolean[]{false, true}) {
+                gun.set(ModDataComponents.AIMING.get(), Unit.INSTANCE);
+                player.setSprinting(running);
+                gun.inventoryTick(level, player, running ? EquipmentSlot.MAINHAND : null);
+                helper.assertTrue(!GunItem.isAiming(gun), running ? "aims while running" : "aims in the pocket");
+            }
+        }
+        helper.succeed();
+    }
+
+    /** The button is held for a while. */
+    private static void click(ServerLevel level, Player player, ItemStack gun) {
+        gun.use(level, player, InteractionHand.MAIN_HAND);
+        for (int i = 0; i < 10; i++) gun.onUseTick(level, player, 100);
+        player.stopUsingItem();
+    }
+
+    /** A quarter of the spread. */
+    @GameTest
+    public void glockAimsBetter(GameTestHelper helper) {
+        double[] wide = new double[2];
+        for (int aimed = 0; aimed < 2; aimed++) {
+            for (int i = 0; i < 200; i++) {
+                ItemStack gun = glock(17, true);
+                if (aimed == 1) gun.set(ModDataComponents.AIMING.get(), Unit.INSTANCE);
+                Player player = shooter(helper, gun);
+                Vec3 look = GunItem.direction(player, gun);
+                wide[aimed] += look.subtract(player.getLookAngle()).length() / 200;
+            }
+        }
+        helper.assertTrue(wide[1] < wide[0] * 0.4 && wide[1] > 0, "spread " + wide[0] + ", aimed " + wide[1]);
+        helper.succeed();
+    }
+
     @GameTest
     public void glockStopsAtWalls(GameTestHelper helper) {
         for (int x = 3; x < 6; x++) for (int y = 2; y < 6; y++) helper.setBlock(x, y, 4, Blocks.STONE);

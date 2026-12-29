@@ -521,8 +521,8 @@ def lang():
     book = f'handbook.{NS}.'
     out.update({book + k: v for k, v in {
         'title': "Breeder's Handbook", 'by': 'by a nerd with green fingers', 'home': 'Collection', 'tree': 'Family tree', 'found': '%s of %s strains found',
-        'how': 'How to cross', 'how.0': 'Plant a matching pair side by side', 'how.1': 'Let both get ripe', 'how.2': 'Harvest: some seeds are the cross',
-        'how.3': 'The grow tent multiplies a strain, but does not cross', 'how.4': 'Pale buds: not found yet', 'legends': 'Legends',
+        'how': 'How to cross', 'how.0': 'Build a breeding station', 'how.1': 'Put in 2 seeds each of a matching pair and fertilizer', 'how.2': 'Every strain has its chance. A failed try costs a seed of each',
+        'how.3': 'Plant it to get more', 'how.4': 'Pale buds: not found yet', 'legends': 'Legends',
         'gen.0': 'Wild', 'gen.1': '1st generation', 'gen.2': '2nd generation', 'gen.3': '3rd generation', 'gen.4': '4th generation', 'gen.5': '5th generation',
         'short.0': 'Wild', 'short.1': '1st', 'short.2': '2nd', 'short.3': '3rd', 'short.4': '4th', 'short.5': '5th',
         'line': '%s, %s', 'growth': 'Growth', 'yield': 'Buds', 'price': 'Price', 'climate': 'Climate', 'any': 'any', 'warm': 'warm', 'normal': 'normal',
@@ -536,7 +536,7 @@ def lang():
         if st.parents:
             a, b = (STRAINS[x].name for x in st.parents)
             out[f'{adv}strain/{k}.title'] = st.name
-            out[f'{adv}strain/{k}.description'] = f'Let {a} and {b} ripen side by side and find a seed of their cross in the harvest'
+            out[f'{adv}strain/{k}.description'] = f'Cross {a} and {b} in the breeding station'
     out.update({adv + 'strain/first.title': 'Connoisseur', adv + 'strain/first.description': 'Find a real strain: wild cannabis and grass hide other seeds in every climate',
                 adv + 'strain/landraces.title': 'World Tour', adv + 'strain/landraces.description': 'Collect the six strains that grow wild',
                 adv + 'strain/all.title': 'Master Breeder', adv + 'strain/all.description': 'Own every strain there is'})

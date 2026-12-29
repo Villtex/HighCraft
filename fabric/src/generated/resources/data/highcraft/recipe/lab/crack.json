@@ -1,6 +1,6 @@
 {
   "type": "highcraft:lab",
-  "processing_time": 240,
+  "processing_time": 480,
   "result": {
     "id": "highcraft:crack",
     "count": 2

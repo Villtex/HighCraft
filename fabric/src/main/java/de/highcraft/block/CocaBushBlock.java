@@ -62,7 +62,7 @@ public class CocaBushBlock extends HighCropBlock {
     protected List<ItemStack> getHarvestDrops(BlockState state, RandomSource random) {
         List<ItemStack> drops = new ArrayList<>();
         boolean full = state.getValue(AGE) == 4;
-        drops.add(new ItemStack(ModItems.COCA_LEAVES.get(), full ? 3 + random.nextInt(3) : 1 + random.nextInt(2)));
+        drops.add(new ItemStack(ModItems.COCA_LEAVES.get(), full ? 2 + random.nextInt(2) : 1));
         if (full && random.nextFloat() < 0.35f) drops.add(new ItemStack(ModItems.COCA_SEEDS.get()));
         return drops;
     }

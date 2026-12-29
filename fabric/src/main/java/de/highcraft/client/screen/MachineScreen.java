@@ -79,7 +79,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             int cool = menu.data(MachineType.DATA_STATUS);
             g.text(font, Component.translatable("gui.highcraft.cooling." + cool), 80, 64, cool == 0 ? 0xFFB02020 : 0xFF1E5AA8, false);
         }
-        if (menu.machine().isPassive()) {
+        if (menu.machine() == MachineType.VAT || menu.machine() == MachineType.CASK) {
             int status = menu.data(MachineType.DATA_STATUS);
             boolean vat = menu.machine() == MachineType.VAT;
             Component text = Component.translatable("gui.highcraft." + (vat ? "vat." : "cask.") + status);

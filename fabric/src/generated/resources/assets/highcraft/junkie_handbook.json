@@ -385,13 +385,13 @@
                   }
                 ],
                 "result": "highcraft:cannabis_bud",
-                "count": 3
+                "count": 2
               }
             },
             {
               "recipe": {
                 "station": "highcraft:drying_rack",
-                "time": 1200,
+                "time": 2400,
                 "width": 3,
                 "cells": [
                   {
@@ -408,7 +408,7 @@
             {
               "recipe": {
                 "station": "highcraft:grinder",
-                "time": 160,
+                "time": 320,
                 "width": 3,
                 "cells": [
                   {
@@ -431,6 +431,12 @@
                   {
                     "options": [
                       "highcraft:rolling_paper"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:ground_cannabis"
                     ],
                     "count": 1
                   },
@@ -471,6 +477,12 @@
                   },
                   {
                     "options": [
+                      "highcraft:ground_cannabis"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
                       "highcraft:cut_tobacco"
                     ],
                     "count": 1
@@ -495,7 +507,7 @@
             {
               "recipe": {
                 "station": "highcraft:extractor",
-                "time": 240,
+                "time": 480,
                 "width": 3,
                 "cells": [
                   {
@@ -518,7 +530,7 @@
             {
               "recipe": {
                 "station": "highcraft:extractor",
-                "time": 240,
+                "time": 480,
                 "width": 3,
                 "cells": [
                   {
@@ -541,14 +553,14 @@
             {
               "recipe": {
                 "station": "highcraft:press",
-                "time": 200,
+                "time": 400,
                 "width": 3,
                 "cells": [
                   {
                     "options": [
                       "highcraft:cannabis_resin"
                     ],
-                    "count": 2
+                    "count": 3
                   }
                 ],
                 "result": "highcraft:hashish",
@@ -561,6 +573,12 @@
                 "time": 0,
                 "width": 3,
                 "cells": [
+                  {
+                    "options": [
+                      "highcraft:ground_cannabis"
+                    ],
+                    "count": 1
+                  },
                   {
                     "options": [
                       "highcraft:ground_cannabis"
@@ -734,7 +752,69 @@
               "heading": "junkie.highcraft.strains.1"
             },
             {
-              "fact": "junkie.highcraft.strains.2"
+              "recipe": {
+                "station": "minecraft:crafting_table",
+                "time": 0,
+                "width": 3,
+                "cells": [
+                  {
+                    "options": [
+                      "minecraft:glass"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:grow_lamp"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:glass"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:flower_pot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:brush"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "minecraft:flower_pot"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:planks"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:planks"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "#minecraft:planks"
+                    ],
+                    "count": 1
+                  }
+                ],
+                "result": "highcraft:breeding_station",
+                "count": 1
+              }
             },
             {
               "fact": "junkie.highcraft.strains.3"
@@ -743,16 +823,19 @@
               "fact": "junkie.highcraft.strains.4"
             },
             {
+              "fact": "junkie.highcraft.strains.5"
+            },
+            {
               "next": true
             },
             {
-              "heading": "junkie.highcraft.strains.6"
-            },
-            {
-              "fact": "junkie.highcraft.strains.7"
+              "heading": "junkie.highcraft.strains.7"
             },
             {
               "fact": "junkie.highcraft.strains.8"
+            },
+            {
+              "fact": "junkie.highcraft.strains.9"
             },
             {
               "recipe": {
@@ -778,10 +861,10 @@
               }
             },
             {
-              "text": "junkie.highcraft.strains.10"
+              "text": "junkie.highcraft.strains.11"
             },
             {
-              "note": "junkie.highcraft.strains.11"
+              "note": "junkie.highcraft.strains.12"
             }
           ]
         },
@@ -858,14 +941,14 @@
             {
               "recipe": {
                 "station": "highcraft:rosin_press",
-                "time": 240,
+                "time": 480,
                 "width": 3,
                 "cells": [
                   {
                     "options": [
                       "highcraft:dried_cannabis_bud"
                     ],
-                    "count": 4
+                    "count": 6
                   },
                   {
                     "options": [
@@ -881,7 +964,7 @@
             {
               "recipe": {
                 "station": "highcraft:rosin_press",
-                "time": 240,
+                "time": 480,
                 "width": 3,
                 "cells": [
                   {
@@ -919,6 +1002,12 @@
                   {
                     "options": [
                       "highcraft:rolling_paper"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:ground_cannabis"
                     ],
                     "count": 1
                   },
@@ -993,13 +1082,13 @@
                   }
                 ],
                 "result": "highcraft:tobacco_leaf",
-                "count": 4
+                "count": 2
               }
             },
             {
               "recipe": {
                 "station": "highcraft:drying_rack",
-                "time": 1200,
+                "time": 2400,
                 "width": 3,
                 "cells": [
                   {
@@ -1016,7 +1105,7 @@
             {
               "recipe": {
                 "station": "highcraft:grinder",
-                "time": 160,
+                "time": 320,
                 "width": 3,
                 "cells": [
                   {
@@ -1056,6 +1145,12 @@
                       "highcraft:cut_tobacco"
                     ],
                     "count": 1
+                  },
+                  {
+                    "options": [
+                      "highcraft:cut_tobacco"
+                    ],
+                    "count": 1
                   }
                 ],
                 "result": "highcraft:cigarette",
@@ -1068,6 +1163,12 @@
                 "time": 0,
                 "width": 3,
                 "cells": [
+                  {
+                    "options": [
+                      "highcraft:dried_tobacco"
+                    ],
+                    "count": 1
+                  },
                   {
                     "options": [
                       "highcraft:dried_tobacco"
@@ -1149,12 +1250,6 @@
             },
             {
               "dose": "highcraft:cigar"
-            },
-            {
-              "fact": "junkie.highcraft.tobacco.12"
-            },
-            {
-              "note": "junkie.highcraft.tobacco.13"
             }
           ]
         },
@@ -1166,14 +1261,14 @@
             {
               "recipe": {
                 "station": "highcraft:extractor",
-                "time": 280,
+                "time": 560,
                 "width": 3,
                 "cells": [
                   {
                     "options": [
                       "highcraft:cut_tobacco"
                     ],
-                    "count": 3
+                    "count": 5
                   },
                   {
                     "options": [
@@ -1354,22 +1449,13 @@
                   }
                 ],
                 "result": "highcraft:coca_leaves",
-                "count": 5
+                "count": 3
               }
-            },
-            {
-              "note": "junkie.highcraft.coca.4"
-            },
-            {
-              "next": true
-            },
-            {
-              "heading": "junkie.highcraft.coca.6"
             },
             {
               "recipe": {
                 "station": "highcraft:drying_rack",
-                "time": 900,
+                "time": 1800,
                 "width": 3,
                 "cells": [
                   {
@@ -1384,11 +1470,26 @@
               }
             },
             {
+              "note": "junkie.highcraft.coca.5"
+            },
+            {
+              "next": true
+            },
+            {
+              "heading": "junkie.highcraft.coca.7"
+            },
+            {
               "recipe": {
                 "station": "minecraft:crafting_table",
                 "time": 0,
                 "width": 3,
                 "cells": [
+                  {
+                    "options": [
+                      "highcraft:dried_coca_leaves"
+                    ],
+                    "count": 1
+                  },
                   {
                     "options": [
                       "highcraft:dried_coca_leaves"
@@ -1421,14 +1522,14 @@
             {
               "recipe": {
                 "station": "highcraft:extractor",
-                "time": 300,
+                "time": 600,
                 "width": 3,
                 "cells": [
                   {
                     "options": [
                       "highcraft:dried_coca_leaves"
                     ],
-                    "count": 4
+                    "count": 6
                   },
                   {
                     "options": [
@@ -1444,7 +1545,7 @@
             {
               "recipe": {
                 "station": "highcraft:lab_station",
-                "time": 400,
+                "time": 800,
                 "width": 3,
                 "cells": [
                   {
@@ -1552,7 +1653,7 @@
                   }
                 ],
                 "result": "highcraft:poppy_pod",
-                "count": 2
+                "count": 1
               }
             },
             {
@@ -1561,7 +1662,7 @@
             {
               "recipe": {
                 "station": "highcraft:extractor",
-                "time": 300,
+                "time": 600,
                 "width": 3,
                 "cells": [
                   {
@@ -1584,7 +1685,7 @@
             {
               "recipe": {
                 "station": "highcraft:drying_rack",
-                "time": 1500,
+                "time": 3000,
                 "width": 3,
                 "cells": [
                   {
@@ -1601,14 +1702,14 @@
             {
               "recipe": {
                 "station": "highcraft:lab_station",
-                "time": 360,
+                "time": 720,
                 "width": 3,
                 "cells": [
                   {
                     "options": [
                       "highcraft:opium"
                     ],
-                    "count": 1
+                    "count": 2
                   },
                   {
                     "options": [
@@ -1809,7 +1910,7 @@
                   }
                 ],
                 "result": "highcraft:magic_mushroom",
-                "count": 3
+                "count": 2
               }
             },
             {
@@ -1821,7 +1922,7 @@
             {
               "recipe": {
                 "station": "highcraft:drying_rack",
-                "time": 900,
+                "time": 1800,
                 "width": 3,
                 "cells": [
                   {
@@ -1858,6 +1959,12 @@
                   },
                   {
                     "options": [
+                      "highcraft:dried_magic_mushroom"
+                    ],
+                    "count": 1
+                  },
+                  {
+                    "options": [
                       "minecraft:sugar"
                     ],
                     "count": 1
@@ -1879,6 +1986,12 @@
                 "time": 0,
                 "width": 3,
                 "cells": [
+                  {
+                    "options": [
+                      "highcraft:dried_magic_mushroom"
+                    ],
+                    "count": 1
+                  },
                   {
                     "options": [
                       "highcraft:dried_magic_mushroom"
@@ -2128,14 +2241,14 @@
             {
               "recipe": {
                 "station": "highcraft:lab_station",
-                "time": 480,
+                "time": 960,
                 "width": 3,
                 "cells": [
                   {
                     "options": [
                       "highcraft:ergot"
                     ],
-                    "count": 2
+                    "count": 3
                   },
                   {
                     "options": [
@@ -2211,7 +2324,7 @@
             {
               "recipe": {
                 "station": "highcraft:lab_station",
-                "time": 240,
+                "time": 480,
                 "width": 3,
                 "cells": [
                   {
@@ -2278,7 +2391,7 @@
             {
               "recipe": {
                 "station": "highcraft:lab_station",
-                "time": 300,
+                "time": 600,
                 "width": 3,
                 "cells": [
                   {
@@ -2307,14 +2420,14 @@
             {
               "recipe": {
                 "station": "highcraft:chemical_reactor",
-                "time": 400,
+                "time": 800,
                 "width": 3,
                 "cells": [
                   {
                     "options": [
                       "highcraft:precursor"
                     ],
-                    "count": 2
+                    "count": 3
                   },
                   {
                     "options": [
@@ -2336,7 +2449,7 @@
             {
               "recipe": {
                 "station": "highcraft:crystallizer",
-                "time": 600,
+                "time": 1200,
                 "width": 3,
                 "cells": [
                   {
@@ -2443,7 +2556,7 @@
             {
               "recipe": {
                 "station": "highcraft:extractor",
-                "time": 280,
+                "time": 560,
                 "width": 3,
                 "cells": [
                   {
@@ -2466,14 +2579,14 @@
             {
               "recipe": {
                 "station": "highcraft:chemical_reactor",
-                "time": 440,
+                "time": 880,
                 "width": 3,
                 "cells": [
                   {
                     "options": [
                       "highcraft:aromatic_oil"
                     ],
-                    "count": 2
+                    "count": 3
                   },
                   {
                     "options": [
@@ -2495,7 +2608,7 @@
             {
               "recipe": {
                 "station": "highcraft:crystallizer",
-                "time": 560,
+                "time": 1120,
                 "width": 3,
                 "cells": [
                   {
@@ -2512,7 +2625,7 @@
             {
               "recipe": {
                 "station": "highcraft:grinder",
-                "time": 120,
+                "time": 240,
                 "width": 3,
                 "cells": [
                   {
@@ -2535,7 +2648,7 @@
             {
               "recipe": {
                 "station": "highcraft:pill_press",
-                "time": 120,
+                "time": 240,
                 "width": 3,
                 "cells": [
                   {
@@ -2564,7 +2677,7 @@
             {
               "recipe": {
                 "station": "highcraft:pill_press",
-                "time": 120,
+                "time": 240,
                 "width": 3,
                 "cells": [
                   {
@@ -2593,7 +2706,7 @@
             {
               "recipe": {
                 "station": "highcraft:pill_press",
-                "time": 120,
+                "time": 240,
                 "width": 3,
                 "cells": [
                   {
@@ -2622,7 +2735,7 @@
             {
               "recipe": {
                 "station": "highcraft:pill_press",
-                "time": 120,
+                "time": 240,
                 "width": 3,
                 "cells": [
                   {
@@ -4646,7 +4759,7 @@
                   }
                 ],
                 "result": "highcraft:hops",
-                "count": 4
+                "count": 2
               }
             },
             {
@@ -4658,7 +4771,7 @@
             {
               "recipe": {
                 "station": "highcraft:fermentation_vat",
-                "time": 600,
+                "time": 1200,
                 "width": 3,
                 "cells": [
                   {
@@ -4698,7 +4811,7 @@
             {
               "recipe": {
                 "station": "highcraft:grinder",
-                "time": 120,
+                "time": 240,
                 "width": 3,
                 "cells": [
                   {
@@ -4715,14 +4828,14 @@
             {
               "recipe": {
                 "station": "highcraft:brew_kettle",
-                "time": 400,
+                "time": 800,
                 "width": 3,
                 "cells": [
                   {
                     "options": [
                       "highcraft:crushed_malt"
                     ],
-                    "count": 3
+                    "count": 4
                   },
                   {
                     "options": [
@@ -4738,7 +4851,7 @@
             {
               "recipe": {
                 "station": "highcraft:brew_kettle",
-                "time": 400,
+                "time": 800,
                 "width": 3,
                 "cells": [
                   {
@@ -4751,7 +4864,7 @@
                     "options": [
                       "highcraft:hops"
                     ],
-                    "count": 2
+                    "count": 3
                   }
                 ],
                 "result": "highcraft:hopped_wort",
@@ -4761,7 +4874,7 @@
             {
               "recipe": {
                 "station": "highcraft:fermentation_vat",
-                "time": 2400,
+                "time": 4800,
                 "width": 3,
                 "cells": [
                   {
@@ -4784,7 +4897,7 @@
             {
               "recipe": {
                 "station": "highcraft:oak_cask",
-                "time": 2400,
+                "time": 4800,
                 "width": 3,
                 "cells": [
                   {
@@ -4846,7 +4959,7 @@
                   }
                 ],
                 "result": "highcraft:grapes",
-                "count": 5
+                "count": 3
               }
             },
             {
@@ -4858,14 +4971,14 @@
             {
               "recipe": {
                 "station": "highcraft:grinder",
-                "time": 160,
+                "time": 320,
                 "width": 3,
                 "cells": [
                   {
                     "options": [
                       "highcraft:grapes"
                     ],
-                    "count": 6
+                    "count": 8
                   }
                 ],
                 "result": "highcraft:crushed_grapes",
@@ -4875,7 +4988,7 @@
             {
               "recipe": {
                 "station": "highcraft:fermentation_vat",
-                "time": 2400,
+                "time": 4800,
                 "width": 3,
                 "cells": [
                   {
@@ -4898,7 +5011,7 @@
             {
               "recipe": {
                 "station": "highcraft:press",
-                "time": 200,
+                "time": 400,
                 "width": 3,
                 "cells": [
                   {
@@ -4915,7 +5028,7 @@
             {
               "recipe": {
                 "station": "highcraft:oak_cask",
-                "time": 4800,
+                "time": 9600,
                 "width": 3,
                 "cells": [
                   {
@@ -4954,14 +5067,14 @@
             {
               "recipe": {
                 "station": "highcraft:brew_kettle",
-                "time": 400,
+                "time": 800,
                 "width": 3,
                 "cells": [
                   {
                     "options": [
                       "minecraft:potato"
                     ],
-                    "count": 5
+                    "count": 7
                   },
                   {
                     "options": [
@@ -4983,7 +5096,7 @@
             {
               "recipe": {
                 "station": "highcraft:fermentation_vat",
-                "time": 2400,
+                "time": 4800,
                 "width": 3,
                 "cells": [
                   {
@@ -5006,7 +5119,7 @@
             {
               "recipe": {
                 "station": "highcraft:pot_still",
-                "time": 400,
+                "time": 800,
                 "width": 3,
                 "cells": [
                   {
@@ -5023,7 +5136,7 @@
             {
               "recipe": {
                 "station": "highcraft:pot_still",
-                "time": 400,
+                "time": 800,
                 "width": 3,
                 "cells": [
                   {
@@ -5090,14 +5203,14 @@
             {
               "recipe": {
                 "station": "highcraft:grinder",
-                "time": 160,
+                "time": 320,
                 "width": 3,
                 "cells": [
                   {
                     "options": [
                       "minecraft:apple"
                     ],
-                    "count": 5
+                    "count": 7
                   }
                 ],
                 "result": "highcraft:apple_mash",
@@ -5107,7 +5220,7 @@
             {
               "recipe": {
                 "station": "highcraft:fermentation_vat",
-                "time": 2400,
+                "time": 4800,
                 "width": 3,
                 "cells": [
                   {
@@ -5130,7 +5243,7 @@
             {
               "recipe": {
                 "station": "highcraft:pot_still",
-                "time": 400,
+                "time": 800,
                 "width": 3,
                 "cells": [
                   {

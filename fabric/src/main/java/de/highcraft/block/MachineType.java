@@ -39,6 +39,9 @@ public enum MachineType {
     /** Oak cask: works by itself, better in the dark. */
     CASK("oak_cask", MachineRecipe.Kind.AGING,
             new int[][]{{38, 35}, {62, 35}}, null, new int[][]{{116, 35}}, new int[]{82, 34}, null),
+    /** Breeding station, only in the Fabric version: inputs = seeds of two strains, fertilizer. Its screen: client.screen.BreedingScreen. */
+    BREEDING_STATION("breeding_station", null,
+            new int[][]{{14, 20}, {46, 20}, {78, 20}}, null, new int[][]{{142, 20}}, new int[]{104, 20}, null),
     /** Grow tent: inputs = seeds, fertilizer, water bucket; no fuel; 4 outputs. */
     GROW_TENT("grow_tent", null,
             new int[][]{{44, 17}, {44, 35}, {44, 53}}, null, new int[][]{{98, 26}, {116, 26}, {98, 44}, {116, 44}}, new int[]{66, 35}, null);
@@ -74,13 +77,14 @@ public enum MachineType {
     public static final int DATA_PROGRESS = 0, DATA_MAX_PROGRESS = 1, DATA_BURN = 2, DATA_BURN_MAX = 3,
             DATA_ENERGY = 4, DATA_WATER = 5, DATA_LIGHT = 6, DATA_FERTILIZED = 7;
     /** Reactor: DATA_LIGHT = ventilation (0/1); crystallizer: DATA_LIGHT = cooling (0 warm, 1 cold, 2 deep cold, 3 coolant);
+     *  breeding station: chance in percent, DATA_FERTILIZED = 1 after a failed try;
      *  vat: DATA_LIGHT = temperature (0 cold, 1 right, 2 hot); cask: 1 = dark. */
     public static final int DATA_STATUS = DATA_LIGHT;
 
     public boolean usesCoolant() { return this == CRYSTALLIZER; }
 
     /** Time does the work: neither fuel nor power. */
-    public boolean isPassive() { return this == VAT || this == CASK; }
+    public boolean isPassive() { return this == VAT || this == CASK || this == BREEDING_STATION; }
 
     public static final int ENERGY_CAPACITY = 20000;
     public static final int WATER_CAPACITY = 4000;

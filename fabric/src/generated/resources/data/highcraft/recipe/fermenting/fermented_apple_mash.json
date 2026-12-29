@@ -1,6 +1,6 @@
 {
   "type": "highcraft:fermenting",
-  "processing_time": 2400,
+  "processing_time": 4800,
   "result": {
     "id": "highcraft:fermented_apple_mash",
     "count": 1

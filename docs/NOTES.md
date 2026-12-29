@@ -25,6 +25,8 @@ Tasks belong into `docs/TODO.md`.
 - **Glock, switch, 9mm rounds** (user, 2026-12-27): `tools/glock.py` (mesh, texture, sounds, data), `GunItem`, `GunRenderer`, `GunClient`.
   Ctrl+F for the Glock and all swords (`#minecraft:swords`): `Inspect`. The user asked for a very realistic model,
   so it is a mesh with its own renderer and not a GeckoLib model made of boxes. Shots hit at once on the server without lag compensation.
+- **Aiming** (user, 2026-12-29: sneak + right-click): component `aiming` on the item, not saved. A mode and not held, so the right button stays free for shooting; whoever still sneaks switches it off instead of
+  shooting. `GunRenderer.aim` works out the way to the eye from the display values in `tools/glock.py`: change `HELD` with them.
 - **Armed NPCs** (user, 2026-12-27): a quarter of the dealers, growers and chemists carries a Glock and defends himself (`ArmedNpcs`, config `npcGlockChance`); chosen by the
   UUID, nothing is saved. Very few meetings with a junkie are a robbery (`junkieRobberyChance`, 3 %): `Talk.trap`, only known to the server, `MeetingVillager.rob`.
 - The ids are listed in `ServerTests.FABRIC_ONLY`, everything else still has to equal 1.21.1.
@@ -59,6 +61,12 @@ Tasks belong into `docs/TODO.md`.
 - **Cannabis strains** (user, 2026-12-28): `drug/Strain.java` (behaviour), `tools/strains.py` (looks, texts, biomes, advancements), test `StrainTests`. Item component `strain`,
   property `strain` of the plant, block entity of the bong (as a property 4800 block states); nothing or `hemp` = no strain, so old worlds and all recipes and trades work as before. Leaves carry no strain, or they would hardly stack.
   Wild cannabis also grows in the biomes of the strains (jungles, taigas, swamps, mountains, snowy plains).
+- **Drugs are more work than in 1.21.1** (user, 2026-12-29: longer to craft, plants slower and less fruitful, more needed per drug): all numbers in `tools/balance.py`, laid over the converted files; what a
+  right-click gives is in `getHarvestDrops` of each plant, the growth outdoors in `HighCropBlock.SLOWNESS`. A chain is made dearer in one step only, otherwise it multiplies: a drug now costs a bit more than twice
+  as many plants. Seeds, prices and trades are unchanged, so everything also pays less per plant. Twice the time also means twice the fuel or power.
+- **Breeding station** (user, 2026-12-29: crossing new and clearer, as a 3x3 multiblock): `BreedingStationBlock` (18 blocks, `part`; the middle of the floor has the block entity), `BreedingStationBlockEntity`,
+  `BreedingScreen`. One item places everything, it is not put together from parts. It replaces the crossing of ripe neighbours in the field. Pairs still come from `Strain.cross`;
+  the chance per strain (user: rare strains with good effects less often) is `Strain.breedingChance`, by generation and effects; the server sends it to the screen, because its config may differ.
 - **Prices of strains** (user, 2026-12-28: the more exotic the cross, the more people pay): `Strain.PRICES` by generation. A trade can only ask for exact components, so
   `QualityOffers.addStrains` adds offers for what the customer carries and removes the unused ones of the last customer. Used ones stay until the villager restocks.
 - **Breeder's Handbook** (user, 2026-12-28): `StrainHandbookScreen`; `BookScreen` is what both handbooks share (bookmarks, items, notes, turning pages). What the player knows comes from the criteria of the advancement `strain/all`, no packet of our own.

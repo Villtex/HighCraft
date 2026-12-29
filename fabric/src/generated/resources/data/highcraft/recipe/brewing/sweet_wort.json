@@ -1,6 +1,6 @@
 {
   "type": "highcraft:brewing",
-  "processing_time": 400,
+  "processing_time": 800,
   "result": {
     "id": "highcraft:sweet_wort",
     "count": 1
@@ -8,7 +8,7 @@
   "ingredients": [
     {
       "ingredient": "highcraft:crushed_malt",
-      "count": 3
+      "count": 4
     },
     {
       "ingredient": "minecraft:water_bucket",

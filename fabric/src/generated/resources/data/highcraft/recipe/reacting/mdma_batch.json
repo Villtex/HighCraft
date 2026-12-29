@@ -3,7 +3,7 @@
   "ingredients": [
     {
       "ingredient": "highcraft:aromatic_oil",
-      "count": 2
+      "count": 3
     },
     {
       "ingredient": "highcraft:catalyst",
@@ -18,5 +18,5 @@
     "id": "highcraft:mdma_batch",
     "count": 1
   },
-  "processing_time": 440
+  "processing_time": 880
 }

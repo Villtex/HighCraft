@@ -1,10 +1,14 @@
 package de.highcraft.gametest;
 
+import de.highcraft.block.BreedingStationBlock;
 import de.highcraft.block.MachineBlock;
 import de.highcraft.block.MachineType;
 import de.highcraft.block.entity.AbstractMachineBlockEntity;
 import de.highcraft.block.entity.DryingRackBlockEntity;
+import de.highcraft.client.screen.BreedingScreen;
 import de.highcraft.client.screen.MachineScreen;
+import de.highcraft.drug.Strain;
+import de.highcraft.registry.ModBlocks;
 import de.highcraft.registry.ModItems;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -16,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueInput;
 
 import java.util.ArrayList;
@@ -49,6 +54,7 @@ final class MachineScenes {
             geo(context, game);
             screens(context, game);
         }
+        breeding(context, game);
         tents(context, game);
         rack(context, game);
         particles(context, game);
@@ -148,6 +154,52 @@ final class MachineScenes {
         });
         context.getInput().setCursorPos(at[0], at[1]);
         context.waitTicks(2);
+    }
+
+    /** The breeding station: running from three sides, standing still, as an item, and its screen in all cases (-Pscene=breeding). */
+    private static void breeding(ClientGameTestContext context, TestSingleplayerContext game) {
+        if (!wanted("breeding")) return;
+        BlockPos on = new BlockPos(80, Y + 1, 0), off = on.east(7);
+        game.getServer().runCommand(tp(80.5, Y + 2.5, -6, 0, 15));
+        context.waitTicks(40);
+        for (String c : List.of("time set 6000", "gamemode creative @a", "clear @a", "fill 74 " + Y + " -8 92 " + Y + " 6 grass_block")) game.getServer().runCommand(c);
+        game.getServer().runOnServer(server -> {
+            BlockState state = ModBlocks.BREEDING_STATION.get().defaultBlockState();
+            BreedingStationBlock.build(server.overworld(), on, state);
+            BreedingStationBlock.build(server.overworld(), off, state);
+            breed(server, on, Strain.BLUEBERRY, 9, Strain.HAZE, 5, 9);
+        });
+        scene(context, game, "breeding_front", tp(80.5, Y + 1.6, -4.5, 0, 8));
+        scene(context, game, "breeding_side", tp(84.6, Y + 2.6, -3.6, 45, 20));
+        scene(context, game, "breeding_back", tp(77, Y + 2.6, 4.8, -145, 20));
+        scene(context, game, "breeding_both", tp(84, Y + 3, -6, 0, 18));
+        scene(context, game, "breeding_night", "time set 18000", tp(84.6, Y + 2.6, -3.6, 45, 20));
+        game.getServer().runCommand("item replace entity @a weapon.mainhand with highcraft:breeding_station");
+        context.waitTicks(20);
+        scene(context, game, "breeding_hand", "time set 6000", tp(84, Y + 1, -6, 180, 10));
+
+        Object[][] cases = {{"empty", Strain.HEMP, 0, Strain.HEMP, 0, 0}, {"one", Strain.BLUEBERRY, 9, Strain.HEMP, 0, 0}, {"mismatch", Strain.COOKIES, 9, Strain.HAZE, 3, 1},
+                {"few", Strain.WEDDING_CAKE, 9, Strain.GELATO, 1, 1}, {"fertilizer", Strain.GRANDDADDY_PURPLE, 9, Strain.DURBAN_POISON, 9, 0}, {"runs", Strain.BLUEBERRY, 9, Strain.HAZE, 5, 9}};
+        for (Object[] c : cases) {
+            game.getServer().runCommand(tp(80.5, Y + 1, -4, 0, 8));
+            game.getServer().runOnServer(server -> {
+                breed(server, on, (Strain) c[1], (int) c[2], (Strain) c[3], (int) c[4], (int) c[5]);
+                server.getPlayerList().getPlayers().getFirst().openMenu(machine(server, on));
+            });
+            context.waitForScreen(BreedingScreen.class);
+            hover(context, c[0].equals("one") ? 15 + 40 : 170, c[0].equals("one") ? 68 : 160);
+            context.waitTicks(10);
+            context.takeScreenshot("hc_breeding_screen_" + c[0]);
+            context.runOnClient(mc -> mc.player.closeContainer());
+            context.waitTicks(2);
+        }
+    }
+
+    private static void breed(MinecraftServer server, BlockPos pos, Strain a, int n, Strain b, int m, int fertilizer) {
+        var inv = machine(server, pos).inventory();
+        inv.setItem(0, Strain.set(stack(ModItems.CANNABIS_SEEDS.get(), n), a));
+        inv.setItem(1, Strain.set(stack(ModItems.CANNABIS_SEEDS.get(), m), b));
+        inv.setItem(2, stack(ModItems.FERTILIZER.get(), fertilizer));
     }
 
     /** Grown plants, and a tent without room for its upper half. */

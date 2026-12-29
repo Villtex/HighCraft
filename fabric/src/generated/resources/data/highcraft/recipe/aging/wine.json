@@ -1,6 +1,6 @@
 {
   "type": "highcraft:aging",
-  "processing_time": 4800,
+  "processing_time": 9600,
   "result": {
     "id": "highcraft:wine",
     "count": 3

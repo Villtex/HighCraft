@@ -1,6 +1,8 @@
 package de.highcraft.registry;
 
+import de.highcraft.block.BreedingStationBlock;
 import de.highcraft.block.GrowTentBlock;
+import de.highcraft.block.entity.BreedingStationBlockEntity;
 import de.highcraft.block.entity.GrowTentBlockEntity;
 import de.highcraft.power.FuelBlockEntity;
 import de.highcraft.power.PowerType;
@@ -25,6 +27,8 @@ public final class ModCapabilities {
         }
         for (var type : List.of(ModBlockEntities.FERMENTATION_VAT, ModBlockEntities.OAK_CASK)) ItemStorage.SIDED.registerForBlockEntity((be, side) -> be.itemStorage(), type.get()); // need no power
         ItemStorage.SIDED.registerForBlockEntity((be, side) -> be.itemStorage(), ModBlockEntities.DRYING_RACK.get());
+        ItemStorage.SIDED.registerForBlocks((level, pos, state, be, side) -> level.getBlockEntity(BreedingStationBlock.centre(state, pos)) instanceof BreedingStationBlockEntity station
+                ? station.itemStorage() : null, ModBlocks.BREEDING_STATION.get());
         EnergyStorage.SIDED.registerForBlockEntity((be, side) -> be.energyStorage(), ModBlockEntities.GROW_LAMP.get());
         ModBlockEntities.POWER.forEach((type, be) -> {
             if (type != PowerType.FUSE_BOX) EnergyStorage.SIDED.registerForBlockEntity((power, side) -> power.energyStorage(), be.get());

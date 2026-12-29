@@ -54,6 +54,9 @@ grow tent halves. The behaviour checks of the old `DevTest` mode `fixes` are the
 - Tests that fail now and then: copy `fabric/` (without `build`, `run`) to the scratchpad, print the state in the message there and loop it in the background while working on.
   Found that way: villagers keep `CANT_REACH_WALK_TARGET_SINCE` of an older target, compare it with the time the target was chosen.
 - The biome of the test world is hot (temperature above 1.5). What depends on it: `fillbiome` around the place and back again (`BreweryTests.inPlains`).
+- A mock player of `GameType.CREATIVE` still has `getAbilities().instabuild == false`: set it, or blocks drop as in survival.
+- A machine holds 20,000 FE, that is 1000 ticks: a longer recipe stops in between, fill it up again (`everyRecipeWorks`).
+- `setBlock` with the state that is there already keeps the block entity and its contents: set air first.
 - No `ItemStack` in static fields of test classes.
 - Bigger room than 8x8x8: `@GameTest(structure = "highcraft_gametest:empty_16")`, files in `data/<ns>/gametest/structure/*.snbt`.
 - Villages by hand: `forceload add`, `place structure minecraft:village_<type> x -60 z` in the flat world, then look for

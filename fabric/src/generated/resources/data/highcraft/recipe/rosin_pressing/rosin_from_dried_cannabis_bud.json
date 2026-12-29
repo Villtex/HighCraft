@@ -3,7 +3,7 @@
   "ingredients": [
     {
       "ingredient": "highcraft:dried_cannabis_bud",
-      "count": 4
+      "count": 6
     },
     {
       "ingredient": "highcraft:rolling_paper",
@@ -14,5 +14,5 @@
     "id": "highcraft:rosin",
     "count": 1
   },
-  "processing_time": 240
+  "processing_time": 480
 }

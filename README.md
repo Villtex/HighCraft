@@ -14,7 +14,7 @@ Supports JEI and is compatible with Sodium and Iris.
 | Optional | JEI (tested: 32.5), Mod Menu for the config screen (22.0), Sodium (0.9.4), Iris (1.12.5 + MakeUp Ultra Fast 9.6b) | JEI 19.x, Sodium (tested: 0.6.13 and 0.8.x), Iris (tested: 1.8.12 + Complementary Reimagined r5.9.3) |
 | Add-on | none, Create has no version for 26.x | **HighCraft: Create** (separate jar) - requires Create 6.0.x (tested: 6.0.10) |
 
-Fabric is at 1.6.1, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, crack, mushroom chocolate, nicotine pouches, the pack of cigarettes, the rosin press, the strains, the handbooks, the furniture, beer, wine and spirits with hops and vines, the power supply, the coca plantation, the smugglers' cove, the lab in a caravan, the mushroom grotto, the poppy terraces, the cartel villa and the homes of growers; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
+Fabric is at 1.7.0, NeoForge at 1.4.0. The Fabric version also has new crop models, the Glock, the fanny pack, the dealer phone, the eye drops, crack, mushroom chocolate, nicotine pouches, the pack of cigarettes, the rosin press, the strains with their breeding station, the handbooks, the furniture, beer, wine and spirits with hops and vines, the power supply, the coca plantation, the smugglers' cove, the lab in a caravan, the mushroom grotto, the poppy terraces, the cartel villa and the homes of growers; what else differs is listed in [`docs/NOTES.md`](docs/NOTES.md). Worlds cannot be moved from one to the other.
 Server and client both need the mod. Settings: `config/highcraft-common.toml` and `config/highcraft-client.toml`.
 
 **Updates (Fabric):** when the server has a newer version than you, the game installs it while you join and asks you to restart. It only loads
@@ -80,6 +80,8 @@ On Fabric the plants have bent leaves, branches at natural angles, round pods an
 | **Coca bush** | dirt, grass, farmland | perennial, red berries, grows faster in warm biomes |
 | **Magic mushrooms** | dark, or mycelium/podzol | 3D mushroom clusters, glow faintly, spread |
 
+On Fabric all plants grow at half the speed and give less than on NeoForge.
+
 Wild plants spawn in suitable biomes. Seeds also drop from grass and are sold by the wandering trader and the villagers.
 
 **Quality (1-5 ★):** +1 fertilized, +1 plenty of light (sun or grow lamp), +1 wet farmland or a suitable climate,
@@ -89,36 +91,38 @@ Wild plants spawn in suitable biomes. Seeds also drop from grass and are sold by
 24 strains, named after real ones, with their family tree. Every strain has its own plant (indica: low and dense, sativa: tall and slender), colours, bud icons and
 effect on top of being stoned. The strain stays on seeds, buds, resin, hashish, joints and cookies; a mix of strains is ordinary hemp.
 
-| Strain | Type | Effect | Growing | Where from | Price |
-|---|---|---|---|---|---|
-| **Afghan Kush** | Indica | Resistance | | mountains, windswept hills | x1.25 |
-| **Haze** | Sativa | Speed, few munchies | slow, loves warmth | jungles | x1.25 |
-| **Durban Poison** | Sativa | Haste, few munchies | loves warmth | savannas | x1.25 |
-| **Northern Lights** | Indica | Night Vision, lasts longer | fast | taigas, snowy plains | x1.25 |
-| **Blueberry** | Indica | Absorption | | birch and flower forests | x1.25 |
-| **Skunk** | Hybrid | | fast, +1 bud | dark forests, swamps | x1.25 |
-| **Blue Dream** | Sativa | Speed, Slow Falling | | Blueberry x Haze | x1.5 |
-| **Cookies** | Hybrid | Haste, Resistance | | Afghan Kush x Durban Poison | x1.5 |
-| **Shiva Skunk** | Indica | Night Vision, lasts long | +1 bud | Northern Lights x Skunk | x1.5 |
-| **Super Skunk** | Indica | Resistance, strong | +2 buds | Afghan Kush x Skunk | x1.5 |
-| **Super Silver Haze** | Sativa | Speed II, Night Vision | slow | Shiva Skunk x Haze | x2 |
-| **Blue Cookies** | Hybrid | Haste II, Absorption II | slow | Cookies x Blueberry | x2 |
-| **Blue Kush** | Indica | Resistance, Absorption | | Blueberry x Afghan Kush | x1.5 |
-| **Northern Berry** | Indica | Night Vision, Absorption | fast | Northern Lights x Blueberry | x1.5 |
-| **Super Haze** | Sativa | Speed, few munchies | +1 bud | Skunk x Haze | x1.5 |
-| **Blue Cheese** | Indica | Absorption, many munchies | +1 bud | Blueberry x Skunk | x1.5 |
-| **Sunset Sherbet** | Hybrid | Regeneration, Haste | | Cookies x Blue Kush | x2 |
-| **Granddaddy Purple** | Indica | Resistance, Night Vision | +1 bud | Northern Berry x Super Skunk | x2 |
-| **Gelato** | Hybrid | Haste II, Regeneration | slow | Sunset Sherbet x Cookies | x2.5 |
-| **Super Lemon Haze** | Sativa | Speed II, Haste | slow, +1 bud | Super Silver Haze x Skunk | x2.5 |
-| **Purple Punch** | Indica | Resistance, Absorption II, Night Vision | slow | Granddaddy Purple x Afghan Kush | x2.5 |
-| **Cherry Pie** | Hybrid | Haste, Absorption II, Speed | slow | Granddaddy Purple x Durban Poison | x2.5 |
-| **Wedding Cake** | Hybrid | Regeneration, Haste II, Absorption II | slow | Cherry Pie x Cookies | x3 |
-| **Ice Cream Cake** | Indica | Regeneration, Resistance, Haste II, Absorption III | very slow | Wedding Cake x Gelato | x4 |
+| Strain | Type | Effect | Growing | Where from | Price | Chance |
+|---|---|---|---|---|---|---|
+| **Afghan Kush** | Indica | Resistance | | mountains, windswept hills | x1.25 | |
+| **Haze** | Sativa | Speed, few munchies | slow, loves warmth | jungles | x1.25 | |
+| **Durban Poison** | Sativa | Haste, few munchies | loves warmth | savannas | x1.25 | |
+| **Northern Lights** | Indica | Night Vision, lasts longer | fast | taigas, snowy plains | x1.25 | |
+| **Blueberry** | Indica | Absorption | | birch and flower forests | x1.25 | |
+| **Skunk** | Hybrid | | fast, +1 bud | dark forests, swamps | x1.25 | |
+| **Blue Dream** | Sativa | Speed, Slow Falling | | Blueberry x Haze | x1.5 | 64 % |
+| **Cookies** | Hybrid | Haste, Resistance | | Afghan Kush x Durban Poison | x1.5 | 64 % |
+| **Shiva Skunk** | Indica | Night Vision, lasts long | +1 bud | Northern Lights x Skunk | x1.5 | 64 % |
+| **Super Skunk** | Indica | Resistance, strong | +2 buds | Afghan Kush x Skunk | x1.5 | 61 % |
+| **Super Silver Haze** | Sativa | Speed II, Night Vision | slow | Shiva Skunk x Haze | x2 | 51 % |
+| **Blue Cookies** | Hybrid | Haste II, Absorption II | slow | Cookies x Blueberry | x2 | 48 % |
+| **Blue Kush** | Indica | Resistance, Absorption | | Blueberry x Afghan Kush | x1.5 | 64 % |
+| **Northern Berry** | Indica | Night Vision, Absorption | fast | Northern Lights x Blueberry | x1.5 | 64 % |
+| **Super Haze** | Sativa | Speed, few munchies | +1 bud | Skunk x Haze | x1.5 | 64 % |
+| **Blue Cheese** | Indica | Absorption, many munchies | +1 bud | Blueberry x Skunk | x1.5 | 64 % |
+| **Sunset Sherbet** | Hybrid | Regeneration, Haste | | Cookies x Blue Kush | x2 | 54 % |
+| **Granddaddy Purple** | Indica | Resistance, Night Vision | +1 bud | Northern Berry x Super Skunk | x2 | 51 % |
+| **Gelato** | Hybrid | Haste II, Regeneration | slow | Sunset Sherbet x Cookies | x2.5 | 41 % |
+| **Super Lemon Haze** | Sativa | Speed II, Haste | slow, +1 bud | Super Silver Haze x Skunk | x2.5 | 38 % |
+| **Purple Punch** | Indica | Resistance, Absorption II, Night Vision | slow | Granddaddy Purple x Afghan Kush | x2.5 | 38 % |
+| **Cherry Pie** | Hybrid | Haste, Absorption II, Speed | slow | Granddaddy Purple x Durban Poison | x2.5 | 38 % |
+| **Wedding Cake** | Hybrid | Regeneration, Haste II, Absorption II | slow | Cherry Pie x Cookies | x3 | 25 % |
+| **Ice Cream Cake** | Indica | Regeneration, Resistance, Haste II, Absorption III | very slow | Wedding Cake x Gelato | x4 | 9 % |
 
 * **Finding:** wild cannabis and grass give seeds of the strain of the biome in half of the cases (config `wildStrainChance`).
-* **Crossing:** let two matching strains ripen next to each other. Every seed of the harvest is a cross with 15 % chance (config `strainCrossChance`);
-  breaking a ripe plant gives more seeds than picking it. The grow tent multiplies a strain, but does not cross.
+* **Crossing:** in the **breeding station** (2 glass, grow lamp, 2 flower pots, brush, 3 planks), a greenhouse of 3x3 blocks, two high, that one item puts up behind the clicked block. 2 seeds of each parent and one fertilizer give one seed of the cross, with the chance of that strain:
+  the more exotic it is and the better its effects and harvest, the smaller, see the table above. A failed try costs one seed of each parent and the fertilizer. Config: `breedingChanceMultiplier`.
+  The screen shows the result, its chance, what is missing and how long it takes, and as soon as one strain is in, all partners that go with it. A try takes 3 minutes for the first generation up to 7 for the last; no power needed, works with hoppers.
+  Grow tent and field multiply a strain, they do not cross; breaking a ripe plant gives more seeds than picking it.
 * Strains that love warmth grow half as fast in cold biomes, in the grow tent the climate does not matter.
 * **Selling:** the more exotic, the more emeralds. The factor comes on top of the stars; villagers name these prices for the strains you carry, customers
   from the phone pay them as well. 2 hashish of Ice Cream Cake with 5 stars bring 32 emeralds instead of 4.
@@ -134,13 +138,13 @@ outposts, woodland mansions, strongholds, village labs, the coca plantation, the
 
 ### LSD
 * **Ergot** sometimes infests mature wheat (about 5 % when harvesting) and is rarely sold by the wandering trader and the dealer.
-* Chemistry lab: 2x ergot + lab reagent + solvent -> **LSD solution**; with paper -> 6x **LSD blotter**
+* Chemistry lab: 2x ergot (3x on Fabric) + lab reagent + solvent -> **LSD solution**; with paper -> 6x **LSD blotter**
 * **Acid trip** effect: kaleidoscope at the screen edges, neon edges, colour cycles, a "breathing" world, strong camera drift, hallucinations.
   It lasts very long and is barely addictive, but tolerance builds quickly.
 * On Fabric **no two trips look alike**, see [below](#consumption-effects--addiction).
 
 ### Meth, ecstasy & drug labs
-All chemistry is fictional game chemistry with invented ingredients.
+All chemistry is fictional game chemistry with invented ingredients. On Fabric each raw batch needs 3 of its first ingredient instead of 2.
 
 | Step | Machine | Recipe |
 |---|---|---|
@@ -177,8 +181,8 @@ All chemistry is fictional game chemistry with invented ingredients.
 | Item | Recipe | |
 |---|---|---|
 | **Crack** | Chemistry lab: cocaine + catalyst + solvent -> 2 | smoked in the **glass pipe**: a stronger rush than cocaine, but only 40 seconds, a longer crash and very addictive. With meth and crack in the inventory the pipe takes what lies in the off hand first |
-| **Mushroom Chocolate** | 2 dried magic mushrooms, 2 cocoa beans, sugar -> 3 | a mild but long trip that also feeds |
-| **Nicotine Extract** | Extractor: 3 cut tobacco + solvent -> 2 | the substance the pouches are filled with |
+| **Mushroom Chocolate** | 3 dried magic mushrooms, 2 cocoa beans, sugar -> 3 | a mild but long trip that also feeds |
+| **Nicotine Extract** | Extractor: 5 cut tobacco + solvent -> 2 | the substance the pouches are filled with |
 | **Nicotine Pouch** | nicotine extract, hemp fiber, paper -> 9 | strong nicotine buzz without lighter and smoke; loose ones stack only to 9 |
 | **Garant Extreme Can** | 3 dried kelp, gold nugget | carries 27 pouches. Right-click takes one; in the inventory a right-click puts pouches in or takes them out. Detailed 3D model |
 | **Shrink Wrap** | 3 plastic sheeting -> 2 | right-click with 10 cans in the inventory packs them into a roll |
@@ -194,10 +198,10 @@ Every drink takes the steps it takes in real life, spread over four machines of 
 
 | Drink | Steps |
 |---|---|
-| **Bayreuther Hell** (4 bottles) | steep and sprout 4 wheat with water (**fermentation vat**) -> dry the green malt (furnace) -> crush it (herb grinder) -> mash 3 crushed malt with water, then boil the sweet wort with 2 hop cones (**brew kettle**) -> ferment with yeast (vat) -> mature and bottle (**oak cask**) |
-| **Red wine** (3 bottles) | crush 6 grapes (herb grinder) -> ferment on the skins with yeast (vat) -> squeeze out (hydraulic press) -> mature and bottle (cask) |
-| **Vodka Gorbatschow** (3 bottles) | mash 5 potatoes with crushed malt and water (kettle) -> ferment (vat) -> distil (**pot still**) -> distil again over charcoal -> dilute with a bucket of water and bottle (crafting) |
-| **Apple schnapps** (3 bottles) | crush 5 apples (herb grinder) -> ferment (vat) -> distil (still) -> dilute and bottle (crafting) |
+| **Bayreuther Hell** (4 bottles) | steep and sprout 4 wheat with water (**fermentation vat**) -> dry the green malt (furnace) -> crush it (herb grinder) -> mash 4 crushed malt with water, then boil the sweet wort with 3 hop cones (**brew kettle**) -> ferment with yeast (vat) -> mature and bottle (**oak cask**) |
+| **Red wine** (3 bottles) | crush 8 grapes (herb grinder) -> ferment on the skins with yeast (vat) -> squeeze out (hydraulic press) -> mature and bottle (cask) |
+| **Vodka Gorbatschow** (3 bottles) | mash 7 potatoes with crushed malt and water (kettle) -> ferment (vat) -> distil (**pot still**) -> distil again over charcoal -> dilute with a bucket of water and bottle (crafting) |
+| **Apple schnapps** (3 bottles) | crush 7 apples (herb grinder) -> ferment (vat) -> distil (still) -> dilute and bottle (crafting) |
 
 * **Yeast**: wheat, sugar and a water bottle -> 4.
 * **Hops** grow on farmland up their own pole. Stack **hop trellises** (2 sticks + string -> 2) on top with a right-click and they climb up to 8 blocks high; every block bears cones and is
@@ -301,8 +305,9 @@ tablet press, flames, bubbles and pressure gauges. Screens, LEDs and burners glo
 | **Extractor** | with solvent: resin, coca paste, raw opium |
 | **Chemistry lab** | 3 inputs: cocaine, morphine, LSD |
 | **Hydraulic press** | resin -> hashish, hemp fiber -> paper |
-| **Rosin press** (Fabric only) | 4 dried buds or 2 hashish + rolling paper -> **rosin**, stronger and longer than hashish; needs no solvent. Also rolled into a **rosin joint** (rolling paper + 2 ground cannabis + rosin). Hits harder in a joint, even more in a wooden or glass pipe, and hardest in the bong. Dealers pay 5 emeralds. Recipe: 2 iron ingots, lever, 2 copper ingots, piston, 2 smooth stone, redstone |
+| **Rosin press** (Fabric only) | 6 dried buds or 2 hashish + rolling paper -> **rosin**, stronger and longer than hashish; needs no solvent. Also rolled into a **rosin joint** (rolling paper + 3 ground cannabis + rosin). Hits harder in a joint, even more in a wooden or glass pipe, and hardest in the bong. Dealers pay 5 emeralds. Recipe: 2 iron ingots, lever, 2 copper ingots, piston, 2 smooth stone, redstone |
 | **Grow tent** | two blocks tall; weather-independent growing with water, fertilizer and light (power, lamp or sun); the plant visibly grows inside (cannabis to full height). Hoppers, cables and water pipes work on both halves |
+| **Breeding station** (Fabric only) | 3x3 blocks, two high; crosses [cannabis strains](#cannabis-strains-fabric-only), needs no power |
 | **Grow lamp** | light level 15, speeds up crops up to 5 blocks below; needs 5 FE/t on Fabric |
 | **Bong** | fill with water, pack (cannabis, tobacco, opium, on Fabric also rosin), smoke |
 | **Precision scale** | the dealer's workstation, shows weight and quality |
@@ -350,9 +355,11 @@ the magazine is empty, cases fly, the magazine is changed by hand, trigger and m
 | **Glock switch** | 3 gold ingots, repeater, lever | makes it **fully automatic** (20 shots per second while right-click is held, wider spread), visible as a golden block at the back of the slide |
 
 * **R** reloads (key can be changed), pulling the trigger of an empty pistol too. Creative mode needs no rounds.
+* **Sneak + right-click** aims down the sights, the same again ends it: a quarter of the spread, some zoom, and the sights are the crosshair. Right-click then shoots as always (stand up for it).
+  Reloading only interrupts it, running or another item in the hand ends it.
 * **Ctrl+F** inspects it: the left side, then the right one with a look into the chamber. Shooting or reloading ends it.
 * Switch on: craft it together with the Glock, or right-click the Glock with it in the inventory. Off: right-click the Glock with an empty cursor.
-* Every bullet counts (no pause after a hit), armour and Projectile Protection help. Shots do not break blocks. Sneaking halves the spread.
+* Every bullet counts (no pause after a hit), armour and Projectile Protection help. Shots do not break blocks.
 
 **Armed NPCs:** about a quarter of the dealers, growers and chemists carries a Glock (config `npcGlockChance`). They shoot at zombies, raiders and whoever hurts them; bystanders are never hit.
 
@@ -449,6 +456,13 @@ Teas, vials and solvent also stand upright on the belt, and the mechanical harve
 * **Large modpacks:** tested in a 200+ mod Fantasy pack (ModernFix, More Culling, Sinytra Connector, Sable/Veil, FancyMenu, Sodium 0.8, Iris 1.8).
 
 ## Changelog
+
+### 1.7.0 for Fabric (Minecraft 26.4.1)
+* New: **breeding station**, a greenhouse of 3x3 blocks that crosses cannabis strains: 2 seeds of each parent and fertilizer, and every strain has its own chance, from 64 % down to 9 %. Its screen shows result, chance, time, what is missing and which
+  strains go together. It replaces the crossing of ripe neighbours in the field, and `strainCrossChance` is gone from the config.
+* Changed: **drugs are more work**. Plants grow at half the speed (field and grow tent) and give a third to a half less, machines and drying racks take twice as long, most recipes need about half more.
+  Seeds, trades, hemp fiber, paper and bone meal stay as they were.
+* New: **aiming with the Glock**: sneak + right-click looks down the sights, with a quarter of the spread. Sneaking alone no longer makes it shoot straighter.
 
 ### 1.6.1 for Fabric (Minecraft 26.4.1)
 * Fix: creating a new world sometimes hung for ever, when two structures were loaded for the first time at once.

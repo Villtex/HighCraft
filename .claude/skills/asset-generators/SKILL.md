@@ -19,6 +19,7 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 | `plants3d.py` | crop models except cannabis (also hops with trellis and vines, Fabric only), their textures and blockstates **of the Fabric version** (called by `convert_data.py`, lies over the converted ones) |
 | `strains.py` | cannabis of the Fabric version: strains, plants, textures, icons, bud in the hand, tags, advancements, texts (called by `convert_data.py`) |
 | `fabric_items.py` | everything of the items only Fabric has: icons, GUI, models, recipes, texts (called by `convert_data.py`; `preview <file.png>`). New ids also go into `FABRIC_ONLY` of `ServerTests`. Tags: only the new values, `add` appends them |
+| `balance.py` | how long machines take, what recipes need, what plants and the grow tent give in the Fabric version; changes the converted files and stops when a recipe is not what its table expects |
 | `junkie_book.py` | the Junkie's Handbook (Fabric only): chapters and texts, recipes from the recipe files, icon, GUI; runs last in `convert_data.py` |
 | `furniture.py` | furniture (Fabric only, called by `convert_data.py`): textures, models, blockstates, recipes, loot, tags, texts; `preview <file.png>`. The model for new blocks of the Fabric version |
 | `power.py` | power supply (Fabric only, called by `convert_data.py`): cables, panels, batteries, fuse box, screens, recipes, loot, tags, texts; `preview <file.png>`. The big devices are GeckoLib models in `geo_machines.FABRIC`; two blocks high: list `TALL` |
@@ -37,7 +38,7 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 | `gen_sounds.py` | .ogg files and `sounds.json`; needs ffmpeg, only to change a sound |
 
 - **A new item or recipe also belongs into `SECTIONS` of `junkie_book.py`**, otherwise `convert_data.py` stops with `missing in the junkie handbook`. Changed behaviour: check the texts there.
-  Two crafting grids only stand side by side if they have the same number of rows. Every topic has to fit on two pages (`lengths()` is checked in the scene): short facts (`* `, one line is about 27 letters), jokes only on the yellow notes (`! `). Titles of chapters: at most 13 letters (checked). Look at it: `-Pscene=junkiebook` (pictures of all pages).
+  Two crafting grids only stand side by side if they have the same number of rows. Every topic has to fit on two pages (`lengths()` is checked in the scene, it lists all that are too long; a recipe that goes from 3 to 4 ingredients takes a second row): short facts (`* `, one line is about 27 letters), jokes only on the yellow notes (`! `). Titles of chapters: at most 13 letters (checked). Look at it: `-Pscene=junkiebook` (pictures of all pages).
 - `gen_data.py` and `gen_assets.py` wipe their output folders first: regenerate, do not patch.
 - `gen_data.py` rewrites the village lab `.nbt` files with a new gzip timestamp: if their content did not change, `git checkout` them.
 - Item textures are 32x32, block textures 16x16. Item models come from `gen_items()`; 3D held models use `neoforge:separate_transforms`
@@ -104,6 +105,8 @@ python3 tools/port/convert_data.py          # Fabric version: always run it afte
 - Bones `lit_*` / `idle_*` are only visible while the machine runs / stands still; `*_fx` bones are created for glow and glass.
 - Style: clean plates with light upper edges, round parts as stepped boxes, only LEDs, screens and fire glow. No noise.
 - A model with glass must be listed in `GeoLayers.GLASS`. The blockstate model only carries the particle texture.
+- Bigger than one block: use coordinates outside of 0..16 (`breeding_station`: -16..32, the block entity is in the middle), add the name to `bigger` in `GeoMachineRenderer`, scale `display` of the item down, own
+  camera in `_preview`. Java: `BreedingStationBlock` (a `part` property, `updateShape` lets all parts follow each other, only the middle drops the item, all others forward to it). Up to 1400 quads are fine.
 - The grow tent model is drawn by the lower half; a lower half without an upper one is legal (old worlds) and drawn half as high.
 - Look at it without the game: `python3 tools/geo_machines.py preview <folder> [name ..]` (four views per model).
 

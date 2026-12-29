@@ -56,8 +56,8 @@ public final class Inspect {
         ItemStack stack = mc.player.getMainHandItem();
         int selected = mc.player.getInventory().getSelectedSlot();
         boolean gun = stack.getItem() instanceof GunItem;
-        if (selected != slot || !stack.is(item) || mc.options.keyAttack.isDown() || mc.player.getCurrentSwing() != null || gun && GunItem.isReloading(stack)) stop();
-        if (pressed && (gun || stack.is(ItemTags.SWORDS))) {
+        if (selected != slot || !stack.is(item) || mc.options.keyAttack.isDown() || mc.player.getCurrentSwing() != null || gun && (GunItem.isReloading(stack) || GunItem.isAiming(stack))) stop();
+        if (pressed && (gun && !GunItem.isAiming(stack) || stack.is(ItemTags.SWORDS))) {
             if (KEY.same(mc.options.keySwapOffhand)) while (mc.options.keySwapOffhand.consumeClick()) {}
             start = GunClient.now();
         }

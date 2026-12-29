@@ -2,11 +2,15 @@ package de.highcraft.gametest;
 
 import de.highcraft.HighCraft;
 import de.highcraft.block.BongBlock;
+import de.highcraft.block.BreedingStationBlock;
 import de.highcraft.block.CannabisCropBlock;
+import de.highcraft.block.MachineBlock;
 import de.highcraft.block.MachineType;
+import de.highcraft.block.entity.BreedingStationBlockEntity;
 import de.highcraft.block.entity.DryingRackBlockEntity;
 import de.highcraft.block.entity.GrowTentBlockEntity;
 import de.highcraft.block.entity.AbstractMachineBlockEntity;
+import de.highcraft.config.HighCraftConfig;
 import de.highcraft.drug.DrugDose;
 import de.highcraft.drug.DrugDoses;
 import de.highcraft.drug.Quality;
@@ -23,9 +27,11 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
@@ -45,6 +51,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -105,16 +112,16 @@ public class StrainTests {
         });
     }
 
-    /** Super Skunk gives two buds more: 3 to 5 by hand, 4 to 6 when broken. */
+    /** Super Skunk gives two buds more: 3 or 4 by hand, 3 to 5 when broken. */
     @GameTest
     public void richStrains(GameTestHelper helper) {
         plant(helper, PLANT, Strain.SUPER_SKUNK);
         for (int i = 0; i < 100; i++) {
             int picked = buds(ModBlocks.CANNABIS_CROP.get().harvest(helper.getLevel(), helper.absolutePos(PLANT), ripe(Strain.SUPER_SKUNK)));
-            helper.assertTrue(picked >= 3 && picked <= 5, "picked " + picked);
+            helper.assertTrue(picked >= 3 && picked <= 4, "picked " + picked);
             plant(helper, PLANT, Strain.SUPER_SKUNK);
             int broken = buds(breakPlant(helper, PLANT));
-            helper.assertTrue(broken >= 4 && broken <= 6, "broken " + broken);
+            helper.assertTrue(broken >= 3 && broken <= 5, "broken " + broken);
         }
         helper.succeed();
     }
@@ -123,42 +130,197 @@ public class StrainTests {
         return drops.stream().filter(s -> s.is(ModItems.CANNABIS_BUD.get())).mapToInt(ItemStack::getCount).sum();
     }
 
+
+    private static BreedingStationBlockEntity station(GameTestHelper helper, ItemStack mother, ItemStack father, int fertilizer) {
+        helper.setBlock(PLANT, Blocks.AIR);
+        BreedingStationBlock.build(helper.getLevel(), helper.absolutePos(PLANT), ModBlocks.BREEDING_STATION.get().defaultBlockState());
+        BreedingStationBlockEntity be = helper.getBlockEntity(PLANT, BreedingStationBlockEntity.class);
+        be.inventory().setItem(0, mother);
+        be.inventory().setItem(1, father);
+        be.inventory().setItem(2, new ItemStack(ModItems.FERTILIZER.get(), fertilizer));
+        return be;
+    }
+
+    private static void run(BreedingStationBlockEntity be, int ticks) { for (int i = 0; i < ticks; i++) be.serverTick(); }
+
+    /** Every cross there is, in both orders, with luck: one seed, in its time, for two seeds of each parent and one fertilizer. */
     @GameTest
-    public void crossing(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        BlockPos pos = helper.absolutePos(PLANT);
-        plant(helper, PLANT, Strain.BLUEBERRY);
-        helper.assertValueEqual(pick(helper, Strain.BLUEBERRY, 1000)[1], 0, "crosses of a plant on its own");
-        plant(helper, PLANT.east().north(), Strain.HAZE);
-        int[] n = pick(helper, Strain.BLUEBERRY, 4000);                        // 1000 seeds expected, 15 % of them crosses
-        helper.assertTrue(n[0] > 700 && n[1] > 95 && n[1] < 215 && n[2] == 0, "seeds " + n[0] + " own, " + n[1] + " Blue Dream, " + n[2] + " others");
-
-        // broken: one seed always is the plant's own
-        plant(helper, PLANT, Strain.BLUEBERRY);
-        int crosses = 0;
-        for (int i = 0; i < 500; i++) {
-            int[] b = seeds(breakPlant(helper, PLANT), Strain.BLUEBERRY, Strain.BLUE_DREAM);
-            helper.assertTrue(b[0] >= 1 && b[2] == 0, "no seed of its own");
-            crosses += b[1];
-        }
-        helper.assertTrue(crosses > 100 && crosses < 225, crosses + " crosses from 500 broken plants");   // 2.14 seeds more each, 15 %: 161
-
-        // unripe neighbours and pairs that nothing comes of
-        level.setBlock(pos.east().north(), ripe(Strain.HAZE).setValue(CannabisCropBlock.AGE, 6), 2);
-        helper.assertValueEqual(pick(helper, Strain.BLUEBERRY, 1000)[1], 0, "crosses with an unripe plant");
-        plant(helper, PLANT.east().north(), Strain.DURBAN_POISON);
-        int[] none = pick(helper, Strain.BLUEBERRY, 1000);
-        helper.assertTrue(none[1] + none[2] == 0, "a cross of Blueberry and Durban Poison");
+    public void breeding(GameTestHelper helper) {
+        withLuck(100, () -> everyCross(helper));
         helper.succeed();
     }
 
-    private static int[] pick(GameTestHelper helper, Strain strain, int times) {
-        int[] sum = new int[3];
-        for (int i = 0; i < times; i++) {
-            int[] n = seeds(ModBlocks.CANNABIS_CROP.get().harvest(helper.getLevel(), helper.absolutePos(PLANT), ripe(strain)), strain, Strain.BLUE_DREAM);
-            for (int k = 0; k < 3; k++) sum[k] += n[k];
+    /** The multiplier of the config, so high that everything works, or 0. */
+    private static void withLuck(double multiplier, Runnable test) {
+        HighCraftConfig.BREEDING_CHANCE_MULTIPLIER.set(multiplier);
+        try {
+            test.run();
+        } finally {
+            HighCraftConfig.BREEDING_CHANCE_MULTIPLIER.set(1.0);
         }
-        return sum;
+    }
+
+    private static void everyCross(GameTestHelper helper) {
+        for (Strain cross : Strain.values()) {
+            if (!cross.isCross()) continue;
+            for (boolean swapped : new boolean[]{false, true}) {
+                BreedingStationBlockEntity be = station(helper, of(ModItems.CANNABIS_SEEDS.get(), 3, swapped ? cross.father() : cross.mother()),
+                        of(ModItems.CANNABIS_SEEDS.get(), 2, swapped ? cross.mother() : cross.father()), 2);
+                Container inv = be.inventory();
+                run(be, cross.breedingTicks() - 1);
+                helper.assertTrue(inv.getItem(3).isEmpty() && inv.getItem(0).getCount() == 3, cross + " too early");
+                run(be, 1);
+                ItemStack out = inv.getItem(3);
+                helper.assertTrue(out.is(ModItems.CANNABIS_SEEDS.get()) && out.getCount() == 1 && Strain.get(out) == cross, cross + ": made " + out);
+                helper.assertTrue(inv.getItem(0).getCount() == 1 && inv.getItem(1).isEmpty() && inv.getItem(2).getCount() == 1, cross + ": left over");
+            }
+        }
+    }
+
+    /** Rarer strains and better effects need more luck; a failed try costs one seed of each and the fertilizer. */
+    @GameTest
+    public void breedingNeedsLuck(GameTestHelper helper) {
+        helper.assertValueEqual(Strain.BLUE_DREAM.breedingChance(), 64, "chance of Blue Dream");
+        helper.assertValueEqual(Strain.ICE_CREAM_CAKE.breedingChance(), 9, "chance of Ice Cream Cake");
+        for (Strain s : Strain.values()) {
+            for (Strain parent : s.isCross() ? List.of(s.mother(), s.father()) : List.<Strain>of()) {
+                helper.assertTrue(!parent.isCross() || s.breedingChance() < parent.breedingChance(), s + " is easier than " + parent);
+            }
+        }
+        Item seeds = ModItems.CANNABIS_SEEDS.get();
+        int made = 0, tries = 400;
+        for (int i = 0; i < tries; i++) {
+            BreedingStationBlockEntity be = station(helper, of(seeds, 5, Strain.BLUEBERRY), of(seeds, 5, Strain.HAZE), 5);
+            run(be, Strain.BLUE_DREAM.breedingTicks());
+            Container inv = be.inventory();
+            boolean success = !inv.getItem(3).isEmpty();
+            if (success) made++;
+            helper.assertTrue(inv.getItem(0).getCount() == (success ? 3 : 4) && inv.getItem(1).getCount() == (success ? 3 : 4) && inv.getItem(2).getCount() == 4, "left over after " + success);
+        }
+        helper.assertTrue(made > 205 && made < 305, made + " of 400 tries, expected 256");          // five times the deviation of 9.6
+        withLuck(0, () -> {
+            BreedingStationBlockEntity be = station(helper, of(seeds, 9, Strain.BLUEBERRY), of(seeds, 9, Strain.HAZE), 9);
+            run(be, 9 * Strain.BLUE_DREAM.breedingTicks());
+            helper.assertTrue(be.inventory().getItem(0).getCount() == 1 && be.inventory().getItem(3).isEmpty(), "with no luck at all: " + be.inventory().getItem(3));
+        });
+        helper.succeed();
+    }
+
+    /** What does not work: no match, too few seeds, no fertilizer, a full result; other seeds start from zero; saving keeps the progress; hoppers put in two strains. */
+    @GameTest
+    public void breedingNeeds(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Item seeds = ModItems.CANNABIS_SEEDS.get();
+        for (BreedingStationBlockEntity be : List.of(station(helper, of(seeds, 9, Strain.BLUEBERRY), of(seeds, 9, Strain.DURBAN_POISON), 9), station(helper, of(seeds, 9, Strain.HAZE), of(seeds, 9, Strain.HAZE), 9),
+                station(helper, of(seeds, 9, Strain.HEMP), of(seeds, 9, Strain.HAZE), 9), station(helper, of(seeds, 1, Strain.BLUEBERRY), of(seeds, 9, Strain.HAZE), 9),
+                station(helper, of(seeds, 9, Strain.BLUEBERRY), of(seeds, 9, Strain.HAZE), 0))) {
+            run(be, 50);
+            helper.assertValueEqual(progress(helper, be), 0, "progress with " + be.inventory().getItem(0) + " and " + be.inventory().getItem(1));
+        }
+        BreedingStationBlockEntity be = station(helper, of(seeds, 9, Strain.BLUEBERRY), of(seeds, 9, Strain.HAZE), 9);
+        be.inventory().setItem(3, of(seeds, 1, Strain.COOKIES));
+        run(be, 50);
+        helper.assertValueEqual(progress(helper, be), 0, "progress with another strain in the output");
+        be.inventory().setItem(3, ItemStack.EMPTY);
+        run(be, 50);
+        helper.assertValueEqual(progress(helper, be), 50, "progress");
+        helper.assertBlockProperty(PLANT, MachineBlock.LIT, true);
+
+        CompoundTag saved = be.saveCustomOnly(level.registryAccess());
+        BreedingStationBlockEntity loaded = station(helper, ItemStack.EMPTY, ItemStack.EMPTY, 0);
+        loaded.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
+        run(loaded, 1);
+        helper.assertValueEqual(progress(helper, loaded), 51, "progress after loading");
+        loaded.inventory().setItem(1, of(seeds, 9, Strain.SKUNK));
+        run(loaded, 1);
+        helper.assertValueEqual(progress(helper, loaded), 1, "progress after changing the father");
+        loaded.inventory().setItem(1, ItemStack.EMPTY);
+        run(loaded, 1);
+        helper.assertValueEqual(progress(helper, loaded), 0, "progress without a father");
+
+        BreedingStationBlockEntity empty = station(helper, ItemStack.EMPTY, ItemStack.EMPTY, 0);
+        helper.assertValueEqual(MachineTests.insert(helper, PLANT, Direction.UP, of(seeds, 64, Strain.HAZE)), 64L, "Haze from a hopper");
+        helper.assertValueEqual(MachineTests.insert(helper, PLANT, Direction.UP, of(seeds, 5, Strain.HAZE)), 0L, "more Haze from a hopper");
+        helper.assertValueEqual(MachineTests.insert(helper, PLANT, Direction.UP, of(seeds, 5, Strain.BLUEBERRY)), 5L, "Blueberry from a hopper");
+        helper.assertValueEqual(MachineTests.insert(helper, PLANT, Direction.UP, new ItemStack(ModItems.FERTILIZER.get(), 5)), 5L, "fertilizer from a hopper");
+        withLuck(100, () -> run(empty, Strain.BLUE_DREAM.breedingTicks()));
+        helper.assertValueEqual(Strain.get(empty.inventory().getItem(3)), Strain.BLUE_DREAM, "from the hopper");
+        helper.succeed();
+    }
+
+    /** One item puts up 18 blocks in every direction, any of them opens it, takes it all down and gives one item back; without room nothing happens. */
+    @GameTest
+    public void stationIsOneBuilding(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Block block = ModBlocks.BREEDING_STATION.get();
+        for (Direction look : Direction.Plane.HORIZONTAL) {
+            for (int part = 0; part < 18; part++) {
+                player.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(PLANT.relative(look.getOpposite(), 3))));
+                player.setYRot(look.toYRot());
+                BlockPos front = PLANT.relative(look.getOpposite());
+                helper.setBlock(front.below(), Blocks.STONE);
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BREEDING_STATION.get()));
+                BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(helper.absolutePos(front.below())).add(0, 0.5, 0), Direction.UP, helper.absolutePos(front.below()), false);
+                if (part == 0) {
+                    helper.setBlock(PLANT.relative(look).above(), Blocks.STONE);
+                    player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+                    helper.assertTrue(blocks(helper).isEmpty() && player.getMainHandItem().getCount() == 1, "placed without room");
+                    helper.setBlock(PLANT.relative(look).above(), Blocks.AIR);
+                }
+                player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+                List<BlockPos> blocks = blocks(helper);
+                helper.assertValueEqual(blocks.size(), 18, "blocks looking " + look);
+                BreedingStationBlockEntity be = helper.getBlockEntity(PLANT, BreedingStationBlockEntity.class);
+                helper.assertBlockProperty(PLANT, MachineBlock.FACING, look.getOpposite());
+                BlockPos at = blocks.get(part);
+                BlockState state = level.getBlockState(at);
+                helper.assertValueEqual(BreedingStationBlock.centre(state, at), be.getBlockPos(), "centre");
+                helper.assertTrue(net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED.find(level, at, Direction.UP) == be.itemStorage(), "hoppers do not reach it at " + at);
+                be.inventory().setItem(0, of(ModItems.CANNABIS_SEEDS.get(), 3, Strain.HAZE));
+
+                boolean creative = part % 2 == 1;
+                if (creative) {
+                    Player builder = helper.makeMockPlayer(GameType.CREATIVE);
+                    builder.getAbilities().instabuild = true;           // the game type of a mock player does not set it
+                    state.getBlock().playerWillDestroy(level, at, state, builder);
+                    level.removeBlock(at, false);
+                } else level.destroyBlock(at, true, player);
+                helper.assertTrue(blocks(helper).isEmpty(), "blocks left after breaking part " + part);
+                int items = 0, seeds = 0;
+                for (var e : helper.getEntities(net.minecraft.world.entity.EntityTypes.ITEM, PLANT, 5)) {
+                    if (e.getItem().is(block.asItem())) items += e.getItem().getCount();
+                    if (e.getItem().is(ModItems.CANNABIS_SEEDS.get())) seeds += e.getItem().getCount();
+                    e.discard();
+                }
+                helper.assertValueEqual(items, creative ? 0 : 1, "stations dropped by part " + part);
+                helper.assertValueEqual(seeds, 3, "seeds dropped by part " + part);
+            }
+        }
+        helper.succeed();
+    }
+
+    private static List<BlockPos> blocks(GameTestHelper helper) {
+        List<BlockPos> out = new ArrayList<>();
+        for (BlockPos p : BlockPos.betweenClosed(helper.absolutePos(PLANT.offset(-3, 0, -3)), helper.absolutePos(PLANT.offset(3, 3, 3)))) {
+            if (helper.getLevel().getBlockState(p).is(ModBlocks.BREEDING_STATION.get())) out.add(p.immutable());
+        }
+        return out;
+    }
+
+    /** Ripe neighbours no longer cross in the field. */
+    @GameTest
+    public void fieldKeepsTheStrain(GameTestHelper helper) {
+        plant(helper, PLANT, Strain.BLUEBERRY);
+        plant(helper, PLANT.east().north(), Strain.HAZE);
+        int own = 0;
+        for (int i = 0; i < 300; i++) {
+            int[] n = seeds(breakPlant(helper, PLANT), Strain.BLUEBERRY, Strain.BLUE_DREAM);
+            helper.assertTrue(n[0] >= 1 && n[1] + n[2] == 0, "seeds of another strain");
+            own += n[0];
+        }
+        helper.assertTrue(own > 750, own + " seeds from 300 plants");                  // 3.1 expected each
+        helper.succeed();
     }
 
     /** The automatic harvest (a young plant set into the upper half) keeps the strain as well. */
@@ -178,7 +340,7 @@ public class StrainTests {
             helper.assertTrue(Strain.get(e.getItem()) == Strain.SKUNK && Quality.has(e.getItem()), "harvested " + e.getItem());
             buds += e.getItem().getCount();
         }
-        helper.assertTrue(buds >= 2 && buds <= 4, "buds " + buds);
+        helper.assertTrue(buds >= 2 && buds <= 3, "buds " + buds);
     }
 
     /** Biomes of the landraces, and seeds from wild plants and grass there. */
@@ -224,12 +386,12 @@ public class StrainTests {
         grind(helper, PLANT, new ItemStack(ModItems.CANNABIS_LEAF.get(), 4), ModItems.HEMP_FIBER.get(), Strain.HEMP);
         BlockPos press = PLANT.east(2);
         helper.setBlock(press, ModBlocks.PRESS.get());
-        grind(helper, press, of(ModItems.CANNABIS_RESIN.get(), 2, Strain.AFGHAN_KUSH), ModItems.HASHISH.get(), Strain.AFGHAN_KUSH);
+        grind(helper, press, of(ModItems.CANNABIS_RESIN.get(), 3, Strain.AFGHAN_KUSH), ModItems.HASHISH.get(), Strain.AFGHAN_KUSH);
 
         BlockPos rosinPress = PLANT.south(2);
         helper.setBlock(rosinPress, ModBlocks.ROSIN_PRESS.get());
         helper.getBlockEntity(rosinPress, AbstractMachineBlockEntity.class).inventory().setItem(1, new ItemStack(ModItems.ROLLING_PAPER.get()));
-        grind(helper, rosinPress, of(ModItems.DRIED_CANNABIS_BUD.get(), 4, Strain.GELATO), ModItems.ROSIN.get(), Strain.GELATO);
+        grind(helper, rosinPress, of(ModItems.DRIED_CANNABIS_BUD.get(), 6, Strain.GELATO), ModItems.ROSIN.get(), Strain.GELATO);
 
         craft(helper, Strain.HAZE, Strain.HAZE, Strain.HAZE);
         craft(helper, Strain.HAZE, Strain.SKUNK, Strain.HEMP);
@@ -241,7 +403,7 @@ public class StrainTests {
         ItemStack bud = Quality.set(of(ModItems.CANNABIS_BUD.get(), 1, Strain.BLUEBERRY), 4);
         helper.assertTrue(rack.addItem(bud), "the rack does not take the bud");
         helper.succeedWhen(() -> {
-            for (int i = 0; i < 1300; i++) rack.serverTick();
+            for (int i = 0; i < 2500; i++) rack.serverTick();
             ItemStack dry = rack.items().get(0);
             helper.assertTrue(dry.is(ModItems.DRIED_CANNABIS_BUD.get()), "still " + dry);
             helper.assertTrue(Strain.get(dry) == Strain.BLUEBERRY && Quality.get(dry) == 4, "dried " + dry);
@@ -267,6 +429,7 @@ public class StrainTests {
         items.set(0, new ItemStack(ModItems.ROLLING_PAPER.get()));
         items.set(1, of(ModItems.GROUND_CANNABIS.get(), 1, a));
         items.set(2, of(ModItems.GROUND_CANNABIS.get(), 1, b));
+        items.set(3, of(ModItems.GROUND_CANNABIS.get(), 1, b));
         CraftingInput input = CraftingInput.of(3, 3, items);
         ItemStack out = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel()).orElseThrow().value().assemble(input);
         helper.assertTrue(out.is(ModItems.JOINT.get()) && Strain.get(out) == expected, "joint of " + a + " and " + b + ": " + Strain.get(out));
@@ -297,8 +460,8 @@ public class StrainTests {
             be.serverTick();
             ticks++;
         }
-        helper.assertValueEqual(ticks, Math.round(3600 / 1.1f), "ticks until the harvest");
-        helper.assertValueEqual(inv.getItem(3).getCount(), 5, "buds");
+        helper.assertValueEqual(ticks, Math.round(7200 / 1.1f), "ticks until the harvest");
+        helper.assertValueEqual(inv.getItem(3).getCount(), 4, "buds");
         for (int s = 0; s < MachineType.GROW_TENT.slotCount(); s++) {
             ItemStack stack = inv.getItem(s);
             if (stack.is(Strain.GOODS)) helper.assertValueEqual(Strain.get(stack), Strain.SUPER_SKUNK, "strain in slot " + s);
@@ -306,7 +469,7 @@ public class StrainTests {
         helper.succeed();
     }
 
-    private static int progress(GameTestHelper helper, GrowTentBlockEntity be) {
+    private static int progress(GameTestHelper helper, AbstractMachineBlockEntity be) {
         return be.saveCustomOnly(helper.getLevel().registryAccess()).getIntOr("Progress", -1);
     }
 

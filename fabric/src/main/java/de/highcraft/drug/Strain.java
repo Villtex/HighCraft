@@ -2,6 +2,7 @@ package de.highcraft.drug;
 
 import com.mojang.serialization.Codec;
 import de.highcraft.HighCraft;
+import de.highcraft.config.HighCraftConfig;
 import de.highcraft.registry.ModDataComponents;
 import de.highcraft.registry.ModEffects;
 import net.minecraft.ChatFormatting;
@@ -26,7 +27,7 @@ import java.util.Locale;
 
 /**
  * Cannabis strains, named after real ones and with their family tree. Stored as a data component on the goods and as a property of the
- * plant; the six landraces grow wild ({@link #biomes}), the others come from two ripe plants next to each other ({@link #cross}).
+ * plant; the six landraces grow wild ({@link #biomes}), the others come from the breeding station ({@link #cross}).
  * Looks, texts and biomes: {@code tools/strains.py}.
  */
 public enum Strain implements StringRepresentable {
@@ -159,6 +160,18 @@ public enum Strain implements StringRepresentable {
 
     /** 0 for what grows wild, then one more than the more exotic parent. */
     public int generation() { return generation; }
+
+    /** How long one try in the breeding station takes: 3 minutes for the first generation, 7 for the last. */
+    public int breedingTicks() { return (generation + 2) * 1200; }
+
+    /** Chance of one try in the breeding station, in percent: the more exotic the strain and the better its effects and harvest, the smaller. 64 for Blue Dream, 9 for Ice Cream Cake. */
+    public int breedingChance() {
+        int gifts = extraBuds + extras.stream().mapToInt(e -> e.amplifier + 1).sum();
+        return Math.clamp(Math.round((80 - 10 * generation - 3 * gifts) * HighCraftConfig.BREEDING_CHANCE_MULTIPLIER.get().floatValue()), 0, 100);
+    }
+
+    /** The other parent. */
+    public @Nullable Strain partnerOf(Strain parent) { return mother == parent ? father : mother; }
 
     /** Factor for the price of the goods. */
     public float price() { return this == HEMP ? 1f : PRICES[generation]; }

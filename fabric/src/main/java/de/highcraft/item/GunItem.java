@@ -47,13 +47,15 @@ import java.util.function.Predicate;
 
 /**
  * The Glock: one shot per right-click, with the switch one per tick as long as the button is held. Hits at once, no projectile.
- * Everything happens on the server; the clients see shots and reloading through the components on the item (GunRenderer).
+ * Sneak + right-click switches aiming down the sights on and off. Everything happens on the server; the clients see shots and reloading through the components on the item (GunRenderer).
  */
 public class GunItem extends Item {
     public static final int MAGAZINE = 17;
     public static final int RELOAD_TICKS = 32;
     public static final float DAMAGE = 5;
     private static final int SEMI_DELAY = 3;
+    /** Spread while aiming, compared to shooting from the hip. */
+    private static final double AIMED = 0.25;
     private static final double RANGE = 80;
     public static final ResourceKey<DamageType> GUNSHOT = ResourceKey.create(Registries.DAMAGE_TYPE, HighCraft.id("gunshot"));
 
@@ -62,6 +64,8 @@ public class GunItem extends Item {
     public static int ammo(ItemStack stack) { return stack.getOrDefault(ModDataComponents.AMMO.get(), 0); }
     public static boolean isAutomatic(ItemStack stack) { return stack.has(ModDataComponents.GLOCK_SWITCH.get()); }
     public static boolean isReloading(ItemStack stack) { return stack.has(ModDataComponents.RELOAD_START.get()); }
+
+    public static boolean isAiming(ItemStack stack) { return stack.has(ModDataComponents.AIMING.get()); }
 
     // ---------------- Shooting ----------------
     @Override
@@ -72,7 +76,8 @@ public class GunItem extends Item {
         // "using" the item until the button is released: a held button shoots only once without the switch
         player.startUsingItem(hand);
         if (level instanceof ServerLevel server) {
-            if (ammo(stack) == 0) reload(player, stack);
+            if (player.isShiftKeyDown()) aim(stack, !isAiming(stack));
+            else if (ammo(stack) == 0) reload(player, stack);
             else if (sinceLastShot(level, stack) >= SEMI_DELAY || isAutomatic(stack)) shootWhereLooking(server, player, stack);
         }
         return InteractionResult.CONSUME;
@@ -80,9 +85,17 @@ public class GunItem extends Item {
 
     @Override
     public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int ticksRemaining) {
-        if (!(level instanceof ServerLevel server) || !isAutomatic(stack) || isReloading(stack) || sinceLastShot(level, stack) < 1) return;
+        if (!(level instanceof ServerLevel server) || !isAutomatic(stack) || isReloading(stack)) return;
+        // only goes on with a burst: the click that starts to aim does not shoot
+        long time = sinceLastShot(level, stack);
+        if (time < 1 || time > SEMI_DELAY) return;
         if (ammo(stack) > 0) shootWhereLooking(server, entity, stack);
         else entity.stopUsingItem();
+    }
+
+    private static void aim(ItemStack stack, boolean on) {
+        if (on) stack.set(ModDataComponents.AIMING.get(), Unit.INSTANCE);
+        else stack.remove(ModDataComponents.AIMING.get());
     }
 
     @Override
@@ -96,8 +109,17 @@ public class GunItem extends Item {
     }
 
     private static void shootWhereLooking(ServerLevel level, LivingEntity shooter, ItemStack stack) {
-        double spread = (isAutomatic(stack) ? 0.045 : 0.008) * (shooter.isCrouching() ? 0.5 : 1);
-        shoot(level, shooter, stack, shooter.getLookAngle(), spread, e -> true);
+        shoot(level, shooter, stack, direction(shooter, stack), 0, e -> true);
+    }
+
+    /** Where the next bullet of a player goes: where he looks, with the spread. */
+    public static Vec3 direction(LivingEntity shooter, ItemStack stack) {
+        double spread = (isAutomatic(stack) ? 0.045 : 0.008) * (isAiming(stack) ? AIMED : 1);
+        return scatter(shooter.getLookAngle(), shooter.getRandom(), spread);
+    }
+
+    private static Vec3 scatter(Vec3 direction, RandomSource random, double spread) {
+        return direction.add(random.nextGaussian() * spread, random.nextGaussian() * spread, random.nextGaussian() * spread).normalize();
     }
 
     /** One round. canHit: the bullet flies through everything else that lives. */
@@ -106,9 +128,8 @@ public class GunItem extends Item {
         stack.set(ModDataComponents.LAST_SHOT.get(), level.getGameTime());
         sound(shooter, ModSounds.GLOCK_SHOT.get(), 3f, 0.94f + shooter.getRandom().nextFloat() * 0.12f);
 
-        RandomSource random = shooter.getRandom();
         Vec3 from = shooter.getEyePosition();
-        Vec3 look = direction.add(random.nextGaussian() * spread, random.nextGaussian() * spread, random.nextGaussian() * spread).normalize();
+        Vec3 look = scatter(direction, shooter.getRandom(), spread);
         Vec3 to = from.add(look.scale(RANGE));
         BlockHitResult block = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter));
         to = block.getLocation();
@@ -126,7 +147,7 @@ public class GunItem extends Item {
     }
 
     // ---------------- Reloading ----------------
-    /** Starts to change the magazine; {@link #inventoryTick} finishes it. */
+    /** Starts to change the magazine; {@link #inventoryTick} finishes it. Aiming goes on afterwards. */
     public static void reload(Player player, ItemStack stack) {
         if (!(stack.getItem() instanceof GunItem) || player.isSpectator() || isReloading(stack) || ammo(stack) == MAGAZINE) return;
         if (!player.hasInfiniteMaterials() && takeRounds(player, 1, true) == 0) {
@@ -145,6 +166,7 @@ public class GunItem extends Item {
 
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, EquipmentSlot slot) {
+        if (isAiming(stack) && (slot != EquipmentSlot.MAINHAND || owner.isSprinting())) aim(stack, false);
         Long start = stack.get(ModDataComponents.RELOAD_START.get());
         if (start == null) return;
         long time = level.getGameTime() - start;
@@ -194,6 +216,7 @@ public class GunItem extends Item {
         boolean auto = isAutomatic(stack);
         tooltip.accept(Component.translatable("tooltip.highcraft.glock.ammo", ammo(stack), MAGAZINE).withStyle(ChatFormatting.GRAY));
         tooltip.accept(Component.translatable("tooltip.highcraft.glock." + (auto ? "auto" : "semi")).withStyle(auto ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+        tooltip.accept(Component.translatable("tooltip.highcraft.glock.aim").withStyle(ChatFormatting.DARK_GRAY));
         if (auto) tooltip.accept(Component.translatable("tooltip.highcraft.glock.remove").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

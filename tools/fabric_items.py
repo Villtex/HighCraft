@@ -15,6 +15,7 @@ import cigarette_pack
 import snus
 from hd import Icon, Mat, capsule, circle, ellipse, grain, hx, inter, poly, rbox, smooth, stripes, sub
 import geo_machines
+import tex_blocks
 import tex_items_hd
 from px import Canvas, hexc
 from tex_blocks import box_uv, effect_icon, gui_panel, gui_texture, noisy, slot
@@ -66,6 +67,26 @@ LANG = {
     'jei.highcraft.category.rosin_pressing': 'Rosin Press',
     'jei.highcraft.info.rosin_press': 'Squeezes the gold out of dried buds or hashish between two hot plates, on a sheet of rolling paper and without any solvent. '
                                       'Rosin is the strongest thing to smoke that a hemp plant gives; the quality of the buds carries over. It hits harder rolled into a joint, in a wooden or glass pipe, and hardest in a bong.',
+    'block.highcraft.breeding_station': 'Breeding Station',
+    'message.highcraft.breeding_station.room': 'The breeding station needs 3x3 blocks of room, two high',
+    'gui.highcraft.breeding.empty': 'Put in 2 seeds each of two cannabis strains and fertilizer.',
+    'gui.highcraft.breeding.partners': 'Goes with %s:',
+    'gui.highcraft.breeding.mismatch': 'No match. %s needs:',
+    'gui.highcraft.breeding.gives': 'gives %s',
+    'gui.highcraft.breeding.hemp': 'Ordinary hemp has no crosses.',
+    'gui.highcraft.breeding.none': 'Nothing comes of this one.',
+    'gui.highcraft.breeding.line': '%s, %s',
+    'gui.highcraft.breeding.chance': '%s %%',
+    'gui.highcraft.breeding.failed': 'The last try failed',
+    'jei.highcraft.breeding': '%s, chance %s %%',
+    'handbook.highcraft.chance': 'Chance',
+    'highcraft.configuration.breedingChanceMultiplier': 'Chance of crosses (multiplier)',
+    'gui.highcraft.breeding.left': 'Ready in %s',
+    'gui.highcraft.breeding.seeds': 'Needs %s seeds of each',
+    'gui.highcraft.breeding.fertilizer': 'Fertilizer is missing',
+    'gui.highcraft.breeding.full': 'Take out the seeds first',
+    'jei.highcraft.info.breeding_station': 'A greenhouse of 3x3 blocks, two high: the block you click becomes the middle of its front. Crosses two cannabis strains: 2 seeds of each and one fertilizer give one seed of the cross, with luck: from 64 % for simple strains down to 9 % for the rarest. A failed try costs one seed of each and the fertilizer. As soon as one strain is in, the station shows '
+                                           'which others go with it. A try takes 3 to 7 minutes and needs no power. The grow tent and the field multiply the new strain.',
     # title in German on request of the user
     'advancements.highcraft.first_high.title': 'Bist du schon high?',
     'advancements.highcraft.first_high.description': 'Consume weed for the first time, no matter how',
@@ -399,6 +420,10 @@ BLOCK_DISPLAY = json.loads((Path(__file__).resolve().parents[1] / 'src/main/reso
 ICONS = {'fanny_pack': fanny_pack, 'dealer_phone': dealer_phone, 'eye_drops': eye_drops, 'mushroom_chocolate': mushroom_chocolate, 'crack': crack, 'nicotine_extract': nicotine_extract, 'nicotine_pouch': nicotine_pouch, 'snus_can': snus.icon, 'shrink_wrap': snus.wrap_icon, 'snus_roll': snus.roll_icon, 'cigarette_pack': cigarette_pack.icon, 'rosin': rosin, 'rosin_joint': rosin_joint}
 
 
+# same numbers as in MachineType
+tex_blocks.MACHINE_LAYOUT['breeding_station'] = {'inputs': [(14, 20), (46, 20), (78, 20)], 'fuel': None, 'outputs': [(142, 20)], 'arrow': (104, 20), 'flame': None, 'passive': True}
+
+
 def machine_block(name, layout, pattern, key):
     """Everything around the block of a machine only Fabric has: screen, block and item model, drop, crafting recipe. The GeckoLib model comes from geo_machines()."""
     ident, out = f'{NS}:{name}', {}
@@ -446,6 +471,27 @@ def rosin_press():
     return out
 
 
+def breeding_station():
+    """Crosses cannabis strains; the crosses themselves are in drug.Strain. The dark panel is written on by client.screen.BreedingScreen."""
+    out = machine_block('breeding_station', 'breeding_station', ['GLG', 'PBP', 'WWW'],
+                        {'G': 'minecraft:glass', 'L': f'{NS}:grow_lamp', 'P': 'minecraft:flower_pot', 'B': 'minecraft:brush', 'W': '#minecraft:planks'})
+    item = out[f'assets/{NS}/models/item/breeding_station.json']                   # three blocks wide: smaller, and lower because the middle is higher
+    item['display'] = {k: {**v, 'scale': [round(s * 0.4, 3) for s in v['scale']], 'translation': [round(a - b, 2) for a, b in zip(v.get('translation', [0, 0, 0]), (0, 1.5, 0))]}
+                       for k, v in BLOCK_DISPLAY.items()}
+    for k in ('firstperson_righthand', 'firstperson_lefthand'):
+        if k in item['display']: item['display'][k].update(scale=[0.11] * 3, translation=[0, 2.5, 0])
+    pool = out[f'data/{NS}/loot_table/blocks/breeding_station.json']['pools'][0]     # one of its 18 blocks drops it
+    pool['condition'] = {'type': 'minecraft:all_of', 'terms': [pool['condition'], {'type': 'minecraft:match_block', 'blocks': f'{NS}:breeding_station', 'state': {'part': '4'}}]}
+    out[f'assets/{NS}/models/block/breeding_station.json'] = {'textures': {'particle': 'minecraft:block/oak_planks'}}
+    cv = gui_texture('breeding_station')
+    for x in (38, 70):
+        cv.rect(x - 3, 27, x + 3, 28, hexc('#5a5a5a')); cv.rect(x, 24, x + 1, 31, hexc('#5a5a5a'))
+    cv.rect(7, 44, 168, 81, hexc('#373737')); cv.rect(8, 45, 168, 81, hexc('#ffffff')); cv.rect(8, 45, 167, 80, hexc('#232b20'))
+    out[f'assets/{NS}/textures/gui/breeding_station.png'] = png(cv)
+    out['data/minecraft/tags/block/mineable/axe.json'] = {'values': [f'{NS}:breeding_station']}
+    return out
+
+
 def add(out, new):
     """Adds new files to the converted ones; the values of a tag that is there already are appended."""
     for path, j in new.items():
@@ -482,6 +528,7 @@ def files():
     out.update(geo_models())
     out.update(cigarette_pack.files())
     out.update(rosin_press())
+    out.update(breeding_station())
 
     def shaped(name, pattern, key):
         out[f'data/{NS}/recipe/{name}.json'] = {'type': 'minecraft:crafting_shaped', 'category': 'equipment', 'pattern': pattern, 'key': key,

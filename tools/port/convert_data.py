@@ -12,6 +12,7 @@ fabric/src/main/resources and are not touched. Villager trades are read from Mod
 the coca plantation and the houses of growers (Fabric version only) come from tools/gen_plantation.py and tools/gen_grower_house.py. Formats were read off the vanilla 26.4.1 files (skill data-264). 26.x ignores
 unknown JSON keys silently: after a change check the behaviour, not only that the server starts.
 
+How long machines take, what recipes need and plants give differs from 1.21.1: tools/balance.py.
 Content that only the Fabric version has (the Glock) comes from tools/glock.py, the Junkie's Handbook about everything from tools/junkie_book.py.
 Content that only the Fabric version has: the Glock from tools/glock.py, the furniture from tools/furniture.py, drinks and the brewery from tools/alcohol.py.
 What this does not convert: loot_modifiers -> world/LootInjection.java, shaders/ -> post_effect.
@@ -31,6 +32,7 @@ import trades
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import glock  # noqa: E402  (tools/glock.py)
 import alcohol
+import balance
 import junkie_book
 import fabric_items
 import furniture
@@ -302,6 +304,7 @@ def convert():
     out.update(gen_villa.files())
     out.update(gen_grotto.files())
     out.update(gen_terraces.files())
+    balance.apply(out)
     out.update(junkie_book.files(out))      # last: it knows all recipes and items
     lang = out[f'assets/{NS}/lang/en_us.json']
     lang.update(junkie_book.LANG)

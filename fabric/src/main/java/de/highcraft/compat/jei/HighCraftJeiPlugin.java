@@ -25,6 +25,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.ItemLike;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
@@ -47,6 +48,8 @@ public class HighCraftJeiPlugin implements IModPlugin {
     public static final IRecipeType<RecipeHolder<MachineRecipe>> FERMENTING = IRecipeType.create(ModRecipes.FERMENTING.get());
     public static final IRecipeType<RecipeHolder<MachineRecipe>> DISTILLING = IRecipeType.create(ModRecipes.DISTILLING.get());
     public static final IRecipeType<RecipeHolder<MachineRecipe>> AGING = IRecipeType.create(ModRecipes.AGING.get());
+
+    public static final IRecipeType<Strain> BREEDING = IRecipeType.create(HighCraft.id("breeding"), Strain.class);
 
     /** Runtime reference (e.g. for tests or to open recipes from our own GUIs). */
     public static mezz.jei.api.runtime.IJeiRuntime runtime;
@@ -84,6 +87,7 @@ public class HighCraftJeiPlugin implements IModPlugin {
             case VAT -> FERMENTING;
             case STILL -> DISTILLING;
             case CASK -> AGING;
+            case BREEDING_STATION -> BREEDING;
         };
     }
 
@@ -104,7 +108,8 @@ public class HighCraftJeiPlugin implements IModPlugin {
                 new MachineRecipeCategory(gui, BREWING, MachineRecipe.Kind.BREWING, ModItems.BREW_KETTLE.get(), true),
                 new MachineRecipeCategory(gui, FERMENTING, MachineRecipe.Kind.FERMENTING, ModItems.FERMENTATION_VAT.get(), false),
                 new MachineRecipeCategory(gui, DISTILLING, MachineRecipe.Kind.DISTILLING, ModItems.POT_STILL.get(), true),
-                new MachineRecipeCategory(gui, AGING, MachineRecipe.Kind.AGING, ModItems.OAK_CASK.get(), false));
+                new MachineRecipeCategory(gui, AGING, MachineRecipe.Kind.AGING, ModItems.OAK_CASK.get(), false),
+                new BreedingCategory(gui, BREEDING));
     }
 
     @Override
@@ -125,6 +130,8 @@ public class HighCraftJeiPlugin implements IModPlugin {
         reg.addRecipes(FERMENTING, List.copyOf(recipes.getAllOfType(ModRecipes.FERMENTING.get())));
         reg.addRecipes(DISTILLING, List.copyOf(recipes.getAllOfType(ModRecipes.DISTILLING.get())));
         reg.addRecipes(AGING, List.copyOf(recipes.getAllOfType(ModRecipes.AGING.get())));
+
+        reg.addRecipes(BREEDING, Arrays.stream(Strain.values()).filter(Strain::isCross).toList());
 
         // Info pages
         info(reg, ModItems.CANNABIS_SEEDS.get(), "cannabis");
@@ -151,6 +158,7 @@ public class HighCraftJeiPlugin implements IModPlugin {
         info(reg, ModItems.PILL_PRESS.get(), "pill_press");
         info(reg, ModItems.ROSIN_PRESS.get(), "rosin_press");
         info(reg, ModItems.ROSIN.get(), "rosin_press");
+        info(reg, ModItems.BREEDING_STATION.get(), "breeding_station");
         for (var item : List.of(ModItems.HOP_RHIZOME, ModItems.HOPS, ModItems.HOP_TRELLIS)) info(reg, item.get(), "hops");
         for (var item : List.of(ModItems.VINE_CUTTING, ModItems.GRAPES)) info(reg, item.get(), "grapes");
         for (var item : List.of(ModItems.BEER, ModItems.WINE, ModItems.VODKA, ModItems.SCHNAPPS)) info(reg, item.get(), "alcohol");
@@ -192,6 +200,7 @@ public class HighCraftJeiPlugin implements IModPlugin {
         reg.addCraftingStation(FERMENTING, ModItems.FERMENTATION_VAT.get());
         reg.addCraftingStation(DISTILLING, ModItems.POT_STILL.get());
         reg.addCraftingStation(AGING, ModItems.OAK_CASK.get());
+        reg.addCraftingStation(BREEDING, ModItems.BREEDING_STATION.get());
     }
 
     @Override
